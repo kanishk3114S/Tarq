@@ -10,6 +10,8 @@ const schema = new Schema(
     rotated_at: { type: Date, default: null },
     /** When a password or code last proved who this is (AUTH-15). */
     authenticated_at: { type: Date, required: true },
+    /** When a code last opened the admin area for this sign-in (PRD 26). */
+    stepped_up_at: { type: Date, default: null },
     device: { type: String, required: true, maxlength: 80 },
     ip_prefix: { type: String, default: null },
     last_used_at: { type: Date, required: true },

@@ -106,7 +106,7 @@
       "maxItems": 5
     },
     "role": {
-      "enum": ["user", "admin"]
+      "enum": ["user", "content_editor", "admin"]
     },
     "status": {
       "enum": ["active", "suspended", "deleting"]

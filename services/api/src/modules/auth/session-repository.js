@@ -24,6 +24,13 @@ export function createSessionRepository(connection) {
         returnDocument: 'after',
       }).lean();
     },
+    /** @param {any} id */
+    stepUp: (id) =>
+      Session.findOneAndUpdate(
+        { _id: id, ...live() },
+        { stepped_up_at: new Date() },
+        { returnDocument: 'after' },
+      ).lean(),
     /** @param {any} userId */
     listLive: (userId) =>
       Session.find({ user_id: userId, ...live() })

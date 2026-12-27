@@ -75,6 +75,7 @@
     "refresh_max_days": 90,
     "refresh_grace_seconds": 10,
     "recent_auth_minutes": 10,
+    "admin_step_up_hours": 12,
     "password_failures": 5,
     "password_window_minutes": 15,
     "password_slow_seconds": 30,

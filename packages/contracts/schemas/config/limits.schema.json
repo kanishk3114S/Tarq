@@ -325,7 +325,8 @@
         "password_failures",
         "password_window_minutes",
         "password_slow_seconds",
-        "password_per_ip_window"
+        "password_per_ip_window",
+        "admin_step_up_hours"
       ],
       "properties": {
         "otp_seconds": {
@@ -387,6 +388,11 @@
         "password_per_ip_window": {
           "type": "integer",
           "minimum": 1
+        },
+        "admin_step_up_hours": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
         }
       }
     },

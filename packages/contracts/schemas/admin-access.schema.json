@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/admin-access.schema.json",
+  "title": "How long the admin area stays open",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["role", "open_until"],
+  "properties": {
+    "role": {
+      "enum": ["content_editor", "admin"]
+    },
+    "open_until": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

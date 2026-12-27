@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/admin-step-up-request.schema.json",
+  "title": "Ask for a code to open the admin area, or confirm with it (PRD 26)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [],
+  "properties": {
+    "code": {
+      "type": "string",
+      "pattern": "^[0-9]{6}$"
+    }
+  }
+}

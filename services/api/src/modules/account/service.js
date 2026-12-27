@@ -87,6 +87,17 @@ export function createAccount({
       }
     },
 
+    /** PRD 26: the admin area asks for a code every few hours. @param {any} user @param {import('../auth/sessions.js').Visit} visit */
+    sendStepUpCode: (user, visit) => sendCode({ purpose: 'admin_step_up', email: user.email, visit }),
+    /** @param {{user: any, session: any}} current @param {string} code */
+    async stepUp({ user, session }, code) {
+      await otp.verify({ purpose: 'admin_step_up', email: user.email, code });
+      const opened = await sessionRepository.stepUp(session._id);
+      if (!opened) throw new AppError('SESSION_EXPIRED', 'Sign in again to go on.');
+      logger.info({ event: 'admin.stepped_up', user_id: String(user._id), session_id: String(session._id) });
+      return opened;
+    },
+
     /** @param {any} user @param {import('../auth/sessions.js').Visit} visit */
     sendDeletionCode: (user, visit) => sendCode({ purpose: 'delete_account', email: user.email, visit }),
     /** Ends every session now and deletes after the waiting time, unless the person signs in again. */

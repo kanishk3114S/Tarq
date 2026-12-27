@@ -24,6 +24,21 @@ export const requireRecent = (sessions) => (_req, res, next) => {
 };
 
 /**
+ * PRD 26. After {@link requireUser}. The admin area does not exist for anybody without the role, so the answer is 404.
+ * @param {{roles: string[], hours?: number}} options `hours` is how long a code keeps it open. Without it, no code is asked for.
+ * @returns {import('express').RequestHandler}
+ */
+export const requireRole =
+  ({ roles, hours }) =>
+  (_req, res, next) => {
+    const { user, session } = res.locals;
+    if (!roles.includes(user.role)) throw new AppError('NOT_FOUND', "We couldn't find that.");
+    const openUntil = (session.stepped_up_at?.getTime() ?? 0) + (hours ?? Infinity) * 60 * 60 * 1000;
+    if (hours && openUntil <= Date.now()) throw new AppError('STEP_UP_REQUIRED', 'Enter the code we email you.');
+    next();
+  };
+
+/**
  * PRD 18.4. For routes that act on the cookie: a browser must say where it is, and only our own pages can add the
  * header, because another site would need our permission first.
  * @param {readonly string[]} origins

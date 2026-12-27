@@ -2,6 +2,9 @@ import { createQuotaRepository } from '../quotas/repository.js';
 import { createQuotas } from '../quotas/service.js';
 import { createTopicRepository } from '../topics/repository.js';
 import { createTopicService } from '../topics/service.js';
+import { createAuditRepository } from '../audit/repository.js';
+import { createDashboard } from '../dashboard/service.js';
+import { createTopicEditor } from '../topics/editor.js';
 import { createHistory } from './history.js';
 import { createLifecycle } from './lifecycle.js';
 import { createDebateRepository } from './repository.js';
@@ -27,16 +30,25 @@ export function createDebates({ db, ai, idempotency, config, product, logger, ad
     isProduction: config.isProduction,
     logger,
   });
+  const audit = createAuditRepository(db);
+  const service = createDebateService({ db, debates, lifecycle, topics, quotas, idempotency, limits });
   addEraser({ name: 'quota_counters', erase: quotas.erase });
   addEraser({ name: 'idempotency_keys', erase: (userId) => idempotency.erase(`${userId}:`) });
   addEraser({ name: 'debates', erase: debates.erase });
   return {
-    models: [...debates.models, topicRepository.model, quotaRepository.model],
-    repositories: { debates, topics: topicRepository },
+    models: [...debates.models, topicRepository.model, quotaRepository.model, audit.model],
     services: {
       topics,
+      topicEditor: createTopicEditor({ db, topics: topicRepository, audit, limits: limits.api }),
       quotas,
-      debates: createDebateService({ db, debates, lifecycle, topics, quotas, idempotency, limits }),
+      debates: service,
+      dashboard: createDashboard({
+        debates,
+        setup: service.setup,
+        needed: limits.scoring.skill_min_scores,
+        modes: limits.lifecycle.available_modes,
+        logger,
+      }),
       history: createHistory({ debates, limits: limits.api }),
       sweepDebates: createSweeper({ debates, lifecycle, rules: limits.lifecycle, logger }),
     },

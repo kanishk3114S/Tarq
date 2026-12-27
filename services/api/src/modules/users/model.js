@@ -5,6 +5,7 @@ const flag = (initial) => ({ type: Boolean, default: initial });
 const part = (fields) => ({ type: new Schema(fields, { _id: false, strict: 'throw' }), default: () => ({}) });
 
 export const LANGUAGES = ['en', 'hi', 'hi-Latn'];
+export const ROLES = ['user', 'content_editor', 'admin'];
 export const DIFFICULTIES = ['beginner', 'intermediate', 'advanced'];
 
 /** PRD 19.3. Recording and every optional use of data start switched off (PRD 53.2). */
@@ -56,7 +57,7 @@ const schema = new Schema(
       type: [{ type: String, enum: ['reasoning', 'communication', 'interviews', 'group_discussions', 'general'] }],
       default: [],
     },
-    role: choice(['user', 'admin'], 'user'),
+    role: choice(ROLES, 'user'),
     status: choice(['active', 'suspended', 'deleting'], 'active'),
     settings,
     onboarding: part({

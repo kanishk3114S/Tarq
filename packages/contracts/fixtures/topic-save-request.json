@@ -25,6 +25,32 @@
         "evidence_pack": [],
         "needs_native_review": true
       }
+    },
+    {
+      "name": "a change",
+      "payload": {
+        "slug": "ban-phones",
+        "titles": {
+          "en": "Schools should ban smartphones during the day",
+          "hi": "स्कूलों में दिन के समय स्मार्टफ़ोन पर रोक होनी चाहिए",
+          "hi-Latn": "Schools ko din mein smartphones ban karne chahiye"
+        },
+        "background": {
+          "en": "Some schools collect phones at the gate."
+        },
+        "starters": {
+          "en": {
+            "for": "Phones break attention.",
+            "against": "Phones help in emergencies."
+          }
+        },
+        "category": "technology",
+        "difficulty": "beginner",
+        "sensitivity": "standard",
+        "evidence_pack": [],
+        "needs_native_review": true,
+        "version": 3
+      }
     }
   ],
   "invalid": [

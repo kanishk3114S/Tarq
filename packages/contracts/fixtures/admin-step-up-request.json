@@ -1,0 +1,30 @@
+{
+  "schema": "admin-step-up-request",
+  "valid": [
+    {
+      "name": "ask",
+      "payload": {}
+    },
+    {
+      "name": "confirm",
+      "payload": {
+        "code": "012345"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "a number",
+      "payload": {
+        "code": 12345
+      }
+    },
+    {
+      "name": "unknown field",
+      "payload": {
+        "code": "012345",
+        "role": "admin"
+      }
+    }
+  ]
+}

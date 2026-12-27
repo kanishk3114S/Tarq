@@ -181,6 +181,10 @@
     },
     "needs_native_review": {
       "type": "boolean"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
     }
   }
 }

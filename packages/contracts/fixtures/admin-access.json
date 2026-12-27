@@ -1,0 +1,21 @@
+{
+  "schema": "admin-access",
+  "valid": [
+    {
+      "name": "an editor",
+      "payload": {
+        "role": "content_editor",
+        "open_until": "2026-12-28T10:00:00.000Z"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "a user",
+      "payload": {
+        "role": "user",
+        "open_until": "2026-12-28T10:00:00.000Z"
+      }
+    }
+  ]
+}

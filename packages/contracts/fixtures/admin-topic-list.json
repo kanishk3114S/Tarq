@@ -1,0 +1,19 @@
+{
+  "schema": "admin-topic-list",
+  "valid": [
+    {
+      "name": "empty",
+      "payload": {
+        "topics": []
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "null",
+      "payload": {
+        "topics": null
+      }
+    }
+  ]
+}
