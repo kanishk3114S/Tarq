@@ -1,0 +1,34 @@
+{
+  "schema": "user-deletion",
+  "valid": [
+    {
+      "name": "scheduled",
+      "payload": {
+        "status": "scheduled",
+        "scheduled_for": "2027-01-04T10:00:00.000Z"
+      }
+    },
+    {
+      "name": "cancelled",
+      "payload": {
+        "status": "none",
+        "scheduled_for": null
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "no date",
+      "payload": {
+        "status": "scheduled"
+      }
+    },
+    {
+      "name": "unknown status",
+      "payload": {
+        "status": "gone",
+        "scheduled_for": null
+      }
+    }
+  ]
+}

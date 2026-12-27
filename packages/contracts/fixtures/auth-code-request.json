@@ -1,0 +1,36 @@
+{
+  "schema": "auth-code-request",
+  "valid": [
+    {
+      "name": "complete",
+      "payload": {
+        "email": "asha@example.com",
+        "code": "000000"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "no code",
+      "payload": {
+        "email": "asha@example.com"
+      }
+    },
+    {
+      "name": "operator injection",
+      "payload": {
+        "email": "asha@example.com",
+        "code": {
+          "$gt": ""
+        }
+      }
+    },
+    {
+      "name": "letters",
+      "payload": {
+        "email": "asha@example.com",
+        "code": "12a456"
+      }
+    }
+  ]
+}

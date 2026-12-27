@@ -15,7 +15,8 @@ export function jobOptions(settings, name) {
   return {
     attempts,
     backoff: { type, delay },
-    removeOnComplete: { age: COMPLETED_KEPT_SECONDS, count: 5000 },
+    // Email jobs hold an encrypted message, so a sent one goes at once.
+    removeOnComplete: name === 'email' ? true : { age: COMPLETED_KEPT_SECONDS, count: 5000 },
     removeOnFail: { age: settings.failed_retention_days * 24 * 60 * 60 },
   };
 }

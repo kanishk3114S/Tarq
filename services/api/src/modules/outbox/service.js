@@ -29,7 +29,8 @@ export function createOutbox({ repository, queues, logger }) {
         const row = await repository.claimNext(LEASE_MS);
         if (!row) break;
         await queues[row.queue].add(row.name, row.payload, { jobId: row.job_id });
-        await repository.markSent(row._id);
+        // An encrypted message has no reason to stay once the queue has it.
+        await (row.payload.sealed ? repository.remove(row._id) : repository.markSent(row._id));
         logger.info({ event: 'outbox.sent', queue: row.queue, job_id: row.job_id, request_id: row.payload.request_id });
         sent += 1;
       }

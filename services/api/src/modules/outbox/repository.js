@@ -17,5 +17,7 @@ export function createOutboxRepository(connection) {
       ).lean(),
     /** @param {import('mongoose').Types.ObjectId} id */
     markSent: (id) => Outbox.updateOne({ _id: id }, { sent_at: new Date() }),
+    /** @param {import('mongoose').Types.ObjectId} id */
+    remove: (id) => Outbox.deleteOne({ _id: id }),
   };
 }

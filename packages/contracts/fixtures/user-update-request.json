@@ -1,0 +1,61 @@
+{
+  "schema": "user-update-request",
+  "valid": [
+    {
+      "name": "one field",
+      "payload": {
+        "bio": "Second year, law."
+      }
+    },
+    {
+      "name": "capital letters in a username",
+      "payload": {
+        "username": "Asha_R"
+      }
+    },
+    {
+      "name": "country removed",
+      "payload": {
+        "country": null
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "nothing",
+      "payload": {}
+    },
+    {
+      "name": "email goes its own way",
+      "payload": {
+        "email": "new@example.com"
+      }
+    },
+    {
+      "name": "role",
+      "payload": {
+        "role": "admin"
+      }
+    },
+    {
+      "name": "short username",
+      "payload": {
+        "username": "ab"
+      }
+    },
+    {
+      "name": "spaces in username",
+      "payload": {
+        "username": "asha rao"
+      }
+    },
+    {
+      "name": "operator injection",
+      "payload": {
+        "name": {
+          "$gt": ""
+        }
+      }
+    }
+  ]
+}

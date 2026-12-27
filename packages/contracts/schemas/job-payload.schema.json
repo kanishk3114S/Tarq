@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://contracts.tarq.internal/job-payload.schema.json",
-  "title": "BullMQ payload: ids only (JOB-02)",
+  "title": "BullMQ payload: ids, and for email one encrypted message (JOB-02)",
   "type": "object",
   "additionalProperties": false,
   "required": ["request_id", "resource_id"],
@@ -13,6 +13,10 @@
     "resource_id": {
       "type": "string",
       "pattern": "^[a-z]{3}_[0-9a-f]{32}$"
+    },
+    "sealed": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{40,4000}$"
     }
   }
 }

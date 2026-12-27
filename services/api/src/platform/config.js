@@ -108,6 +108,11 @@ export function loadConfig(env) {
     redisUrl: env.REDIS_URL,
     redisCacheUrl: env.REDIS_CACHE_URL,
     userRefSecret: env.USER_REF_SECRET,
+    accessSecret: env.JWT_ACCESS_SECRET,
+    otpPepper: env.OTP_PEPPER,
+    payloadSecret: env.JOB_PAYLOAD_KEY,
+    /** Off only for plain http on this computer. Staging and production refuse an http address above. */
+    secureCookies: env.API_ORIGIN.startsWith('https:'),
     ai: Object.freeze({ url: env.AI_SERVICE_URL.replace(/\/$/, ''), hmacKey: env.AI_SERVICE_HMAC_KEY }),
     email: Object.freeze({ smtpUrl: env.EMAIL_SMTP_URL, from: env.EMAIL_FROM }),
     storage: Object.freeze({

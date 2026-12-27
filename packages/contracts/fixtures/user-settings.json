@@ -1,0 +1,135 @@
+{
+  "schema": "user-settings",
+  "valid": [
+    {
+      "name": "defaults",
+      "payload": {
+        "debate": {
+          "difficulty": "intermediate",
+          "personality": "challenging",
+          "voice": null,
+          "speed": 1
+        },
+        "audio": {
+          "volume": 1,
+          "autoplay": true
+        },
+        "privacy": {
+          "keep_audio": false,
+          "audio_retention": "30",
+          "improvement": false
+        },
+        "notifications": {
+          "report_ready": false,
+          "streak_reminder": false,
+          "weekly_progress": false,
+          "product_news": false
+        },
+        "accessibility": {
+          "motion": "system",
+          "larger_text": false,
+          "captions": true,
+          "talk": "hold",
+          "more_time": false
+        }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "a section is missing",
+      "payload": {
+        "debate": {
+          "difficulty": "intermediate",
+          "personality": "challenging",
+          "voice": null,
+          "speed": 1
+        },
+        "audio": {
+          "volume": 1,
+          "autoplay": true
+        },
+        "notifications": {
+          "report_ready": false,
+          "streak_reminder": false,
+          "weekly_progress": false,
+          "product_news": false
+        },
+        "accessibility": {
+          "motion": "system",
+          "larger_text": false,
+          "captions": true,
+          "talk": "hold",
+          "more_time": false
+        }
+      }
+    },
+    {
+      "name": "unknown setting",
+      "payload": {
+        "debate": {
+          "difficulty": "intermediate",
+          "personality": "challenging",
+          "voice": null,
+          "speed": 1
+        },
+        "audio": {
+          "volume": 1,
+          "autoplay": true,
+          "bass": 2
+        },
+        "privacy": {
+          "keep_audio": false,
+          "audio_retention": "30",
+          "improvement": false
+        },
+        "notifications": {
+          "report_ready": false,
+          "streak_reminder": false,
+          "weekly_progress": false,
+          "product_news": false
+        },
+        "accessibility": {
+          "motion": "system",
+          "larger_text": false,
+          "captions": true,
+          "talk": "hold",
+          "more_time": false
+        }
+      }
+    },
+    {
+      "name": "too loud",
+      "payload": {
+        "debate": {
+          "difficulty": "intermediate",
+          "personality": "challenging",
+          "voice": null,
+          "speed": 1
+        },
+        "audio": {
+          "volume": 2,
+          "autoplay": true
+        },
+        "privacy": {
+          "keep_audio": false,
+          "audio_retention": "30",
+          "improvement": false
+        },
+        "notifications": {
+          "report_ready": false,
+          "streak_reminder": false,
+          "weekly_progress": false,
+          "product_news": false
+        },
+        "accessibility": {
+          "motion": "system",
+          "larger_text": false,
+          "captions": true,
+          "talk": "hold",
+          "more_time": false
+        }
+      }
+    }
+  ]
+}

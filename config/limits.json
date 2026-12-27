@@ -58,5 +58,29 @@
     "heartbeat_seconds": 15,
     "max_events": 1000,
     "max_connections": 500
+  },
+  "auth": {
+    "otp_seconds": 300,
+    "otp_attempts": 5,
+    "otp_cooldown_seconds": 60,
+    "otp_per_email_hour": 5,
+    "otp_per_ip_hour": 20,
+    "registration_minutes": 15,
+    "access_minutes": 10,
+    "refresh_days": 30,
+    "refresh_max_days": 90,
+    "refresh_grace_seconds": 10,
+    "recent_auth_minutes": 10,
+    "password_failures": 5,
+    "password_window_minutes": 15,
+    "password_slow_seconds": 30,
+    "password_per_ip_window": 50
+  },
+  "account": {
+    "avatar_mb": 5,
+    "username_change_days": 30,
+    "deletion_grace_days": 7,
+    "terms_version": "2026-12-28",
+    "privacy_version": "2026-12-28"
   }
 }

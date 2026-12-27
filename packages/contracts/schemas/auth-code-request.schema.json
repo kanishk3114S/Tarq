@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/auth-code-request.schema.json",
+  "title": "Public body: an address and the code sent to it",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["email", "code"],
+  "properties": {
+    "email": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 254,
+      "pattern": "^[^\\s@<>()\\[\\],;:\"]+@[^\\s@<>()\\[\\],;:\"]+\\.[^\\s@<>()\\[\\],;:\"]+$"
+    },
+    "code": {
+      "type": "string",
+      "pattern": "^[0-9]{6}$"
+    }
+  }
+}

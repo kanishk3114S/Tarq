@@ -26,7 +26,7 @@ export async function startApi({ config, product, logger }) {
     cache,
     sse,
     checks: container.checks,
-    skeleton: container.skeleton,
+    services: container,
   });
   const server = createServer(app);
   server.requestTimeout = 30_000;

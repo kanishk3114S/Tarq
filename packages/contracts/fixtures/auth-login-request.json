@@ -1,0 +1,37 @@
+{
+  "schema": "auth-login-request",
+  "valid": [
+    {
+      "name": "complete",
+      "payload": {
+        "email": "asha@example.com",
+        "password": "x"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "operator injection",
+      "payload": {
+        "email": "asha@example.com",
+        "password": {
+          "$ne": null
+        }
+      }
+    },
+    {
+      "name": "no password",
+      "payload": {
+        "email": "asha@example.com"
+      }
+    },
+    {
+      "name": "unknown field",
+      "payload": {
+        "email": "asha@example.com",
+        "password": "x",
+        "remember": true
+      }
+    }
+  ]
+}

@@ -14,9 +14,9 @@ export class AppError extends Error {
   /**
    * @param {string} code One of the Appendix E codes.
    * @param {string} message Text that is safe to show to the user.
-   * @param {{details?: {field: string, issue: string}[], retryable?: boolean, cause?: unknown}} [options]
+   * @param {{details?: {field: string, issue: string}[], retryable?: boolean, retryAfter?: number, cause?: unknown}} [options] `retryAfter` in seconds.
    */
-  constructor(code, message, { details = [], retryable = false, cause } = {}) {
+  constructor(code, message, { details = [], retryable = false, retryAfter, cause } = {}) {
     if (!(code in ERROR_STATUS)) throw new TypeError(`Unknown error code: ${code}`);
     super(message, { cause });
     this.name = 'AppError';
@@ -24,5 +24,6 @@ export class AppError extends Error {
     this.status = ERROR_STATUS[code];
     this.details = details;
     this.retryable = retryable;
+    this.retryAfter = retryAfter;
   }
 }

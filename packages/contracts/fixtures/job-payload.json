@@ -7,6 +7,14 @@
         "request_id": "req_0123456789abcdef",
         "resource_id": "skj_a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
       }
+    },
+    {
+      "name": "encrypted email",
+      "payload": {
+        "request_id": "req_0123456789abcdef",
+        "resource_id": "skj_a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "sealed": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
     }
   ],
   "invalid": [
@@ -24,6 +32,14 @@
         "request_id": "req_0123456789abcdef",
         "resource_id": "skj_a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
         "email": "a@example.com"
+      }
+    },
+    {
+      "name": "readable email",
+      "payload": {
+        "request_id": "req_0123456789abcdef",
+        "resource_id": "skj_a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "sealed": "{\"to\":\"asha@example.com\",\"code\":\"123456\",\"template\":\"otp\"}"
       }
     }
   ]

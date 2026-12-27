@@ -1,0 +1,38 @@
+{
+  "schema": "auth-otp-send-request",
+  "valid": [
+    {
+      "name": "sign-in",
+      "payload": {
+        "email": "asha@example.com"
+      }
+    },
+    {
+      "name": "registration again",
+      "payload": {
+        "registration_id": "reg_00000000000000000000000000000000"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "both",
+      "payload": {
+        "email": "asha@example.com",
+        "registration_id": "reg_00000000000000000000000000000000"
+      }
+    },
+    {
+      "name": "neither",
+      "payload": {}
+    },
+    {
+      "name": "operator injection",
+      "payload": {
+        "email": {
+          "$gt": ""
+        }
+      }
+    }
+  ]
+}

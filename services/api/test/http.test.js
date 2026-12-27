@@ -22,8 +22,15 @@ const expectError = (response, status, code) => {
   expect(response.body.error.code).toBe(code);
   expect(checkContract('error-envelope', response.body)).toEqual({ valid: true, issues: [] });
 };
-const appWith = (changes) =>
-  createApp({ ...context, checks: {}, cache: api.container.redis, skeleton: {}, sse: {}, ...changes });
+const appWith = ({ skeletonStub, ...changes }) =>
+  createApp({
+    ...context,
+    checks: {},
+    cache: api.container.redis,
+    services: { ...api.container, ...(skeletonStub ? { skeleton: skeletonStub } : {}) },
+    sse: {},
+    ...changes,
+  });
 
 describe('envelopes and headers', () => {
   test('liveness and readiness say ok and nothing else', async () => {
@@ -72,7 +79,7 @@ describe('envelopes and headers', () => {
 
   test('an unexpected crash shows nothing internal', async () => {
     const app = appWith({
-      skeleton: {
+      skeletonStub: {
         get: () => {
           throw new Error('secret table name');
         },

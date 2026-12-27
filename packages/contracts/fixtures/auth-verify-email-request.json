@@ -1,0 +1,44 @@
+{
+  "schema": "auth-verify-email-request",
+  "valid": [
+    {
+      "name": "complete",
+      "payload": {
+        "registration_id": "reg_00000000000000000000000000000000",
+        "code": "012345"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "code as a number",
+      "payload": {
+        "registration_id": "reg_00000000000000000000000000000000",
+        "code": 12345
+      }
+    },
+    {
+      "name": "five digits",
+      "payload": {
+        "registration_id": "reg_00000000000000000000000000000000",
+        "code": "12345"
+      }
+    },
+    {
+      "name": "operator injection",
+      "payload": {
+        "registration_id": {
+          "$gt": ""
+        },
+        "code": "123456"
+      }
+    },
+    {
+      "name": "Hindi digits",
+      "payload": {
+        "registration_id": "reg_00000000000000000000000000000000",
+        "code": "१२३४५६"
+      }
+    }
+  ]
+}

@@ -1,0 +1,168 @@
+{
+  "schema": "user-profile",
+  "valid": [
+    {
+      "name": "new",
+      "payload": {
+        "id": "000000000000000000000000",
+        "email": "asha@example.com",
+        "name": "Asha Rao",
+        "display_name": "Asha",
+        "username": "speaker_k3m9q2",
+        "username_changeable_at": null,
+        "has_avatar": false,
+        "bio": "",
+        "country": null,
+        "timezone": "Asia/Kolkata",
+        "debate_language": "en",
+        "experience_level": null,
+        "goals": [],
+        "role": "user",
+        "status": "active",
+        "onboarding": {
+          "status": "pending",
+          "step": 0,
+          "recommendation": {
+            "mode": "duo",
+            "minutes": null,
+            "rounds": 3,
+            "difficulty": "intermediate",
+            "language": "en"
+          }
+        },
+        "joined_at": "2026-12-28T10:00:00.000Z"
+      }
+    },
+    {
+      "name": "filled",
+      "payload": {
+        "id": "000000000000000000000000",
+        "email": "asha@example.com",
+        "name": "Asha Rao",
+        "display_name": "Asha",
+        "username": "speaker_k3m9q2",
+        "username_changeable_at": "2027-01-27T10:00:00Z",
+        "has_avatar": false,
+        "bio": "मैं बहस करती हूँ",
+        "country": "IN",
+        "timezone": "Asia/Kolkata",
+        "debate_language": "en",
+        "experience_level": "some",
+        "goals": ["interviews"],
+        "role": "user",
+        "status": "active",
+        "onboarding": {
+          "status": "pending",
+          "step": 0,
+          "recommendation": {
+            "mode": "duo",
+            "minutes": null,
+            "rounds": 3,
+            "difficulty": "intermediate",
+            "language": "en"
+          }
+        },
+        "joined_at": "2026-12-28T10:00:00.000Z"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "password hash leaks",
+      "payload": {
+        "id": "000000000000000000000000",
+        "email": "asha@example.com",
+        "name": "Asha Rao",
+        "display_name": "Asha",
+        "username": "speaker_k3m9q2",
+        "username_changeable_at": null,
+        "has_avatar": false,
+        "bio": "",
+        "country": null,
+        "timezone": "Asia/Kolkata",
+        "debate_language": "en",
+        "experience_level": null,
+        "goals": [],
+        "role": "user",
+        "status": "active",
+        "onboarding": {
+          "status": "pending",
+          "step": 0,
+          "recommendation": {
+            "mode": "duo",
+            "minutes": null,
+            "rounds": 3,
+            "difficulty": "intermediate",
+            "language": "en"
+          }
+        },
+        "joined_at": "2026-12-28T10:00:00.000Z",
+        "password_hash": "x"
+      }
+    },
+    {
+      "name": "unknown role",
+      "payload": {
+        "id": "000000000000000000000000",
+        "email": "asha@example.com",
+        "name": "Asha Rao",
+        "display_name": "Asha",
+        "username": "speaker_k3m9q2",
+        "username_changeable_at": null,
+        "has_avatar": false,
+        "bio": "",
+        "country": null,
+        "timezone": "Asia/Kolkata",
+        "debate_language": "en",
+        "experience_level": null,
+        "goals": [],
+        "role": "root",
+        "status": "active",
+        "onboarding": {
+          "status": "pending",
+          "step": 0,
+          "recommendation": {
+            "mode": "duo",
+            "minutes": null,
+            "rounds": 3,
+            "difficulty": "intermediate",
+            "language": "en"
+          }
+        },
+        "joined_at": "2026-12-28T10:00:00.000Z"
+      }
+    },
+    {
+      "name": "long bio",
+      "payload": {
+        "id": "000000000000000000000000",
+        "email": "asha@example.com",
+        "name": "Asha Rao",
+        "display_name": "Asha",
+        "username": "speaker_k3m9q2",
+        "username_changeable_at": null,
+        "has_avatar": false,
+        "bio": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "country": null,
+        "timezone": "Asia/Kolkata",
+        "debate_language": "en",
+        "experience_level": null,
+        "goals": [],
+        "role": "user",
+        "status": "active",
+        "onboarding": {
+          "status": "pending",
+          "step": 0,
+          "recommendation": {
+            "mode": "duo",
+            "minutes": null,
+            "rounds": 3,
+            "difficulty": "intermediate",
+            "language": "en"
+          }
+        },
+        "joined_at": "2026-12-28T10:00:00.000Z"
+      }
+    }
+  ]
+}

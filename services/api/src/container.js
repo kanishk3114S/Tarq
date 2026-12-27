@@ -3,6 +3,9 @@ import { connectDatabase, pingDatabase } from './platform/db.js';
 import { createEventStream } from './platform/event-stream.js';
 import { createQueues } from './platform/queues.js';
 import { assertNoEviction, createBlockingRedis, createRedis } from './platform/redis.js';
+import { createEmail } from './platform/email.js';
+import { createStorage } from './platform/storage.js';
+import { createAccounts } from './modules/account/index.js';
 import { createIdempotency } from './modules/idempotency/service.js';
 import { createOutboxRepository } from './modules/outbox/repository.js';
 import { createOutbox } from './modules/outbox/service.js';
@@ -44,8 +47,14 @@ export async function createContainer({ config, product, logger }) {
       userRefSecret: config.userRefSecret,
     });
 
+    const email = createEmail(config.email);
+    cleanups.push(() => email.close());
+    const storage = createStorage(config.storage);
+    cleanups.push(() => storage.close());
+    const accounts = createAccounts({ db, redis, queues, outbox, email, storage, config, product, logger });
+
     // Transactions cannot create collections reliably, so make them and their indexes first.
-    for (const model of [outboxRepository.model, idempotency.model, skeletonRepository.model]) {
+    for (const model of [outboxRepository.model, idempotency.model, skeletonRepository.model, ...accounts.models]) {
       await model.createCollection();
       await model.createIndexes();
     }
@@ -57,6 +66,7 @@ export async function createContainer({ config, product, logger }) {
       events,
       outbox,
       skeleton,
+      ...accounts.services,
       close,
       onClose: (cleanup) => cleanups.push(cleanup),
       checks: { mongodb: () => pingDatabase(db), redis: () => redis.ping() },

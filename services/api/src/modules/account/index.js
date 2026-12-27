@@ -1,0 +1,76 @@
+import { createAvatars } from '../users/avatars.js';
+import { createUserRepository } from '../users/repository.js';
+import { createUserService } from '../users/service.js';
+import { createConsentRepository } from '../consents/repository.js';
+import { createMailer } from '../email/service.js';
+import { createOtp } from '../otp/service.js';
+import { createRegistration } from '../auth/registration.js';
+import { createSessionRepository } from '../auth/session-repository.js';
+import { createSessions } from '../auth/sessions.js';
+import { createSignIn } from '../auth/sign-in.js';
+import { createTokens } from '../auth/tokens.js';
+import { createDataRequestRepository } from './repository.js';
+import { createAccount } from './service.js';
+
+/** Everything about who somebody is, wired together (PRD 18, 19). */
+export function createAccounts({ db, redis, queues, outbox, email, storage, config, product, logger }) {
+  const { auth: limits, account: accountLimits } = product.limits;
+  const secret = config.payloadSecret;
+  const userRepository = createUserRepository(db);
+  const sessionRepository = createSessionRepository(db);
+  const consents = createConsentRepository(db);
+  const requests = createDataRequestRepository(db);
+  const mailer = createMailer({ queues, outbox, transport: email, secret, logger });
+  const otp = createOtp({ redis, pepper: config.otpPepper, limits });
+  const tokens = createTokens({
+    secret: config.accessSecret,
+    issuer: config.apiOrigin,
+    minutes: limits.access_minutes,
+  });
+  const shared = { db, redis, users: userRepository, otp, mailer, limits, logger };
+  const sessions = createSessions({ ...shared, sessions: sessionRepository, requests, tokens });
+  const avatars = createAvatars({ users: userRepository, storage, logger });
+
+  /** Other modules add theirs. The user goes last, so a crash in between can still be resumed. */
+  const erasers = [
+    { name: 'avatars', erase: avatars.erase },
+    { name: 'sessions', erase: sessionRepository.erase },
+    { name: 'consents', erase: consents.erase },
+    { name: 'data_requests', erase: requests.forget },
+    { name: 'user', erase: userRepository.erase },
+  ];
+  return {
+    models: [userRepository.model, sessionRepository.model, consents.model, requests.model],
+    services: {
+      mailer,
+      avatars,
+      auth: {
+        sessions,
+        registration: createRegistration({
+          ...shared,
+          consents,
+          sessions,
+          secret,
+          config: accountLimits,
+          webOrigin: config.webOrigins[0],
+        }),
+        signIn: createSignIn({ ...shared, sessions, sessionRepository, pepper: config.otpPepper }),
+      },
+      users: createUserService({ db, users: userRepository, consents, limits: accountLimits, logger }),
+      account: createAccount({
+        ...shared,
+        sessionRepository,
+        requests,
+        outbox,
+        queues,
+        erasers,
+        secret,
+        refSecret: config.userRefSecret,
+        auth: limits,
+        limits: accountLimits,
+      }),
+      /** Put before the user, who goes last. @param {{name: string, erase: (userId: any) => Promise<any>}} eraser */
+      addEraser: (eraser) => erasers.unshift(eraser),
+    },
+  };
+}

@@ -1,0 +1,33 @@
+{
+  "schema": "auth-email-request",
+  "valid": [
+    {
+      "name": "address",
+      "payload": {
+        "email": "asha@example.com"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "operator injection",
+      "payload": {
+        "email": {
+          "$gt": ""
+        }
+      }
+    },
+    {
+      "name": "list",
+      "payload": {
+        "email": ["asha@example.com"]
+      }
+    },
+    {
+      "name": "line break",
+      "payload": {
+        "email": "a@b.co\nBcc: x@y.co"
+      }
+    }
+  ]
+}

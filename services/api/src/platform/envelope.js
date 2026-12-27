@@ -18,6 +18,7 @@ export function sendData(res, data, { status = 200, nextCursor = null } = {}) {
  * @param {import('./errors.js').AppError} error
  */
 export function sendError(res, error) {
+  if (error.retryAfter) res.set('Retry-After', String(error.retryAfter));
   res.status(error.status).json({
     success: false,
     error: { code: error.code, message: error.message, details: error.details, retryable: error.retryable },

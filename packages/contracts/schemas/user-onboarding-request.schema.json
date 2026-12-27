@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/user-onboarding-request.schema.json",
+  "title": "Public body: save one onboarding step, or skip",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "step"],
+  "properties": {
+    "status": {
+      "enum": ["in_progress", "completed", "skipped"]
+    },
+    "step": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "pattern": "^\\S(.*\\S)?$"
+    },
+    "debate_language": {
+      "enum": ["en", "hi", "hi-Latn"]
+    },
+    "goals": {
+      "type": "array",
+      "items": {
+        "enum": ["reasoning", "communication", "interviews", "group_discussions", "general"]
+      },
+      "uniqueItems": true,
+      "maxItems": 5
+    },
+    "experience_level": {
+      "enum": ["new", "some", "experienced"]
+    },
+    "difficulty": {
+      "enum": ["beginner", "intermediate", "advanced"]
+    }
+  }
+}

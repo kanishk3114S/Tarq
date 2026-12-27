@@ -1,0 +1,32 @@
+{
+  "schema": "user-deletion-request",
+  "valid": [
+    {
+      "name": "ask for a code",
+      "payload": {}
+    },
+    {
+      "name": "confirm",
+      "payload": {
+        "code": "123456"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "operator injection",
+      "payload": {
+        "code": {
+          "$gt": ""
+        }
+      }
+    },
+    {
+      "name": "for someone else",
+      "payload": {
+        "code": "123456",
+        "user_id": "000000000000000000000000"
+      }
+    }
+  ]
+}

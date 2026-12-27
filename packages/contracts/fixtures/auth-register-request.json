@@ -1,0 +1,142 @@
+{
+  "schema": "auth-register-request",
+  "valid": [
+    {
+      "name": "complete",
+      "payload": {
+        "name": "Asha Rao",
+        "email": "asha@example.com",
+        "password": "a long enough phrase",
+        "adult_confirmed": true,
+        "terms_version": "2026-12-28",
+        "privacy_version": "2026-12-28"
+      }
+    },
+    {
+      "name": "with a time zone",
+      "payload": {
+        "name": "Asha Rao",
+        "email": "asha@example.com",
+        "password": "a long enough phrase",
+        "adult_confirmed": true,
+        "terms_version": "2026-12-28",
+        "privacy_version": "2026-12-28",
+        "timezone": "Asia/Kolkata"
+      }
+    },
+    {
+      "name": "Hindi name",
+      "payload": {
+        "name": "आशा राव",
+        "email": "asha@example.com",
+        "password": "a long enough phrase",
+        "adult_confirmed": true,
+        "terms_version": "2026-12-28",
+        "privacy_version": "2026-12-28"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "not an adult",
+      "payload": {
+        "name": "Asha Rao",
+        "email": "asha@example.com",
+        "password": "a long enough phrase",
+        "adult_confirmed": false,
+        "terms_version": "2026-12-28",
+        "privacy_version": "2026-12-28"
+      }
+    },
+    {
+      "name": "age left out",
+      "payload": {
+        "name": "Asha Rao",
+        "email": "asha@example.com",
+        "password": "a long enough phrase",
+        "terms_version": "2026-12-28",
+        "privacy_version": "2026-12-28"
+      }
+    },
+    {
+      "name": "short password",
+      "payload": {
+        "name": "Asha Rao",
+        "email": "asha@example.com",
+        "password": "too short",
+        "adult_confirmed": true,
+        "terms_version": "2026-12-28",
+        "privacy_version": "2026-12-28"
+      }
+    },
+    {
+      "name": "endless password",
+      "payload": {
+        "name": "Asha Rao",
+        "email": "asha@example.com",
+        "password": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "adult_confirmed": true,
+        "terms_version": "2026-12-28",
+        "privacy_version": "2026-12-28"
+      }
+    },
+    {
+      "name": "operator injection",
+      "payload": {
+        "name": "Asha Rao",
+        "email": {
+          "$gt": ""
+        },
+        "password": "a long enough phrase",
+        "adult_confirmed": true,
+        "terms_version": "2026-12-28",
+        "privacy_version": "2026-12-28"
+      }
+    },
+    {
+      "name": "unknown field",
+      "payload": {
+        "name": "Asha Rao",
+        "email": "asha@example.com",
+        "password": "a long enough phrase",
+        "adult_confirmed": true,
+        "terms_version": "2026-12-28",
+        "privacy_version": "2026-12-28",
+        "role": "admin"
+      }
+    },
+    {
+      "name": "no email",
+      "payload": {
+        "name": "Asha Rao",
+        "email": "asha",
+        "password": "a long enough phrase",
+        "adult_confirmed": true,
+        "terms_version": "2026-12-28",
+        "privacy_version": "2026-12-28"
+      }
+    },
+    {
+      "name": "two addresses",
+      "payload": {
+        "name": "Asha Rao",
+        "email": "a@b.co,c@d.co",
+        "password": "a long enough phrase",
+        "adult_confirmed": true,
+        "terms_version": "2026-12-28",
+        "privacy_version": "2026-12-28"
+      }
+    },
+    {
+      "name": "blank name",
+      "payload": {
+        "name": "   ",
+        "email": "asha@example.com",
+        "password": "a long enough phrase",
+        "adult_confirmed": true,
+        "terms_version": "2026-12-28",
+        "privacy_version": "2026-12-28"
+      }
+    }
+  ]
+}

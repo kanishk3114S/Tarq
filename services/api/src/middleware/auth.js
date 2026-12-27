@@ -1,0 +1,36 @@
+import { AppError } from '../platform/errors.js';
+
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+
+const bearer = (req) => /^Bearer ([\w.-]+)$/.exec(req.get('authorization') ?? '')?.[1];
+
+/**
+ * Only for signed-in people. Puts `user` and `session` on `res.locals`.
+ * @param {ReturnType<typeof import('../modules/auth/sessions.js').createSessions>} sessions
+ * @returns {import('express').RequestHandler}
+ */
+export const requireUser = (sessions) => async (req, res, next) => {
+  const token = bearer(req);
+  if (!token) throw new AppError('UNAUTHENTICATED', 'Sign in to see this.');
+  Object.assign(res.locals, await sessions.authenticate(token));
+  next();
+};
+
+/** AUTH-15. After {@link requireUser}. @param {ReturnType<typeof import('../modules/auth/sessions.js').createSessions>} sessions @returns {import('express').RequestHandler} */
+export const requireRecent = (sessions) => (_req, res, next) => {
+  sessions.assertRecent(res.locals.session);
+  next();
+};
+
+/**
+ * PRD 18.4. For routes that act on the cookie: a browser must say where it is, and only our own pages can add the
+ * header, because another site would need our permission first.
+ * @param {readonly string[]} origins
+ * @returns {import('express').RequestHandler}
+ */
+export const requireOurPage = (origins) => (req, _res, next) => {
+  const ours = SAFE_METHODS.has(req.method)
+    ? true
+    : origins.includes(req.get('origin') ?? '') && req.get('x-tarq-client') === 'web';
+  next(ours ? undefined : new AppError('ORIGIN_NOT_ALLOWED', 'This request came from a site TARQ does not know.'));
+};

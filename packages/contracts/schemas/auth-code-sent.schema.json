@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/auth-code-sent.schema.json",
+  "title": "Answer after asking for a code. The same whether or not the address has an account",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["resend_after_seconds", "expires_in_seconds"],
+  "properties": {
+    "registration_id": {
+      "type": "string",
+      "pattern": "^reg_[0-9a-f]{32}$"
+    },
+    "resend_after_seconds": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "expires_in_seconds": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

@@ -43,7 +43,8 @@ export const cors = (allowed) => (req, res, next) => {
   if (req.method !== 'OPTIONS') return next();
   res.set({
     'Access-Control-Allow-Methods': 'GET, POST, PATCH, PUT, DELETE',
-    'Access-Control-Allow-Headers': 'Authorization, Content-Type, Idempotency-Key, Last-Event-ID, X-Request-Id',
+    'Access-Control-Allow-Headers':
+      'Authorization, Content-Type, Idempotency-Key, Last-Event-ID, X-Request-Id, X-Tarq-Client',
     'Access-Control-Max-Age': '600',
   });
   return res.status(204).end();

@@ -1,0 +1,60 @@
+{
+  "schema": "user-onboarding-request",
+  "valid": [
+    {
+      "name": "skip at once",
+      "payload": {
+        "status": "skipped",
+        "step": 0
+      }
+    },
+    {
+      "name": "goals",
+      "payload": {
+        "status": "in_progress",
+        "step": 3,
+        "goals": ["interviews", "reasoning"]
+      }
+    },
+    {
+      "name": "last step",
+      "payload": {
+        "status": "completed",
+        "step": 4,
+        "experience_level": "new",
+        "difficulty": "beginner"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "no status",
+      "payload": {
+        "step": 1
+      }
+    },
+    {
+      "name": "step five",
+      "payload": {
+        "status": "in_progress",
+        "step": 5
+      }
+    },
+    {
+      "name": "unknown goal",
+      "payload": {
+        "status": "in_progress",
+        "step": 3,
+        "goals": ["fame"]
+      }
+    },
+    {
+      "name": "same goal twice",
+      "payload": {
+        "status": "in_progress",
+        "step": 3,
+        "goals": ["general", "general"]
+      }
+    }
+  ]
+}

@@ -7,15 +7,19 @@ import { openSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
 import { fillSecrets, pythonPath, root, serviceEnv } from '../infra/scripts/env.mjs';
 import { startLocalInfra } from '../infra/scripts/local-infra.mjs';
+import { startMail } from '../infra/scripts/local-mail.mjs';
+import { startStorage } from '../infra/scripts/local-storage.mjs';
 import { createWebServer } from '../infra/web-server/server.mjs';
-import { API_PORT, AI_PORT, PID_FILE, WEB_PORT } from './ports.mjs';
+import { API_PORT, AI_PORT, MAIL_PORT, PID_FILE, WEB_PORT } from './ports.mjs';
 
 const api = `http://localhost:${API_PORT}`;
 const web = `http://localhost:${WEB_PORT}`;
-const [infra] = await Promise.all([
+const [infra, mail, storage] = await Promise.all([
   process.env.TEST_MONGODB_URI
     ? { mongodbUri: process.env.TEST_MONGODB_URI, redisUrl: process.env.TEST_REDIS_URL, stop: async () => {} }
     : startLocalInfra(),
+  startMail({ httpPort: MAIL_PORT }),
+  startStorage(),
   execSync('npm run --silent build -w @tarq/web', {
     cwd: root,
     stdio: 'inherit',
@@ -35,6 +39,8 @@ const env = {
   MONGODB_URI: database.href,
   REDIS_URL: `${infra.redisUrl}/7`,
   REDIS_CACHE_URL: `${infra.redisUrl}/8`,
+  EMAIL_SMTP_URL: mail.smtpUrl,
+  OBJECT_STORAGE_ENDPOINT: storage.url,
 };
 
 // Service logs, for when a test fails.
@@ -63,7 +69,7 @@ async function stop(code = 0) {
   children.forEach((child) => child.kill());
   server?.close();
   rmSync(PID_FILE, { force: true });
-  await infra.stop();
+  await Promise.all([infra.stop(), mail.stop(), storage.stop()]);
   process.exit(code);
 }
 for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, () => void stop());

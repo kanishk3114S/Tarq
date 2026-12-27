@@ -1,4 +1,7 @@
-/** Runs every minute (TURN-06): closes work whose worker died. */
+import { newRequestId } from '../platform/ids.js';
+
+/** Runs every minute: closes work whose worker died (TURN-06) and starts deletions that are due (PRD 53.5). */
 export async function process({ container }) {
   await container.skeleton.sweep();
+  await container.account.queueDueDeletions(newRequestId());
 }

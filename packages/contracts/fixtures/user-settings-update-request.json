@@ -1,0 +1,71 @@
+{
+  "schema": "user-settings-update-request",
+  "valid": [
+    {
+      "name": "one switch",
+      "payload": {
+        "privacy": {
+          "improvement": true
+        }
+      }
+    },
+    {
+      "name": "two sections",
+      "payload": {
+        "audio": {
+          "volume": 0.5
+        },
+        "accessibility": {
+          "larger_text": true
+        }
+      }
+    },
+    {
+      "name": "shorter retention, confirmed",
+      "payload": {
+        "privacy": {
+          "audio_retention": "7"
+        },
+        "confirm_deletes": 3
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "nothing",
+      "payload": {}
+    },
+    {
+      "name": "empty section",
+      "payload": {
+        "privacy": {}
+      }
+    },
+    {
+      "name": "text for a switch",
+      "payload": {
+        "privacy": {
+          "improvement": "yes"
+        }
+      }
+    },
+    {
+      "name": "operator injection",
+      "payload": {
+        "debate": {
+          "voice": {
+            "$gt": ""
+          }
+        }
+      }
+    },
+    {
+      "name": "unknown section",
+      "payload": {
+        "admin": {
+          "on": true
+        }
+      }
+    }
+  ]
+}

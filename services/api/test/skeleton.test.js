@@ -46,10 +46,12 @@ const create = async () => {
   return payload.data;
 };
 const read = async (id) => (await (await fetch(`${base}/${id}`)).json()).data;
+/** The result is saved first and announced after, so "finished" means both. */
 const finished = (id) =>
   until(async () => {
     const job = await read(id);
-    return ['completed', 'failed'].includes(job.status) && job;
+    const events = await api.container.events.after(id, '0-0');
+    return ['done', 'turn.failed'].includes(events.at(-1)?.event) && job;
   });
 const deltas = (events) => events.filter(({ event }) => event === 'reply.delta').map(({ data }) => data.index);
 

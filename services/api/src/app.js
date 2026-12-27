@@ -3,14 +3,17 @@ import { cors, securityHeaders } from './middleware/security.js';
 import { errorHandler, notFound } from './middleware/errors.js';
 import { generalRateLimit } from './middleware/rate-limit.js';
 import { requestContext } from './middleware/request-context.js';
+import { authRoutes } from './modules/auth/routes.js';
 import { healthRoutes } from './modules/health/routes.js';
 import { createSkeletonController } from './modules/skeleton/controller.js';
 import { skeletonRoutes } from './modules/skeleton/routes.js';
+import { presentUser } from './modules/users/profile.js';
+import { userRoutes } from './modules/users/routes.js';
 
 /**
  * Build the public API. Everything it needs is passed in, so tests can run it without a network port.
  */
-export function createApp({ config, product, logger, checks, cache, skeleton, sse }) {
+export function createApp({ config, product, logger, checks, cache, services, sse }) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', ['staging', 'production'].includes(config.appEnv) ? 1 : false);
@@ -27,7 +30,24 @@ export function createApp({ config, product, logger, checks, cache, skeleton, ss
   );
   api.use(express.json({ limit: `${product.limits.api.json_body_kb}kb`, strict: true }));
   // The skeleton proves wiring with fake sentences. It must never exist in production.
-  if (!config.isProduction) api.use('/skeleton', skeletonRoutes(createSkeletonController({ service: skeleton, sse })));
+  if (!config.isProduction)
+    api.use('/skeleton', skeletonRoutes(createSkeletonController({ service: services.skeleton, sse })));
+
+  const { auth: authLimits, account: accountLimits } = product.limits;
+  const present = (user) => presentUser(user, accountLimits.username_change_days);
+  const { auth, users, avatars, account } = services;
+  api.use('/auth', authRoutes({ auth, config, presentUser: present, accessSeconds: authLimits.access_minutes * 60 }));
+  api.use(
+    '/users/me',
+    userRoutes({
+      sessions: auth.sessions,
+      users,
+      avatars,
+      account,
+      presentUser: present,
+      avatarMb: accountLimits.avatar_mb,
+    }),
+  );
 
   app.use('/api/v1', api);
   app.use(notFound);

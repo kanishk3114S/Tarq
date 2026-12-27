@@ -1,0 +1,37 @@
+{
+  "schema": "auth-code-sent",
+  "valid": [
+    {
+      "name": "registration",
+      "payload": {
+        "resend_after_seconds": 60,
+        "expires_in_seconds": 300,
+        "registration_id": "reg_00000000000000000000000000000000"
+      }
+    },
+    {
+      "name": "sign-in",
+      "payload": {
+        "resend_after_seconds": 60,
+        "expires_in_seconds": 300
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "says that the account exists",
+      "payload": {
+        "resend_after_seconds": 60,
+        "expires_in_seconds": 300,
+        "exists": true
+      }
+    },
+    {
+      "name": "negative wait",
+      "payload": {
+        "resend_after_seconds": -1,
+        "expires_in_seconds": 300
+      }
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "schema": "auth-session",
+  "valid": [
+    {
+      "name": "session",
+      "payload": {
+        "access_token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expires_in_seconds": 600,
+        "user": {
+          "id": "000000000000000000000000",
+          "email": "asha@example.com",
+          "name": "Asha Rao",
+          "display_name": "Asha",
+          "username": "speaker_k3m9q2",
+          "username_changeable_at": null,
+          "has_avatar": false,
+          "bio": "",
+          "country": null,
+          "timezone": "Asia/Kolkata",
+          "debate_language": "en",
+          "experience_level": null,
+          "goals": [],
+          "role": "user",
+          "status": "active",
+          "onboarding": {
+            "status": "pending",
+            "step": 0,
+            "recommendation": {
+              "mode": "duo",
+              "minutes": null,
+              "rounds": 3,
+              "difficulty": "intermediate",
+              "language": "en"
+            }
+          },
+          "joined_at": "2026-12-28T10:00:00.000Z"
+        }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "refresh token in the body",
+      "payload": {
+        "access_token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expires_in_seconds": 600,
+        "user": {
+          "id": "000000000000000000000000",
+          "email": "asha@example.com",
+          "name": "Asha Rao",
+          "display_name": "Asha",
+          "username": "speaker_k3m9q2",
+          "username_changeable_at": null,
+          "has_avatar": false,
+          "bio": "",
+          "country": null,
+          "timezone": "Asia/Kolkata",
+          "debate_language": "en",
+          "experience_level": null,
+          "goals": [],
+          "role": "user",
+          "status": "active",
+          "onboarding": {
+            "status": "pending",
+            "step": 0,
+            "recommendation": {
+              "mode": "duo",
+              "minutes": null,
+              "rounds": 3,
+              "difficulty": "intermediate",
+              "language": "en"
+            }
+          },
+          "joined_at": "2026-12-28T10:00:00.000Z"
+        },
+        "refresh_token": "x"
+      }
+    },
+    {
+      "name": "no user",
+      "payload": {
+        "access_token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expires_in_seconds": 600
+      }
+    }
+  ]
+}

@@ -8,17 +8,17 @@ Branch `feat/overnight-0b-2-3`. The code and git decide when this file disagrees
 | Phase 1.5 redesign                        | DONE        | web 60, browser 90 passed 13 skipped, speed: LCP 0.76 s, INP 112 ms |
 | 0B providers, graph, scoring              | DONE        | ai 317 passed, scoring 100% of branches, contracts js and py        |
 | 0B tools, dataset, report                 | DONE        | tools run end to end with stand-ins, no known vulnerabilities       |
-| 2.1 contracts, models, email              | IN_PROGRESS |                                                                     |
-| 2.2 one-time codes, registration          | PENDING     |                                                                     |
-| 2.3 sign-in, sessions, reset              | PENDING     |                                                                     |
-| 2.4 profile, settings, consents, deletion | PENDING     |                                                                     |
-| 2.5 auth screens, phase 2 gate            | PENDING     |                                                                     |
+| 2.1 contracts, models, email              | DONE        | contracts js 191, py 204, api suite                                 |
+| 2.2 one-time codes, registration          | DONE        | accounts.test.js, otp.test.js                                       |
+| 2.3 sign-in, sessions, reset              | DONE        | accounts.test.js                                                    |
+| 2.4 profile, settings, consents, deletion | DONE        | profile.test.js: no leftovers after a deletion                      |
+| 2.5 auth screens, phase 2 gate            | IN_PROGRESS |                                                                     |
 | 3.1 topics                                | PENDING     |                                                                     |
 | 3.2 debate lifecycle, quotas              | PENDING     |                                                                     |
 | 3.3 dashboard, setup, history, admin      | PENDING     |                                                                     |
 | 3.4 phase 3 gate, reports                 | PENDING     |                                                                     |
 
-**Next:** Phase 2.1, contracts, models and email in `services/api`.
+**Next:** Phase 2.5, sign-in screens, onboarding and settings in `apps/web`.
 
 ## Blocked on the owner
 

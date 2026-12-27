@@ -24,19 +24,22 @@ vite 8.4.6, @vitejs/plugin-react 6.4.0, tailwindcss and @tailwindcss/vite 4.3.5,
 
 ## api and worker
 
-| Package                                  | Version               | Why                                                                   |
-| ---------------------------------------- | --------------------- | --------------------------------------------------------------------- |
-| express                                  | 5.3.0                 | Owner's stack                                                         |
-| mongoose                                 | 9.13.6                | The one database library allowed                                      |
-| bullmq                                   | 6.9.3                 | Queues (D-03)                                                         |
-| ioredis                                  | 6.2.0                 | Needed by BullMQ, also used for streams                               |
-| ajv, ajv-formats                         | 8.21.0, 3.0.1         | Contracts at runtime (D-21)                                           |
-| helmet                                   | 9.0.0                 | Security headers                                                      |
-| express-rate-limit, rate-limit-redis     | 8.7.6, 6.0.2          | Limits shared by every api process                                    |
-| pino                                     | 10.4.0                | JSON logs with redaction                                              |
-| nodemailer                               | 11.4.1 (MIT-0)        | Email through SMTP. Used from Phase 2, connected and tested now       |
-| @aws-sdk/client-s3, s3-request-presigner | 3.1197.0 (Apache-2.0) | Signed storage addresses. Used from Phase 3, connected and tested now |
-| supertest                                | 7.3.2                 | Tests                                                                 |
+| Package                                  | Version                               | Why                                                                                             |
+| ---------------------------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| express                                  | 5.3.0                                 | Owner's stack                                                                                   |
+| mongoose                                 | 9.13.6                                | The one database library allowed                                                                |
+| bullmq                                   | 6.9.3                                 | Queues (D-03)                                                                                   |
+| ioredis                                  | 6.2.0                                 | Needed by BullMQ, also used for streams                                                         |
+| ajv, ajv-formats                         | 8.21.0, 3.0.1                         | Contracts at runtime (D-21)                                                                     |
+| helmet                                   | 9.0.0                                 | Security headers                                                                                |
+| express-rate-limit, rate-limit-redis     | 8.7.6, 6.0.2                          | Limits shared by every api process                                                              |
+| pino                                     | 10.4.0                                | JSON logs with redaction                                                                        |
+| nodemailer                               | 11.4.1 (MIT-0)                        | Email through SMTP. Used from Phase 2, connected and tested now                                 |
+| argon2                                   | 0.45.3                                | Argon2id for passwords (AUTH-07). Node has no stable one. 1 MB                                  |
+| jose                                     | 6.3.1                                 | Signs and checks access tokens, no dependencies of its own. 0.4 MB                              |
+| sharp                                    | 0.35.6 (Apache-2.0, libvips LGPL-3.0) | Draws avatars again, which drops hidden data (PROF-02). About 28 MB for one system, server only |
+| @aws-sdk/client-s3, s3-request-presigner | 3.1197.0 (Apache-2.0)                 | Signed storage addresses. Used from Phase 3, connected and tested now                           |
+| supertest                                | 7.3.2                                 | Tests                                                                                           |
 
 ## ai
 

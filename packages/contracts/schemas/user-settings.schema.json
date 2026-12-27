@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/user-settings.schema.json",
+  "title": "All settings of one person",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["debate", "audio", "privacy", "notifications", "accessibility"],
+  "properties": {
+    "debate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["difficulty", "personality", "voice", "speed"],
+      "properties": {
+        "difficulty": {
+          "enum": ["beginner", "intermediate", "advanced"]
+        },
+        "personality": {
+          "enum": ["friendly", "challenging", "aggressive", "socratic"]
+        },
+        "voice": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "speed": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 2
+        }
+      }
+    },
+    "audio": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["volume", "autoplay"],
+      "properties": {
+        "volume": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "autoplay": {
+          "type": "boolean"
+        }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["keep_audio", "audio_retention", "improvement"],
+      "properties": {
+        "keep_audio": {
+          "type": "boolean"
+        },
+        "audio_retention": {
+          "enum": ["7", "30", "90", "forever"]
+        },
+        "improvement": {
+          "type": "boolean"
+        }
+      }
+    },
+    "notifications": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["report_ready", "streak_reminder", "weekly_progress", "product_news"],
+      "properties": {
+        "report_ready": {
+          "type": "boolean"
+        },
+        "streak_reminder": {
+          "type": "boolean"
+        },
+        "weekly_progress": {
+          "type": "boolean"
+        },
+        "product_news": {
+          "type": "boolean"
+        }
+      }
+    },
+    "accessibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["motion", "larger_text", "captions", "talk", "more_time"],
+      "properties": {
+        "motion": {
+          "enum": ["system", "reduce", "allow"]
+        },
+        "larger_text": {
+          "type": "boolean"
+        },
+        "captions": {
+          "type": "boolean"
+        },
+        "talk": {
+          "enum": ["hold", "tap"]
+        },
+        "more_time": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}
