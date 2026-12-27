@@ -4,7 +4,7 @@ import { expect, open, test } from './test.js';
 test('the promise and the main action are visible without scrolling', async ({ page }) => {
   await open(page, '/');
   await expect(page.getByRole('heading', { level: 1 })).toBeInViewport({ ratio: 1 });
-  await expect(page.getByRole('button', { name: 'Start debating' }).first()).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('link', { name: 'Start debating' }).first()).toBeInViewport({ ratio: 1 });
   await expect(page.getByRole('link', { name: 'See a sample report' })).toBeInViewport({ ratio: 1 });
 });
 
@@ -25,22 +25,13 @@ test('every internal link leads somewhere', async ({ page, request }) => {
   }
 });
 
-test('"Start debating" opens an honest dialog that works from the keyboard', async ({ page }) => {
+test('"Start debating" leads to a new account, or to the app for someone who was here before', async ({ page }) => {
   await open(page, '/');
-  const button = page.getByRole('button', { name: 'Start debating' }).first();
-  await button.focus();
-  await page.keyboard.press('Enter');
-  const dialog = page.getByRole('dialog');
-  await expect(dialog).toBeVisible();
-  await expect(dialog.locator('input, form')).toHaveCount(0);
-  await page.keyboard.press('Escape');
-  await expect(dialog).toBeHidden();
-  await expect(button).toBeFocused();
-
-  await button.click();
-  await dialog.getByRole('link', { name: /sample/i }).click();
-  await expect(dialog).toBeHidden();
-  await expect(page.getByRole('heading', { name: 'What a report looks like' })).toBeInViewport();
+  const start = page.getByRole('link', { name: 'Start debating' }).first();
+  await expect(start).toHaveAttribute('href', '/register');
+  await page.evaluate(() => localStorage.setItem('tarq:has-session', 'yes'));
+  await open(page, '/');
+  await expect(start).toHaveAttribute('href', '/app');
 });
 
 test('the sample report changes language and its notes lead to the line they are about', async ({ page }) => {

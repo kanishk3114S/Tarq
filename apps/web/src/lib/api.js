@@ -2,14 +2,17 @@ import { newRequestId } from './request-id.js';
 
 /** What went wrong, in the same shape as the api's error envelope (PRD 41.1). */
 export class ApiError extends Error {
-  /** @param {{code: string, message: string, retryable?: boolean, requestId: string | null, status?: number}} fields */
-  constructor({ code, message, retryable = false, requestId, status = 0 }) {
+  /** @param {{code: string, message: string, retryable?: boolean, requestId: string | null, status?: number,
+   *   details?: {field: string, issue: string}[], retryAfter?: number}} fields `retryAfter` in seconds. */
+  constructor({ code, message, retryable = false, requestId, status = 0, details = [], retryAfter = 0 }) {
     super(message);
     this.name = 'ApiError';
     this.code = code;
     this.retryable = retryable;
     this.requestId = requestId;
     this.status = status;
+    this.details = details;
+    this.retryAfter = retryAfter;
   }
 }
 
@@ -19,9 +22,14 @@ export class ApiError extends Error {
 export function createApi({ baseUrl, fetchImpl = (...args) => fetch(...args), timeoutMs = 15_000 }) {
   /**
    * @param {string} path
-   * @param {{method?: string, body?: object, idempotencyKey?: string, signal?: AbortSignal}} [options]
+   * @param {{method?: string, body?: object, idempotencyKey?: string, signal?: AbortSignal,
+   *   token?: string | null, cookies?: boolean, file?: Blob, as?: 'json' | 'blob'}} [options]
+   * `cookies` sends the sign-in cookie, only for `/auth`.
    */
-  async function request(path, { method = 'GET', body, idempotencyKey, signal } = {}) {
+  async function request(
+    path,
+    { method = 'GET', body, idempotencyKey, signal, token, cookies, file, as = 'json' } = {},
+  ) {
     const requestId = newRequestId();
     const timeout = AbortSignal.timeout(timeoutMs);
     let response;
@@ -32,13 +40,17 @@ export function createApi({ baseUrl, fetchImpl = (...args) => fetch(...args), ti
         headers: {
           accept: 'application/json',
           'x-request-id': requestId,
+          'x-tarq-client': 'web',
+          ...(token && { authorization: `Bearer ${token}` }),
+          ...(file && { 'content-type': file.type }),
           ...(body && { 'content-type': 'application/json' }),
           ...(idempotencyKey && { 'idempotency-key': idempotencyKey }),
         },
-        body: body && JSON.stringify(body),
+        body: file ?? (body && JSON.stringify(body)),
+        credentials: cookies ? 'include' : 'omit',
         signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
       });
-      payload = await response.json();
+      payload = as === 'blob' && response.ok ? { data: await response.blob() } : await response.json();
     } catch {
       if (signal?.aborted) throw signal.reason;
       if (response)
@@ -66,6 +78,8 @@ export function createApi({ baseUrl, fetchImpl = (...args) => fetch(...args), ti
         retryable: error?.retryable ?? false,
         requestId: payload?.meta?.request_id ?? requestId,
         status: response.status,
+        details: error?.details,
+        retryAfter: Number(response.headers.get('retry-after')) || 0,
       });
     }
     return { data: payload.data, requestId: payload.meta?.request_id ?? requestId, status: response.status };

@@ -72,21 +72,30 @@ export const Loading = ({ label, children }) => (
 );
 
 /** What this place is, and one thing to do. */
-export const EmptyState = ({ title, text, action }) => (
+export const EmptyState = ({ title, text, action, as: Title = 'h2' }) => (
   <div className="flex flex-col items-start gap-3 border-l-2 border-line-strong py-2 pl-6">
-    <h3 className="display text-20">{title}</h3>
+    <Title className="display text-20">{title}</Title>
     <p className="max-w-measure text-16 text-muted">{text}</p>
     {action && <div className="mt-2">{action}</div>}
   </div>
 );
 
 /** What happened, what is safe, Retry, and an id that support can look up. */
-export const ErrorState = ({ title, text, onRetry, retryLabel, retrying, requestId, requestIdLabel }) => (
+export const ErrorState = ({
+  title,
+  text,
+  onRetry,
+  retryLabel,
+  retrying,
+  requestId,
+  requestIdLabel,
+  as: Title = 'h2',
+}) => (
   <div role="alert" className="flex flex-col items-start gap-3 border-l-2 border-bad py-2 pl-6">
-    <h3 className="display flex items-center gap-2 text-20">
+    <Title className="display flex items-center gap-2 text-20">
       <AlertIcon className="size-6 shrink-0 text-bad" />
       {title}
-    </h3>
+    </Title>
     <p className="max-w-measure text-16 text-muted">{text}</p>
     {onRetry && (
       <Button variant="secondary" onClick={onRetry} loading={retrying} className="mt-2">

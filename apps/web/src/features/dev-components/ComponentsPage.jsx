@@ -366,6 +366,7 @@ export default function ComponentsPage() {
           </Show>
           <Show name="EmptyState">
             <EmptyState
+              as="h3"
               title="No debates yet"
               text="Your debates and their reports will be listed here."
               action={<Button>Choose a topic</Button>}
@@ -373,6 +374,7 @@ export default function ComponentsPage() {
           </Show>
           <Show name="ErrorState">
             <ErrorState
+              as="h3"
               title="We couldn't load your report"
               text="Your debate is safe. Try again in a moment."
               onRetry={() => {}}

@@ -34,12 +34,10 @@ test.each(['/', '/how-scoring-works', '/about', '/privacy', '/terms', '/nope'])(
   },
 );
 
-test('"Start debating" says honestly that debates are not open yet', async () => {
+test('"Start debating" is a link to a new account, and nothing on the landing page asks who you are', async () => {
   open('/');
-  await userEvent.click((await screen.findAllByRole('button', { name: messages.common.start }))[0]);
-  expect(await screen.findByRole('dialog', {}, { timeout: 4000 })).toHaveAccessibleDescription(
-    messages.startDialog.text,
-  );
+  const [start] = await screen.findAllByRole('link', { name: messages.common.start });
+  expect(start).toHaveAttribute('href', '/register');
   expect(screen.queryByRole('textbox')).toBeNull();
 });
 

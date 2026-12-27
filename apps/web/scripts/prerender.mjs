@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const outDir = process.env.OUT_DIR ?? 'dist';
 const dist = new URL(`../${outDir}/`, import.meta.url);
 const ssr = new URL(`../${outDir}-ssr/`, import.meta.url);
-const { pages, render, metaFor } = await import(new URL('entry-server.js', ssr).href);
+const { pages, accountPages, render, metaFor } = await import(new URL('entry-server.js', ssr).href);
 const template = await readFile(new URL('index.html', dist), 'utf8');
 const manifest = JSON.parse(await readFile(new URL('.vite/manifest.json', dist), 'utf8'));
 const escape = (text) => text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
@@ -43,6 +43,16 @@ for (const { path, module } of pages) {
   await mkdir(dirname(fileURLToPath(file)), { recursive: true });
   await writeFile(file, page);
   console.log(`${path} ${(page.length / 1024).toFixed(1)} KB`);
+}
+// Pages that differ per person: an empty root with the right title, never listed by search engines.
+for (const path of accountPages) {
+  const page = template
+    .replace(/<title>.*<\/title>/, () => `<title>${escape(metaFor(path).title)}</title>`)
+    .replace('<!--app-head-->', '<meta name="robots" content="noindex" />')
+    .replace('<!--app-html-->', '');
+  const file = new URL(`.${path}/index.html`, dist);
+  await mkdir(dirname(fileURLToPath(file)), { recursive: true });
+  await writeFile(file, page);
 }
 if (Object.keys(manifest).some((key) => key.startsWith('src/features/dev-components'))) {
   await writeFile(

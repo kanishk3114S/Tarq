@@ -26,7 +26,12 @@ export function createApp({ config, product, logger, checks, cache, services, ss
   const api = express.Router();
   api.use('/health', healthRoutes({ checks, logger }));
   api.use(
-    generalRateLimit({ redis: cache, perMinute: product.limits.api.requests_per_minute, prefix: 'rate:general:' }),
+    generalRateLimit({
+      redis: cache,
+      perMinute: product.limits.api.requests_per_minute,
+      prefix: 'rate:general:',
+      userOf: services.auth.sessions.identify,
+    }),
   );
   api.use(express.json({ limit: `${product.limits.api.json_body_kb}kb`, strict: true }));
   // The skeleton proves wiring with fake sentences. It must never exist in production.

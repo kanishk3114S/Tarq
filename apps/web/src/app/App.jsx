@@ -1,11 +1,14 @@
-import { Component, Suspense, useEffect, useRef } from 'react';
-import { Link, NavLink, Route, Routes, useLocation } from 'react-router';
+import { Component, Suspense, lazy, useEffect, useRef } from 'react';
+import { Link, NavLink, Outlet, Route, Routes, useLocation } from 'react-router';
 import { TarqMark } from '../components/icons.jsx';
 import { buttonClass } from '../components/ui/Button.jsx';
 import { followPointer } from '../lib/pointer.js';
 import messages from '../messages/en.json';
 import { NotFoundPage } from './NotFoundPage.jsx';
-import { DEV_PAGES, PUBLIC_PAGES, metaFor } from './pages.js';
+import { APP_PAGES, AUTH_PAGES, DEV_PAGES, PUBLIC_PAGES, metaFor } from './pages.js';
+
+const AccountArea = lazy(() => import('../features/account/AccountArea.jsx'));
+const AppShell = lazy(() => import('./AppShell.jsx'));
 
 const { common, nav, crash } = messages;
 
@@ -30,16 +33,18 @@ class CrashGuard extends Component {
 }
 
 /** On navigation: update the title, go to the top and move focus, so keyboard and screen reader users start in the new page. */
-function useNavigationEffects(main) {
+function useNavigationEffects() {
   const { pathname } = useLocation();
   const previous = useRef(pathname);
   useEffect(() => {
+    document.title = metaFor(pathname).title;
     if (previous.current === pathname) return;
     previous.current = pathname;
-    document.title = metaFor(pathname).title;
     window.scrollTo({ top: 0, behavior: 'instant' });
-    main.current?.focus({ preventScroll: true });
-  }, [pathname, main]);
+    const main = document.getElementById('main');
+    // Unless the new page already put it into its only field.
+    if (!main?.contains(document.activeElement)) main?.focus({ preventScroll: true });
+  }, [pathname]);
 }
 
 /** Sits next to the page inside the same Suspense, so it marks the moment the page answers to input. Tests wait for it. */
@@ -73,6 +78,9 @@ function Header() {
           </NavLink>
           <NavLink to="/about" className={NAV_LINK}>
             {nav.about}
+          </NavLink>
+          <NavLink to="/login" className={NAV_LINK}>
+            {nav.signIn}
           </NavLink>
         </nav>
       </div>
@@ -110,9 +118,28 @@ function Footer() {
   );
 }
 
+/** Header, page and footer of everything outside the app. */
+function PublicFrame() {
+  return (
+    <>
+      <Header />
+      <main id="main" tabIndex={-1} className="grow outline-none">
+        <CrashGuard>
+          <Suspense fallback={<div className="min-h-dvh" />}>
+            <Outlet />
+            <Ready />
+          </Suspense>
+        </CrashGuard>
+      </main>
+      <Footer />
+    </>
+  );
+}
+
+const routesOf = (pages) => pages.map(({ path, Page }) => <Route key={path} path={path} element={<Page />} />);
+
 export function App() {
-  const main = useRef(/** @type {HTMLElement | null} */ (null));
-  useNavigationEffects(main);
+  useNavigationEffects();
   useEffect(followPointer, []);
   return (
     <div className="flex min-h-dvh flex-col">
@@ -122,21 +149,27 @@ export function App() {
       >
         {common.skip}
       </a>
-      <Header />
-      <main id="main" ref={main} tabIndex={-1} className="grow outline-none">
-        <CrashGuard>
-          <Suspense fallback={<div className="min-h-dvh" />}>
-            <Routes>
-              {[...PUBLIC_PAGES, ...DEV_PAGES].map(({ path, Page }) => (
-                <Route key={path} path={path} element={<Page />} />
-              ))}
+      <CrashGuard>
+        <Routes>
+          <Route element={<PublicFrame />}>
+            {routesOf([...PUBLIC_PAGES, ...DEV_PAGES])}
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+          <Route
+            element={
+              <Suspense fallback={<div className="min-h-dvh" />}>
+                <AccountArea />
+              </Suspense>
+            }
+          >
+            <Route element={<PublicFrame />}>{routesOf(AUTH_PAGES)}</Route>
+            <Route path="/app" element={<AppShell />}>
+              {routesOf(APP_PAGES)}
               <Route path="*" element={<NotFoundPage />} />
-            </Routes>
-            <Ready />
-          </Suspense>
-        </CrashGuard>
-      </main>
-      <Footer />
+            </Route>
+          </Route>
+        </Routes>
+      </CrashGuard>
     </div>
   );
 }

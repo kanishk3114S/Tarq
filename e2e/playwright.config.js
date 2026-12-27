@@ -17,8 +17,10 @@ export default defineConfig({
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: { baseURL: WEB_ORIGIN, trace: 'retain-on-failure', screenshot: 'only-on-failure' },
   projects: [
-    { name: 'desktop', use: desktop, testIgnore: /resilience/ },
-    { name: 'phone', use: phone, testIgnore: /headers|resilience/ },
+    // Only pictures for the phase reports: `SHOTS=folder npx playwright test --project=shots`.
+    ...(process.env.SHOTS ? [{ name: 'shots', use: desktop, testMatch: /shots/ }] : []),
+    { name: 'desktop', use: desktop, testIgnore: /resilience|shots/ },
+    { name: 'phone', use: phone, testIgnore: /headers|resilience|shots/ },
     // Safari's engine. Set E2E_WEBKIT=0 where it is not installed.
     ...(!safari ? [] : [{ name: 'safari', use: { ...devices['iPhone 14'] }, testMatch: /landing|skeleton/ }]),
     // Kills the one worker everybody shares, so it runs alone, last.

@@ -10,7 +10,8 @@ import { startLocalInfra } from '../infra/scripts/local-infra.mjs';
 import { startMail } from '../infra/scripts/local-mail.mjs';
 import { startStorage } from '../infra/scripts/local-storage.mjs';
 import { createWebServer } from '../infra/web-server/server.mjs';
-import { API_PORT, AI_PORT, MAIL_PORT, PID_FILE, WEB_PORT } from './ports.mjs';
+import { startControl } from './control.mjs';
+import { API_PORT, AI_PORT, CONTROL_PORT, MAIL_PORT, PID_FILE, WEB_PORT } from './ports.mjs';
 
 const api = `http://localhost:${API_PORT}`;
 const web = `http://localhost:${WEB_PORT}`;
@@ -47,6 +48,12 @@ const env = {
 const log = openSync(new URL('./stack.log', import.meta.url), 'w');
 let stopping = false;
 let server = null;
+const control = await startControl({
+  port: CONTROL_PORT,
+  redisUrl: env.REDIS_URL,
+  cacheUrl: env.REDIS_CACHE_URL,
+  pepper: env.OTP_PEPPER,
+});
 const children = new Map();
 const start = (name, command, args, options, restart = false) => {
   const child = spawn(command, args, { stdio: ['ignore', log, 'inherit'], ...options });
@@ -69,7 +76,7 @@ async function stop(code = 0) {
   children.forEach((child) => child.kill());
   server?.close();
   rmSync(PID_FILE, { force: true });
-  await Promise.all([infra.stop(), mail.stop(), storage.stop()]);
+  await Promise.all([infra.stop(), mail.stop(), storage.stop(), control.stop()]);
   process.exit(code);
 }
 for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, () => void stop());

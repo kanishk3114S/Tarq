@@ -34,6 +34,38 @@
       "title": "Terms draft | TARQ",
       "description": "The rules for using TARQ. Draft before legal review."
     },
+    "/register": {
+      "title": "Create your account | TARQ",
+      "description": "One account keeps your debates, reports and progress in one place."
+    },
+    "/login": {
+      "title": "Sign in | TARQ",
+      "description": "Sign in to TARQ with your password or a code by email."
+    },
+    "/verify": {
+      "title": "Enter your code | TARQ",
+      "description": "Type the six-digit code we sent you."
+    },
+    "/forgot-password": {
+      "title": "Forgot password | TARQ",
+      "description": "Get a code to choose a new password."
+    },
+    "/reset-password": {
+      "title": "New password | TARQ",
+      "description": "Choose a new password with the code from your email."
+    },
+    "/app": {
+      "title": "Home | TARQ",
+      "description": "Your debates and what to practise next."
+    },
+    "/app/onboarding": {
+      "title": "Set up TARQ | TARQ",
+      "description": "Four short questions that set up your first debate."
+    },
+    "/app/settings": {
+      "title": "Settings | TARQ",
+      "description": "Your account, security, debate defaults and privacy."
+    },
     "404": {
       "title": "Page not found | TARQ",
       "description": "There is no page at this address."
@@ -47,19 +79,14 @@
     "about": "About",
     "privacy": "Privacy",
     "terms": "Terms",
-    "footerNote": "For practice only. Scores are not a certificate."
+    "footerNote": "For practice only. Scores are not a certificate.",
+    "signIn": "Sign in",
+    "openApp": "Open TARQ"
   },
   "crash": {
     "title": "This page stopped working",
     "text": "Something on our side broke. Nothing you wrote was sent anywhere. Reload the page to start again.",
     "action": "Reload the page"
-  },
-  "startDialog": {
-    "title": "Debates open with accounts",
-    "text": "Accounts are the next thing we are building, so you can't start a debate yet. There is no waiting list, and we are not asking for your email.",
-    "next": "Until then, you can see exactly what you will get.",
-    "sample": "See a sample report",
-    "scoring": "Read how scoring works"
   },
   "landing": {
     "hero": {
@@ -640,25 +667,26 @@
     },
     "status": {
       "title": "Where things stand",
-      "text": "This site and the systems behind it are being built in stages. Accounts come next, then SOLO, DUO and GROUP. You can't debate yet, and nothing on this site collects your name or email."
+      "text": "This site and the systems behind it are being built in stages. Accounts work. SOLO comes next, then DUO and GROUP. You can't debate yet."
     }
   },
   "legal": {
     "draft": "Draft, before legal review",
-    "draftText": "This page describes how TARQ is designed to work. A lawyer has not reviewed it yet, and it will change before accounts open. It is not a legal agreement.",
+    "draftText": "This page describes how TARQ is designed to work. A lawyer has not reviewed it yet, and it will change before TARQ opens to the public. It is not a legal agreement.",
     "privacy": {
       "title": "Privacy",
       "sections": [
         {
           "title": "Right now",
           "paragraphs": [
-            "This site has no accounts, no forms, no analytics and no advertising. It sets no cookies. The server that sends you these pages sees your IP address, as every web server does."
+            "These public pages collect nothing: no analytics and no advertising. The server that sends you them sees your IP address, as every web server does.",
+            "If you create an account, we keep your name, email address, settings and picture, and your password in a form nobody can read back. We keep the kind of device and part of the IP address for each place you are signed in, so you can end a session you don't know. One cookie keeps you signed in. It is not used for anything else."
           ]
         },
         {
           "title": "When debates open",
           "paragraphs": [
-            "We will collect what a debate needs: your account details, your settings, what you say or type in a debate, and the reports made from it. AI providers will process your speech and text to transcribe it, reply to it and judge it. We will name them here before they process anything of yours."
+            "We will collect what a debate needs: what you say or type in a debate, and the reports made from it. AI providers will process your speech and text to transcribe it, reply to it and judge it. We will name them here before they process anything of yours."
           ]
         },
         {
@@ -691,7 +719,7 @@
         {
           "title": "Export and deletion",
           "paragraphs": [
-            "You will be able to download your data and delete single debates or your whole account from your settings. After you confirm account deletion there are 7 days to cancel. Then the data goes, and backups follow within 30 days."
+            "You can delete your whole account in your settings. Downloading your data comes with the debates. After you confirm account deletion there are 7 days to cancel. Then the data goes, and backups follow within 30 days."
           ]
         },
         {
@@ -700,7 +728,7 @@
         },
         {
           "title": "Contact",
-          "paragraphs": ["A named privacy contact will be published here before accounts open."]
+          "paragraphs": ["A named privacy contact will be published here before TARQ opens to the public."]
         }
       ]
     },

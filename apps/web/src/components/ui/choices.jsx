@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { cx } from '../../lib/cx.js';
+import { CheckIcon } from '../icons.jsx';
 
 /**
  * Pick one of a few. Built on radio buttons, so arrow keys, forms and screen readers work without extra code. Segments
@@ -18,7 +19,7 @@ export function SegmentedControl({ label, options, value, onChange, hideLabel = 
     <fieldset className={cx('min-w-0', many && '@container w-full')}>
       <legend className={hideLabel ? 'sr-only' : 'mb-2 text-14 font-medium'}>{label}</legend>
       <div
-        className={cx('max-w-full rounded-full border border-line-strong bg-well p-1', many ? 'block' : 'inline-block')}
+        className={cx('segments-box max-w-full border border-line-strong bg-well p-1', many ? 'block' : 'inline-block')}
       >
         <div
           className={cx('segments', many && 'segments-many')}
@@ -61,6 +62,48 @@ export function SegmentedControl({ label, options, value, onChange, hideLabel = 
         </div>
       </div>
     </fieldset>
+  );
+}
+
+/** A box to tick, for consent and for picking several. `children` may hold links. */
+export function Checkbox({ checked, onChange, error, helper, children, name }) {
+  const id = useId();
+  return (
+    <div className="flex flex-col gap-1">
+      <div className="flex items-start gap-3">
+        <span className="relative inline-flex size-touch shrink-0 items-center justify-center">
+          <input
+            id={id}
+            name={name}
+            type="checkbox"
+            checked={checked}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={cx(error && `${id}-error`, helper && `${id}-helper`) || undefined}
+            onChange={(event) => onChange(event.target.checked)}
+            className="peer absolute inset-0 size-full cursor-pointer appearance-none rounded-control"
+          />
+          <span
+            aria-hidden="true"
+            className="motion-press pointer-events-none flex size-6 items-center justify-center rounded-check border border-line-strong bg-well text-transparent peer-checked:border-for peer-checked:bg-for peer-checked:text-canvas peer-aria-invalid:border-bad"
+          >
+            <CheckIcon className="size-4" />
+          </span>
+        </span>
+        <label htmlFor={id} className="py-2 text-16">
+          {children}
+          {helper && (
+            <span id={`${id}-helper`} className="block text-14 text-muted">
+              {helper}
+            </span>
+          )}
+        </label>
+      </div>
+      {error && (
+        <p id={`${id}-error`} role="alert" className="ml-touch pl-3 text-14 text-bad">
+          {error}
+        </p>
+      )}
+    </div>
   );
 }
 

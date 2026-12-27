@@ -2,7 +2,10 @@ import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
 import { App } from './app/App.jsx';
+import { restoreLook } from './lib/look.js';
 import './styles/base.css';
+
+restoreLook();
 
 const root = /** @type {HTMLElement} */ (document.getElementById('root'));
 const app = (

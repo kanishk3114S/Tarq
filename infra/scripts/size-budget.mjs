@@ -35,12 +35,17 @@ const measure = (files) =>
   );
 
 const landing = collect(['index.html', 'src/features/landing/LandingPage.jsx']);
-const shell = collect(['index.html']);
+const shell = collect([
+  'index.html',
+  'src/features/account/AccountArea.jsx',
+  'src/app/AppShell.jsx',
+  'src/features/home/HomePage.jsx',
+]);
 const scene = Object.keys(manifest).filter((key) => key.endsWith('HeroScene.jsx'));
 const already = new Set(landing.scripts);
 const checks = [
   ['Landing JS, before 3D', landing.scripts, 150],
-  ['App shell JS', shell.scripts, 220],
+  ['Signed-in home JS', shell.scripts, 220],
   ['Landing CSS', landing.styles, 30],
   ...(scene.length
     ? [['3D scene, loaded later', collect(scene).scripts.filter((file) => !already.has(file)), 900]]

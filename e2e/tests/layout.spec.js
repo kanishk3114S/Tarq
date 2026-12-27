@@ -1,7 +1,8 @@
-import { PUBLIC_PATHS } from '../ports.mjs';
+import { AUTH_PATHS, PUBLIC_PATHS } from '../ports.mjs';
+import { signUp } from './people.js';
 import { expect, open, test } from './test.js';
 
-const pages = [...PUBLIC_PATHS, '/nothing-here', '/dev/components', '/dev/skeleton'];
+const pages = [...PUBLIC_PATHS, ...AUTH_PATHS, '/nothing-here', '/dev/components', '/dev/skeleton'];
 test.use({ allowedErrors: [[/404 \(Not Found\)/, /missing\.webm/, /Failed to load resource/], { option: true }] });
 
 const tooWide = () => {
@@ -41,8 +42,30 @@ for (const path of pages) {
   });
 }
 
+test('every screen behind the sign-in fits at 320, 360, 768 and 1280', async ({ page }, { project }) => {
+  test.skip(project.name === 'phone', 'Widths are set here');
+  test.slow();
+  await signUp(page);
+  for (const path of [
+    '/app',
+    '/app/onboarding',
+    ...['account', 'security', 'debate', 'privacy', 'accessibility'].map((name) => `/app/settings/${name}`),
+  ]) {
+    for (const width of [320, 360, 768, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      await open(page, path);
+      await expect(page.locator('[aria-busy=true]')).toHaveCount(0);
+      expect(await page.evaluate(tooWide), `${path} at ${width} px`).toEqual([]);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+        `${path} at ${width}`,
+      ).toBe(true);
+    }
+  }
+});
+
 test('text can be spaced out and doubled in size without being cut off (WCAG 1.4.4, 1.4.12)', async ({ page }) => {
-  for (const path of PUBLIC_PATHS) {
+  for (const path of [...PUBLIC_PATHS, ...AUTH_PATHS]) {
     await open(page, path);
     await page.evaluate(() => {
       const sheet = new CSSStyleSheet();
@@ -67,11 +90,11 @@ test('text can be spaced out and doubled in size without being cut off (WCAG 1.4
 });
 
 test('buttons and links that stand alone are at least 44 px high (A11Y-06)', async ({ page }) => {
-  for (const path of [...PUBLIC_PATHS, '/dev/components']) {
+  for (const path of [...PUBLIC_PATHS, ...AUTH_PATHS, '/dev/components']) {
     await open(page, path);
     const small = await page.evaluate(() => {
       const inText = (element) =>
-        element.matches('a') && element.closest('p, dd, li') && element.closest('nav') === null;
+        element.matches('a') && element.closest('p, dd, li, label') && element.closest('nav') === null;
       return Array.from(
         document.querySelectorAll(
           'button, a[href], summary, select, input:not([type=radio]):not([type=checkbox]):not([type=range])',

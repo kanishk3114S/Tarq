@@ -124,6 +124,15 @@ export function createSessions({ db, sessions, users, requests, tokens, mailer, 
       return { user, session };
     },
 
+    /** Whose token this is, or null. Only reads it, so it says nothing about what they may do. @param {string} accessToken */
+    identify: async (accessToken) => {
+      try {
+        return (await tokens.readAccess(accessToken)).userId;
+      } catch {
+        return null;
+      }
+    },
+
     /** AUTH-15. @param {any} session */
     assertRecent(session) {
       if (Date.now() - session.authenticated_at.getTime() > limits.recent_auth_minutes * 60_000) {

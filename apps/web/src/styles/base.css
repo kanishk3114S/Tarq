@@ -179,18 +179,34 @@
 
 /* MOTION-03: no movement and instant states. */
 @media (prefers-reduced-motion: reduce) {
-  html {
+  html:not([data-motion='allow']) {
     scroll-behavior: auto;
   }
-  *,
-  *::before,
-  *::after {
+  html:not([data-motion='allow']) *,
+  html:not([data-motion='allow']) *::before,
+  html:not([data-motion='allow']) *::after {
     animation-duration: 0.01ms !important;
     animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     transition-delay: 0ms !important;
   }
+}
+/* The same, chosen in the settings of TARQ instead of the device. */
+html[data-motion='reduce'] {
+  scroll-behavior: auto;
+  & *,
+  & *::before,
+  & *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+}
+html[data-text='large'] {
+  font-size: 120%;
 }
 
 @media print {
@@ -235,5 +251,25 @@
   }
   .slider:disabled::-moz-range-thumb {
     background: var(--color-line-strong);
+  }
+}
+
+@layer components {
+  .steps-bar {
+    appearance: none;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: var(--color-hairline);
+  }
+  .steps-bar::-webkit-progress-bar {
+    background: transparent;
+  }
+  .steps-bar::-webkit-progress-value {
+    border-radius: var(--radius-full);
+    background: var(--color-text);
+  }
+  .steps-bar::-moz-progress-bar {
+    border-radius: var(--radius-full);
+    background: var(--color-text);
   }
 }

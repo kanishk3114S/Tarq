@@ -112,7 +112,7 @@ test('surfaces follow a mouse, and nothing follows a finger or someone who asked
   isMobile,
 }) => {
   await open(page, '/');
-  const button = page.getByRole('button', { name: 'Start debating' }).first();
+  const button = page.getByRole('link', { name: 'Start debating' }).first();
   await button.hover();
   if (isMobile) {
     await expect(page.locator('[data-lit]')).toHaveCount(0);

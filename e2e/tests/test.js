@@ -1,10 +1,11 @@
 import { expect, test as base } from '@playwright/test';
-import { API_ORIGIN, WEB_ORIGIN } from '../ports.mjs';
+import { API_ORIGIN, CONTROL_PORT, WEB_ORIGIN } from '../ports.mjs';
 
 /** Every browser test also fails on a console error, an uncaught error, or a request to anyone but us. */
 export const test = base.extend({
   allowedErrors: [[], { option: true }],
   page: async ({ page, allowedErrors }, use) => {
+    await fetch(`http://127.0.0.1:${CONTROL_PORT}/forget-address`, { method: 'POST' });
     const problems = [];
     page.on('console', (message) => {
       if (message.type() === 'error' && !allowedErrors.some((pattern) => pattern.test(message.text())))

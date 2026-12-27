@@ -105,6 +105,10 @@
 
 @layer components {
   /* Segmented control and tabs: equal segments, so the marker finds its place without measuring anything. */
+  .segments-box {
+    /* Round ends for one row, and the same corners when the segments fold into two. */
+    border-radius: calc(var(--spacing-touch) / 2 + var(--spacing-1));
+  }
   .segments {
     display: grid;
     grid-template-columns: repeat(var(--count), minmax(0, 1fr));

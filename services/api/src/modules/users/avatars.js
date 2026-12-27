@@ -9,7 +9,7 @@ const QUALITY = 82;
 
 const unreadable = (cause) =>
   new AppError('VALIDATION_ERROR', 'Use a JPEG, PNG or WebP picture.', {
-    details: [{ field: 'avatar', issue: 'format' }],
+    details: [{ field: 'avatar', issue: 'picture_format' }],
     cause,
   });
 

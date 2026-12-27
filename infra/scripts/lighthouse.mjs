@@ -23,15 +23,16 @@ const report = (line, ok) => {
   console.log(`Speed check: ${line}${ok ? '' : '  OVER'}`);
 };
 
-/** One visit on a slowed phone: open and close the dialog, switch the sample language, open a question. */
+/** One visit on a slowed phone: open a folder, switch the sample language, open a question, go to the form. */
 async function interact() {
   const page = await browser.newPage({ viewport: { width: 360, height: 640 }, hasTouch: true });
   const cdp = await page.context().newCDPSession(page);
   await page.addInitScript(() => {
     window.slowest = { duration: 0 };
     new PerformanceObserver((list) => {
-      for (const { duration, interactionId, name } of list.getEntries())
-        if (interactionId && duration > window.slowest.duration) window.slowest = { duration, name };
+      for (const { duration, interactionId, target } of list.getEntries())
+        if (interactionId && duration > window.slowest.duration)
+          window.slowest = { duration, name: target?.textContent?.trim().slice(0, 30) || target?.nodeName };
     }).observe({ type: 'event', durationThreshold: 16, buffered: true });
   });
   await page.goto(`http://localhost:${PORT}/`);
@@ -48,13 +49,11 @@ async function interact() {
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await settle();
   };
-  await tap(page.getByRole('button', { name: 'Start debating' }).first());
-  await page.getByRole('dialog').waitFor({ timeout: 5000 });
-  await settle();
-  await page.keyboard.press('Escape');
-  await settle();
+  await tap(page.locator('.folder-button').first());
   await tap(page.locator('#sample label').nth(1));
   await tap(page.locator('section[aria-labelledby=faq-title] summary').first());
+  await tap(page.getByRole('link', { name: 'Start debating' }).first());
+  await page.getByRole('heading', { name: 'Create your account' }).waitFor({ timeout: 5000 });
   const slowest = await page.evaluate(() => window.slowest);
   await page.close();
   return slowest;
@@ -90,9 +89,9 @@ try {
   const loads = [];
   for (let load = 0; load < LOADS; load += 1) loads.push(await interact());
   loads.sort((one, other) => one.duration - other.duration);
-  const { duration, name } = loads[Math.ceil(LOADS * 0.75) - 1];
+  const { duration } = loads[Math.ceil(LOADS * 0.75) - 1];
   report(
-    `/ INP ${duration} ms (200), slowest in each of ${LOADS} loads: ${loads.map((load) => load.duration).join(', ')} (${name})`,
+    `/ INP ${duration} ms (200), slowest in each of ${LOADS} loads: ${loads.map((load) => `${load.duration} on "${load.name}"`).join(', ')}`,
     duration > 0 && duration <= 200,
   );
 } finally {

@@ -4,7 +4,7 @@ TARQ is a voice-first place to practise arguing.
 SOLO trains one complete argument, DUO a debate against an AI opponent, GROUP a discussion with two AI speakers.
 Feedback quotes the person's own words. A model picks levels, code computes scores.
 Debates run in English, Hinglish and Hindi. The interface is English.
-Phase 0 and 1 exist: the foundation, the design system and the public pages. Nobody can debate yet.
+Phases 0 to 2 exist: the foundation, the design system, the public pages and accounts. Nobody can debate yet.
 
 ## Read first
 

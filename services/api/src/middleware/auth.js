@@ -2,7 +2,8 @@ import { AppError } from '../platform/errors.js';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
-const bearer = (req) => /^Bearer ([\w.-]+)$/.exec(req.get('authorization') ?? '')?.[1];
+/** @param {import('express').Request} req */
+export const bearer = (req) => /^Bearer ([\w.-]+)$/.exec(req.get('authorization') ?? '')?.[1];
 
 /**
  * Only for signed-in people. Puts `user` and `session` on `res.locals`.

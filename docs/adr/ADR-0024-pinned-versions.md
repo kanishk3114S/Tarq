@@ -8,13 +8,14 @@ Every version is exact. `package-lock.json` and `services/ai/requirements.lock` 
 
 Compressed sizes come from the production build. Before 3D the landing page loads **98.3 KB gzip (91.9 KB brotli)** of the 150 KB allowed, and the shell of the app 90.3 KB of 220 KB.
 
-| Package            | Version | Why                                                                                                          |
-| ------------------ | ------- | ------------------------------------------------------------------------------------------------------------ |
-| react, react-dom   | 19.3.1  | Owner's stack. Almost all of the shell                                                                       |
-| react-router       | 7.18.8  | Routes. Version 8 needs Node 22.22 or newer                                                                  |
-| radix-ui           | 1.10.1  | Focus, keyboard and screen reader behaviour of dialogs, menus and tabs (DS-03). Loaded with the first dialog |
-| three              | 0.188.0 | 3D hero. With fiber 235.7 KB gzip of 900 KB, only on wide screens with a mouse, after the page has painted   |
-| @react-three/fiber | 9.8.2   | Named by 3D-01                                                                                               |
+| Package               | Version | Why                                                                                                          |
+| --------------------- | ------- | ------------------------------------------------------------------------------------------------------------ |
+| react, react-dom      | 19.3.1  | Owner's stack. Almost all of the shell                                                                       |
+| react-router          | 7.18.8  | Routes. Version 8 needs Node 22.22 or newer                                                                  |
+| @tanstack/react-query | 5.109.0 | Data of the signed-in screens: one request per question, refresh, undo. MIT, 13 KB, never on public pages    |
+| radix-ui              | 1.10.1  | Focus, keyboard and screen reader behaviour of dialogs, menus and tabs (DS-03). Loaded with the first dialog |
+| three                 | 0.188.0 | 3D hero. With fiber 235.7 KB gzip of 900 KB, only on wide screens with a mouse, after the page has painted   |
+| @react-three/fiber    | 9.8.2   | Named by 3D-01                                                                                               |
 
 Fonts (OFL-1.1) are cut to the letters we use and served by us: Anek Latin and Anek Devanagari for headings, IBM Plex Sans in both scripts for text, IBM Plex Mono for times. Licences are in `apps/web/public/fonts`.
 

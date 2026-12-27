@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
-import { PUBLIC_PATHS } from '../ports.mjs';
+import { AUTH_PATHS, PUBLIC_PATHS } from '../ports.mjs';
+import { signUp } from './people.js';
 import { expect, open, test } from './test.js';
 
 test.use({ allowedErrors: [[/404 \(Not Found\)/, /missing\.webm/, /Failed to load resource/], { option: true }] });
@@ -26,7 +27,7 @@ const check = async (page, name) => {
   ).toEqual([]);
 };
 
-for (const path of [...PUBLIC_PATHS, '/nothing-here', '/dev/components', '/dev/skeleton']) {
+for (const path of [...PUBLIC_PATHS, ...AUTH_PATHS, '/nothing-here', '/dev/components', '/dev/skeleton']) {
   test(`${path} has no automatic accessibility findings`, async ({ page }) => {
     await open(page, path);
     await check(page, path);
@@ -34,10 +35,6 @@ for (const path of [...PUBLIC_PATHS, '/nothing-here', '/dev/components', '/dev/s
 }
 
 test('open dialogs have none either', async ({ page }) => {
-  await open(page, '/');
-  await page.getByRole('button', { name: 'Start debating' }).first().click();
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await check(page, 'start dialog');
   await open(page, '/dev/components');
   for (const [button, role] of [
     ['Open sheet', 'dialog'],
@@ -48,6 +45,22 @@ test('open dialogs have none either', async ({ page }) => {
     await check(page, button);
     await page.keyboard.press('Escape');
     await expect(page.getByRole(role)).toBeHidden();
+  }
+});
+
+const INSIDE = [
+  '/app',
+  '/app/onboarding',
+  ...['account', 'security', 'debate', 'privacy', 'accessibility'].map((name) => `/app/settings/${name}`),
+];
+test('no screen behind the sign-in has findings', async ({ page }) => {
+  test.slow();
+  await signUp(page);
+  for (const path of INSIDE) {
+    await open(page, path);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+    await expect(page.locator('[aria-busy=true]')).toHaveCount(0);
+    await check(page, path);
   }
 });
 

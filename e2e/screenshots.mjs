@@ -57,15 +57,6 @@ const shots = [
     [`terms-${size}`, size, whole, '/terms'],
     [`not-found-${size}`, size, whole, '/nothing-here'],
     [
-      `start-dialog-${size}`,
-      size,
-      async (page, path) => {
-        await page.getByRole('button', { name: 'Start debating' }).first().click();
-        await page.getByRole('dialog').waitFor();
-        await page.screenshot({ path });
-      },
-    ],
-    [
       `folders-open-${size}`,
       size,
       async (page, path) => {

@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { cx } from '../../lib/cx.js';
 import { AlertIcon, ChevronDownIcon } from '../icons.jsx';
 
@@ -38,11 +38,34 @@ function Field({ label, helper, error, aside, children }) {
 }
 
 /** One line of text. Takes every native input attribute. */
-export function Input({ label, helper, error, className, ...rest }) {
+export function Input({ label, helper, error, aside, className, ...rest }) {
   return (
-    <Field label={label} helper={helper} error={error}>
+    <Field label={label} helper={helper} error={error} aside={aside}>
       {(attributes) => <input type="text" {...rest} {...attributes} className={cx(control, className)} />}
     </Field>
+  );
+}
+
+/** A password with a way to look at it. @param {{showLabel: string, hideLabel: string, showText: string, hideText: string} & Record<string, any>} props */
+export function PasswordInput({ showLabel, hideLabel, showText, hideText, ...rest }) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <Input
+      {...rest}
+      type={visible ? 'text' : 'password'}
+      autoCapitalize="none"
+      spellCheck={false}
+      aside={
+        <button
+          type="button"
+          aria-label={visible ? hideLabel : showLabel}
+          onClick={() => setVisible(!visible)}
+          className="link -my-3 min-h-touch px-1 text-14 text-muted hover:text-text"
+        >
+          {visible ? hideText : showText}
+        </button>
+      }
+    />
   );
 }
 
@@ -112,10 +135,15 @@ export function Select({ label, helper, error, options, ...rest }) {
 
 /**
  * Six digits in one real input, drawn as six boxes. One input means paste, autofill from SMS and screen readers all work.
- * @param {{label: string, value: string, onChange: (digits: string) => void, helper?: string, error?: string, disabled?: boolean}} props
+ * @param {{label: string, value: string, onChange: (digits: string) => void, helper?: string, error?: string, disabled?: boolean, focusFirst?: boolean}} props
+ * `focusFirst` is for a step that is nothing but this field.
  */
-export function OtpInput({ label, value, onChange, helper, error, disabled }) {
+export function OtpInput({ label, value, onChange, helper, error, disabled, focusFirst = false }) {
   const [focused, setFocused] = useState(false);
+  const input = useRef(/** @type {HTMLInputElement | null} */ (null));
+  useEffect(() => {
+    if (focusFirst) input.current?.focus();
+  }, [focusFirst]);
   const active = Math.min(value.length, 5);
   return (
     <Field label={label} helper={helper} error={error}>
@@ -143,6 +171,7 @@ export function OtpInput({ label, value, onChange, helper, error, disabled }) {
             pattern="[0-9]{6}"
             value={value}
             disabled={disabled}
+            ref={input}
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
             onChange={(event) => onChange(event.target.value.replace(/\D/g, '').slice(0, 6))}

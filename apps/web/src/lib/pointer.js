@@ -1,5 +1,6 @@
+import { reducedMotion } from './motion.js';
+
 const MOUSE = '(hover: hover) and (pointer: fine)';
-const STILL = '(prefers-reduced-motion: reduce)';
 
 /**
  * Tells everything marked `data-follow` where the mouse is, through CSS variables. One listener for the whole page, at
@@ -8,7 +9,6 @@ const STILL = '(prefers-reduced-motion: reduce)';
  */
 export function followPointer() {
   if (!window.matchMedia(MOUSE).matches) return () => {};
-  const still = window.matchMedia(STILL);
   /** @type {HTMLElement[]} */
   let lit = [];
   let from = null;
@@ -33,7 +33,7 @@ export function followPointer() {
     });
   };
   const move = (event) => {
-    if (event.pointerType !== 'mouse' || still.matches) return;
+    if (event.pointerType !== 'mouse' || reducedMotion()) return;
     x = event.clientX;
     y = event.clientY;
     if (event.target !== from) {

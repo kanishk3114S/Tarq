@@ -96,6 +96,9 @@ export async function createWebServer({ root, apiOrigin, secure = false, devPage
     if (exact && !path.endsWith('.html')) return { file: exact, status: 200 };
     const page = files.get(`${path}/index.html`);
     if (page) return { file: page, status: 200 };
+    // The app finds its own way below /app, and says so itself when there is no such page.
+    if (path.startsWith('/app/') && files.has('/app/index.html'))
+      return { file: files.get('/app/index.html'), status: 200 };
     if (devPages && path.startsWith('/dev/') && files.has('/dev.html'))
       return { file: files.get('/dev.html'), status: 200 };
     return { file: files.get('/404.html'), status: 404 };

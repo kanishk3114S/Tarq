@@ -33,6 +33,22 @@ export const PUBLIC_PAGES = [
   },
 ];
 
+/** Around signing in. The build writes an empty page with the right title for each, because they differ per person. */
+export const AUTH_PAGES = [
+  { path: '/register', Page: lazy(() => import('../features/account/RegisterPage.jsx')) },
+  { path: '/login', Page: lazy(() => import('../features/account/LoginPage.jsx')) },
+  { path: '/verify', Page: lazy(() => import('../features/account/VerifyPage.jsx')) },
+  { path: '/forgot-password', Page: lazy(() => import('../features/account/ForgotPasswordPage.jsx')) },
+  { path: '/reset-password', Page: lazy(() => import('../features/account/ResetPasswordPage.jsx')) },
+];
+
+/** Everything behind the sign-in, below `/app`. */
+export const APP_PAGES = [
+  { path: '', Page: lazy(() => import('../features/home/HomePage.jsx')) },
+  { path: 'onboarding', Page: lazy(() => import('../features/account/OnboardingPage.jsx')) },
+  { path: 'settings/:section?', Page: lazy(() => import('../features/settings/SettingsPage.jsx')) },
+];
+
 /** Tools for us. `__DEV_PAGES__` is false in production builds, which removes these imports and their chunks. */
 export const DEV_PAGES = __DEV_PAGES__
   ? [
@@ -41,5 +57,8 @@ export const DEV_PAGES = __DEV_PAGES__
     ]
   : [];
 
-/** @param {string} path */
-export const metaFor = (path) => messages.meta[path] ?? messages.meta['404'];
+/** Title and description. A page below `/app` without its own uses the nearest one above it. @param {string} path @returns {{title: string, description: string}} */
+export function metaFor(path) {
+  if (messages.meta[path]) return messages.meta[path];
+  return path.startsWith('/app/') ? metaFor(path.slice(0, path.lastIndexOf('/'))) : messages.meta['404'];
+}

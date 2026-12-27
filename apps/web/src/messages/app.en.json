@@ -1,0 +1,340 @@
+{
+  "common": {
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving",
+    "saved": "Saved",
+    "back": "Back",
+    "next": "Next",
+    "loading": "Loading",
+    "offline": "You are offline. What you see may be old. Changes are sent only when you are connected.",
+    "notifications": "Messages",
+    "brandFor": "For practice only"
+  },
+  "nav": {
+    "main": "Main",
+    "home": "Home",
+    "debate": "Debate",
+    "history": "History",
+    "progress": "Progress",
+    "profile": "Profile",
+    "admin": "Topics",
+    "settings": "Settings",
+    "signOut": "Sign out"
+  },
+  "errors": {
+    "title": "That didn't load",
+    "fallback": "Something broke on our side. Try again in a minute.",
+    "NETWORK": "We couldn't reach TARQ. Check your connection and try again.",
+    "TIMEOUT": "The server took too long to answer. Try again.",
+    "BAD_RESPONSE": "The server sent something we couldn't read. Try again.",
+    "INVALID_CREDENTIALS": "Email or password is incorrect.",
+    "OTP_INVALID": "That code isn't right. Check the newest email.",
+    "OTP_EXPIRED": "That code has run out. Ask for a new one.",
+    "OTP_COOLDOWN": "Wait {seconds} seconds before asking for another code.",
+    "RATE_LIMITED": "Too many tries. Wait {wait} and try again.",
+    "SESSION_EXPIRED": "Sign in again to go on.",
+    "UNAUTHENTICATED": "Sign in to see this.",
+    "ACCOUNT_SUSPENDED": "This account is suspended. Reply to any email from us if you think that is a mistake.",
+    "RECENT_AUTH_REQUIRED": "Confirm that it is you first.",
+    "USERNAME_TAKEN": "That username is taken. Try another.",
+    "FILE_TOO_LARGE": "That picture is larger than 5 MB.",
+    "NOT_FOUND": "We couldn't find that. It may have been deleted.",
+    "VALIDATION_ERROR": "Check the marked fields.",
+    "INTERNAL_ERROR": "Something broke on our side. Try again in a minute.",
+    "SERVICE_UNAVAILABLE": "TARQ is taking a short break. Try again in a minute.",
+    "ORIGIN_NOT_ALLOWED": "This page may not talk to TARQ. Open the real address and try again.",
+    "seconds": "{count} seconds",
+    "minutes": "{count} minutes",
+    "fields": {
+      "too_common": "That is easy to guess. Try a few words you will remember.",
+      "outdated": "The terms have changed. Reload the page and read them again.",
+      "too_soon": "You can change your username once every 30 days.",
+      "unknown": "Pick one from the list.",
+      "format": "That doesn't look right.",
+      "picture_format": "Use a JPEG, PNG or WebP picture."
+    }
+  },
+  "form": {
+    "name": "Full name",
+    "nameHelp": "Only you see it.",
+    "displayName": "Name shown in debates",
+    "email": "Email",
+    "password": "Password",
+    "newPassword": "New password",
+    "passwordHelp": "At least 10 characters. A few words are easier to remember than symbols.",
+    "show": "Show",
+    "hide": "Hide",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "code": "Six-digit code",
+    "required": "Fill this in.",
+    "emailInvalid": "That doesn't look like an email address.",
+    "passwordShort": "Use at least 10 characters. You have {count}.",
+    "passwordLong": "Use at most 128 characters.",
+    "codeShort": "Type all six digits.",
+    "usernameInvalid": "Use 3 to 20 letters, digits or underscores.",
+    "tooLong": "Use at most {max} characters."
+  },
+  "auth": {
+    "register": {
+      "title": "Create your account",
+      "text": "One account keeps your debates, reports and progress in one place. Only you can see them.",
+      "adult": "I am 18 or older",
+      "adultHelp": "TARQ is for adults only for now.",
+      "adultRequired": "TARQ is only for people who are 18 or older.",
+      "terms": "I accept the {terms} and have read the {privacy}",
+      "termsLink": "terms",
+      "privacyLink": "privacy notice",
+      "termsRequired": "Accept the terms to create an account.",
+      "submit": "Create account",
+      "submitting": "Sending your code",
+      "have": "Already have an account?",
+      "signIn": "Sign in"
+    },
+    "login": {
+      "title": "Sign in",
+      "text": "Good to see you again.",
+      "submit": "Sign in",
+      "submitting": "Signing in",
+      "forgot": "Forgot password?",
+      "or": "or",
+      "code": "Email me a code instead",
+      "codeSending": "Sending a code",
+      "new": "New here?",
+      "register": "Create an account",
+      "reset": "Your password is changed. Sign in with the new one.",
+      "deleted": "Your account will be deleted on {date}. Sign in before then to keep it.",
+      "slowed": "Too many wrong passwords. Use a code, or wait {wait}."
+    },
+    "verify": {
+      "title": "Check your email",
+      "text": "We sent a code to {email}. It works for five minutes.",
+      "submit": "Continue",
+      "submitting": "Checking",
+      "resend": "Send a new code",
+      "resendIn": "New code in {time}",
+      "resending": "Sending",
+      "resent": "A new code is on its way. The old one no longer works.",
+      "change": "Use another address",
+      "spam": "Nothing there? Look in your spam folder."
+    },
+    "forgot": {
+      "title": "Forgot your password?",
+      "text": "Tell us your address and we send you a code to choose a new one.",
+      "submit": "Send code",
+      "submitting": "Sending",
+      "back": "Back to sign in"
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "text": "If {email} has an account, a code is on its way there.",
+      "textPlain": "Type the code from your email and a new password.",
+      "submit": "Change password",
+      "submitting": "Changing",
+      "note": "This signs you out on every device."
+    },
+    "expired": {
+      "title": "Sign in to go on",
+      "text": "Your session has ended. What you were doing is still here.",
+      "recentTitle": "Confirm that it is you",
+      "recentText": "You signed in a while ago. Sign in once more to change this.",
+      "leave": "Sign out instead"
+    }
+  },
+  "onboarding": {
+    "title": "A few questions",
+    "progress": "Step {step} of {total}",
+    "skip": "Skip for now",
+    "steps": {
+      "name": {
+        "title": "What should we call you?",
+        "text": "This name appears in your debates."
+      },
+      "language": {
+        "title": "Which language do you debate in?",
+        "text": "You can change it for every debate."
+      },
+      "goal": {
+        "title": "What do you want to get better at?",
+        "text": "Pick as many as you like."
+      },
+      "level": {
+        "title": "How much have you debated?",
+        "text": "This sets how hard your first debate is."
+      }
+    },
+    "languages": {
+      "en": "English",
+      "hi": "हिन्दी",
+      "hi-Latn": "Hinglish"
+    },
+    "languageNotes": {
+      "en": "",
+      "hi": "Hindi",
+      "hi-Latn": "Hindi and English mixed, in Latin letters"
+    },
+    "goals": {
+      "reasoning": "Reasoning",
+      "communication": "Speaking clearly",
+      "interviews": "Interviews",
+      "group_discussions": "Group discussions",
+      "general": "General practice"
+    },
+    "levels": {
+      "new": "New to it",
+      "some": "A few times",
+      "experienced": "Often"
+    },
+    "difficultyLabel": "Difficulty",
+    "difficulties": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    },
+    "finish": "Finish",
+    "done": {
+      "title": "Start with this one",
+      "solo": "SOLO, {minutes} minutes",
+      "duo": "DUO, {rounds} rounds",
+      "group": "GROUP, {rounds} rounds",
+      "soloText": "You get a topic, take a side and speak. Good practice for interviews and presentations.",
+      "duoText": "You against one opponent, taking turns. Good practice for answering back.",
+      "groupText": "You and other voices on one topic, with a facilitator. Good practice for group discussions.",
+      "details": "{difficulty}, {language}",
+      "home": "Go to home",
+      "settings": "Change settings"
+    }
+  },
+  "home": {
+    "title": "Hello, {name}",
+    "empty": {
+      "title": "Debates are not open yet",
+      "text": "Your account is ready. The debates themselves are still being built."
+    },
+    "settings": "Go to settings"
+  },
+  "modes": {
+    "solo": "SOLO",
+    "duo": "DUO",
+    "group": "GROUP"
+  },
+  "settings": {
+    "title": "Settings",
+    "sections": {
+      "account": "Account",
+      "security": "Security",
+      "debate": "Debate defaults",
+      "privacy": "Recording and privacy",
+      "accessibility": "Accessibility"
+    },
+    "changed": "Saved",
+    "failed": "Not saved. We put the old value back.",
+    "account": {
+      "picture": "Picture",
+      "pictureHelp": "JPEG, PNG or WebP, up to 5 MB. We remove hidden details such as where it was taken.",
+      "choose": "Choose a picture",
+      "replace": "Replace",
+      "remove": "Remove",
+      "uploading": "Uploading",
+      "pictureAlt": "Your picture",
+      "profile": "Profile",
+      "username": "Username",
+      "usernameHelp": "You can change it once every 30 days.",
+      "usernameLocked": "You can change it again on {date}.",
+      "bio": "About you",
+      "bioLong": "That is more than 160 characters.",
+      "country": "Country",
+      "noCountry": "Not set",
+      "timezone": "Time zone",
+      "private": "There are no public profiles. Nobody else sees any of this.",
+      "joined": "Member since {date}",
+      "email": {
+        "title": "Email",
+        "text": "You sign in with {email}.",
+        "change": "Change email",
+        "new": "New email address",
+        "send": "Send code",
+        "sending": "Sending",
+        "sent": "If {email} is free, a code is on its way there.",
+        "confirm": "Confirm",
+        "confirming": "Checking",
+        "done": "Your email address is changed."
+      },
+      "delete": {
+        "title": "Delete account",
+        "text": "This deletes your profile, settings and everything you made. You have seven days to change your mind: just sign in again.",
+        "start": "Delete my account",
+        "dialogTitle": "Delete your account?",
+        "dialogText": "We sent a code to {email}. After you confirm, you are signed out everywhere. Everything is deleted on {date}.",
+        "confirm": "Delete account",
+        "confirming": "Deleting",
+        "sending": "Sending a code"
+      }
+    },
+    "security": {
+      "password": "Password",
+      "passwordText": "A new password signs out your other devices.",
+      "change": "Change password",
+      "changing": "Changing",
+      "changed": "Your password is changed.",
+      "sessions": "Where you are signed in",
+      "sessionsText": "If you do not know a device, end its session and change your password.",
+      "current": "This device",
+      "lastUsed": "Last used {time}",
+      "end": "End session",
+      "endLabel": "End session on {device}",
+      "ending": "Ending",
+      "ended": "Session ended.",
+      "everywhere": "Sign out everywhere",
+      "everywhereTitle": "Sign out on every device?",
+      "everywhereText": "This includes the one you are using now.",
+      "signingOut": "Signing out"
+    },
+    "debate": {
+      "text": "Every new debate starts with these. You can change them each time.",
+      "language": "Language",
+      "difficulty": "Difficulty",
+      "personality": "Opponent in DUO",
+      "personalities": {
+        "friendly": "Friendly",
+        "challenging": "Challenging",
+        "aggressive": "Aggressive",
+        "socratic": "Socratic"
+      },
+      "personalityTexts": {
+        "friendly": "Helps you find your point and keeps it calm.",
+        "challenging": "Tests every claim, stays polite.",
+        "aggressive": "Presses hard on weak spots. Never insults.",
+        "socratic": "Answers mostly with questions."
+      }
+    },
+    "privacy": {
+      "notYet": "Recording is not available yet. These choices apply from the first recording on.",
+      "keepAudio": "Keep my recordings",
+      "keepAudioText": "Off: your voice is deleted after it is turned into text. On: you can listen again.",
+      "retention": "Delete recordings after",
+      "retentions": {
+        "7": "7 days",
+        "30": "30 days",
+        "90": "90 days",
+        "forever": "When I delete them"
+      },
+      "improvement": "Use my debates to improve TARQ",
+      "improvementText": "Off unless you switch it on. You can switch it off again at any time.",
+      "shorterTitle": "Delete older recordings?",
+      "shorterText": "This deletes {count} recordings that are older than your new limit. It cannot be undone.",
+      "shorterConfirm": "Delete and save"
+    },
+    "accessibility": {
+      "motion": "Movement on the page",
+      "motions": {
+        "system": "Like my device",
+        "reduce": "Less",
+        "allow": "Normal"
+      },
+      "largerText": "Larger text",
+      "largerTextText": "Makes all text in TARQ about a fifth larger."
+    }
+  }
+}

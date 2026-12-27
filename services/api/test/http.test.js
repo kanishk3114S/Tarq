@@ -3,6 +3,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { startApi } from '../src/api-runtime.js';
 import { createApp } from '../src/app.js';
+import { createTokens } from '../src/modules/auth/tokens.js';
 import { checkContract } from '../src/platform/contracts.js';
 import { createContext, silent } from './helpers.js';
 
@@ -189,4 +190,24 @@ test('the rate limit answers 429 with headers, and health is exempt', async () =
   expect(last.headers).toHaveProperty('ratelimit');
   expect(last.headers).toHaveProperty('retry-after');
   expect((await request(app).get('/api/v1/health/live')).status).toBe(200);
+});
+
+test('people who share an address each have their own request limit (PRD 41.1)', async () => {
+  const product = {
+    ...context.product,
+    limits: { ...context.product.limits, api: { ...context.product.limits.api, requests_per_minute: 2 } },
+  };
+  await api.container.redis.del(...(await api.container.redis.keys('rate:*')).concat('none'));
+  const app = appWith({ product, logger: silent });
+  const tokens = createTokens({ secret: context.config.accessSecret, issuer: context.config.apiOrigin, minutes: 1 });
+  const ask = async (token) => (await request(app).get('/api/v1/nope').set('Authorization', `Bearer ${token}`)).status;
+  const [asha, ravi] = await Promise.all(
+    ['a', 'b'].map((letter) =>
+      tokens.signAccess({ userId: letter.repeat(24), sessionId: 'c'.repeat(24), role: 'user' }),
+    ),
+  );
+  expect([await ask(asha), await ask(asha), await ask(asha)]).toEqual([404, 404, 429]);
+  expect(await ask(ravi)).toBe(404);
+  // An invented token does not give anyone a fresh count.
+  expect([await ask('x.y.z'), await ask('p.q.r'), await ask('k.l.m')]).toEqual([404, 404, 429]);
 });

@@ -6,3 +6,13 @@ export const clock = (seconds) => {
   const whole = Math.max(0, Math.floor(Number.isFinite(seconds) ? seconds : 0));
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
 };
+
+/** A day in words, such as 4 January 2027. @param {string | Date} date */
+export const longDate = (date) =>
+  new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(date));
+
+/** Day and time, such as 4 Jan, 14:05. @param {string | Date} date */
+export const dayAndTime = (date) =>
+  new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(
+    new Date(date),
+  );

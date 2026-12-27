@@ -68,3 +68,10 @@ export function TarqMark({ className = 'size-6' }) {
     </svg>
   );
 }
+export const HomeIcon = make(<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4Z" />);
+export const HistoryIcon = make(<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5M12 8v4.5l3 2" />);
+export const ProgressIcon = make(<path d="M4 19h16M5 15l4.5-5 4 3L20 6" />);
+export const PersonIcon = make(
+  <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4.5 20.5c1-3.8 4-5.5 7.5-5.5s6.5 1.7 7.5 5.5" />,
+);
+export const TopicsIcon = make(<path d="M5 5h14v11H11l-4 4v-4H5ZM9 9h6M9 12h4" />);
