@@ -40,9 +40,11 @@ vite 8.4.6, @vitejs/plugin-react 6.4.0, tailwindcss and @tailwindcss/vite 4.3.5,
 
 ## ai
 
-fastapi 0.169.0, pydantic 2.14.4, pydantic-settings 2.16.4, uvicorn 0.58.0 (BSD-3-Clause), jsonschema 4.26.0, referencing 0.37.0. For development: httpx 0.29.0 (BSD-3-Clause), pytest 9.2.0, pytest-asyncio 1.5.0 (Apache-2.0), pytest-cov 7.1.0, hypothesis 6.179.0 (MPL-2.0), ruff 0.17.8, mypy 2.5.0, pip-audit 2.10.1 (Apache-2.0), types-jsonschema (Apache-2.0).
+fastapi 0.169.0, pydantic 2.14.4, pydantic-settings 2.16.4, uvicorn 0.58.0 (BSD-3-Clause), jsonschema 4.26.0, referencing 0.37.0, httpx 0.29.0 (BSD-3-Clause, calls the speech and model providers), langgraph 1.3.6 (MIT, runs the evaluation graph). For development: pytest 9.2.0, pytest-asyncio 1.5.0 (Apache-2.0), pytest-cov 7.1.0, hypothesis 6.179.0 (MPL-2.0), ruff 0.17.8, mypy 2.5.0, pip-audit 2.10.1 (Apache-2.0), types-jsonschema (Apache-2.0).
 
-langgraph 1.3.6 and langgraph-checkpoint-mongodb 0.5.1 are chosen in `requirements-graphs.txt` and not installed until a graph exists.
+langgraph brings about 27 packages, among them langsmith. It sends traces only when `LANGSMITH_TRACING` is set. We never set it with real speech, because a trace holds what the person said.
+
+The providers have no SDK here: four small HTTP adapters share one timeout, retry and circuit breaker. langgraph-checkpoint-mongodb 0.5.1 is chosen in `requirements-graphs.txt` and installed from Phase 5, when a live debate needs checkpoints.
 
 ## Tools for the whole repository
 

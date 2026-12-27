@@ -1,4 +1,4 @@
-"""FAKE test double. It returns fixed text and calls nothing."""
+"""FAKE test double. Fixed text, or rule-based JSON when a schema is asked for. It calls nothing."""
 
 import asyncio
 from collections.abc import AsyncIterator
@@ -6,6 +6,7 @@ from collections.abc import AsyncIterator
 from app.core.config import AppEnv
 from app.providers.base import LLMChunk, LLMRequest, LLMResult
 from app.providers.guard import refuse_in_production
+from app.providers.llm.fake_answers import count, fake_answer
 
 SENTENCES = (
     "This is the first test sentence, sent by a stand-in and not by a real opponent.",
@@ -20,8 +21,9 @@ class FakeLLMProvider:
         self._delay_s = delay_s
 
     async def generate(self, request: LLMRequest) -> LLMResult:
-        text = " ".join(SENTENCES)
-        return LLMResult(text=text, input_tokens=len(request.user.split()), output_tokens=len(text.split()))
+        text = fake_answer(request.slot, request.user) if request.json_schema else None
+        text = text or " ".join(SENTENCES)
+        return LLMResult(text=text, input_tokens=count(request.user), output_tokens=count(text), cost_usd=0.0)
 
     async def stream(self, request: LLMRequest) -> AsyncIterator[LLMChunk]:
         for sentence in SENTENCES:

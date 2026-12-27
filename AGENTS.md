@@ -38,18 +38,19 @@ When sources disagree: PRD 46 and 51 to 53 (safety, security, privacy), then PRD
 
 ## Commands
 
-| Command                 | Does                                                                          |
-| ----------------------- | ----------------------------------------------------------------------------- |
-| `npm run setup`         | `.env` with random local secrets, Python environment                          |
-| `npm run dev`           | Everything on this computer, without Docker or paid keys                      |
-| `npm run dev:docker`    | The same in containers                                                        |
-| `npm run lint`          | ESLint, Prettier, Ruff, mypy, contrast, class names, project rules            |
-| `npm test`              | Unit and integration tests of web, api and ai                                 |
-| `npm run contracts`     | The same example payloads through both services                               |
-| `npm run e2e`           | Real browsers against the whole stack                                         |
-| `npm run check:budgets` | Production build and its size                                                 |
-| `npm run check:speed`   | Lighthouse and interaction delay on a slowed phone. Run after `check:budgets` |
-| `npm run ci:local`      | All of it, as CI does                                                         |
+| Command                   | Does                                                                           |
+| ------------------------- | ------------------------------------------------------------------------------ |
+| `npm run setup`           | `.env` with random local secrets, Python environment                           |
+| `npm run dev`             | Everything on this computer, without Docker or paid keys                       |
+| `npm run dev:docker`      | The same in containers                                                         |
+| `npm run lint`            | ESLint, Prettier, Ruff, mypy, contrast, class names, project rules             |
+| `npm test`                | Unit and integration tests of web, api and ai                                  |
+| `npm run contracts`       | The same example payloads through both services                                |
+| `npm run evals -- --help` | One debate in, a report out. Calibration, speech comparison, sheets for raters |
+| `npm run e2e`             | Real browsers against the whole stack                                          |
+| `npm run check:budgets`   | Production build and its size                                                  |
+| `npm run check:speed`     | Lighthouse and interaction delay on a slowed phone. Run after `check:budgets`  |
+| `npm run ci:local`        | All of it, as CI does                                                          |
 
 One test: `npm test -w @tarq/api -- test/skeleton.test.js`, `npm test -w @tarq/web -- <name>`, `node infra/scripts/py.mjs -m pytest tests/test_units.py`. `make` has the same names.
 

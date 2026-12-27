@@ -10,7 +10,20 @@ from concurrent.futures import ThreadPoolExecutor
 from importlib.metadata import distribution
 from pathlib import Path
 
+from packaging.requirements import Requirement
+
 AI = Path(__file__).resolve().parents[2] / "services" / "ai"
+# The container, not this computer.
+IMAGE = {
+    "extra": "",
+    "os_name": "posix",
+    "platform_machine": "x86_64",
+    "platform_python_implementation": "CPython",
+    "platform_system": "Linux",
+    "python_full_version": "3.12.12",
+    "python_version": "3.12",
+    "sys_platform": "linux",
+}
 
 
 def normal(name: str) -> str:
@@ -27,13 +40,9 @@ def tree(names: list[str]) -> set[str]:
             continue
         seen.add(name)
         for requirement in distribution(name).requires or []:
-            marker = requirement.partition(";")[2]
-            if "extra ==" in marker or "python_version <" in marker or "python_full_version <" in marker:
-                continue
-            # Only needed on Windows, and the image is Linux.
-            if "win32" in marker or "Windows" in marker:
-                continue
-            todo.append(normal(re.match(r"[\w.-]+", requirement)[0]))  # type: ignore[index]
+            needed = Requirement(requirement)
+            if needed.marker is None or needed.marker.evaluate(IMAGE):
+                todo.append(normal(needed.name))
     return seen
 
 

@@ -1,14 +1,29 @@
 """Maps configuration to providers. Code asks for a slot, never for a vendor (PRD 42.1)."""
 
-from dataclasses import dataclass
+from collections.abc import Callable
+from dataclasses import dataclass, field
 from typing import Any
 
+import httpx
+from pydantic import SecretStr
+
+from app.core.circuit_breaker import CircuitBreaker
 from app.core.config import ConfigError, Settings
 from app.core.product_config import load_checked
 from app.providers.base import LLMProvider, STTProvider, TTSProvider
+from app.providers.http import ProviderHttp
+from app.providers.llm.anthropic import AnthropicProvider
 from app.providers.llm.fake import FakeLLMProvider
+from app.providers.llm.fallback import FallbackLLMProvider
+from app.providers.stt.deepgram import DeepgramSTTProvider
 from app.providers.stt.fake import FakeSTTProvider
+from app.providers.stt.sarvam import SarvamSTTProvider
 from app.providers.tts.fake import FakeTTSProvider
+from app.providers.tts.sarvam import SarvamTTSProvider
+
+STT: dict[str, Callable[..., STTProvider]] = {"sarvam": SarvamSTTProvider, "deepgram": DeepgramSTTProvider}
+TTS: dict[str, Callable[..., TTSProvider]] = {"sarvam": SarvamTTSProvider}
+LLM = ("anthropic",)
 
 
 @dataclass(frozen=True, slots=True)
@@ -16,26 +31,85 @@ class Providers:
     llm: dict[str, LLMProvider]
     stt: STTProvider
     tts: TTSProvider
+    slots: dict[str, dict[str, Any]]
+    https: list[ProviderHttp] = field(default_factory=list, repr=False)
+
+    async def close(self) -> None:
+        for http in self.https:
+            await http.close()
 
 
-def _check_available(name: str, use: str, settings: Settings) -> None:
-    if name == "fake":
-        return
+def _live(
+    name: str, known: tuple[str, ...], use: str, key: SecretStr | None, settings: Settings
+) -> SecretStr:
+    """Every condition for spending money, checked before the port opens."""
     if not settings.allow_live_providers:
         raise ConfigError([f"{use} uses the live provider '{name}', but ALLOW_LIVE_PROVIDERS is false"])
-    raise ConfigError([f"{use} names the provider '{name}', which has no adapter yet (Phase 0B)"])
+    if name not in known:
+        raise ConfigError([f"{use} names the provider '{name}', which has no adapter"])
+    if key is None:
+        raise ConfigError([f"{use} uses the live provider '{name}', but its API key is missing"])
+    return key
 
 
-def build_providers(settings: Settings) -> Providers:
+def build_providers(settings: Settings, *, transport: httpx.AsyncBaseTransport | None = None) -> Providers:
     """Build every provider, or refuse to start."""
     config: dict[str, Any] = load_checked(settings.provider_config_file, "config/providers")
+    https: list[ProviderHttp] = []
+    breakers: dict[str, CircuitBreaker] = {}
+
+    def http(kind: str, options: dict[str, Any]) -> ProviderHttp:
+        name = options["provider"]
+        # One breaker per vendor and kind, shared by every slot that uses it.
+        breaker = breakers.setdefault(f"{kind}.{name}", CircuitBreaker())
+        client = ProviderHttp(
+            name,
+            timeout_s=options["timeout_ms"] / 1000,
+            retries=options["retries"],
+            transport=transport,
+            breaker=breaker,
+        )
+        https.append(client)
+        return client
+
+    def llm(slot: str) -> LLMProvider:
+        options = config["slots"][slot]
+        if options["provider"] == "fake":
+            return FakeLLMProvider(settings.app_env)
+        key = _live(options["provider"], LLM, f"slot '{slot}'", settings.llm_primary_api_key, settings)
+        return AnthropicProvider(
+            http("llm", options), api_key=key, model=options["model"], effort=options.get("effort", "low")
+        )
+
+    slots: dict[str, LLMProvider] = {}
     for slot, options in config["slots"].items():
-        _check_available(options["provider"], f"slot '{slot}'", settings)
-    for kind in ("stt", "tts"):
-        _check_available(config[kind]["provider"], kind, settings)
-    fake_llm = FakeLLMProvider(settings.app_env)
-    return Providers(
-        llm=dict.fromkeys(config["slots"], fake_llm),
-        stt=FakeSTTProvider(settings.app_env),
-        tts=FakeTTSProvider(settings.app_env),
+        slots[slot] = llm(slot)
+        if (second := options["fallback_slot"]) is not None:
+            if second not in config["slots"] or second == slot:
+                raise ConfigError([f"slot '{slot}' names an unknown fallback slot"])
+            slots[slot] = FallbackLLMProvider(slots[slot], llm(second))
+
+    stt: STTProvider = (
+        FakeSTTProvider(settings.app_env)
+        if config["stt"]["provider"] == "fake"
+        else _speech(STT, "stt", config["stt"], settings.stt_primary_api_key, settings, http)
     )
+    tts: TTSProvider = (
+        FakeTTSProvider(settings.app_env)
+        if config["tts"]["provider"] == "fake"
+        else _speech(TTS, "tts", config["tts"], settings.tts_primary_api_key, settings, http)
+    )
+    return Providers(llm=slots, stt=stt, tts=tts, slots=config["slots"], https=https)
+
+
+def _speech[T](
+    known: dict[str, Callable[..., T]],
+    kind: str,
+    options: dict[str, Any],
+    key: SecretStr | None,
+    settings: Settings,
+    http: Callable[[str, dict[str, Any]], ProviderHttp],
+) -> T:
+    name = options["provider"]
+    checked = _live(name, tuple(known), kind, key, settings)
+    return known[name](http(kind, options), api_key=checked, model=options["model"])

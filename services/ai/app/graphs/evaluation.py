@@ -1,0 +1,271 @@
+"""The evaluation graph (PRD 43.1): prepare, eligibility, judge, verify, score, write, check."""
+
+import json
+import logging
+import time
+from collections.abc import Awaitable, Callable, Mapping
+from typing import Any, TypedDict
+
+from langgraph.graph import END, START, StateGraph
+
+from app.core.contracts import contract_issues, contract_schema
+from app.core.logging import log_event
+from app.evaluation import findings as select
+from app.evaluation.prepare import Prepared, not_eligible, prepare
+from app.evaluation.requests import judge_messages, writer_messages
+from app.evaluation.result import evaluator_version, not_scored, scored
+from app.evaluation.verify import Checked, check_judgement, merge_repair
+from app.evaluation.wording import template_wording, wording_problems
+from app.providers.base import LLMProvider, LLMRequest, LLMResult, ProviderError
+from app.scoring.evaluation import Judged, NotScorable, Scored, score_evaluation
+from app.scoring.levels import Placement
+
+MAX_LLM_CALLS = 4
+
+
+class State(TypedDict, total=False):
+    """Everything one evaluation knows. Lives in memory only and is never checkpointed."""
+
+    request: dict[str, Any]
+    started: float
+    calls: list[LLMResult]
+    attempts: int
+    prepared: Prepared
+    reason: str | None
+    judged: dict[str, Any] | None
+    checked: Checked | None
+    repaired: bool
+    scored: Scored
+    findings: select.Findings
+    wording: dict[str, Any] | None
+    wording_problems: list[str]
+    rewritten: bool
+    from_template: bool
+    result: dict[str, Any]
+
+
+Step = Callable[[State], Awaitable[dict[str, Any]]]
+
+
+class Evaluator:
+    """Runs one evaluation. Give it providers and configuration once, then call ``run``."""
+
+    def __init__(
+        self,
+        llm: Mapping[str, LLMProvider],
+        slots: Mapping[str, Mapping[str, Any]],
+        rubrics: Mapping[str, Any],
+        limits: Mapping[str, Any],
+    ) -> None:
+        self._llm = llm
+        self._slots = slots
+        self._rubrics = rubrics
+        self._limits = limits["scoring"]
+        self.version = evaluator_version(rubrics["version"], slots)
+        self._graph = self._build()
+
+    async def run(self, request: dict[str, Any]) -> dict[str, Any]:
+        """Return a document that matches the evaluation-result contract. Never raises for a bad model."""
+        if issues := contract_issues("evaluation-request", request):
+            raise ValueError(f"evaluation-request: {issues[0]['field'] or '(root)'} {issues[0]['issue']}")
+        start: State = {"request": request, "started": time.perf_counter(), "calls": [], "attempts": 0}
+        final = await self._graph.ainvoke(start, {"recursion_limit": 20})
+        result: dict[str, Any] = final["result"]
+        if issues := contract_issues("evaluation-result", result):
+            raise RuntimeError(f"evaluation-result: {issues[0]['field'] or '(root)'} {issues[0]['issue']}")
+        log_event(
+            "evaluation.finished",
+            outcome=result["status"],
+            reason=result["reason"],
+            evaluator_version=self.version,
+            llm_calls=result["usage"]["llm_calls"],
+            latency_ms=result["usage"]["latency_ms"],
+            cost_usd=result["usage"]["cost_usd"],
+        )
+        return result
+
+    def _build(self) -> Any:  # noqa: ANN401
+        graph = StateGraph(State)
+        steps: dict[str, Step] = {
+            "prepare": self._prepare,
+            "judge": self._judge,
+            "verify": self._verify,
+            "score": self._score,
+            "write_report": self._write,
+            "check_report": self._check_wording,
+            "finish": self._finish,
+        }
+        for name, step in steps.items():
+            graph.add_node(name, step)  # type: ignore[call-overload]
+        graph.add_edge(START, "prepare")
+        graph.add_conditional_edges(
+            "prepare", lambda s: "finish" if s.get("reason") else "judge", ["finish", "judge"]
+        )
+        graph.add_conditional_edges(
+            "judge", lambda s: "finish" if s.get("reason") else "verify", ["finish", "verify"]
+        )
+        graph.add_conditional_edges("verify", self._after_verify, ["judge", "score", "finish"])
+        graph.add_conditional_edges(
+            "score", lambda s: "finish" if s.get("reason") else "write_report", ["finish", "write_report"]
+        )
+        graph.add_edge("write_report", "check_report")
+        graph.add_conditional_edges(
+            "check_report",
+            lambda s: "write_report" if s["wording"] is None else "finish",
+            ["write_report", "finish"],
+        )
+        graph.add_edge("finish", END)
+        return graph.compile()
+
+    async def _ask(
+        self, slot: str, contract: str, messages: tuple[str, str], state: State
+    ) -> tuple[Any, dict[str, Any]]:
+        """One model call. Returns the parsed answer, or None when it does not match its contract."""
+        attempts = state["attempts"] + 1
+        if attempts > MAX_LLM_CALLS:
+            raise RuntimeError("the graph asked for a fifth model call (EVAL-01)")
+        options = self._slots[slot]
+        answer = await self._llm[slot].generate(
+            LLMRequest(
+                slot=slot,
+                system=messages[0],
+                user=messages[1],
+                max_output_tokens=options["max_output_tokens"],
+                temperature=options["temperature"],
+                json_schema=contract_schema(contract),
+            )
+        )
+        changes = {"calls": [*state["calls"], answer], "attempts": attempts}
+        try:
+            value = json.loads(answer.text)
+        except ValueError:
+            value = None
+        issues = contract_issues(contract, value)
+        if issues:
+            log_event(
+                "model.malformed", level=logging.WARNING, slot=slot, issues=issues[:5], outcome="malformed"
+            )
+        return (None if issues else value), changes
+
+    def _criteria(self, state: State) -> list[dict[str, Any]]:
+        criteria: list[dict[str, Any]] = self._rubrics["modes"][state["request"]["mode"]]
+        return criteria
+
+    async def _prepare(self, state: State) -> dict[str, Any]:
+        prepared = prepare(state["request"]["turns"])
+        reason = not_eligible(state["request"], prepared, min_words=self._limits["min_words"])
+        return {"prepared": prepared, "reason": reason}
+
+    async def _judge(self, state: State) -> dict[str, Any]:
+        checked = state.get("checked")
+        problems = None
+        if state.get("repaired") is False:
+            problems = checked.problems if checked else {"all": "the answer did not match the schema"}
+        messages = judge_messages(state["request"], state["prepared"], self._criteria(state), problems)
+        repaired = None if problems is None else True
+        try:
+            value, changes = await self._ask("judge", "judge-output", messages, state)
+        except ProviderError:
+            if checked is not None:
+                # What was already proven still counts. Scoring decides whether it is enough.
+                return {"judged": None, "repaired": True, "attempts": state["attempts"] + 1}
+            return {"reason": "provider_failed", "attempts": state["attempts"] + 1}
+        return {**changes, "judged": value, "repaired": repaired}
+
+    async def _verify(self, state: State) -> dict[str, Any]:
+        earlier, value = state.get("checked"), state["judged"]
+        fresh = None
+        if value is not None:
+            fresh = check_judgement(value, state["prepared"], [item["key"] for item in self._criteria(state)])
+        checked = merge_repair(earlier, fresh) if earlier and fresh else fresh or earlier
+        if state["repaired"]:
+            return {"checked": checked, "reason": None if checked else "judge_failed"}
+        return {"checked": checked, "repaired": False if checked is None or checked.problems else None}
+
+    @staticmethod
+    def _after_verify(state: State) -> str:
+        if state.get("reason"):
+            return "finish"
+        return "judge" if state["repaired"] is False else "score"
+
+    async def _score(self, state: State) -> dict[str, Any]:
+        checked, prepared = state["checked"], state["prepared"]
+        if checked is None:
+            raise RuntimeError("scoring needs a checked judgement")
+        rows = []
+        for item in self._criteria(state):
+            found = checked.criteria.get(item["key"])
+            level = None if found is None else found["level"]
+            placement: Placement = "mid" if found is None else found["placement"]
+            rows.append(Judged(item["key"], item["weight"], item["skill"], level, placement))
+        try:
+            result = score_evaluation(
+                rows,
+                position_flipped=checked.position_flipped and state["request"]["position"] != "explore",
+                low_confidence=prepared.user_words < self._limits["low_confidence_below_words"],
+                edited=prepared.edited_ratio > self._limits["edited_ratio_max"],
+            )
+        except NotScorable:
+            return {"reason": "judge_failed"}
+        return {"scored": result, "findings": select.find(checked, result.criteria, prepared)}
+
+    async def _write(self, state: State) -> dict[str, Any]:
+        checked = state["checked"]
+        if checked is None:
+            raise RuntimeError("the report needs a checked judgement")
+        problems = state.get("wording_problems", [])
+        keys = list(checked.criteria)
+        messages = writer_messages(state["request"], checked, state["findings"], keys, problems)
+        rewritten = bool(problems)
+        try:
+            value, changes = await self._ask("report_writer", "report-writer-output", messages, state)
+        except ProviderError:
+            return {"wording": None, "rewritten": True, "attempts": state["attempts"] + 1}
+        return {**changes, "wording": value, "rewritten": rewritten}
+
+    async def _check_wording(self, state: State) -> dict[str, Any]:
+        checked, wording, request = state["checked"], state["wording"], state["request"]
+        if checked is None:
+            raise RuntimeError("the report needs a checked judgement")
+        keys = list(checked.criteria)
+        said = " ".join([request["proposition"], *(item.text for item in state["prepared"].segments)])
+        problems = ["the answer did not match the schema"]
+        if wording is not None:
+            problems = wording_problems(
+                wording, state["findings"], keys, language=request["language"], said=said
+            )
+        if not problems:
+            return {"from_template": False}
+        log_event("report.rejected", level=logging.WARNING, issues=problems, outcome="rejected")
+        if state["rewritten"]:
+            return {
+                "wording": template_wording(state["findings"], keys, request["language"]),
+                "from_template": True,
+            }
+        return {"wording": None, "wording_problems": problems}
+
+    async def _finish(self, state: State) -> dict[str, Any]:
+        common = {
+            "version": self.version,
+            "request": state["request"],
+            "prepared": state["prepared"],
+            "calls": state["calls"],
+            "attempts": state["attempts"],
+            "latency_ms": round((time.perf_counter() - state["started"]) * 1000),
+        }
+        if reason := state.get("reason"):
+            return {"result": not_scored(reason=reason, **common)}
+        checked, wording = state["checked"], state["wording"]
+        if checked is None or wording is None:
+            raise RuntimeError("a scored evaluation needs a judgement and wording")
+        return {
+            "result": scored(
+                criteria=self._criteria(state),
+                checked=checked,
+                score=state["scored"],
+                findings=state["findings"],
+                wording=wording,
+                from_template=state["from_template"],
+                **common,
+            )
+        }

@@ -1,29 +1,52 @@
 """Provider interfaces (PRD 42). Debate code depends on these and never on a vendor SDK."""
 
 from collections.abc import AsyncIterator
-from dataclasses import dataclass, field
-from typing import Protocol
+from dataclasses import asdict, dataclass, field
+from typing import Any, Literal, Protocol
+
+FailureKind = Literal["timeout", "rate_limited", "unavailable", "rejected", "refused", "malformed", "open"]
+
+
+class ProviderError(RuntimeError):
+    """A provider did not answer usefully. The message never holds what was sent or what came back."""
+
+    def __init__(
+        self, kind: FailureKind, provider: str, *, retryable: bool = False, retry_after_s: float | None = None
+    ) -> None:
+        super().__init__(f"{provider}: {kind}")
+        self.kind = kind
+        self.provider = provider
+        self.retryable = retryable
+        self.retry_after_s = retry_after_s
 
 
 @dataclass(frozen=True, slots=True)
 class LLMRequest:
+    """``json_schema`` asks for structured output. The caller still validates what comes back."""
+
     slot: str
-    system: str
-    user: str
+    system: str = field(repr=False)
+    user: str = field(repr=False)
     max_output_tokens: int
     temperature: float | None = None
+    json_schema: dict[str, Any] | None = field(default=None, repr=False)
 
 
 @dataclass(frozen=True, slots=True)
 class LLMResult:
-    text: str
+    """``cost_usd`` is None when no price is on file for the model."""
+
+    text: str = field(repr=False)
     input_tokens: int
     output_tokens: int
+    provider: str = "fake"
+    model: str = "fake-llm-1"
+    cost_usd: float | None = None
 
 
 @dataclass(frozen=True, slots=True)
 class LLMChunk:
-    text: str
+    text: str = field(repr=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -37,16 +60,60 @@ class STTCapabilities:
 
 @dataclass(frozen=True, slots=True)
 class STTRequest:
-    audio_url: str
+    """``roman`` is the person's choice of script for Hinglish (STT-03). It changes nothing in English."""
+
+    audio: bytes = field(repr=False)
+    mime: str
     language: str | None = None
+    roman: bool = True
+    keywords: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class TranscriptWord:
+    text: str = field(repr=False)
+    start_ms: int
+    end_ms: int
+
+
+@dataclass(frozen=True, slots=True)
+class TranscriptSegment:
+    id: str
+    start_ms: int
+    end_ms: int
+    text: str = field(repr=False)
+    confidence: float | None = None
 
 
 @dataclass(frozen=True, slots=True)
 class NormalizedTranscript:
-    text: str
+    """One shape for every speech provider (PRD 49.2). What a provider cannot tell is None (STT-01)."""
+
+    text: str = field(repr=False)
     language: str
-    confidence: float | None
-    duration_ms: int
+    language_confidence: float | None
+    segments: tuple[TranscriptSegment, ...]
+    words: tuple[TranscriptWord, ...] | None
+    audio_duration_ms: int
+    provider: str
+    model: str
+    mode: str
+    is_verbatim: bool
+
+    @property
+    def confidence(self) -> float | None:
+        """Average over segments, weighted by their length. None if any segment has none."""
+        rows = [(item.confidence, max(1, item.end_ms - item.start_ms)) for item in self.segments]
+        known = [(value, length) for value, length in rows if value is not None]
+        if not known or len(known) < len(rows):
+            return None
+        return sum(value * length for value, length in known) / sum(length for _, length in known)
+
+    def as_contract(self) -> dict[str, Any]:
+        value = asdict(self)
+        value["segments"] = list(value["segments"])
+        value["words"] = None if self.words is None else list(value["words"])
+        return value
 
 
 @dataclass(frozen=True, slots=True)
@@ -59,7 +126,7 @@ class TTSCapabilities:
 
 @dataclass(frozen=True, slots=True)
 class TTSRequest:
-    text: str
+    text: str = field(repr=False)
     voice: str
     language: str
     speed: float = 1.0
@@ -79,12 +146,14 @@ class LLMProvider(Protocol):
 
 
 class STTProvider(Protocol):
-    capabilities: STTCapabilities
+    @property
+    def capabilities(self) -> STTCapabilities: ...
 
     async def transcribe(self, request: STTRequest) -> NormalizedTranscript: ...
 
 
 class TTSProvider(Protocol):
-    capabilities: TTSCapabilities
+    @property
+    def capabilities(self) -> TTSCapabilities: ...
 
     async def synthesize(self, request: TTSRequest) -> SynthesizedAudio: ...

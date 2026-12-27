@@ -1,0 +1,520 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/evaluation-result.schema.json",
+  "title": "What the evaluator returns (PRD 9 to 12, SCORE-06). Without a score, everything it could mislead with is empty",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "status",
+    "reason",
+    "evaluator_version",
+    "mode",
+    "language",
+    "user_words",
+    "edited_ratio",
+    "labels",
+    "overall",
+    "level_name",
+    "counts_in_trends",
+    "criteria",
+    "report",
+    "injection_suspected",
+    "usage"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "status": {
+      "enum": ["scored", "not_scored", "failed"]
+    },
+    "reason": {
+      "enum": [
+        null,
+        "too_short",
+        "too_few_turns",
+        "unsupported_language",
+        "check_transcript",
+        "safety_stop",
+        "judge_failed",
+        "provider_failed"
+      ]
+    },
+    "evaluator_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "mode": {
+      "enum": ["solo", "duo", "group"]
+    },
+    "language": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20
+    },
+    "user_words": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "edited_ratio": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "labels": {
+      "type": "array",
+      "items": {
+        "enum": ["low_confidence", "edited_transcript", "relevance_capped", "position_changed"]
+      },
+      "maxItems": 4,
+      "uniqueItems": true
+    },
+    "overall": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "maximum": 96
+    },
+    "level_name": {
+      "enum": ["Very weak", "Weak", "Adequate", "Strong", "Excellent", null]
+    },
+    "counts_in_trends": {
+      "type": "boolean"
+    },
+    "criteria": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "name",
+          "weight",
+          "skill",
+          "level",
+          "placement",
+          "score",
+          "level_name",
+          "absence",
+          "reason",
+          "quotes",
+          "improvement"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "weight": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "skill": {
+            "type": ["string", "null"]
+          },
+          "level": {
+            "type": ["integer", "null"],
+            "minimum": 0,
+            "maximum": 5
+          },
+          "placement": {
+            "enum": ["low", "mid", "high", null]
+          },
+          "score": {
+            "type": ["integer", "null"],
+            "minimum": 0,
+            "maximum": 96
+          },
+          "level_name": {
+            "enum": ["Very weak", "Weak", "Adequate", "Strong", "Excellent", null]
+          },
+          "absence": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": ["string", "null"]
+          },
+          "quotes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["segment_id", "text", "turn_id", "start_ms", "end_ms"],
+              "properties": {
+                "segment_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "turn_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 8
+                },
+                "start_ms": {
+                  "type": ["integer", "null"],
+                  "minimum": 0
+                },
+                "end_ms": {
+                  "type": ["integer", "null"],
+                  "minimum": 0
+                }
+              }
+            },
+            "maxItems": 5
+          },
+          "improvement": {
+            "type": ["string", "null"]
+          }
+        }
+      },
+      "maxItems": 8
+    },
+    "report": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "verdict",
+            "next_step",
+            "strongest",
+            "weakest",
+            "missing_perspectives",
+            "missed_counterarguments",
+            "needs_support",
+            "reasoning_slips",
+            "wording"
+          ],
+          "properties": {
+            "verdict": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "next_step": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["criterion", "instruction"],
+              "properties": {
+                "criterion": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "instruction": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400
+                }
+              }
+            },
+            "strongest": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["unit_id", "quote", "why_it_worked"],
+                  "properties": {
+                    "unit_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 20
+                    },
+                    "quote": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["segment_id", "text", "turn_id", "start_ms", "end_ms"],
+                      "properties": {
+                        "segment_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 20
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "turn_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 8
+                        },
+                        "start_ms": {
+                          "type": ["integer", "null"],
+                          "minimum": 0
+                        },
+                        "end_ms": {
+                          "type": ["integer", "null"],
+                          "minimum": 0
+                        }
+                      }
+                    },
+                    "why_it_worked": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 600
+                    }
+                  }
+                }
+              ]
+            },
+            "weakest": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "unit_id",
+                  "quote",
+                  "criterion",
+                  "weakness_type",
+                  "weakness",
+                  "why_it_matters",
+                  "stronger_version",
+                  "label"
+                ],
+                "properties": {
+                  "unit_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 20
+                  },
+                  "quote": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["segment_id", "text", "turn_id", "start_ms", "end_ms"],
+                    "properties": {
+                      "segment_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 20
+                      },
+                      "text": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "turn_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 8
+                      },
+                      "start_ms": {
+                        "type": ["integer", "null"],
+                        "minimum": 0
+                      },
+                      "end_ms": {
+                        "type": ["integer", "null"],
+                        "minimum": 0
+                      }
+                    }
+                  },
+                  "criterion": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "weakness_type": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "weakness": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 600
+                  },
+                  "why_it_matters": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 600
+                  },
+                  "stronger_version": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1300
+                  },
+                  "label": {
+                    "const": "AI suggestion"
+                  }
+                }
+              },
+              "maxItems": 3
+            },
+            "missing_perspectives": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "maxItems": 3
+            },
+            "missed_counterarguments": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "maxItems": 3
+            },
+            "needs_support": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["unit_id", "quote"],
+                "properties": {
+                  "unit_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 20
+                  },
+                  "quote": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["segment_id", "text", "turn_id", "start_ms", "end_ms"],
+                    "properties": {
+                      "segment_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 20
+                      },
+                      "text": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "turn_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 8
+                      },
+                      "start_ms": {
+                        "type": ["integer", "null"],
+                        "minimum": 0
+                      },
+                      "end_ms": {
+                        "type": ["integer", "null"],
+                        "minimum": 0
+                      }
+                    }
+                  }
+                }
+              },
+              "maxItems": 10
+            },
+            "reasoning_slips": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type", "quote", "explanation"],
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "straw_man",
+                      "false_dilemma",
+                      "hasty_generalisation",
+                      "circular_reasoning",
+                      "slippery_slope",
+                      "personal_attack",
+                      "appeal_to_popularity",
+                      "appeal_to_authority",
+                      "false_cause",
+                      "red_herring"
+                    ]
+                  },
+                  "quote": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["segment_id", "text", "turn_id", "start_ms", "end_ms"],
+                    "properties": {
+                      "segment_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 20
+                      },
+                      "text": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "turn_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 8
+                      },
+                      "start_ms": {
+                        "type": ["integer", "null"],
+                        "minimum": 0
+                      },
+                      "end_ms": {
+                        "type": ["integer", "null"],
+                        "minimum": 0
+                      }
+                    }
+                  },
+                  "explanation": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "maxItems": 10
+            },
+            "wording": {
+              "enum": ["written", "template"]
+            }
+          }
+        }
+      ]
+    },
+    "injection_suspected": {
+      "type": "boolean"
+    },
+    "usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["llm_calls", "input_tokens", "output_tokens", "cost_usd", "latency_ms"],
+      "properties": {
+        "llm_calls": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "input_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "output_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cost_usd": {
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "latency_ms": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

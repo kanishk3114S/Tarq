@@ -10,9 +10,16 @@ from app.core.paths import CONTRACTS_DIR
 
 
 @cache
-def _validator(name: str) -> Draft202012Validator:
+def contract_schema(name: str) -> dict[str, Any]:
+    """The JSON Schema itself, for a model that must answer in this shape."""
     path = CONTRACTS_DIR / "schemas" / f"{name}.schema.json"
-    schema = json.loads(path.read_text(encoding="utf-8"))
+    schema: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    return schema
+
+
+@cache
+def _validator(name: str) -> Draft202012Validator:
+    schema = contract_schema(name)
     Draft202012Validator.check_schema(schema)
     return Draft202012Validator(schema)
 

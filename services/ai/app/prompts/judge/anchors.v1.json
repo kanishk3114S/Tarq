@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "skills": {
+    "logic": ["Assertions with no reasons, or reasons that do not support the claim", "Main claim has reasons that mostly support it. One important gap", "Each step follows. The user names the condition under which the claim holds"],
+    "critical_thinking": ["Takes the question at face value", "Notices one assumption or considers a second angle", "Questions the framing, weighs trade-offs, explains why one matters more"],
+    "clarity": ["A listener could not restate the position", "Position is clear; some points are buried or merged", "Position, reasons and end point are all easy to restate in one hearing"],
+    "evidence": ["No examples or support", "At least one relevant example, loosely connected", "Specific, relevant support for the main claims, with its limits acknowledged"],
+    "counterargument": ["No sign that another side exists", "Mentions a real objection and gives a partial answer", "States the strongest opposing case fairly, then answers it directly"],
+    "coherence": ["Contradicts itself or changes position without saying so", "Position holds; one unexplained tension", "Everything supports one position. Concessions are deliberate and explained"],
+    "relevance": ["Mostly about something else", "On topic with some drift", "Every point serves the exact question asked"]
+  },
+  "modes": {
+    "solo": {
+      "conclusion": ["Stops without ending", "Restates the position", "Shows what follows from the argument and why it matters"]
+    },
+    "duo": {
+      "rebuttal": ["Ignores or repeats", null, "Names the opponent's exact point and defeats or narrows it"],
+      "counterargument": ["No sign that another side exists", null, "Anticipates objections before they are raised, concedes what is fair"],
+      "relevance": ["Answers a different question", null, "Answers what was just asked, every turn"],
+      "consistency": ["Contradicts earlier turns", null, "Position evolves only with explanation"],
+      "adaptability": ["Same point every turn", null, "Changes approach when an argument fails"]
+    },
+    "group": {
+      "contribution": ["Agrees or repeats", null, "Moves the discussion somewhere it would not have gone"],
+      "listening": ["Never refers to anyone's point", null, "Builds on or challenges specific points, represents them fairly"],
+      "new_perspectives": ["Only restates what others said", null, "Introduces a useful third angle"],
+      "constructiveness": ["Dismissive or hostile", null, "Firm and fair; summarises or bridges"]
+    }
+  },
+  "notes": {
+    "solo": "With the user side \"explore\", judge coherence on whether the exploration reaches a reasoned stopping point, not on defending one side.",
+    "duo": "Rebuttal is how the user answers a point the opponent made. Counterargument handling is how the user deals with the other side in general. Do not reward one behaviour under both.",
+    "group": "Agreeing with someone earns nothing by itself; agreement plus a new reason counts as contribution. Speaking more often never raises a level."
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "schema": "evaluation-request",
+  "valid": [
+    {
+      "name": "typed solo debate",
+      "payload": {
+        "schema_version": 1,
+        "mode": "solo",
+        "language": "en",
+        "proposition": "AI tutors should replace teachers",
+        "position": "against",
+        "stt_confidence": null,
+        "turns": [
+          {
+            "id": "U1",
+            "participant": "user",
+            "text": "They should not, because students need a person who notices them."
+          }
+        ]
+      }
+    },
+    {
+      "name": "timed speech with a correction",
+      "payload": {
+        "schema_version": 1,
+        "mode": "solo",
+        "language": "hi-Latn",
+        "proposition": "AI tutors should replace teachers",
+        "position": "against",
+        "stt_confidence": 0.91,
+        "turns": [
+          {
+            "id": "U1",
+            "participant": "user",
+            "text": "Teacher zaroori hain",
+            "original_text": "Teacher zaruri hai",
+            "segments": [
+              {
+                "text": "Teacher zaroori hain",
+                "start_ms": 0,
+                "end_ms": 1800
+              }
+            ]
+          },
+          {
+            "id": "O1",
+            "participant": "context",
+            "text": "Why?"
+          }
+        ]
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "no turns",
+      "payload": {
+        "schema_version": 1,
+        "mode": "solo",
+        "language": "en",
+        "proposition": "AI tutors should replace teachers",
+        "position": "against",
+        "stt_confidence": null,
+        "turns": []
+      }
+    },
+    {
+      "name": "sends the difficulty",
+      "payload": {
+        "schema_version": 1,
+        "mode": "solo",
+        "language": "en",
+        "proposition": "AI tutors should replace teachers",
+        "position": "against",
+        "stt_confidence": null,
+        "turns": [
+          {
+            "id": "U1",
+            "participant": "user",
+            "text": "They should not, because students need a person who notices them."
+          }
+        ],
+        "difficulty": "advanced"
+      }
+    },
+    {
+      "name": "object where text belongs",
+      "payload": {
+        "schema_version": 1,
+        "mode": "solo",
+        "language": "en",
+        "proposition": {
+          "$ne": null
+        },
+        "position": "against",
+        "stt_confidence": null,
+        "turns": [
+          {
+            "id": "U1",
+            "participant": "user",
+            "text": "They should not, because students need a person who notices them."
+          }
+        ]
+      }
+    },
+    {
+      "name": "unknown participant",
+      "payload": {
+        "schema_version": 1,
+        "mode": "solo",
+        "language": "en",
+        "proposition": "AI tutors should replace teachers",
+        "position": "against",
+        "stt_confidence": null,
+        "turns": [
+          {
+            "id": "U1",
+            "participant": "admin",
+            "text": "x"
+          }
+        ]
+      }
+    }
+  ]
+}

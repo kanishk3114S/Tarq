@@ -1,6 +1,8 @@
 """Entry point: ``uvicorn app.main:create_app --factory`` or ``python -m app.main``."""
 
 import sys
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 import uvicorn
 from fastapi import FastAPI
@@ -20,7 +22,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or load_settings()
     rubrics = load_rubrics()
     providers = build_providers(settings)
-    app = FastAPI(title="tarq-ai", docs_url=None, redoc_url=None, openapi_url=None)
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        yield
+        await providers.close()
+
+    app = FastAPI(title="tarq-ai", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings = settings
     app.state.rubrics = rubrics
     app.state.providers = providers

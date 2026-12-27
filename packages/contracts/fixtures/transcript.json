@@ -1,0 +1,100 @@
+{
+  "schema": "transcript",
+  "valid": [
+    {
+      "name": "PRD example",
+      "payload": {
+        "text": "Main online classes ke against hoon",
+        "language": "hi-Latn",
+        "language_confidence": 0.94,
+        "segments": [
+          {
+            "id": "s1",
+            "start_ms": 0,
+            "end_ms": 4200,
+            "text": "Main online classes ke against hoon",
+            "confidence": null
+          }
+        ],
+        "words": null,
+        "audio_duration_ms": 61200,
+        "provider": "fake",
+        "model": "fake-stt-1",
+        "mode": "codemix",
+        "is_verbatim": false
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "confidence above one",
+      "payload": {
+        "text": "Main online classes ke against hoon",
+        "language": "hi-Latn",
+        "language_confidence": 94,
+        "segments": [
+          {
+            "id": "s1",
+            "start_ms": 0,
+            "end_ms": 4200,
+            "text": "Main online classes ke against hoon",
+            "confidence": null
+          }
+        ],
+        "words": null,
+        "audio_duration_ms": 61200,
+        "provider": "fake",
+        "model": "fake-stt-1",
+        "mode": "codemix",
+        "is_verbatim": false
+      }
+    },
+    {
+      "name": "negative time",
+      "payload": {
+        "text": "Main online classes ke against hoon",
+        "language": "hi-Latn",
+        "language_confidence": 0.94,
+        "segments": [
+          {
+            "id": "s1",
+            "start_ms": 0,
+            "end_ms": 4200,
+            "text": "Main online classes ke against hoon",
+            "confidence": null
+          }
+        ],
+        "words": null,
+        "audio_duration_ms": -1,
+        "provider": "fake",
+        "model": "fake-stt-1",
+        "mode": "codemix",
+        "is_verbatim": false
+      }
+    },
+    {
+      "name": "vendor field leaks through",
+      "payload": {
+        "text": "Main online classes ke against hoon",
+        "language": "hi-Latn",
+        "language_confidence": 0.94,
+        "segments": [
+          {
+            "id": "s1",
+            "start_ms": 0,
+            "end_ms": 4200,
+            "text": "Main online classes ke against hoon",
+            "confidence": null
+          }
+        ],
+        "words": null,
+        "audio_duration_ms": 61200,
+        "provider": "fake",
+        "model": "fake-stt-1",
+        "mode": "codemix",
+        "is_verbatim": false,
+        "raw": {}
+      }
+    }
+  ]
+}

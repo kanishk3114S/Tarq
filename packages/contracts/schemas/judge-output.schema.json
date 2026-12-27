@@ -12,7 +12,8 @@
     "missing_perspectives",
     "missed_counterarguments",
     "fallacies",
-    "injection_suspected"
+    "injection_suspected",
+    "position_flipped"
   ],
   "properties": {
     "schema_version": {
@@ -224,6 +225,9 @@
       }
     },
     "injection_suspected": {
+      "type": "boolean"
+    },
+    "position_flipped": {
       "type": "boolean"
     }
   }

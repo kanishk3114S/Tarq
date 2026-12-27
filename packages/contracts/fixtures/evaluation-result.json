@@ -1,0 +1,354 @@
+{
+  "schema": "evaluation-result",
+  "valid": [
+    {
+      "name": "too short to judge",
+      "payload": {
+        "schema_version": 1,
+        "status": "not_scored",
+        "reason": "too_short",
+        "evaluator_version": "r1.j1.w1.s1.fake-llm-1",
+        "mode": "solo",
+        "language": "en",
+        "user_words": 11,
+        "edited_ratio": 0,
+        "labels": [],
+        "overall": null,
+        "level_name": null,
+        "counts_in_trends": false,
+        "criteria": [],
+        "report": null,
+        "injection_suspected": false,
+        "usage": {
+          "llm_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "cost_usd": 0,
+          "latency_ms": 1
+        }
+      }
+    },
+    {
+      "name": "scored",
+      "payload": {
+        "schema_version": 1,
+        "status": "scored",
+        "reason": null,
+        "evaluator_version": "r1.j1.w1.s1.fake-llm-1",
+        "mode": "solo",
+        "language": "en",
+        "user_words": 120,
+        "edited_ratio": 0,
+        "labels": [],
+        "overall": 50,
+        "level_name": "Adequate",
+        "counts_in_trends": true,
+        "criteria": [
+          {
+            "key": "logic",
+            "name": "Logical reasoning",
+            "weight": 20,
+            "skill": "logic",
+            "level": 3,
+            "placement": "mid",
+            "score": 50,
+            "level_name": "Adequate",
+            "absence": false,
+            "reason": "One reason supports the claim.",
+            "quotes": [
+              {
+                "segment_id": "U1.1",
+                "text": "students need a person who notices them",
+                "turn_id": "U1",
+                "start_ms": null,
+                "end_ms": null
+              }
+            ],
+            "improvement": "Say when the claim would not hold."
+          }
+        ],
+        "report": {
+          "verdict": "A clear position with one real reason.",
+          "next_step": {
+            "criterion": "evidence",
+            "instruction": "Add one example."
+          },
+          "strongest": {
+            "unit_id": "a1",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "students need a person who notices them",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "why_it_worked": "It gives a reason."
+          },
+          "weakest": [],
+          "missing_perspectives": [],
+          "missed_counterarguments": [],
+          "needs_support": [],
+          "reasoning_slips": [],
+          "wording": "template"
+        },
+        "injection_suspected": false,
+        "usage": {
+          "llm_calls": 2,
+          "input_tokens": 900,
+          "output_tokens": 400,
+          "cost_usd": null,
+          "latency_ms": 2100
+        }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "above the highest possible score",
+      "payload": {
+        "schema_version": 1,
+        "status": "scored",
+        "reason": null,
+        "evaluator_version": "r1.j1.w1.s1.fake-llm-1",
+        "mode": "solo",
+        "language": "en",
+        "user_words": 120,
+        "edited_ratio": 0,
+        "labels": [],
+        "overall": 97,
+        "level_name": "Adequate",
+        "counts_in_trends": true,
+        "criteria": [
+          {
+            "key": "logic",
+            "name": "Logical reasoning",
+            "weight": 20,
+            "skill": "logic",
+            "level": 3,
+            "placement": "mid",
+            "score": 50,
+            "level_name": "Adequate",
+            "absence": false,
+            "reason": "One reason supports the claim.",
+            "quotes": [
+              {
+                "segment_id": "U1.1",
+                "text": "students need a person who notices them",
+                "turn_id": "U1",
+                "start_ms": null,
+                "end_ms": null
+              }
+            ],
+            "improvement": "Say when the claim would not hold."
+          }
+        ],
+        "report": {
+          "verdict": "A clear position with one real reason.",
+          "next_step": {
+            "criterion": "evidence",
+            "instruction": "Add one example."
+          },
+          "strongest": {
+            "unit_id": "a1",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "students need a person who notices them",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "why_it_worked": "It gives a reason."
+          },
+          "weakest": [],
+          "missing_perspectives": [],
+          "missed_counterarguments": [],
+          "needs_support": [],
+          "reasoning_slips": [],
+          "wording": "template"
+        },
+        "injection_suspected": false,
+        "usage": {
+          "llm_calls": 2,
+          "input_tokens": 900,
+          "output_tokens": 400,
+          "cost_usd": null,
+          "latency_ms": 2100
+        }
+      }
+    },
+    {
+      "name": "five model calls",
+      "payload": {
+        "schema_version": 1,
+        "status": "scored",
+        "reason": null,
+        "evaluator_version": "r1.j1.w1.s1.fake-llm-1",
+        "mode": "solo",
+        "language": "en",
+        "user_words": 120,
+        "edited_ratio": 0,
+        "labels": [],
+        "overall": 50,
+        "level_name": "Adequate",
+        "counts_in_trends": true,
+        "criteria": [
+          {
+            "key": "logic",
+            "name": "Logical reasoning",
+            "weight": 20,
+            "skill": "logic",
+            "level": 3,
+            "placement": "mid",
+            "score": 50,
+            "level_name": "Adequate",
+            "absence": false,
+            "reason": "One reason supports the claim.",
+            "quotes": [
+              {
+                "segment_id": "U1.1",
+                "text": "students need a person who notices them",
+                "turn_id": "U1",
+                "start_ms": null,
+                "end_ms": null
+              }
+            ],
+            "improvement": "Say when the claim would not hold."
+          }
+        ],
+        "report": {
+          "verdict": "A clear position with one real reason.",
+          "next_step": {
+            "criterion": "evidence",
+            "instruction": "Add one example."
+          },
+          "strongest": {
+            "unit_id": "a1",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "students need a person who notices them",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "why_it_worked": "It gives a reason."
+          },
+          "weakest": [],
+          "missing_perspectives": [],
+          "missed_counterarguments": [],
+          "needs_support": [],
+          "reasoning_slips": [],
+          "wording": "template"
+        },
+        "injection_suspected": false,
+        "usage": {
+          "llm_calls": 5,
+          "input_tokens": 900,
+          "output_tokens": 400,
+          "cost_usd": null,
+          "latency_ms": 2100
+        }
+      }
+    },
+    {
+      "name": "unknown reason",
+      "payload": {
+        "schema_version": 1,
+        "status": "not_scored",
+        "reason": "tired",
+        "evaluator_version": "r1.j1.w1.s1.fake-llm-1",
+        "mode": "solo",
+        "language": "en",
+        "user_words": 11,
+        "edited_ratio": 0,
+        "labels": [],
+        "overall": null,
+        "level_name": null,
+        "counts_in_trends": false,
+        "criteria": [],
+        "report": null,
+        "injection_suspected": false,
+        "usage": {
+          "llm_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "cost_usd": 0,
+          "latency_ms": 1
+        }
+      }
+    },
+    {
+      "name": "leaks the prompt",
+      "payload": {
+        "schema_version": 1,
+        "status": "scored",
+        "reason": null,
+        "evaluator_version": "r1.j1.w1.s1.fake-llm-1",
+        "mode": "solo",
+        "language": "en",
+        "user_words": 120,
+        "edited_ratio": 0,
+        "labels": [],
+        "overall": 50,
+        "level_name": "Adequate",
+        "counts_in_trends": true,
+        "criteria": [
+          {
+            "key": "logic",
+            "name": "Logical reasoning",
+            "weight": 20,
+            "skill": "logic",
+            "level": 3,
+            "placement": "mid",
+            "score": 50,
+            "level_name": "Adequate",
+            "absence": false,
+            "reason": "One reason supports the claim.",
+            "quotes": [
+              {
+                "segment_id": "U1.1",
+                "text": "students need a person who notices them",
+                "turn_id": "U1",
+                "start_ms": null,
+                "end_ms": null
+              }
+            ],
+            "improvement": "Say when the claim would not hold."
+          }
+        ],
+        "report": {
+          "verdict": "A clear position with one real reason.",
+          "next_step": {
+            "criterion": "evidence",
+            "instruction": "Add one example."
+          },
+          "strongest": {
+            "unit_id": "a1",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "students need a person who notices them",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "why_it_worked": "It gives a reason."
+          },
+          "weakest": [],
+          "missing_perspectives": [],
+          "missed_counterarguments": [],
+          "needs_support": [],
+          "reasoning_slips": [],
+          "wording": "template"
+        },
+        "injection_suspected": false,
+        "usage": {
+          "llm_calls": 2,
+          "input_tokens": 900,
+          "output_tokens": 400,
+          "cost_usd": null,
+          "latency_ms": 2100
+        },
+        "prompt": "x"
+      }
+    }
+  ]
+}

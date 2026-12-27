@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "needs_native_review": ["hi", "hi-Latn"],
+  "language_names": {
+    "en": "English",
+    "hi": "Hindi, in Devanagari script",
+    "hi-Latn": "Hinglish: Hindi and English as people mix them, in Roman letters"
+  },
+  "wording": {
+    "en": {
+      "verdict": "Your argument can be followed, and it has one clear place to improve.",
+      "next_step": "Say your main point again in one minute and work only on this skill.",
+      "strongest_reason": "This was the best supported point in what you said.",
+      "weakness": "This point needs more support.",
+      "why_it_matters": "A listener who disagrees has no reason yet to change their mind.",
+      "stronger_version": "$quote This matters because [add your reason here]. For example, [add a real example here].",
+      "improvement": "Read the reason for this level and fix that one thing in your next attempt."
+    },
+    "hi": {
+      "verdict": "आपका तर्क समझ में आता है, और उसमें सुधार की एक साफ़ जगह है।",
+      "next_step": "अपनी मुख्य बात एक मिनट में दोबारा कहें और सिर्फ़ इसी कौशल पर काम करें।",
+      "strongest_reason": "आपकी बातों में इसी बात को सबसे अच्छा सहारा मिला।",
+      "weakness": "इस बात को और सहारे की ज़रूरत है।",
+      "why_it_matters": "जो सुनने वाला असहमत है, उसके पास अभी अपनी राय बदलने का कारण नहीं है।",
+      "stronger_version": "$quote यह ज़रूरी है क्योंकि [यहाँ अपना कारण जोड़ें]। उदाहरण के लिए, [यहाँ एक असली उदाहरण जोड़ें]।",
+      "improvement": "इस स्तर का कारण पढ़ें और अगली बार वही एक चीज़ सुधारें।"
+    },
+    "hi-Latn": {
+      "verdict": "Aapka argument samajh mein aata hai, aur usmein sudhaar ki ek saaf jagah hai.",
+      "next_step": "Apna main point ek minute mein dobara boliye aur sirf isi skill par kaam kijiye.",
+      "strongest_reason": "Aapki baaton mein isi point ko sabse achha support mila.",
+      "weakness": "Is point ko aur support chahiye.",
+      "why_it_matters": "Jo listener agree nahi karta, uske paas abhi apni raay badalne ka reason nahi hai.",
+      "stronger_version": "$quote Yeh important hai kyunki [yahan apna reason add karein]. Jaise ki, [yahan ek real example add karein].",
+      "improvement": "Is level ka reason padhiye aur agli baar wahi ek cheez theek kijiye."
+    }
+  },
+  "banned": ["great job", "good job", "well done", "overall,", "it is important to note", "your accent", "your grammar", "your fluency", "your confidence", "is false", "is wrong", "is untrue", "you are wrong", "galat hai", "गलत है"]
+}

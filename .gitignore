@@ -16,6 +16,7 @@ __pycache__/
 .ruff_cache/
 .coverage
 .hypothesis/
+eval-output/
 
 e2e/test-results/
 e2e/playwright-report/

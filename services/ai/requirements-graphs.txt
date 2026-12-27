@@ -1,3 +1,2 @@
-# Pinned now, installed from Phase 0B when the judge graph exists (PRD 43, 43.4).
-langgraph==1.3.6
+# Pinned now, installed from Phase 5 when a live debate needs checkpoints (PRD 43.4). The evaluation graph needs none.
 langgraph-checkpoint-mongodb==0.5.1

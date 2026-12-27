@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/evaluation-request.schema.json",
+  "title": "What the evaluator is given (PRD 43.1, EVAL-02). No name, past score or difficulty",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "mode", "language", "proposition", "position", "stt_confidence", "turns"],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "mode": {
+      "enum": ["solo", "duo", "group"]
+    },
+    "language": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20
+    },
+    "proposition": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "position": {
+      "enum": ["for", "against", "explore"]
+    },
+    "stt_confidence": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "turns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "participant", "text"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z][0-9]{1,3}$"
+          },
+          "participant": {
+            "enum": ["user", "context"]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "original_text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "segments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["text", "start_ms", "end_ms"],
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 12000
+                },
+                "start_ms": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "end_ms": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "maxItems": 400
+          }
+        }
+      },
+      "maxItems": 100,
+      "minItems": 1
+    }
+  }
+}

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://contracts.tarq.internal/config/providers.schema.json",
-  "title": "Model slots (PRD 42.1). Every slot is a fake test double until Phase 0B chooses providers",
+  "title": "Model slots (PRD 42.1). \"fake\" is a test double; other names need ALLOW_LIVE_PROVIDERS",
   "type": "object",
   "additionalProperties": false,
   "required": ["version", "slots", "stt", "tts"],
@@ -56,6 +56,9 @@
             },
             "fallback_slot": {
               "type": ["string", "null"]
+            },
+            "effort": {
+              "enum": ["low", "medium", "high"]
             }
           }
         },
@@ -100,6 +103,9 @@
             },
             "fallback_slot": {
               "type": ["string", "null"]
+            },
+            "effort": {
+              "enum": ["low", "medium", "high"]
             }
           }
         },
@@ -144,6 +150,9 @@
             },
             "fallback_slot": {
               "type": ["string", "null"]
+            },
+            "effort": {
+              "enum": ["low", "medium", "high"]
             }
           }
         },
@@ -188,6 +197,9 @@
             },
             "fallback_slot": {
               "type": ["string", "null"]
+            },
+            "effort": {
+              "enum": ["low", "medium", "high"]
             }
           }
         },
@@ -232,6 +244,9 @@
             },
             "fallback_slot": {
               "type": ["string", "null"]
+            },
+            "effort": {
+              "enum": ["low", "medium", "high"]
             }
           }
         }

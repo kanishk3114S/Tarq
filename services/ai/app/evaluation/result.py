@@ -1,0 +1,129 @@
+"""Builds the document Node stores: enough to explain every score and to compute it again (SCORE-06)."""
+
+from collections.abc import Mapping, Sequence
+from typing import Any
+
+from app.evaluation.findings import Findings
+from app.evaluation.prepare import Prepared
+from app.evaluation.verify import Checked
+from app.providers.base import LLMResult
+from app.scoring.evaluation import Scored
+
+# Raise when prompts, anchors or the arithmetic change. Each one makes scores no longer comparable.
+JUDGE_PROMPT, WRITER_PROMPT, SCORING = 1, 1, 1
+FAILURES = ("judge_failed", "provider_failed")
+
+
+def evaluator_version(rubric: int, slots: Mapping[str, Mapping[str, Any]]) -> str:
+    """Names everything that can move a score, including the model (TRUST-03)."""
+    return f"r{rubric}.j{JUDGE_PROMPT}.w{WRITER_PROMPT}.s{SCORING}.{slots['judge']['model']}"
+
+
+def _base(
+    version: str,
+    request: Mapping[str, Any],
+    prepared: Prepared,
+    calls: Sequence[LLMResult],
+    attempts: int,
+    latency_ms: int,
+) -> dict[str, Any]:
+    costs = [call.cost_usd for call in calls if call.cost_usd is not None]
+    return {
+        "schema_version": 1,
+        "status": "scored",
+        "reason": None,
+        "evaluator_version": version,
+        "mode": request["mode"],
+        "language": request["language"],
+        "user_words": prepared.user_words,
+        "edited_ratio": prepared.edited_ratio,
+        "labels": [],
+        "overall": None,
+        "level_name": None,
+        "counts_in_trends": False,
+        "criteria": [],
+        "report": None,
+        "injection_suspected": False,
+        "usage": {
+            "llm_calls": attempts,
+            "input_tokens": sum(call.input_tokens for call in calls),
+            "output_tokens": sum(call.output_tokens for call in calls),
+            "cost_usd": round(sum(costs), 8) if len(costs) == len(calls) else None,
+            "latency_ms": latency_ms,
+        },
+    }
+
+
+def not_scored(*, reason: str, **common: Any) -> dict[str, Any]:  # noqa: ANN401
+    """A refusal or a failure. It carries no level, so nobody can mistake it for a low score."""
+    status = "failed" if reason in FAILURES else "not_scored"
+    return {**_base(**common), "status": status, "reason": reason}
+
+
+def scored(
+    *,
+    criteria: Sequence[Mapping[str, Any]],
+    checked: Checked,
+    score: Scored,
+    findings: Findings,
+    wording: Mapping[str, Any],
+    from_template: bool,
+    **common: Any,  # noqa: ANN401
+) -> dict[str, Any]:
+    names = {item["key"]: item["name"] for item in criteria}
+    improvements = {item["key"]: item["text"] for item in wording["improvements"]}
+    weak_words = {item["unit_id"]: item for item in wording["weakest"]}
+    rows = []
+    for item in score.criteria:
+        found = checked.criteria.get(item.key)
+        rows.append(
+            {
+                "key": item.key,
+                "name": names[item.key],
+                "weight": item.weight,
+                "skill": item.skill,
+                "level": item.level,
+                "placement": item.placement,
+                "score": item.score,
+                "level_name": item.level_name,
+                "absence": found is not None and found["absence"],
+                "reason": None if found is None else found["reason"],
+                "quotes": [] if found is None else found["quotes"],
+                "improvement": improvements.get(item.key),
+            }
+        )
+    report = {
+        "verdict": wording["verdict"],
+        "next_step": {"criterion": findings.work_on.key, "instruction": wording["next_step"]},
+        "strongest": None
+        if findings.strongest is None
+        else {**findings.strongest, "why_it_worked": wording["strongest_reason"]},
+        "weakest": [
+            {
+                "unit_id": item["unit_id"],
+                "quote": item["quote"],
+                "criterion": item["criterion"],
+                "weakness_type": item["weakness_type"],
+                "weakness": weak_words[item["unit_id"]]["weakness"],
+                "why_it_matters": weak_words[item["unit_id"]]["why_it_matters"],
+                "stronger_version": weak_words[item["unit_id"]]["stronger_version"],
+                "label": "AI suggestion",
+            }
+            for item in findings.weakest
+        ],
+        "missing_perspectives": checked.missing_perspectives,
+        "missed_counterarguments": checked.missed_counterarguments,
+        "needs_support": list(findings.needs_support),
+        "reasoning_slips": checked.fallacies,
+        "wording": "template" if from_template else "written",
+    }
+    return {
+        **_base(**common),
+        "labels": list(score.labels),
+        "overall": score.overall,
+        "level_name": score.level_name,
+        "counts_in_trends": score.counts_in_trends,
+        "criteria": rows,
+        "report": report,
+        "injection_suspected": checked.injection_suspected,
+    }

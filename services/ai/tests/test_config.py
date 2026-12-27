@@ -83,14 +83,18 @@ def test_fake_providers_refuse_production() -> None:
         create_app(make_settings(app_env="production"))
 
 
-def test_live_provider_needs_the_flag_and_then_an_adapter(tmp_path: Path) -> None:
+def test_live_provider_needs_the_flag_an_adapter_and_a_key(tmp_path: Path) -> None:
     config = json.loads((PRODUCT_CONFIG_DIR / "providers.json").read_text(encoding="utf-8"))
     config["slots"]["judge"]["provider"] = "somevendor"
     path = tmp_path / "providers.json"
     path.write_text(json.dumps(config), encoding="utf-8")
     with pytest.raises(ConfigError, match="ALLOW_LIVE_PROVIDERS is false"):
         build_providers(make_settings(provider_config_path=path))
-    with pytest.raises(ConfigError, match="no adapter yet"):
+    with pytest.raises(ConfigError, match="no adapter"):
+        build_providers(make_settings(provider_config_path=path, allow_live_providers=True))
+    config["slots"]["judge"]["provider"] = "anthropic"
+    path.write_text(json.dumps(config), encoding="utf-8")
+    with pytest.raises(ConfigError, match="API key is missing"):
         build_providers(make_settings(provider_config_path=path, allow_live_providers=True))
 
 

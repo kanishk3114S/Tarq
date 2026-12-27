@@ -91,7 +91,9 @@ async def test_fake_providers_follow_their_interfaces() -> None:
         LLMRequest(slot="judge", system="", user="a b", max_output_tokens=10)
     )
     assert llm.input_tokens == 2
-    transcript = await FakeSTTProvider("ci").transcribe(STTRequest(audio_url="https://x/y", language="hi"))
+    transcript = await FakeSTTProvider("ci").transcribe(
+        STTRequest(audio=b"x", mime="audio/webm", language="hi")
+    )
     assert transcript.language == "hi"
     audio = await FakeTTSProvider("ci").synthesize(
         TTSRequest(text="hello", voice="fake-voice", language="en")

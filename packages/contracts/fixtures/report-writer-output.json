@@ -1,0 +1,134 @@
+{
+  "schema": "report-writer-output",
+  "valid": [
+    {
+      "name": "complete",
+      "payload": {
+        "schema_version": 1,
+        "verdict": "The position is clear, but the main claim has no support yet.",
+        "next_step": "Say your main claim again and add one real example.",
+        "strongest_reason": "It gives a reason a listener can check.",
+        "weakest": [
+          {
+            "unit_id": "a1",
+            "weakness": "The claim stands alone.",
+            "why_it_matters": "A listener has no reason to agree.",
+            "stronger_version": "Teachers matter because they notice confusion. For example, [add a real example here]."
+          }
+        ],
+        "improvements": [
+          {
+            "key": "evidence",
+            "text": "Add one example from your own school."
+          }
+        ]
+      }
+    },
+    {
+      "name": "nothing weak was found",
+      "payload": {
+        "schema_version": 1,
+        "verdict": "The position is clear, but the main claim has no support yet.",
+        "next_step": "Say your main claim again and add one real example.",
+        "strongest_reason": null,
+        "weakest": [],
+        "improvements": [
+          {
+            "key": "evidence",
+            "text": "Add one example from your own school."
+          }
+        ]
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "changes a level",
+      "payload": {
+        "schema_version": 1,
+        "verdict": "The position is clear, but the main claim has no support yet.",
+        "next_step": "Say your main claim again and add one real example.",
+        "strongest_reason": "It gives a reason a listener can check.",
+        "weakest": [
+          {
+            "unit_id": "a1",
+            "weakness": "The claim stands alone.",
+            "why_it_matters": "A listener has no reason to agree.",
+            "stronger_version": "Teachers matter because they notice confusion. For example, [add a real example here]."
+          }
+        ],
+        "improvements": [
+          {
+            "key": "evidence",
+            "text": "Add one example from your own school."
+          }
+        ],
+        "level": 5
+      }
+    },
+    {
+      "name": "four weak arguments",
+      "payload": {
+        "schema_version": 1,
+        "verdict": "The position is clear, but the main claim has no support yet.",
+        "next_step": "Say your main claim again and add one real example.",
+        "strongest_reason": "It gives a reason a listener can check.",
+        "weakest": [
+          {
+            "unit_id": "a1",
+            "weakness": "The claim stands alone.",
+            "why_it_matters": "A listener has no reason to agree.",
+            "stronger_version": "Teachers matter because they notice confusion. For example, [add a real example here]."
+          },
+          {
+            "unit_id": "a1",
+            "weakness": "The claim stands alone.",
+            "why_it_matters": "A listener has no reason to agree.",
+            "stronger_version": "Teachers matter because they notice confusion. For example, [add a real example here]."
+          },
+          {
+            "unit_id": "a1",
+            "weakness": "The claim stands alone.",
+            "why_it_matters": "A listener has no reason to agree.",
+            "stronger_version": "Teachers matter because they notice confusion. For example, [add a real example here]."
+          },
+          {
+            "unit_id": "a1",
+            "weakness": "The claim stands alone.",
+            "why_it_matters": "A listener has no reason to agree.",
+            "stronger_version": "Teachers matter because they notice confusion. For example, [add a real example here]."
+          }
+        ],
+        "improvements": [
+          {
+            "key": "evidence",
+            "text": "Add one example from your own school."
+          }
+        ]
+      }
+    },
+    {
+      "name": "no verdict",
+      "payload": {
+        "schema_version": 1,
+        "verdict": "",
+        "next_step": "Say your main claim again and add one real example.",
+        "strongest_reason": "It gives a reason a listener can check.",
+        "weakest": [
+          {
+            "unit_id": "a1",
+            "weakness": "The claim stands alone.",
+            "why_it_matters": "A listener has no reason to agree.",
+            "stronger_version": "Teachers matter because they notice confusion. For example, [add a real example here]."
+          }
+        ],
+        "improvements": [
+          {
+            "key": "evidence",
+            "text": "Add one example from your own school."
+          }
+        ]
+      }
+    }
+  ]
+}

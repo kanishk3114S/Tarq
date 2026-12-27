@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/report-writer-output.schema.json",
+  "title": "Wording from the report writer (PRD 11, B.4). It cannot carry a level, a quote or a score",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "verdict", "next_step", "strongest_reason", "weakest", "improvements"],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "verdict": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "next_step": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+    },
+    "strongest_reason": {
+      "type": ["string", "null"],
+      "maxLength": 500
+    },
+    "weakest": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["unit_id", "weakness", "why_it_matters", "stronger_version"],
+        "properties": {
+          "unit_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "weakness": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "why_it_matters": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "stronger_version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1200
+          }
+        }
+      },
+      "maxItems": 3
+    },
+    "improvements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "text"],
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          }
+        }
+      },
+      "maxItems": 8
+    }
+  }
+}
