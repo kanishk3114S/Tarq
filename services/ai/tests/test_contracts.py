@@ -5,13 +5,14 @@ from typing import Any
 import pytest
 from pydantic import TypeAdapter, ValidationError
 
-from app.api.models import SkeletonLine, SkeletonStreamRequest
+from app.api.models import SkeletonLine, SkeletonStreamRequest, TopicCheckRequest
 from app.core.contracts import contract_issues, error_status
 from tests.conftest import fixtures
 
 MODELS: dict[str, TypeAdapter[Any]] = {
     "skeleton-stream-request": TypeAdapter(SkeletonStreamRequest),
     "ndjson-skeleton": TypeAdapter(SkeletonLine),
+    "topic-check-internal-request": TypeAdapter(TopicCheckRequest),
 }
 
 

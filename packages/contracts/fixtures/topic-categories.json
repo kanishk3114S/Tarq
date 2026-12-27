@@ -1,0 +1,31 @@
+{
+  "schema": "topic-categories",
+  "valid": [
+    {
+      "name": "one",
+      "payload": {
+        "categories": [
+          {
+            "category": "sports",
+            "count": 6,
+            "sensitivity": "standard"
+          }
+        ]
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "unknown category",
+      "payload": {
+        "categories": [
+          {
+            "category": "gossip",
+            "count": 6,
+            "sensitivity": "standard"
+          }
+        ]
+      }
+    }
+  ]
+}

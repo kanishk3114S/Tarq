@@ -1,0 +1,1202 @@
+[
+  {
+    "slug": "ban-smartphones-in-school",
+    "category": "technology",
+    "difficulty": "beginner",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Schools should ban smartphones during the day",
+      "hi": "स्कूलों में दिन के समय स्मार्टफ़ोन पर रोक होनी चाहिए",
+      "hi-Latn": "Schools ko din mein smartphones ban karne chahiye"
+    },
+    "background": {
+      "en": "Some schools collect phones at the gate, others allow them in breaks, and others use them in lessons. Families often want to reach their children during the day."
+    },
+    "starters": {
+      "en": {
+        "for": "A phone in the pocket pulls attention away even when nobody is using it.",
+        "against": "Students need to learn how to use a phone well, and a ban teaches them nothing about that."
+      }
+    }
+  },
+  {
+    "slug": "social-media-harms-students",
+    "category": "technology",
+    "difficulty": "beginner",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Social media does more harm than good for students",
+      "hi": "सोशल मीडिया छात्रों को फ़ायदे से ज़्यादा नुकसान पहुँचाता है",
+      "hi-Latn": "Social media students ko fayde se zyada nuksaan deta hai"
+    },
+    "background": {
+      "en": "Students use social media to talk to friends, follow news, learn and pass the time. Parents and teachers disagree about how much of that time is well spent."
+    },
+    "starters": {
+      "en": {
+        "for": "It fills the hours that sleep, study and friends in person used to have.",
+        "against": "It gives students a voice, a community and free lessons they could not find nearby."
+      }
+    }
+  },
+  {
+    "slug": "label-ai-written-messages",
+    "category": "technology",
+    "difficulty": "intermediate",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Companies should tell people whenever AI wrote a message",
+      "hi": "कंपनियों को हर बार बताना चाहिए कि संदेश AI ने लिखा है",
+      "hi-Latn": "Companies ko har baar batana chahiye ki message AI ne likha hai"
+    },
+    "background": {
+      "en": "Businesses use software to write replies, reviews and letters. Some mark these messages, many do not, and a person often edits the text before it is sent."
+    },
+    "starters": {
+      "en": {
+        "for": "People can only judge a message fairly if they know who or what wrote it.",
+        "against": "What matters is whether the message is true and useful, not which tool wrote it."
+      }
+    }
+  },
+  {
+    "slug": "ai-hiring-shortlists",
+    "category": "technology",
+    "difficulty": "intermediate",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "AI should be allowed to make hiring shortlists",
+      "hi": "नौकरी के लिए उम्मीदवारों की छँटनी AI से करने की अनुमति होनी चाहिए",
+      "hi-Latn": "AI ko hiring shortlist banane ki permission honi chahiye"
+    },
+    "background": {
+      "en": "Large employers receive more applications than people can read. Some use software to rank them before a recruiter looks at the best matches."
+    },
+    "starters": {
+      "en": {
+        "for": "One consistent rule for everybody can be fairer than a tired person skimming hundreds of forms.",
+        "against": "A system trained on past choices can repeat old unfairness, and nobody can explain why it said no."
+      }
+    }
+  },
+  {
+    "slug": "open-source-ai-is-safer",
+    "category": "technology",
+    "difficulty": "advanced",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Open-source AI models make the world safer",
+      "hi": "ओपन-सोर्स AI मॉडल दुनिया को ज़्यादा सुरक्षित बनाते हैं",
+      "hi-Latn": "Open-source AI models duniya ko zyada safe banate hain"
+    },
+    "background": {
+      "en": "Some developers publish their models so that anyone can run, study and change them. Others keep them closed and offer access through a service."
+    },
+    "starters": {
+      "en": {
+        "for": "When many people can inspect a model, faults are found sooner and power is not held by a few.",
+        "against": "Once a model is published it cannot be taken back, and its safeguards can be removed."
+      }
+    }
+  },
+  {
+    "slug": "own-and-sell-personal-data",
+    "category": "technology",
+    "difficulty": "advanced",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "People should own and sell their personal data",
+      "hi": "लोगों को अपने निजी डेटा का मालिक होने और उसे बेचने का हक़ होना चाहिए",
+      "hi-Latn": "Logon ko apna personal data own karne aur bechne ka haq hona chahiye"
+    },
+    "background": {
+      "en": "Companies earn money from data about what people do and buy. Some propose treating that data as property that a person can sell or refuse to sell."
+    },
+    "starters": {
+      "en": {
+        "for": "If others earn money from my data, I should decide the price and get a share.",
+        "against": "Privacy would become something only people with money can afford to keep."
+      }
+    }
+  },
+  {
+    "slug": "optional-college-attendance",
+    "category": "education",
+    "difficulty": "beginner",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Attendance should not be compulsory in college",
+      "hi": "कॉलेज में हाज़िरी अनिवार्य नहीं होनी चाहिए",
+      "hi-Latn": "College mein attendance compulsory nahi honi chahiye"
+    },
+    "background": {
+      "en": "Many colleges ask for a minimum attendance before a student may sit the exam. Others leave the choice to the student and only look at results."
+    },
+    "starters": {
+      "en": {
+        "for": "Adults should decide how they learn best, and be judged by what they know.",
+        "against": "Regular classes build discussion and habits that an exam alone cannot measure."
+      }
+    }
+  },
+  {
+    "slug": "abolish-primary-homework",
+    "category": "education",
+    "difficulty": "beginner",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Homework should be abolished in primary school",
+      "hi": "प्राथमिक स्कूल में होमवर्क बंद होना चाहिए",
+      "hi-Latn": "Primary school mein homework khatam hona chahiye"
+    },
+    "background": {
+      "en": "Young children in many schools take work home each day. Some schools have replaced it with reading or play."
+    },
+    "starters": {
+      "en": {
+        "for": "Small children need play, rest and family time more than another worksheet.",
+        "against": "A little practice at home builds habits and shows parents what their child is learning."
+      }
+    }
+  },
+  {
+    "slug": "coaching-institutes-harm",
+    "category": "education",
+    "difficulty": "intermediate",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Coaching institutes do more harm than good",
+      "hi": "कोचिंग संस्थान फ़ायदे से ज़्यादा नुकसान करते हैं",
+      "hi-Latn": "Coaching institutes fayde se zyada nuksaan karte hain"
+    },
+    "background": {
+      "en": "Many students join private coaching to prepare for competitive exams, often beside regular school. Fees, hours and results differ widely."
+    },
+    "starters": {
+      "en": {
+        "for": "They turn learning into exam drill and favour families who can pay.",
+        "against": "They give focused teaching that many schools fail to offer, and students choose them for a reason."
+      }
+    }
+  },
+  {
+    "slug": "entrance-exams-are-fairest",
+    "category": "education",
+    "difficulty": "intermediate",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Entrance exams are the fairest way to choose students",
+      "hi": "छात्रों को चुनने का सबसे निष्पक्ष तरीका प्रवेश परीक्षा है",
+      "hi-Latn": "Entrance exams students ko chunne ka sabse fair tareeka hain"
+    },
+    "background": {
+      "en": "Colleges choose students by entrance exams, school marks, interviews, or a mix. Each method rewards different strengths."
+    },
+    "starters": {
+      "en": {
+        "for": "Everybody answers the same paper, and nobody can use contacts to get in.",
+        "against": "One day under pressure mostly measures preparation that money can buy."
+      }
+    }
+  },
+  {
+    "slug": "free-college-for-everyone",
+    "category": "education",
+    "difficulty": "intermediate",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "College education should be free for everyone",
+      "hi": "कॉलेज की पढ़ाई सबके लिए मुफ़्त होनी चाहिए",
+      "hi-Latn": "College education sabke liye free honi chahiye"
+    },
+    "background": {
+      "en": "Some countries pay for college through taxes. Others charge fees and offer loans or scholarships to some students."
+    },
+    "starters": {
+      "en": {
+        "for": "Talent should decide who studies, not what a family can afford.",
+        "against": "Those who gain most from a degree should pay part of its cost, not every taxpayer."
+      }
+    }
+  },
+  {
+    "slug": "degrees-should-expire",
+    "category": "education",
+    "difficulty": "advanced",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Degrees should expire unless renewed",
+      "hi": "डिग्री का समय-समय पर नवीनीकरण न हो तो वह ख़त्म हो जानी चाहिए",
+      "hi-Latn": "Degrees renew na hon to expire ho jaani chahiye"
+    },
+    "background": {
+      "en": "Some professions ask people to renew a licence through tests or courses. A college degree usually lasts for life."
+    },
+    "starters": {
+      "en": {
+        "for": "Knowledge changes, and an old certificate can promise skills that are out of date.",
+        "against": "A degree shows what somebody learned, and work already shows whether they kept up."
+      }
+    }
+  },
+  {
+    "slug": "living-alone-in-your-twenties",
+    "category": "society",
+    "difficulty": "beginner",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Living alone in your twenties is a necessary experience",
+      "hi": "बीस से तीस की उम्र में अकेले रहना एक ज़रूरी अनुभव है",
+      "hi-Latn": "Twenties mein akele rehna ek zaroori experience hai"
+    },
+    "background": {
+      "en": "Some young adults move out for study or work, others live with family by choice, custom or cost."
+    },
+    "starters": {
+      "en": {
+        "for": "You learn to run your own life only when nobody else does it for you.",
+        "against": "People can become independent and responsible while living with family."
+      }
+    }
+  },
+  {
+    "slug": "license-money-influencers",
+    "category": "society",
+    "difficulty": "intermediate",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Influencers should be licensed to give advice on money",
+      "hi": "पैसों की सलाह देने के लिए इन्फ़्लुएंसर के पास लाइसेंस होना चाहिए",
+      "hi-Latn": "Paise ki advice dene ke liye influencers ke paas license hona chahiye"
+    },
+    "background": {
+      "en": "Many people get ideas about saving and investing from social media. Professional advisers usually need a licence, while online creators often do not."
+    },
+    "starters": {
+      "en": {
+        "for": "Bad advice can cost people their savings, so the same rules should apply to everybody who gives it.",
+        "against": "A licence would silence helpful teachers, and people remain free to check what they hear."
+      }
+    }
+  },
+  {
+    "slug": "cities-for-walking",
+    "category": "society",
+    "difficulty": "intermediate",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Cities should be designed for walking, not cars",
+      "hi": "शहर गाड़ियों के लिए नहीं, पैदल चलने के लिए बनने चाहिए",
+      "hi-Latn": "Cities walking ke liye design honi chahiye, cars ke liye nahi"
+    },
+    "background": {
+      "en": "Streets have limited space. More room for pavements and crossings usually means fewer lanes or parking places for cars."
+    },
+    "starters": {
+      "en": {
+        "for": "Streets made for people are safer, cleaner and open to those who do not own a car.",
+        "against": "Long distances, heat, age and work make cars necessary for many people."
+      }
+    }
+  },
+  {
+    "slug": "community-service-credit",
+    "category": "society",
+    "difficulty": "beginner",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Voluntary community service should count towards a degree",
+      "hi": "स्वैच्छिक समाज सेवा को डिग्री में गिना जाना चाहिए",
+      "hi-Latn": "Voluntary community service degree mein count honi chahiye"
+    },
+    "background": {
+      "en": "Some colleges give credit for work with local groups. Others see it as something students do in their own time."
+    },
+    "starters": {
+      "en": {
+        "for": "Helping others teaches skills no classroom can, and credit shows that it matters.",
+        "against": "Once it earns marks it stops being voluntary and becomes another task to finish."
+      }
+    }
+  },
+  {
+    "slug": "protect-online-anonymity",
+    "category": "society",
+    "difficulty": "advanced",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Anonymity online should be protected",
+      "hi": "ऑनलाइन गुमनाम रहने के अधिकार की रक्षा होनी चाहिए",
+      "hi-Latn": "Online anonymous rehne ka right protect hona chahiye"
+    },
+    "background": {
+      "en": "Many sites let people write without showing who they are. Some propose that every account be linked to a verified identity."
+    },
+    "starters": {
+      "en": {
+        "for": "People need a safe way to speak about abuse, health or power without fear.",
+        "against": "Without a name behind it, abuse has no cost for the person who writes it."
+      }
+    }
+  },
+  {
+    "slug": "tradition-needs-a-reason",
+    "category": "society",
+    "difficulty": "advanced",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Tradition should need a reason to continue",
+      "hi": "परंपरा को जारी रखने के लिए कोई कारण होना चाहिए",
+      "hi-Latn": "Tradition ko continue karne ke liye ek reason hona chahiye"
+    },
+    "background": {
+      "en": "Communities keep customs for meaning, habit, identity or belief. Some customs change over time and others stay the same for generations."
+    },
+    "starters": {
+      "en": {
+        "for": "If nobody can say what a custom is good for, people should be free to drop it.",
+        "against": "A tradition can hold wisdom and belonging that nobody can put neatly into words."
+      }
+    }
+  },
+  {
+    "slug": "space-exploration-worth-cost",
+    "category": "science",
+    "difficulty": "beginner",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Space exploration is worth its cost",
+      "hi": "अंतरिक्ष की खोज अपनी लागत के लायक है",
+      "hi-Latn": "Space exploration apni cost ke layak hai"
+    },
+    "background": {
+      "en": "Countries and companies spend money on satellites, probes and crewed missions. The same money could be used in other ways."
+    },
+    "starters": {
+      "en": {
+        "for": "It brings knowledge, satellites and new tools that help people on Earth.",
+        "against": "Urgent needs such as health and clean water should come before distant planets."
+      }
+    }
+  },
+  {
+    "slug": "end-cosmetic-animal-testing",
+    "category": "science",
+    "difficulty": "beginner",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Animal testing for cosmetics should end everywhere",
+      "hi": "सौंदर्य प्रसाधनों के लिए जानवरों पर परीक्षण हर जगह बंद होना चाहिए",
+      "hi-Latn": "Cosmetics ke liye animal testing har jagah band honi chahiye"
+    },
+    "background": {
+      "en": "Some countries have banned the sale of cosmetics tested on animals, while others still allow or ask for such tests. Other methods exist for many checks."
+    },
+    "starters": {
+      "en": {
+        "for": "Nobody needs a new lipstick enough to justify pain for an animal.",
+        "against": "Until other methods can answer every safety question, a full ban puts people at risk."
+      }
+    }
+  },
+  {
+    "slug": "gene-editing-against-disease",
+    "category": "science",
+    "difficulty": "advanced",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Editing genes to prevent disease should be allowed",
+      "hi": "बीमारी रोकने के लिए जीन में बदलाव की अनुमति होनी चाहिए",
+      "hi-Latn": "Disease rokne ke liye gene editing allowed honi chahiye"
+    },
+    "background": {
+      "en": "Scientists can change parts of the genetic code. Changes in an embryo could also pass to later generations, and rules differ between countries."
+    },
+    "starters": {
+      "en": {
+        "for": "If we can spare a child a painful illness, refusing to do so needs a very good reason.",
+        "against": "Mistakes would pass to people who never agreed, and the line to designing children is thin."
+      }
+    }
+  },
+  {
+    "slug": "free-public-research",
+    "category": "science",
+    "difficulty": "intermediate",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Publicly funded research should be free to read",
+      "hi": "सरकारी पैसे से हुआ शोध सबके लिए मुफ़्त में पढ़ने लायक होना चाहिए",
+      "hi-Latn": "Public paise se hui research sabke liye free honi chahiye"
+    },
+    "background": {
+      "en": "Much research is paid for by taxes and then published in journals that charge readers or authors."
+    },
+    "starters": {
+      "en": {
+        "for": "People should not pay twice for knowledge their taxes already bought.",
+        "against": "Checking and publishing costs money, and moving the bill to authors shuts others out."
+      }
+    }
+  },
+  {
+    "slug": "bring-back-extinct-species",
+    "category": "science",
+    "difficulty": "intermediate",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Extinct species should be brought back",
+      "hi": "विलुप्त प्रजातियों को वापस लाया जाना चाहिए",
+      "hi-Latn": "Extinct species ko wapas laana chahiye"
+    },
+    "background": {
+      "en": "Researchers are trying to recreate animals that died out, using old genetic material and living relatives. Their former habitats have often changed."
+    },
+    "starters": {
+      "en": {
+        "for": "Where people wiped out a species, we have a chance and a duty to repair the damage.",
+        "against": "The money and care would save far more by protecting species that are still alive."
+      }
+    }
+  },
+  {
+    "slug": "scientists-responsible-for-use",
+    "category": "science",
+    "difficulty": "advanced",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Scientists are responsible for how their work is used",
+      "hi": "अपने काम के इस्तेमाल के लिए वैज्ञानिक ज़िम्मेदार हैं",
+      "hi-Latn": "Scientists apne kaam ke istemaal ke liye zimmedar hain"
+    },
+    "background": {
+      "en": "Discoveries are used in ways their authors may never have planned, by companies, governments or other people."
+    },
+    "starters": {
+      "en": {
+        "for": "Those who understand the danger first have a duty to warn and sometimes to stop.",
+        "against": "Nobody can foresee every use, and the choice belongs to those who apply the work."
+      }
+    }
+  },
+  {
+    "slug": "remote-work-beats-office",
+    "category": "business",
+    "difficulty": "beginner",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Remote work is better than office work",
+      "hi": "ऑफ़िस से काम करने से बेहतर है घर से काम करना",
+      "hi-Latn": "Remote work office work se better hai"
+    },
+    "background": {
+      "en": "Many jobs can be done from home, in an office, or in a mix of both. Teams and homes differ a lot."
+    },
+    "starters": {
+      "en": {
+        "for": "It gives back hours of travel and lets people work where they focus best.",
+        "against": "New people learn slowly and teams grow apart when nobody shares a room."
+      }
+    }
+  },
+  {
+    "slug": "four-day-week-standard",
+    "category": "business",
+    "difficulty": "beginner",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "A four-day week should be standard",
+      "hi": "हफ़्ते में चार दिन काम सामान्य होना चाहिए",
+      "hi-Latn": "Four-day week standard hona chahiye"
+    },
+    "background": {
+      "en": "Some employers have tried four working days for the same pay. Hours, results and the type of work differ from case to case."
+    },
+    "starters": {
+      "en": {
+        "for": "Rested people do better work in less time.",
+        "against": "Shops, hospitals and small firms cannot fit the same work into fewer days."
+      }
+    }
+  },
+  {
+    "slug": "startups-profit-before-growth",
+    "category": "business",
+    "difficulty": "intermediate",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Start-ups should put profit before growth",
+      "hi": "स्टार्टअप को तेज़ी से बढ़ने से पहले मुनाफ़े पर ध्यान देना चाहिए",
+      "hi-Latn": "Start-ups ko growth se pehle profit par dhyan dena chahiye"
+    },
+    "background": {
+      "en": "Some young companies spend investors' money to grow quickly. Others grow only as fast as their income allows."
+    },
+    "starters": {
+      "en": {
+        "for": "A company that earns its own money can survive when investors walk away.",
+        "against": "In some markets the first to reach many customers wins, and waiting means losing."
+      }
+    }
+  },
+  {
+    "slug": "ban-unpaid-internships",
+    "category": "business",
+    "difficulty": "intermediate",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Unpaid internships should be illegal",
+      "hi": "बिना वेतन की इंटर्नशिप ग़ैरक़ानूनी होनी चाहिए",
+      "hi-Latn": "Unpaid internships illegal honi chahiye"
+    },
+    "background": {
+      "en": "Interns often do real tasks while they learn. Some are paid, some receive only experience or a certificate."
+    },
+    "starters": {
+      "en": {
+        "for": "Work has value, and only some families can afford a child who works for nothing.",
+        "against": "Many small groups could not take interns at all, and students would lose a first chance."
+      }
+    }
+  },
+  {
+    "slug": "public-pay-inside-companies",
+    "category": "business",
+    "difficulty": "advanced",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Pay should be public inside every company",
+      "hi": "हर कंपनी के भीतर सबका वेतन सार्वजनिक होना चाहिए",
+      "hi-Latn": "Har company ke andar sabki salary public honi chahiye"
+    },
+    "background": {
+      "en": "In most companies people do not know what colleagues earn. A few publish every salary or the formula behind it."
+    },
+    "starters": {
+      "en": {
+        "for": "Unfair gaps last only as long as nobody can see them.",
+        "against": "Pay is private, and open lists can create envy where the reasons are hard to explain."
+      }
+    }
+  },
+  {
+    "slug": "companies-and-social-issues",
+    "category": "business",
+    "difficulty": "advanced",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Companies should take public positions on social issues",
+      "hi": "कंपनियों को सामाजिक मुद्दों पर खुलकर अपना पक्ष रखना चाहिए",
+      "hi-Latn": "Companies ko social issues par public stand lena chahiye"
+    },
+    "background": {
+      "en": "Some companies speak publicly on social questions, others stay silent. Staff and customers often hold different views."
+    },
+    "starters": {
+      "en": {
+        "for": "Companies shape society, so staying silent is also a position.",
+        "against": "Customers and staff did not join to be represented on questions far from the business."
+      }
+    }
+  },
+  {
+    "slug": "lying-to-protect-feelings",
+    "category": "ethics",
+    "difficulty": "beginner",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "It is acceptable to lie to protect someone's feelings",
+      "hi": "किसी की भावनाओं को बचाने के लिए झूठ बोलना ठीक है",
+      "hi-Latn": "Kisi ki feelings bachane ke liye jhooth bolna theek hai"
+    },
+    "background": {
+      "en": "People often soften or hide the truth with family and friends, for example about a gift or a performance."
+    },
+    "starters": {
+      "en": {
+        "for": "Kindness sometimes matters more than an exact answer that helps nobody.",
+        "against": "People cannot trust your praise once they know you lie to be kind."
+      }
+    }
+  },
+  {
+    "slug": "eating-meat-hard-to-justify",
+    "category": "ethics",
+    "difficulty": "intermediate",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Eating meat is hard to justify today",
+      "hi": "आज के समय में मांस खाने को सही ठहराना मुश्किल है",
+      "hi-Latn": "Aaj ke time mein meat khana justify karna mushkil hai"
+    },
+    "background": {
+      "en": "People eat or avoid meat for reasons of taste, culture, health, cost, belief, animals and the environment."
+    },
+    "starters": {
+      "en": {
+        "for": "If we can live well without causing that harm, we need a strong reason to go on.",
+        "against": "Food is part of culture, income and health, and many people have no easy replacement."
+      }
+    }
+  },
+  {
+    "slug": "luck-matters-more-than-effort",
+    "category": "ethics",
+    "difficulty": "intermediate",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Luck matters more than effort in success",
+      "hi": "सफलता में मेहनत से ज़्यादा क़िस्मत मायने रखती है",
+      "hi-Latn": "Success mein mehnat se zyada luck matter karta hai"
+    },
+    "background": {
+      "en": "Where people are born, whom they meet and what they do all shape how their lives turn out."
+    },
+    "starters": {
+      "en": {
+        "for": "Many people work equally hard, and their starting point decides who gets noticed.",
+        "against": "Chances come to many, and effort decides who can use them."
+      }
+    }
+  },
+  {
+    "slug": "duties-to-future-people",
+    "category": "ethics",
+    "difficulty": "advanced",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "We have duties to people not yet born",
+      "hi": "जो लोग अभी पैदा नहीं हुए, उनके प्रति भी हमारे कर्तव्य हैं",
+      "hi-Latn": "Jo log abhi paida nahi hue, unke prati bhi hamari duty hai"
+    },
+    "background": {
+      "en": "Choices about debt, climate and buildings affect people who will live long after us and have no voice today."
+    },
+    "starters": {
+      "en": {
+        "for": "Harm is still harm when it arrives a hundred years later.",
+        "against": "A duty needs somebody who can hold it against us, and people alive now have needs too."
+      }
+    }
+  },
+  {
+    "slug": "good-result-bad-method",
+    "category": "ethics",
+    "difficulty": "advanced",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "A good result can justify a bad method",
+      "hi": "अच्छा नतीजा ग़लत तरीके को सही ठहरा सकता है",
+      "hi-Latn": "Achha result galat method ko justify kar sakta hai"
+    },
+    "background": {
+      "en": "People sometimes break a rule or a promise to reach something they believe is good. Others hold that some acts stay wrong whatever they achieve."
+    },
+    "starters": {
+      "en": {
+        "for": "Refusing a small wrong that would prevent a great one only keeps our own hands clean.",
+        "against": "Everybody believes their goal is good, so without firm limits anything can be excused."
+      }
+    }
+  },
+  {
+    "slug": "loyalty-before-honesty",
+    "category": "ethics",
+    "difficulty": "beginner",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Loyalty should come before honesty between friends",
+      "hi": "दोस्तों के बीच ईमानदारी से पहले वफ़ादारी आनी चाहिए",
+      "hi-Latn": "Dosti mein honesty se pehle loyalty aani chahiye"
+    },
+    "background": {
+      "en": "Friends sometimes have to choose between standing by someone and telling the truth to them or about them."
+    },
+    "starters": {
+      "en": {
+        "for": "A friend is the person who stands beside you even when you are wrong.",
+        "against": "A friend who hides the truth is protecting the friendship and not the person."
+      }
+    }
+  },
+  {
+    "slug": "ban-single-use-plastic",
+    "category": "environment",
+    "difficulty": "beginner",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Single-use plastic should be banned completely",
+      "hi": "एक बार इस्तेमाल होने वाले प्लास्टिक पर पूरी रोक होनी चाहिए",
+      "hi-Latn": "Single-use plastic poori tarah ban hona chahiye"
+    },
+    "background": {
+      "en": "Many places limit plastic bags, straws or cups. Plastic is also used where cleanliness matters, such as in hospitals."
+    },
+    "starters": {
+      "en": {
+        "for": "Something used for minutes should not stay in rivers and soil for generations.",
+        "against": "A total ban would hit medicine, food safety and people with little money."
+      }
+    }
+  },
+  {
+    "slug": "individuals-and-climate",
+    "category": "environment",
+    "difficulty": "intermediate",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Individuals matter as much as companies in fighting climate change",
+      "hi": "जलवायु परिवर्तन से लड़ने में आम लोग भी कंपनियों जितने ही अहम हैं",
+      "hi-Latn": "Climate change se ladne mein log companies jitne hi important hain"
+    },
+    "background": {
+      "en": "Emissions come from industry, transport, farming and homes. Companies make what people buy, and people buy what companies make."
+    },
+    "starters": {
+      "en": {
+        "for": "Companies change when enough customers and voters do.",
+        "against": "One person's choices are small beside decisions made in a single boardroom."
+      }
+    }
+  },
+  {
+    "slug": "nuclear-for-clean-energy",
+    "category": "environment",
+    "difficulty": "intermediate",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Nuclear power is essential for clean energy",
+      "hi": "स्वच्छ ऊर्जा के लिए परमाणु ऊर्जा ज़रूरी है",
+      "hi-Latn": "Clean energy ke liye nuclear power zaroori hai"
+    },
+    "background": {
+      "en": "Nuclear plants produce power without burning fuel. They take long to build, and their waste must be stored safely for a very long time."
+    },
+    "starters": {
+      "en": {
+        "for": "It gives steady power when the sun is down and the wind is still.",
+        "against": "Sun, wind and storage can be built faster and leave no dangerous waste."
+      }
+    }
+  },
+  {
+    "slug": "tax-flying-heavily",
+    "category": "environment",
+    "difficulty": "intermediate",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Flying should be heavily taxed",
+      "hi": "हवाई यात्रा पर भारी कर लगना चाहिए",
+      "hi-Latn": "Flying par heavy tax lagna chahiye"
+    },
+    "background": {
+      "en": "Planes release greenhouse gases, and tax on flying differs between countries. Some routes have good trains and others have no alternative."
+    },
+    "starters": {
+      "en": {
+        "for": "Those who fly often should pay for the harm they cause.",
+        "against": "A high tax only stops people with less money, while the rich keep flying."
+      }
+    }
+  },
+  {
+    "slug": "growth-and-nature",
+    "category": "environment",
+    "difficulty": "advanced",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Economic growth and protecting nature can go together",
+      "hi": "आर्थिक विकास और प्रकृति की रक्षा साथ-साथ हो सकते हैं",
+      "hi-Latn": "Economic growth aur nature ki protection saath ho sakte hain"
+    },
+    "background": {
+      "en": "Growth has often used more land, energy and materials. Cleaner technology lets some places produce more while polluting less."
+    },
+    "starters": {
+      "en": {
+        "for": "New technology lets us make more while using and wasting less.",
+        "against": "Savings from better technology are often eaten up by the growth itself."
+      }
+    }
+  },
+  {
+    "slug": "plant-a-tree-to-graduate",
+    "category": "environment",
+    "difficulty": "beginner",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Every student should plant a tree to graduate",
+      "hi": "डिग्री पाने के लिए हर छात्र को एक पेड़ लगाना चाहिए",
+      "hi-Latn": "Har student ko graduate hone ke liye ek ped lagana chahiye"
+    },
+    "background": {
+      "en": "Some places have proposed linking graduation to planting trees. A young tree needs care for years after it is planted."
+    },
+    "starters": {
+      "en": {
+        "for": "It is a small task that leaves something useful behind for decades.",
+        "against": "Forced planting without care gives dead saplings and has nothing to do with a degree."
+      }
+    }
+  },
+  {
+    "slug": "compulsory-voting",
+    "category": "public_policy",
+    "difficulty": "intermediate",
+    "sensitivity": "careful",
+    "titles": {
+      "en": "Voting should be compulsory",
+      "hi": "मतदान अनिवार्य होना चाहिए",
+      "hi-Latn": "Voting compulsory honi chahiye"
+    },
+    "background": {
+      "en": "In some countries citizens must vote or pay a small fine. In most, voting is a right that people may choose not to use."
+    },
+    "starters": {
+      "en": {
+        "for": "A government chosen by everybody has to listen to everybody.",
+        "against": "Freedom to vote includes freedom not to, and forced votes may be careless ones."
+      }
+    }
+  },
+  {
+    "slug": "voting-age-sixteen",
+    "category": "public_policy",
+    "difficulty": "intermediate",
+    "sensitivity": "careful",
+    "titles": {
+      "en": "Voting age should be 16",
+      "hi": "मतदान की उम्र 16 साल होनी चाहिए",
+      "hi-Latn": "Voting age 16 honi chahiye"
+    },
+    "background": {
+      "en": "Most countries let people vote from 18 and a few from 16. At 16 many people study, and some work and pay tax."
+    },
+    "starters": {
+      "en": {
+        "for": "Young people live longest with today's decisions and deserve a say.",
+        "against": "Most people at 16 still depend on others and have little experience of what they would decide."
+      }
+    }
+  },
+  {
+    "slug": "basic-income",
+    "category": "public_policy",
+    "difficulty": "advanced",
+    "sensitivity": "careful",
+    "titles": {
+      "en": "Governments should pay everyone a basic income",
+      "hi": "सरकारों को सबको एक बुनियादी आय देनी चाहिए",
+      "hi-Latn": "Governments ko sabko basic income deni chahiye"
+    },
+    "background": {
+      "en": "A basic income is a regular payment to every person without conditions. Trials have differed in size, length and who took part."
+    },
+    "starters": {
+      "en": {
+        "for": "A safe floor lets people study, care for others and refuse unfair work.",
+        "against": "It would cost a great deal and pay people who do not need it."
+      }
+    }
+  },
+  {
+    "slug": "free-public-transport",
+    "category": "public_policy",
+    "difficulty": "beginner",
+    "sensitivity": "careful",
+    "titles": {
+      "en": "Public transport should be free",
+      "hi": "सार्वजनिक परिवहन मुफ़्त होना चाहिए",
+      "hi-Latn": "Public transport free hona chahiye"
+    },
+    "background": {
+      "en": "A few cities let everybody ride without a ticket. Elsewhere fares pay for part of the service and taxes for the rest."
+    },
+    "starters": {
+      "en": {
+        "for": "Free buses and trains take cars off the road and open the city to everyone.",
+        "against": "Without fares there is less money for the more frequent and better service people ask for."
+      }
+    }
+  },
+  {
+    "slug": "limit-private-cars",
+    "category": "public_policy",
+    "difficulty": "intermediate",
+    "sensitivity": "careful",
+    "titles": {
+      "en": "Cities should limit private car ownership",
+      "hi": "शहरों को निजी गाड़ियों की संख्या सीमित करनी चाहिए",
+      "hi-Latn": "Cities ko private cars ki ownership limit karni chahiye"
+    },
+    "background": {
+      "en": "Some cities limit new cars through permits, high fees or auctions. Others try to reduce traffic with better transport alone."
+    },
+    "starters": {
+      "en": {
+        "for": "Road space is shared, and it cannot grow with every new car.",
+        "against": "People should be free to buy what they need, above all where buses do not go."
+      }
+    }
+  },
+  {
+    "slug": "welfare-as-cash",
+    "category": "public_policy",
+    "difficulty": "advanced",
+    "sensitivity": "careful",
+    "titles": {
+      "en": "Welfare should be given as cash rather than goods",
+      "hi": "सरकारी सहायता सामान के बजाय नक़द में दी जानी चाहिए",
+      "hi-Latn": "Welfare goods ki jagah cash mein milni chahiye"
+    },
+    "background": {
+      "en": "Governments help people with money, or with goods such as food and fuel. Each way has costs, and each can fail to reach people."
+    },
+    "starters": {
+      "en": {
+        "for": "People know best what their family needs this month.",
+        "against": "Cash loses value when prices rise and may not reach the children it is meant for."
+      }
+    }
+  },
+  {
+    "slug": "video-review-improved-sport",
+    "category": "sports",
+    "difficulty": "beginner",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Video review has made sport better",
+      "hi": "वीडियो रिव्यू ने खेल को बेहतर बनाया है",
+      "hi-Latn": "Video review ne sport ko better banaya hai"
+    },
+    "background": {
+      "en": "Many sports let officials check a decision on video. Reviews correct some mistakes and also stop the play."
+    },
+    "starters": {
+      "en": {
+        "for": "A fair result matters more than a short wait.",
+        "against": "Long checks kill the joy of the moment, and people still argue about the answer."
+      }
+    }
+  },
+  {
+    "slug": "esports-in-the-olympics",
+    "category": "sports",
+    "difficulty": "beginner",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "E-sports should be in the Olympics",
+      "hi": "ई-स्पोर्ट्स को ओलंपिक में शामिल होना चाहिए",
+      "hi-Latn": "E-sports Olympics mein hone chahiye"
+    },
+    "background": {
+      "en": "Competitive video games have professional teams and large audiences. The games belong to companies that can change them."
+    },
+    "starters": {
+      "en": {
+        "for": "They take training, skill and nerve, and they would bring a new audience.",
+        "against": "The Olympics honour what the body can do, and no company should own the sport."
+      }
+    }
+  },
+  {
+    "slug": "franchise-leagues-and-cricket",
+    "category": "sports",
+    "difficulty": "intermediate",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Franchise leagues are good for cricket",
+      "hi": "फ़्रेंचाइज़ी लीग क्रिकेट के लिए अच्छी हैं",
+      "hi-Latn": "Franchise leagues cricket ke liye achhi hain"
+    },
+    "background": {
+      "en": "Franchise leagues sign players from many countries for short tournaments. They bring in money and fill the calendar."
+    },
+    "starters": {
+      "en": {
+        "for": "They give more players an income and a stage beside the best.",
+        "against": "They pull players and attention away from longer forms and national teams."
+      }
+    }
+  },
+  {
+    "slug": "athletes-as-role-models",
+    "category": "sports",
+    "difficulty": "intermediate",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Athletes should be role models",
+      "hi": "खिलाड़ियों को आदर्श होना चाहिए",
+      "hi-Latn": "Athletes ko role models hona chahiye"
+    },
+    "background": {
+      "en": "Children often look up to sports stars. Athletes are chosen for how they play, and their private lives are widely reported."
+    },
+    "starters": {
+      "en": {
+        "for": "Fame brings influence, and influence brings a duty to use it well.",
+        "against": "They agreed to play a sport, not to raise other people's children."
+      }
+    }
+  },
+  {
+    "slug": "limit-performance-technology",
+    "category": "sports",
+    "difficulty": "advanced",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Performance technology should be limited in sport",
+      "hi": "खेलों में प्रदर्शन बढ़ाने वाली तकनीक सीमित होनी चाहिए",
+      "hi-Latn": "Sport mein performance technology limited honi chahiye"
+    },
+    "background": {
+      "en": "New shoes, suits and equipment can make athletes faster. Sports bodies decide which ones are allowed."
+    },
+    "starters": {
+      "en": {
+        "for": "A race should compare athletes and not the budgets behind them.",
+        "against": "Better equipment has always been part of sport and often makes it safer."
+      }
+    }
+  },
+  {
+    "slug": "equal-prize-money",
+    "category": "sports",
+    "difficulty": "advanced",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Prize money should be equal for men and women in every sport",
+      "hi": "हर खेल में पुरुषों और महिलाओं की इनामी राशि बराबर होनी चाहिए",
+      "hi-Latn": "Har sport mein men aur women ki prize money equal honi chahiye"
+    },
+    "background": {
+      "en": "Some tournaments pay the same prizes, others pay by the income each event brings. Income also depends on coverage and past investment."
+    },
+    "starters": {
+      "en": {
+        "for": "Equal work at the top of a sport deserves equal reward, and investment follows respect.",
+        "against": "Prizes come from what an event earns, and that differs from sport to sport."
+      }
+    }
+  },
+  {
+    "slug": "happiness-over-success",
+    "category": "philosophy",
+    "difficulty": "beginner",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Happiness is a better goal than success",
+      "hi": "सफलता से बेहतर लक्ष्य ख़ुशी है",
+      "hi-Latn": "Happiness success se better goal hai"
+    },
+    "background": {
+      "en": "People mean different things by both words. Some find happiness through achievement, others by wanting less."
+    },
+    "starters": {
+      "en": {
+        "for": "Success without happiness is a prize nobody enjoys.",
+        "against": "Happiness comes and goes, while working towards something gives life direction."
+      }
+    }
+  },
+  {
+    "slug": "perfect-simulation",
+    "category": "philosophy",
+    "difficulty": "advanced",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "A perfect simulation of life would be as good as life",
+      "hi": "जीवन की एकदम सही नक़ल असली जीवन जितनी ही अच्छी होगी",
+      "hi-Latn": "Life ka perfect simulation asli life jitna hi achha hoga"
+    },
+    "background": {
+      "en": "Imagine a machine that gives every experience of a full life, and nobody inside can tell the difference."
+    },
+    "starters": {
+      "en": {
+        "for": "If every feeling and thought is the same, nothing we care about is missing.",
+        "against": "We want to really love and really achieve things, and not only to feel as if we did."
+      }
+    }
+  },
+  {
+    "slug": "free-will-is-an-illusion",
+    "category": "philosophy",
+    "difficulty": "advanced",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Free will is an illusion",
+      "hi": "स्वतंत्र इच्छा एक भ्रम है",
+      "hi-Latn": "Free will ek illusion hai"
+    },
+    "background": {
+      "en": "Our choices follow from our brain, our past and our surroundings. People disagree on whether a choice with causes can still be free."
+    },
+    "starters": {
+      "en": {
+        "for": "Every choice has causes we did not choose.",
+        "against": "To act for my own reasons is what freedom means, even if those reasons have causes."
+      }
+    }
+  },
+  {
+    "slug": "art-needs-an-audience",
+    "category": "philosophy",
+    "difficulty": "intermediate",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Art needs an audience to have meaning",
+      "hi": "कला को अर्थ पाने के लिए दर्शक चाहिए",
+      "hi-Latn": "Art ko meaning ke liye audience chahiye"
+    },
+    "background": {
+      "en": "Some works are made to be shown, others are found only after their maker has died, or never."
+    },
+    "starters": {
+      "en": {
+        "for": "Meaning happens between a work and the person who meets it.",
+        "against": "A song written for nobody can still mean everything to the person who wrote it."
+      }
+    }
+  },
+  {
+    "slug": "failure-teaches-more",
+    "category": "philosophy",
+    "difficulty": "beginner",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Failure teaches more than success",
+      "hi": "असफलता सफलता से ज़्यादा सिखाती है",
+      "hi-Latn": "Failure success se zyada sikhata hai"
+    },
+    "background": {
+      "en": "After a failure people often ask what went wrong. After a success they often repeat what they did."
+    },
+    "starters": {
+      "en": {
+        "for": "We rarely question what worked, but a failure forces us to look.",
+        "against": "Failure mostly shows what not to do, and it can end a person's courage to try."
+      }
+    }
+  },
+  {
+    "slug": "knowledge-not-to-pursue",
+    "category": "philosophy",
+    "difficulty": "intermediate",
+    "sensitivity": "standard",
+    "titles": {
+      "en": "Some knowledge should not be pursued",
+      "hi": "कुछ ज्ञान की खोज नहीं करनी चाहिए",
+      "hi-Latn": "Kuch knowledge ko pursue nahi karna chahiye"
+    },
+    "background": {
+      "en": "Some research could cure and also harm. Societies already set limits, for example on experiments with people."
+    },
+    "starters": {
+      "en": {
+        "for": "If the likely use of an answer is terrible harm, not asking is wise.",
+        "against": "Knowledge that good people refuse to seek will be found by others first."
+      }
+    }
+  }
+]

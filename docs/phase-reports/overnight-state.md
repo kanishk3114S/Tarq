@@ -13,16 +13,18 @@ Branch `feat/overnight-0b-2-3`. The code and git decide when this file disagrees
 | 2.3 sign-in, sessions, reset              | DONE    | accounts.test.js                                                    |
 | 2.4 profile, settings, consents, deletion | DONE    | profile.test.js: no leftovers after a deletion                      |
 | 2.5 auth screens, phase 2 gate            | DONE    | web 79, api 313 passed 1 skipped, 24 account journeys in browsers   |
-| 3.1 topics                                | PENDING |                                                                     |
-| 3.2 debate lifecycle, quotas              | PENDING |                                                                     |
+| 3.1 topics                                | DONE    | ai 518, topics.test.js 23, contracts on both sides                  |
+| 3.2 debate lifecycle, quotas              | DONE    | api 683 passed 1 skipped: 100 state changes, Journey 11, races      |
 | 3.3 dashboard, setup, history, admin      | PENDING |                                                                     |
 | 3.4 phase 3 gate, reports                 | PENDING |                                                                     |
 
-**Next:** 3.1, topics: contracts, model, 60 seeds, custom check.
+**Next:** 3.3, dashboard endpoint, topic editor endpoints, then the screens.
 
 ## To check again
 
 - Interaction delay on the landing page: 224 to 296 ms on 28 December with other programs using the processor, 112 ms the day before on the same controls. Measure on a quiet computer (limit 200).
+
+- The api suite is close to its time limits when linting runs beside it (4 failures once, none alone). Run it alone.
 
 ## Blocked on the owner
 

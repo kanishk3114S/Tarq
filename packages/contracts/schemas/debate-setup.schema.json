@@ -1,0 +1,293 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/debate-setup.schema.json",
+  "title": "What setup starts with in each mode (SETUP-01)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["modes"],
+  "properties": {
+    "modes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["solo", "duo", "group"],
+      "properties": {
+        "solo": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["available", "from", "defaults"],
+          "properties": {
+            "available": {
+              "type": "boolean"
+            },
+            "from": {
+              "enum": ["last_debate", "profile"]
+            },
+            "defaults": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["user_position", "difficulty", "language", "input_mode", "keep_audio", "config"],
+              "properties": {
+                "user_position": {
+                  "enum": ["for", "against", "explore"]
+                },
+                "difficulty": {
+                  "enum": ["beginner", "intermediate", "advanced"]
+                },
+                "language": {
+                  "enum": ["en", "hi", "hi-Latn"]
+                },
+                "input_mode": {
+                  "enum": ["voice", "text"]
+                },
+                "keep_audio": {
+                  "type": "boolean"
+                },
+                "config": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["length_minutes"],
+                      "properties": {
+                        "length_minutes": {
+                          "enum": [1, 2, 3, 5, 10]
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["rounds", "personality", "voice", "speed"],
+                      "properties": {
+                        "rounds": {
+                          "enum": [3, 5, 8]
+                        },
+                        "personality": {
+                          "enum": ["friendly", "challenging", "aggressive", "socratic"]
+                        },
+                        "voice": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 60
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "speed": {
+                          "type": "number",
+                          "minimum": 0.8,
+                          "maximum": 1.2
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["rounds", "agent_voice"],
+                      "properties": {
+                        "rounds": {
+                          "enum": [3, 4, 6]
+                        },
+                        "agent_voice": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "duo": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["available", "from", "defaults"],
+          "properties": {
+            "available": {
+              "type": "boolean"
+            },
+            "from": {
+              "enum": ["last_debate", "profile"]
+            },
+            "defaults": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["user_position", "difficulty", "language", "input_mode", "keep_audio", "config"],
+              "properties": {
+                "user_position": {
+                  "enum": ["for", "against", "explore"]
+                },
+                "difficulty": {
+                  "enum": ["beginner", "intermediate", "advanced"]
+                },
+                "language": {
+                  "enum": ["en", "hi", "hi-Latn"]
+                },
+                "input_mode": {
+                  "enum": ["voice", "text"]
+                },
+                "keep_audio": {
+                  "type": "boolean"
+                },
+                "config": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["length_minutes"],
+                      "properties": {
+                        "length_minutes": {
+                          "enum": [1, 2, 3, 5, 10]
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["rounds", "personality", "voice", "speed"],
+                      "properties": {
+                        "rounds": {
+                          "enum": [3, 5, 8]
+                        },
+                        "personality": {
+                          "enum": ["friendly", "challenging", "aggressive", "socratic"]
+                        },
+                        "voice": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 60
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "speed": {
+                          "type": "number",
+                          "minimum": 0.8,
+                          "maximum": 1.2
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["rounds", "agent_voice"],
+                      "properties": {
+                        "rounds": {
+                          "enum": [3, 4, 6]
+                        },
+                        "agent_voice": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "group": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["available", "from", "defaults"],
+          "properties": {
+            "available": {
+              "type": "boolean"
+            },
+            "from": {
+              "enum": ["last_debate", "profile"]
+            },
+            "defaults": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["user_position", "difficulty", "language", "input_mode", "keep_audio", "config"],
+              "properties": {
+                "user_position": {
+                  "enum": ["for", "against", "explore"]
+                },
+                "difficulty": {
+                  "enum": ["beginner", "intermediate", "advanced"]
+                },
+                "language": {
+                  "enum": ["en", "hi", "hi-Latn"]
+                },
+                "input_mode": {
+                  "enum": ["voice", "text"]
+                },
+                "keep_audio": {
+                  "type": "boolean"
+                },
+                "config": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["length_minutes"],
+                      "properties": {
+                        "length_minutes": {
+                          "enum": [1, 2, 3, 5, 10]
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["rounds", "personality", "voice", "speed"],
+                      "properties": {
+                        "rounds": {
+                          "enum": [3, 5, 8]
+                        },
+                        "personality": {
+                          "enum": ["friendly", "challenging", "aggressive", "socratic"]
+                        },
+                        "voice": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 60
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "speed": {
+                          "type": "number",
+                          "minimum": 0.8,
+                          "maximum": 1.2
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["rounds", "agent_voice"],
+                      "properties": {
+                        "rounds": {
+                          "enum": [3, 4, 6]
+                        },
+                        "agent_voice": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

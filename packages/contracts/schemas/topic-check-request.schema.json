@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/topic-check-request.schema.json",
+  "title": "A topic somebody wrote (TOPIC-07)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["text", "language"],
+  "properties": {
+    "text": {
+      "type": "string",
+      "minLength": 15,
+      "maxLength": 200
+    },
+    "language": {
+      "enum": ["en", "hi", "hi-Latn"]
+    }
+  }
+}

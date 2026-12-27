@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/topic-random-query.schema.json",
+  "title": "Filters in GET /topics/random",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["difficulty"],
+  "properties": {
+    "difficulty": {
+      "enum": ["beginner", "intermediate", "advanced"]
+    },
+    "category": {
+      "enum": [
+        "technology",
+        "education",
+        "society",
+        "science",
+        "business",
+        "ethics",
+        "environment",
+        "public_policy",
+        "sports",
+        "philosophy"
+      ]
+    },
+    "except": {
+      "type": "string",
+      "pattern": "^top_[0-9a-f]{32}$"
+    }
+  }
+}

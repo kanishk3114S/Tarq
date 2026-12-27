@@ -1,0 +1,30 @@
+{
+  "schema": "debate-action-request",
+  "valid": [
+    {
+      "name": "a version",
+      "payload": {
+        "version": 3
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "empty",
+      "payload": {}
+    },
+    {
+      "name": "text",
+      "payload": {
+        "version": "3"
+      }
+    },
+    {
+      "name": "a status",
+      "payload": {
+        "version": 3,
+        "status": "completed"
+      }
+    }
+  ]
+}

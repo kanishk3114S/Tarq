@@ -16,6 +16,12 @@ class SkeletonStreamRequest(Strict):
     resume_from_index: Annotated[int, Field(ge=0, le=3)]
 
 
+class TopicCheckRequest(Strict):
+    text: Annotated[str, Field(min_length=15, max_length=200)]
+    language: Literal["en", "hi", "hi-Latn"]
+    user_ref: Annotated[str, Field(pattern=r"^usr_[0-9a-f]{64}$")]
+
+
 class StageLine(Strict):
     type: Literal["stage"] = "stage"
     stage: Literal["generating_response"] = "generating_response"

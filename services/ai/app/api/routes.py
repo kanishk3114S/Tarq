@@ -2,17 +2,26 @@
 
 import logging
 from collections.abc import AsyncIterator
-from typing import NoReturn
+from typing import Any, NoReturn
 
 from fastapi import APIRouter, Request
 from fastapi.responses import StreamingResponse
 
-from app.api.models import DoneLine, ErrorLine, SentenceLine, SkeletonStreamRequest, StageLine, Strict
+from app.api.models import (
+    DoneLine,
+    ErrorLine,
+    SentenceLine,
+    SkeletonStreamRequest,
+    StageLine,
+    Strict,
+    TopicCheckRequest,
+)
 from app.core.config import AppEnv
 from app.core.errors import AppError
 from app.core.logging import log_event
 from app.providers.base import LLMRequest
 from app.providers.llm.fake import FakeLLMProvider
+from app.topics.check import SLOT, check_topic
 
 PACE_SECONDS = {"normal": 0.35, "slow": 1.5}
 
@@ -63,6 +72,14 @@ async def skeleton_stream(body: SkeletonStreamRequest, request: Request) -> Stre
     return StreamingResponse(_skeleton_lines(body, settings.app_env), media_type="application/x-ndjson")
 
 
+@internal.post("/topic/check")
+async def topic_check(body: TopicCheckRequest, request: Request) -> dict[str, Any]:
+    providers = request.app.state.providers
+    result = await check_topic(body.text, body.language, providers.llm[SLOT], providers.slots[SLOT])
+    log_event("topic.checked", result=result["result"], reason=result["reason"])
+    return result
+
+
 async def not_built_yet() -> NoReturn:
     """The path is reserved by contract. It refuses instead of returning something made up."""
     raise AppError("MODE_DISABLED", "This part of TARQ is not built yet.")
@@ -75,7 +92,6 @@ for path in (
     "/group/next",
     "/evaluate",
     "/repair",
-    "/topic/check",
     "/media/playback",
 ):
     internal.add_api_route(path, not_built_yet, methods=["POST"], response_model=None)

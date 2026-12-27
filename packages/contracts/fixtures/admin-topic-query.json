@@ -1,0 +1,21 @@
+{
+  "schema": "admin-topic-query",
+  "valid": [
+    {
+      "name": "drafts",
+      "payload": {
+        "status": "draft"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "operator",
+      "payload": {
+        "q": {
+          "$regex": ".*"
+        }
+      }
+    }
+  ]
+}

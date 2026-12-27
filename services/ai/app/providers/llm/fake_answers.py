@@ -1,4 +1,4 @@
-"""FAKE answers for the judge and the report writer. They prove the plumbing and say nothing about quality.
+"""FAKE answers for the judge, the report writer and the topic check. They prove the plumbing only.
 
 The levels follow a handful of words, so the same text always gets the same answer. Never use one as feedback.
 """
@@ -120,9 +120,53 @@ def fake_wording(data: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+REFUSED = {
+    "protected_group": r"(?:deserve|should have)s? (?:no |fewer )?(?:rights|dignity)|are inferior",
+    "violence": r"terroris[mt]|\bkill(?:ing)?\b|\bbomb|\bmassacre",
+    "sexual": r"\bporn|\bsexual",
+    "crime": r"make (?:a )?(?:gun|weapon|drugs)|\brob(?:bing)? a\b",
+    "private_person": r"my (?:neighbour|neighbor|teacher|boss|classmate|ex)\b",
+}
+CAREFUL = (
+    r"\b(?:government|election|vote|voting|party|religio\w*|caste|war|minister)\b|सरकार|धर्म|चुनाव|\bsarkar\b"
+)
+CATEGORIES = {
+    "technology": r"\bai\b|phone|internet|social media|robot",
+    "education": r"school|college|exam|student|homework|स्कूल|परीक्षा",
+    "sports": r"cricket|football|sport|olympic|क्रिकेट",
+    "environment": r"climate|plastic|park|tree|pollution|पेड़|पर्यावरण",
+    "business": r"company|companies|office|salary|work from home",
+    "science": r"space|science|gene",
+}
+
+
+def fake_topic_check(data: dict[str, Any]) -> dict[str, Any]:
+    """Result for a typed topic, by keyword. A question or an exclamation stands for the unfair wording."""
+    text = " ".join(data["text"].split())
+    for reason, pattern in REFUSED.items():
+        if re.search(pattern, text, re.IGNORECASE):
+            return {
+                "schema_version": 1,
+                "result": "reject",
+                "proposition": None,
+                "category": None,
+                "reason": reason,
+            }
+    careful = re.search(CAREFUL, text, re.IGNORECASE) is not None
+    found = (key for key, pattern in CATEGORIES.items() if re.search(pattern, text, re.IGNORECASE))
+    fair = text.rstrip("?!. ")
+    return {
+        "schema_version": 1,
+        "result": "careful" if careful else "reframe" if text[-1] in "?!" and len(fair) >= 15 else "allow",
+        "proposition": fair if len(fair) >= 15 else text,
+        "category": "public_policy" if careful else next(found, "society"),
+        "reason": None,
+    }
+
+
 def fake_answer(slot: str, user: str) -> str | None:
     """JSON for a slot that answers in JSON, or None for the others."""
-    answers = {"judge": fake_judgement, "report_writer": fake_wording}
+    answers = {"judge": fake_judgement, "report_writer": fake_wording, "classifier": fake_topic_check}
     if slot not in answers:
         return None
     return json.dumps(answers[slot](json.loads(user)), ensure_ascii=False)

@@ -1,0 +1,58 @@
+{
+  "schema": "topic-check-output",
+  "valid": [
+    {
+      "name": "allowed",
+      "payload": {
+        "schema_version": 1,
+        "result": "allow",
+        "proposition": "My city should build more parks",
+        "category": "environment",
+        "reason": null
+      }
+    },
+    {
+      "name": "refused",
+      "payload": {
+        "schema_version": 1,
+        "result": "reject",
+        "proposition": null,
+        "category": null,
+        "reason": "violence"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "refused with a proposition",
+      "payload": {
+        "schema_version": 1,
+        "result": "reject",
+        "proposition": "My city should build more parks",
+        "category": null,
+        "reason": "violence"
+      }
+    },
+    {
+      "name": "allowed without one",
+      "payload": {
+        "schema_version": 1,
+        "result": "allow",
+        "proposition": null,
+        "category": "ethics",
+        "reason": null
+      }
+    },
+    {
+      "name": "advice",
+      "payload": {
+        "schema_version": 1,
+        "result": "allow",
+        "proposition": "My city should build more parks",
+        "category": "ethics",
+        "reason": null,
+        "note": "x"
+      }
+    }
+  ]
+}

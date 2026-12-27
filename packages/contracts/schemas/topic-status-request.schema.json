@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/topic-status-request.schema.json",
+  "title": "An editor moves a topic (TOPIC-05)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "version"],
+  "properties": {
+    "status": {
+      "enum": ["draft", "active", "retired"]
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    }
+  }
+}

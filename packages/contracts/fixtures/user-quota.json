@@ -1,0 +1,71 @@
+{
+  "schema": "user-quota",
+  "valid": [
+    {
+      "name": "today",
+      "payload": {
+        "day": "2026-12-28",
+        "resets_at": "2026-12-28T10:00:00.000Z",
+        "solo": {
+          "limit": 3,
+          "used": 1,
+          "left": 2
+        },
+        "duo": {
+          "limit": 3,
+          "used": 1,
+          "left": 2
+        },
+        "group": {
+          "limit": 3,
+          "used": 1,
+          "left": 2
+        },
+        "topic_checks": {
+          "limit": 3,
+          "used": 1,
+          "left": 2
+        },
+        "repairs": {
+          "limit": 3,
+          "used": 1,
+          "left": 2
+        }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "below zero",
+      "payload": {
+        "day": "2026-12-28",
+        "resets_at": "2026-12-28T10:00:00.000Z",
+        "solo": {
+          "limit": 3,
+          "used": 1,
+          "left": -1
+        },
+        "duo": {
+          "limit": 3,
+          "used": 1,
+          "left": 2
+        },
+        "group": {
+          "limit": 3,
+          "used": 1,
+          "left": 2
+        },
+        "topic_checks": {
+          "limit": 3,
+          "used": 1,
+          "left": 2
+        },
+        "repairs": {
+          "limit": 3,
+          "used": 1,
+          "left": 2
+        }
+      }
+    }
+  ]
+}

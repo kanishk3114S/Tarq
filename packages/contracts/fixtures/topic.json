@@ -1,0 +1,153 @@
+{
+  "schema": "topic",
+  "valid": [
+    {
+      "name": "a topic",
+      "payload": {
+        "id": "top_0123456789abcdef0123456789abcdef",
+        "slug": "ban-phones",
+        "titles": {
+          "en": "Schools should ban smartphones during the day",
+          "hi": "स्कूलों में दिन के समय स्मार्टफ़ोन पर रोक होनी चाहिए",
+          "hi-Latn": "Schools ko din mein smartphones ban karne chahiye"
+        },
+        "background": {
+          "en": "Some schools collect phones at the gate."
+        },
+        "starters": {
+          "en": {
+            "for": "Phones break attention.",
+            "against": "Phones help in emergencies."
+          }
+        },
+        "category": "technology",
+        "difficulty": "beginner",
+        "sensitivity": "standard",
+        "evidence_pack": [],
+        "needs_native_review": true
+      }
+    },
+    {
+      "name": "with evidence",
+      "payload": {
+        "id": "top_0123456789abcdef0123456789abcdef",
+        "slug": "ban-phones",
+        "titles": {
+          "en": "Schools should ban smartphones during the day",
+          "hi": "स्कूलों में दिन के समय स्मार्टफ़ोन पर रोक होनी चाहिए",
+          "hi-Latn": "Schools ko din mein smartphones ban karne chahiye"
+        },
+        "background": {
+          "en": "Some schools collect phones at the gate."
+        },
+        "starters": {
+          "en": {
+            "for": "Phones break attention.",
+            "against": "Phones help in emergencies."
+          }
+        },
+        "category": "technology",
+        "difficulty": "beginner",
+        "sensitivity": "standard",
+        "evidence_pack": [
+          {
+            "fact": "A fact.",
+            "source": "Report",
+            "url": "https://example.com/a",
+            "publisher": "Example",
+            "checked_at": "2026-12-28T10:00:00.000Z"
+          }
+        ],
+        "needs_native_review": true
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "no Hinglish title",
+      "payload": {
+        "id": "top_0123456789abcdef0123456789abcdef",
+        "slug": "ban-phones",
+        "titles": {
+          "en": "Schools should ban smartphones during the day",
+          "hi": "स्कूलों में दिन के समय स्मार्टफ़ोन पर रोक होनी चाहिए"
+        },
+        "background": {
+          "en": "Some schools collect phones at the gate."
+        },
+        "starters": {
+          "en": {
+            "for": "Phones break attention.",
+            "against": "Phones help in emergencies."
+          }
+        },
+        "category": "technology",
+        "difficulty": "beginner",
+        "sensitivity": "standard",
+        "evidence_pack": [],
+        "needs_native_review": true
+      }
+    },
+    {
+      "name": "reviewer leaks",
+      "payload": {
+        "id": "top_0123456789abcdef0123456789abcdef",
+        "slug": "ban-phones",
+        "titles": {
+          "en": "Schools should ban smartphones during the day",
+          "hi": "स्कूलों में दिन के समय स्मार्टफ़ोन पर रोक होनी चाहिए",
+          "hi-Latn": "Schools ko din mein smartphones ban karne chahiye"
+        },
+        "background": {
+          "en": "Some schools collect phones at the gate."
+        },
+        "starters": {
+          "en": {
+            "for": "Phones break attention.",
+            "against": "Phones help in emergencies."
+          }
+        },
+        "category": "technology",
+        "difficulty": "beginner",
+        "sensitivity": "standard",
+        "evidence_pack": [],
+        "needs_native_review": true,
+        "reviewed_by": "x"
+      }
+    },
+    {
+      "name": "unsafe source link",
+      "payload": {
+        "id": "top_0123456789abcdef0123456789abcdef",
+        "slug": "ban-phones",
+        "titles": {
+          "en": "Schools should ban smartphones during the day",
+          "hi": "स्कूलों में दिन के समय स्मार्टफ़ोन पर रोक होनी चाहिए",
+          "hi-Latn": "Schools ko din mein smartphones ban karne chahiye"
+        },
+        "background": {
+          "en": "Some schools collect phones at the gate."
+        },
+        "starters": {
+          "en": {
+            "for": "Phones break attention.",
+            "against": "Phones help in emergencies."
+          }
+        },
+        "category": "technology",
+        "difficulty": "beginner",
+        "sensitivity": "standard",
+        "evidence_pack": [
+          {
+            "fact": "A",
+            "source": "B",
+            "url": "javascript:alert(1)",
+            "publisher": "C",
+            "checked_at": "2026-12-28T10:00:00.000Z"
+          }
+        ],
+        "needs_native_review": true
+      }
+    }
+  ]
+}

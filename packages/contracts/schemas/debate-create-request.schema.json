@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/debate-create-request.schema.json",
+  "title": "Save a setup as a draft (PRD 13)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["mode", "topic", "user_position", "difficulty", "language", "input_mode", "keep_audio", "config"],
+  "properties": {
+    "mode": {
+      "enum": ["solo", "duo", "group"]
+    },
+    "topic": {
+      "type": "object",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["topic_id"],
+          "properties": {
+            "topic_id": {
+              "type": "string",
+              "pattern": "^top_[0-9a-f]{32}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["check_token"],
+          "properties": {
+            "check_token": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{40,4000}$"
+            }
+          }
+        }
+      ]
+    },
+    "user_position": {
+      "enum": ["for", "against", "explore"]
+    },
+    "difficulty": {
+      "enum": ["beginner", "intermediate", "advanced"]
+    },
+    "language": {
+      "enum": ["en", "hi", "hi-Latn"]
+    },
+    "input_mode": {
+      "enum": ["voice", "text"]
+    },
+    "keep_audio": {
+      "type": "boolean"
+    },
+    "config": {
+      "type": "object"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": ["mode"],
+        "properties": {
+          "mode": {
+            "const": "solo"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "config": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["length_minutes"],
+            "properties": {
+              "length_minutes": {
+                "enum": [1, 2, 3, 5, 10]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": ["mode"],
+        "properties": {
+          "mode": {
+            "const": "duo"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "config": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["rounds", "personality", "voice", "speed"],
+            "properties": {
+              "rounds": {
+                "enum": [3, 5, 8]
+              },
+              "personality": {
+                "enum": ["friendly", "challenging", "aggressive", "socratic"]
+              },
+              "voice": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "speed": {
+                "type": "number",
+                "minimum": 0.8,
+                "maximum": 1.2
+              }
+            }
+          },
+          "user_position": {
+            "enum": ["for", "against"]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": ["mode"],
+        "properties": {
+          "mode": {
+            "const": "group"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "config": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["rounds", "agent_voice"],
+            "properties": {
+              "rounds": {
+                "enum": [3, 4, 6]
+              },
+              "agent_voice": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

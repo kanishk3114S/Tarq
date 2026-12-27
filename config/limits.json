@@ -35,7 +35,11 @@
     "pause_after_minutes": 3,
     "abandon_after_hours": 24,
     "max_active": 1,
-    "max_paused": 3
+    "max_paused": 3,
+    "max_drafts": 20,
+    "undo_seconds": 10,
+    "topic_rest_days": 60,
+    "available_modes": []
   },
   "scoring": {
     "min_words": 40,

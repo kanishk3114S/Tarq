@@ -1,0 +1,31 @@
+{
+  "schema": "topic-random-query",
+  "valid": [
+    {
+      "name": "difficulty",
+      "payload": {
+        "difficulty": "advanced"
+      }
+    },
+    {
+      "name": "not this one",
+      "payload": {
+        "difficulty": "advanced",
+        "except": "top_0123456789abcdef0123456789abcdef"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "no difficulty",
+      "payload": {}
+    },
+    {
+      "name": "a path",
+      "payload": {
+        "difficulty": "advanced",
+        "except": "../x"
+      }
+    }
+  ]
+}

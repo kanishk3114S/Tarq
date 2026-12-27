@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/debate-action-request.schema.json",
+  "title": "Start, pause, resume, end or cancel. The version says what the person was looking at (LIFE-01)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version"],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    }
+  }
+}

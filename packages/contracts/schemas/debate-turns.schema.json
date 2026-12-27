@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/debate-turns.schema.json",
+  "title": "What was said",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["turns"],
+  "properties": {
+    "turns": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "sequence_number", "round", "participant", "input_type", "content", "state", "created_at"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^trn_[0-9a-f]{32}$"
+          },
+          "sequence_number": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "round": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "participant": {
+            "enum": ["user", "opponent", "agent_a", "agent_b", "moderator"]
+          },
+          "input_type": {
+            "enum": ["voice", "text", "generated"]
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "state": {
+            "enum": [
+              "waiting_for_user",
+              "uploading",
+              "transcribing",
+              "analyzing",
+              "generating_response",
+              "generating_audio",
+              "ready",
+              "completed",
+              "failed",
+              "cancelled"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  }
+}

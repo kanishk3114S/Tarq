@@ -1,0 +1,46 @@
+{
+  "schema": "debate-list-query",
+  "valid": [
+    {
+      "name": "none",
+      "payload": {}
+    },
+    {
+      "name": "several",
+      "payload": {
+        "mode": "solo",
+        "status": "completed",
+        "from": "2026-01-01",
+        "q": "phones"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "operator",
+      "payload": {
+        "q": {
+          "$regex": ".*"
+        }
+      }
+    },
+    {
+      "name": "twice",
+      "payload": {
+        "mode": ["solo", "duo"]
+      }
+    },
+    {
+      "name": "somebody else",
+      "payload": {
+        "user_id": "x"
+      }
+    },
+    {
+      "name": "not a day",
+      "payload": {
+        "from": "2026-13-45"
+      }
+    }
+  ]
+}

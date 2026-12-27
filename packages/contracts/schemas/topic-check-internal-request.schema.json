@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/topic-check-internal-request.schema.json",
+  "title": "Node asks Python to classify a topic (PRD 41.3)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["text", "language", "user_ref"],
+  "properties": {
+    "text": {
+      "type": "string",
+      "minLength": 15,
+      "maxLength": 200
+    },
+    "language": {
+      "enum": ["en", "hi", "hi-Latn"]
+    },
+    "user_ref": {
+      "type": "string",
+      "pattern": "^usr_[0-9a-f]{64}$"
+    }
+  }
+}

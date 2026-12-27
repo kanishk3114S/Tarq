@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/topic-list-query.schema.json",
+  "title": "Filters in GET /topics",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [],
+  "properties": {
+    "category": {
+      "enum": [
+        "technology",
+        "education",
+        "society",
+        "science",
+        "business",
+        "ethics",
+        "environment",
+        "public_policy",
+        "sports",
+        "philosophy"
+      ]
+    },
+    "difficulty": {
+      "enum": ["beginner", "intermediate", "advanced"]
+    },
+    "cursor": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{8,200}$"
+    },
+    "limit": {
+      "type": "string",
+      "pattern": "^[0-9]{1,2}$"
+    }
+  }
+}

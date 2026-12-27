@@ -4,9 +4,11 @@ import { errorHandler, notFound } from './middleware/errors.js';
 import { generalRateLimit } from './middleware/rate-limit.js';
 import { requestContext } from './middleware/request-context.js';
 import { authRoutes } from './modules/auth/routes.js';
+import { debateRoutes } from './modules/debates/routes.js';
 import { healthRoutes } from './modules/health/routes.js';
 import { createSkeletonController } from './modules/skeleton/controller.js';
 import { skeletonRoutes } from './modules/skeleton/routes.js';
+import { topicRoutes } from './modules/topics/routes.js';
 import { presentUser } from './modules/users/profile.js';
 import { userRoutes } from './modules/users/routes.js';
 
@@ -40,7 +42,7 @@ export function createApp({ config, product, logger, checks, cache, services, ss
 
   const { auth: authLimits, account: accountLimits } = product.limits;
   const present = (user) => presentUser(user, accountLimits.username_change_days);
-  const { auth, users, avatars, account } = services;
+  const { auth, users, avatars, account, topics, debates, history, quotas } = services;
   api.use('/auth', authRoutes({ auth, config, presentUser: present, accessSeconds: authLimits.access_minutes * 60 }));
   api.use(
     '/users/me',
@@ -49,10 +51,15 @@ export function createApp({ config, product, logger, checks, cache, services, ss
       users,
       avatars,
       account,
+      quotas,
       presentUser: present,
       avatarMb: accountLimits.avatar_mb,
     }),
   );
+
+  api.use('/topics', topicRoutes({ sessions: auth.sessions, topics }));
+  const { available_modes: modes } = product.limits.lifecycle;
+  api.use('/debates', debateRoutes({ sessions: auth.sessions, debates, history, modes }));
 
   app.use('/api/v1', api);
   app.use(notFound);

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/topic-categories.schema.json",
+  "title": "Categories and how many topics each has",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["categories"],
+  "properties": {
+    "categories": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["category", "count", "sensitivity"],
+        "properties": {
+          "category": {
+            "enum": [
+              "technology",
+              "education",
+              "society",
+              "science",
+              "business",
+              "ethics",
+              "environment",
+              "public_policy",
+              "sports",
+              "philosophy"
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sensitivity": {
+            "enum": ["standard", "careful"]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "schema": "topic-check-internal-request",
+  "valid": [
+    {
+      "name": "English",
+      "payload": {
+        "text": "My city should build more parks",
+        "language": "en",
+        "user_ref": "usr_0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "a real user id",
+      "payload": {
+        "text": "My city should build more parks",
+        "language": "en",
+        "user_ref": "64b7f0a1c2d3e4f5a6b7c8d9"
+      }
+    },
+    {
+      "name": "too short",
+      "payload": {
+        "text": "Parks",
+        "language": "en",
+        "user_ref": "usr_0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f"
+      }
+    }
+  ]
+}

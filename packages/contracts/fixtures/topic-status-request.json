@@ -1,0 +1,27 @@
+{
+  "schema": "topic-status-request",
+  "valid": [
+    {
+      "name": "publish",
+      "payload": {
+        "status": "active",
+        "version": 2
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "unknown",
+      "payload": {
+        "status": "deleted",
+        "version": 2
+      }
+    },
+    {
+      "name": "no version",
+      "payload": {
+        "status": "active"
+      }
+    }
+  ]
+}

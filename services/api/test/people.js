@@ -11,7 +11,7 @@ export const PHONE = 'Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/
 let people = 0;
 
 /** The api and the worker with a mailbox and storage. Limits that would only slow tests down can be raised. */
-export async function startAccounts(redisIndex, { limits = {}, env = {} } = {}) {
+export async function startAccounts(redisIndex, { limits = {}, lifecycle = {}, daily = {}, env = {} } = {}) {
   const [mail, storage] = await Promise.all([startMail(), startStorage()]);
   const context = await createContext(
     redisIndex,
@@ -19,7 +19,15 @@ export async function startAccounts(redisIndex, { limits = {}, env = {} } = {}) 
     { requestsPerMinute: 100_000 },
   );
   const { product } = context;
-  context.product = { ...product, limits: { ...product.limits, auth: { ...product.limits.auth, ...limits } } };
+  context.product = {
+    ...product,
+    limits: {
+      ...product.limits,
+      auth: { ...product.limits.auth, ...limits },
+      lifecycle: { ...product.limits.lifecycle, ...lifecycle },
+    },
+    quotas: { ...product.quotas, daily: { ...product.quotas.daily, ...daily } },
+  };
   const [api, worker] = await Promise.all([startApi(context), startWorker(context)]);
   const base = `http://127.0.0.1:${api.server.address().port}/api/v1`;
 

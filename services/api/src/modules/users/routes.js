@@ -8,9 +8,9 @@ const DEFAULT_AVATAR_SIZE = 256;
 
 /**
  * Everything under `/users/me`. There is no route that takes another person's id.
- * @param {{sessions: any, users: any, avatars: any, account: any, presentUser: (user: any) => object, avatarMb: number}} dependencies
+ * @param {{sessions: any, users: any, avatars: any, account: any, quotas: any, presentUser: (user: any) => object, avatarMb: number}} dependencies
  */
-export function userRoutes({ sessions, users, avatars, account, presentUser, avatarMb }) {
+export function userRoutes({ sessions, users, avatars, account, quotas, presentUser, avatarMb }) {
   const router = Router();
   const recent = requireRecent(sessions);
   const picture = express.raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: avatarMb * 1024 * 1024 });
@@ -28,6 +28,8 @@ export function userRoutes({ sessions, users, avatars, account, presentUser, ava
   router.patch('/settings', validateBody('user-settings-update-request'), async (req, res) => {
     sendData(res, (await users.changeSettings(res.locals.user, req.body)).settings);
   });
+
+  router.get('/quota', async (_req, res) => sendData(res, await quotas.today(res.locals.user._id)));
 
   router.get('/avatar', async (req, res) => {
     const bytes = await avatars.read(res.locals.user, Number(req.query.size ?? DEFAULT_AVATAR_SIZE));

@@ -1,0 +1,23 @@
+{
+  "schema": "debate-repeat-request",
+  "valid": [
+    {
+      "name": "again",
+      "payload": {
+        "switch_side": false
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "empty",
+      "payload": {}
+    },
+    {
+      "name": "text",
+      "payload": {
+        "switch_side": "yes"
+      }
+    }
+  ]
+}

@@ -1,0 +1,228 @@
+import { inTransaction } from '../../platform/db.js';
+import { AppError } from '../../platform/errors.js';
+import { newResourceId } from '../../platform/ids.js';
+import { MODES } from './model.js';
+import { assertPossible, setupFor } from './setup.js';
+import { OVER, RUNNING } from './states.js';
+
+const ID = /^dbt_[0-9a-f]{32}$/;
+/** Time for an undo that was pressed at the last moment to arrive. */
+const UNDO_SLACK_MS = 5000;
+const OTHER_SIDE = { for: 'against', against: 'for' };
+const missing = () => new AppError('NOT_FOUND', "We couldn't find that debate.");
+const invalid = (field, issue, message) => new AppError('VALIDATION_ERROR', message, { details: [{ field, issue }] });
+
+/**
+ * Debates from setup to the end (PRD 8, 13). Every method takes the person first and finds only what is theirs.
+ * @param {{db: any, debates: ReturnType<typeof import('./repository.js').createDebateRepository>, lifecycle: ReturnType<typeof import('./lifecycle.js').createLifecycle>, topics: any, quotas: any, idempotency: any, limits: any}} dependencies
+ */
+export function createDebateService({ db, debates, lifecycle, topics, quotas, idempotency, limits }) {
+  const { lifecycle: rules } = limits;
+  const undoMs = rules.undo_seconds * 1000;
+
+  async function own(userId, id, version) {
+    const debate = ID.test(id) ? await debates.find(userId, id) : null;
+    if (!debate) throw missing();
+    if (version !== undefined && debate.version !== version) throw lifecycle.conflict();
+    return debate;
+  }
+
+  /** Save a new draft once per key. */
+  async function addDraft(user, { scope, key, body, fields, requestId }) {
+    const id = newResourceId('dbt');
+    const { resourceId } = await idempotency.once({
+      scope: `${user._id}:${scope}`,
+      key,
+      body,
+      resourceId: id,
+      create: async (session) => {
+        const row = await fields(id);
+        await debates.create(
+          {
+            ...row,
+            _id: id,
+            user_id: user._id,
+            attempt_group_id: row.attempt_group_id ?? id,
+            last_activity_at: new Date(),
+          },
+          session,
+        );
+        await debates.addEvent(
+          { debate_id: id, type: 'created', to: 'draft', actor: 'user', reason: scope, request_id: requestId },
+          session,
+        );
+      },
+    });
+    return own(user._id, resourceId);
+  }
+
+  async function assertRoomForDraft(userId) {
+    if ((await debates.count(userId, 'draft')) >= rules.max_drafts) {
+      throw new AppError('QUOTA_EXCEEDED', 'You have many debates waiting to start. Delete one first.');
+    }
+  }
+
+  const simple =
+    (to, reason, changes) =>
+    async (userId, id, { version }, requestId) => {
+      const debate = await own(userId, id, version);
+      return lifecycle.transition(debate, { to, actor: 'user', reason, requestId, changes });
+    };
+
+  return {
+    /** @param {any} user @param {any} body @param {unknown} key @param {string} requestId */
+    async create(user, body, key, requestId) {
+      return addDraft(user, {
+        scope: 'create',
+        key,
+        body,
+        requestId,
+        fields: async () => {
+          await assertRoomForDraft(user._id);
+          const debate = { ...body, topic: await topics.snapshot(user, body.topic, body.language) };
+          assertPossible(debate);
+          return debate;
+        },
+      });
+    },
+
+    /** @param {any} userId @param {string} id */
+    get: (userId, id) => own(userId, id),
+
+    /** SETUP-04: only a draft can change. @param {any} user @param {string} id @param {any} body */
+    async update(user, id, { version, topic, ...changes }) {
+      const debate = await own(user._id, id, version);
+      if (debate.status !== 'draft') throw lifecycle.conflict();
+      const language = changes.language ?? debate.language;
+      const again = topic ?? (changes.language && debate.topic.topic_id ? { topic_id: debate.topic.topic_id } : null);
+      const next = { ...changes, ...(again ? { topic: await topics.snapshot(user, again, language) } : {}) };
+      assertPossible({ ...debate, ...next });
+      const saved = await debates.changeDraft(user._id, id, version, { ...next, last_activity_at: new Date() });
+      if (!saved) throw lifecycle.conflict();
+      return saved;
+    },
+
+    /**
+     * COST-01 and LIFE-03. The quota, the state and the key are one transaction: all of them happen or none.
+     * @param {any} user @param {string} id @param {{version: number}} body @param {unknown} key @param {string} requestId
+     */
+    async start(user, id, body, key, requestId) {
+      const debate = await own(user._id, id);
+      if (!rules.available_modes.includes(debate.mode)) {
+        throw new AppError('MODE_DISABLED', `${debate.mode.toUpperCase()} is coming soon. Your setup is saved.`);
+      }
+      const day = await quotas.prepare(user._id);
+      await lifecycle.onlyOneActive(user._id, () =>
+        idempotency.once({
+          scope: `${user._id}:start`,
+          key,
+          body: { ...body, debate_id: id },
+          resourceId: id,
+          create: async (session) => {
+            // Read again: this may be a retry after a conflict.
+            const current = await own(user._id, id, body.version);
+            if (current.status !== 'draft') throw lifecycle.conflict();
+            const paused = await debates.newestOf(user._id, ['paused']);
+            if (paused && (await debates.count(user._id, 'paused')) >= rules.max_paused) {
+              throw new AppError(
+                'ACTIVE_DEBATE_EXISTS',
+                `You have ${rules.max_paused} paused debates. Finish or discard one first.`,
+                { details: [{ field: 'debate_id', issue: paused._id }] },
+              );
+            }
+            await lifecycle.transition(
+              current,
+              { to: 'active', actor: 'user', reason: 'started', requestId, changes: { quota_day: day } },
+              session,
+            );
+            await quotas.reserve(user._id, current.mode, { day, session });
+          },
+        }),
+      );
+      return own(user._id, id);
+    },
+
+    pause: simple('paused', 'user_paused'),
+    cancel: simple('cancelled', 'user_cancelled', { end_reason: 'user_cancelled' }),
+
+    /** @param {any} userId @param {string} id @param {{version: number}} body @param {string} requestId */
+    async resume(userId, id, { version }, requestId) {
+      const debate = await own(userId, id, version);
+      if (debate.status !== 'paused') throw lifecycle.conflict();
+      return lifecycle.onlyOneActive(userId, () =>
+        lifecycle.transition(debate, { to: 'active', actor: 'user', reason: 'resumed', requestId }),
+      );
+    },
+
+    /** There is no evaluator behind this yet (Phase 4), so it finishes without a score and says why. @param {any} userId @param {string} id @param {{version: number}} body @param {string} requestId */
+    async end(userId, id, { version }, requestId) {
+      const debate = await own(userId, id, version);
+      return inTransaction(db, async (session) => {
+        const move = { actor: 'user', requestId };
+        const ending = await lifecycle.transition(debate, { ...move, to: 'ending', reason: 'user_ended' }, session);
+        const reason = (await debates.saidAnything(id, session)) ? 'not_evaluated' : 'nothing_said';
+        const changes = { end_reason: reason };
+        return lifecycle.transition(ending, { ...move, to: 'completed', actor: 'system', reason, changes }, session);
+      });
+    },
+
+    /** The same debate once more, or from the other side. @param {any} user @param {string} id @param {{switch_side: boolean}} body @param {unknown} key @param {string} requestId */
+    async repeat(user, id, body, key, requestId) {
+      const before = await own(user._id, id);
+      if (!OVER.includes(before.status)) throw lifecycle.conflict();
+      if (body.switch_side && !OTHER_SIDE[before.user_position]) {
+        throw invalid('switch_side', 'no_side', 'This debate had no side to switch.');
+      }
+      return addDraft(user, {
+        scope: 'repeat',
+        key,
+        body: { ...body, debate_id: id },
+        requestId,
+        fields: async () => {
+          await assertRoomForDraft(user._id);
+          const { mode, topic, user_position: side, difficulty, language, input_mode: input, config } = before;
+          return {
+            mode,
+            topic,
+            user_position: body.switch_side ? OTHER_SIDE[side] : side,
+            difficulty,
+            language,
+            input_mode: input,
+            config,
+            keep_audio: user.settings.privacy.keep_audio,
+            attempt_group_id: before.attempt_group_id,
+            attempt_number: (await debates.attempts(user._id, before.attempt_group_id)) + 1,
+          };
+        },
+      });
+    },
+
+    /** HIST-04. Hidden at once. What was said is removed when the time to undo is over. @param {any} userId @param {string} id */
+    async remove(userId, id) {
+      await own(userId, id);
+      const now = new Date();
+      const hidden = await debates.hide(userId, id, [...RUNNING], now);
+      if (!hidden) throw new AppError('DEBATE_STATE_CONFLICT', 'End this debate before you delete it.');
+      return { id, undo_until: new Date(now.getTime() + undoMs).toISOString() };
+    },
+    /** @param {any} userId @param {string} id */
+    async restore(userId, id) {
+      const since = new Date(Date.now() - undoMs - UNDO_SLACK_MS);
+      const debate = ID.test(id) ? await debates.unhide(userId, id, since) : null;
+      if (!debate) throw missing();
+      return debate;
+    },
+
+    /** @param {any} userId @param {string} id @param {number} after @param {number} limit */
+    async turns(userId, id, after, limit) {
+      await own(userId, id);
+      return debates.turns(userId, id, after, limit);
+    },
+
+    /** SETUP-01. @param {any} user */
+    async setup(user) {
+      const last = await Promise.all(MODES.map(async (mode) => [mode, await debates.lastOfMode(user._id, mode)]));
+      return { modes: setupFor(user, Object.fromEntries(last), limits) };
+    },
+  };
+}

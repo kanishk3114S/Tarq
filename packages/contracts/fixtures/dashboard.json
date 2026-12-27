@@ -1,0 +1,392 @@
+{
+  "schema": "dashboard",
+  "valid": [
+    {
+      "name": "new person",
+      "payload": {
+        "resume": {
+          "ok": true,
+          "data": null
+        },
+        "next_action": {
+          "ok": true,
+          "data": {
+            "kind": "first_debate",
+            "mode": "duo",
+            "debate_id": null
+          }
+        },
+        "quick_start": {
+          "ok": true,
+          "data": {
+            "solo": {
+              "available": false,
+              "from": "profile",
+              "defaults": {
+                "user_position": "for",
+                "difficulty": "beginner",
+                "language": "en",
+                "input_mode": "voice",
+                "keep_audio": false,
+                "config": {
+                  "length_minutes": 3
+                }
+              }
+            },
+            "duo": {
+              "available": false,
+              "from": "profile",
+              "defaults": {
+                "user_position": "for",
+                "difficulty": "beginner",
+                "language": "en",
+                "input_mode": "voice",
+                "keep_audio": false,
+                "config": {
+                  "rounds": 5,
+                  "personality": "socratic",
+                  "voice": null,
+                  "speed": 1
+                }
+              }
+            },
+            "group": {
+              "available": false,
+              "from": "profile",
+              "defaults": {
+                "user_position": "for",
+                "difficulty": "beginner",
+                "language": "en",
+                "input_mode": "voice",
+                "keep_audio": false,
+                "config": {
+                  "rounds": 4,
+                  "agent_voice": false
+                }
+              }
+            }
+          }
+        },
+        "skills": {
+          "ok": true,
+          "data": {
+            "scored_debates": 0,
+            "needed": 3
+          }
+        },
+        "scores": {
+          "ok": true,
+          "data": {
+            "solo": {
+              "latest": null,
+              "best": null
+            },
+            "duo": {
+              "latest": null,
+              "best": null
+            },
+            "group": {
+              "latest": null,
+              "best": null
+            }
+          }
+        },
+        "recent": {
+          "ok": true,
+          "data": []
+        }
+      }
+    },
+    {
+      "name": "one block failed",
+      "payload": {
+        "resume": {
+          "ok": true,
+          "data": null
+        },
+        "next_action": {
+          "ok": true,
+          "data": {
+            "kind": "first_debate",
+            "mode": "duo",
+            "debate_id": null
+          }
+        },
+        "quick_start": {
+          "ok": true,
+          "data": {
+            "solo": {
+              "available": false,
+              "from": "profile",
+              "defaults": {
+                "user_position": "for",
+                "difficulty": "beginner",
+                "language": "en",
+                "input_mode": "voice",
+                "keep_audio": false,
+                "config": {
+                  "length_minutes": 3
+                }
+              }
+            },
+            "duo": {
+              "available": false,
+              "from": "profile",
+              "defaults": {
+                "user_position": "for",
+                "difficulty": "beginner",
+                "language": "en",
+                "input_mode": "voice",
+                "keep_audio": false,
+                "config": {
+                  "rounds": 5,
+                  "personality": "socratic",
+                  "voice": null,
+                  "speed": 1
+                }
+              }
+            },
+            "group": {
+              "available": false,
+              "from": "profile",
+              "defaults": {
+                "user_position": "for",
+                "difficulty": "beginner",
+                "language": "en",
+                "input_mode": "voice",
+                "keep_audio": false,
+                "config": {
+                  "rounds": 4,
+                  "agent_voice": false
+                }
+              }
+            }
+          }
+        },
+        "skills": {
+          "ok": true,
+          "data": {
+            "scored_debates": 0,
+            "needed": 3
+          }
+        },
+        "scores": {
+          "ok": true,
+          "data": {
+            "solo": {
+              "latest": null,
+              "best": null
+            },
+            "duo": {
+              "latest": null,
+              "best": null
+            },
+            "group": {
+              "latest": null,
+              "best": null
+            }
+          }
+        },
+        "recent": {
+          "ok": false,
+          "data": null
+        }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "failed with data",
+      "payload": {
+        "resume": {
+          "ok": true,
+          "data": null
+        },
+        "next_action": {
+          "ok": true,
+          "data": {
+            "kind": "first_debate",
+            "mode": "duo",
+            "debate_id": null
+          }
+        },
+        "quick_start": {
+          "ok": true,
+          "data": {
+            "solo": {
+              "available": false,
+              "from": "profile",
+              "defaults": {
+                "user_position": "for",
+                "difficulty": "beginner",
+                "language": "en",
+                "input_mode": "voice",
+                "keep_audio": false,
+                "config": {
+                  "length_minutes": 3
+                }
+              }
+            },
+            "duo": {
+              "available": false,
+              "from": "profile",
+              "defaults": {
+                "user_position": "for",
+                "difficulty": "beginner",
+                "language": "en",
+                "input_mode": "voice",
+                "keep_audio": false,
+                "config": {
+                  "rounds": 5,
+                  "personality": "socratic",
+                  "voice": null,
+                  "speed": 1
+                }
+              }
+            },
+            "group": {
+              "available": false,
+              "from": "profile",
+              "defaults": {
+                "user_position": "for",
+                "difficulty": "beginner",
+                "language": "en",
+                "input_mode": "voice",
+                "keep_audio": false,
+                "config": {
+                  "rounds": 4,
+                  "agent_voice": false
+                }
+              }
+            }
+          }
+        },
+        "skills": {
+          "ok": true,
+          "data": {
+            "scored_debates": 0,
+            "needed": 3
+          }
+        },
+        "scores": {
+          "ok": true,
+          "data": {
+            "solo": {
+              "latest": null,
+              "best": null
+            },
+            "duo": {
+              "latest": null,
+              "best": null
+            },
+            "group": {
+              "latest": null,
+              "best": null
+            }
+          }
+        },
+        "recent": {
+          "ok": false,
+          "data": []
+        }
+      }
+    },
+    {
+      "name": "an invented number",
+      "payload": {
+        "resume": {
+          "ok": true,
+          "data": null
+        },
+        "next_action": {
+          "ok": true,
+          "data": {
+            "kind": "first_debate",
+            "mode": "duo",
+            "debate_id": null
+          }
+        },
+        "quick_start": {
+          "ok": true,
+          "data": {
+            "solo": {
+              "available": false,
+              "from": "profile",
+              "defaults": {
+                "user_position": "for",
+                "difficulty": "beginner",
+                "language": "en",
+                "input_mode": "voice",
+                "keep_audio": false,
+                "config": {
+                  "length_minutes": 3
+                }
+              }
+            },
+            "duo": {
+              "available": false,
+              "from": "profile",
+              "defaults": {
+                "user_position": "for",
+                "difficulty": "beginner",
+                "language": "en",
+                "input_mode": "voice",
+                "keep_audio": false,
+                "config": {
+                  "rounds": 5,
+                  "personality": "socratic",
+                  "voice": null,
+                  "speed": 1
+                }
+              }
+            },
+            "group": {
+              "available": false,
+              "from": "profile",
+              "defaults": {
+                "user_position": "for",
+                "difficulty": "beginner",
+                "language": "en",
+                "input_mode": "voice",
+                "keep_audio": false,
+                "config": {
+                  "rounds": 4,
+                  "agent_voice": false
+                }
+              }
+            }
+          }
+        },
+        "skills": {
+          "ok": true,
+          "data": {
+            "scored_debates": 0,
+            "needed": 3
+          }
+        },
+        "scores": {
+          "ok": true,
+          "data": {
+            "solo": {
+              "latest": null,
+              "best": null
+            },
+            "duo": {
+              "latest": null,
+              "best": null
+            },
+            "group": {
+              "latest": null,
+              "best": null
+            }
+          }
+        },
+        "recent": {
+          "ok": true,
+          "data": []
+        },
+        "streak": 4
+      }
+    }
+  ]
+}

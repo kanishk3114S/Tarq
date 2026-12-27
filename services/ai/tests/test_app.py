@@ -71,7 +71,6 @@ def test_oversized_body_is_refused_before_it_is_read_whole(client: TestClient) -
         "group/next",
         "evaluate",
         "repair",
-        "topic/check",
         "media/playback",
     ],
 )

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/debate-deletion.schema.json",
+  "title": "A deleted debate can come back for a few seconds (HIST-04)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "undo_until"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^dbt_[0-9a-f]{32}$"
+    },
+    "undo_until": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

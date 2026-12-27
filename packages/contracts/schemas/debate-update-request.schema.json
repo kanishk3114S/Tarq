@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/debate-update-request.schema.json",
+  "title": "Change a draft",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version"],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "topic": {
+      "type": "object",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["topic_id"],
+          "properties": {
+            "topic_id": {
+              "type": "string",
+              "pattern": "^top_[0-9a-f]{32}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["check_token"],
+          "properties": {
+            "check_token": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{40,4000}$"
+            }
+          }
+        }
+      ]
+    },
+    "user_position": {
+      "enum": ["for", "against", "explore"]
+    },
+    "difficulty": {
+      "enum": ["beginner", "intermediate", "advanced"]
+    },
+    "language": {
+      "enum": ["en", "hi", "hi-Latn"]
+    },
+    "input_mode": {
+      "enum": ["voice", "text"]
+    },
+    "keep_audio": {
+      "type": "boolean"
+    },
+    "config": {
+      "type": "object"
+    }
+  },
+  "minProperties": 2
+}

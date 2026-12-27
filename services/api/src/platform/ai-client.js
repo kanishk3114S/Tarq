@@ -61,5 +61,10 @@ export function createAiClient({ url, hmacKey, breaker = new CircuitBreaker(), f
       breaker.record(healthy);
     }
   }
-  return { stream, breaker };
+  /** For routes that answer once. @param {Parameters<typeof stream>[0]} call @returns {Promise<any>} */
+  async function ask(call) {
+    for await (const line of stream(call)) return line;
+    throw unavailable(new Error('ai service sent an empty answer'));
+  }
+  return { stream, ask, breaker };
 }

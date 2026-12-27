@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/debate-repeat-request.schema.json",
+  "title": "Try again, or from the other side",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["switch_side"],
+  "properties": {
+    "switch_side": {
+      "type": "boolean"
+    }
+  }
+}

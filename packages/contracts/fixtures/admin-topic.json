@@ -1,0 +1,70 @@
+{
+  "schema": "admin-topic",
+  "valid": [
+    {
+      "name": "a draft",
+      "payload": {
+        "id": "top_0123456789abcdef0123456789abcdef",
+        "slug": "ban-phones",
+        "titles": {
+          "en": "Schools should ban smartphones during the day",
+          "hi": "स्कूलों में दिन के समय स्मार्टफ़ोन पर रोक होनी चाहिए",
+          "hi-Latn": "Schools ko din mein smartphones ban karne chahiye"
+        },
+        "background": {
+          "en": "Some schools collect phones at the gate."
+        },
+        "starters": {
+          "en": {
+            "for": "Phones break attention.",
+            "against": "Phones help in emergencies."
+          }
+        },
+        "category": "technology",
+        "difficulty": "beginner",
+        "sensitivity": "standard",
+        "evidence_pack": [],
+        "needs_native_review": true,
+        "status": "draft",
+        "version": 1,
+        "reviewed": false,
+        "reviewed_at": null,
+        "source": "starter",
+        "updated_at": "2026-12-28T10:00:00.000Z"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "without a status",
+      "payload": {
+        "id": "top_0123456789abcdef0123456789abcdef",
+        "slug": "ban-phones",
+        "titles": {
+          "en": "Schools should ban smartphones during the day",
+          "hi": "स्कूलों में दिन के समय स्मार्टफ़ोन पर रोक होनी चाहिए",
+          "hi-Latn": "Schools ko din mein smartphones ban karne chahiye"
+        },
+        "background": {
+          "en": "Some schools collect phones at the gate."
+        },
+        "starters": {
+          "en": {
+            "for": "Phones break attention.",
+            "against": "Phones help in emergencies."
+          }
+        },
+        "category": "technology",
+        "difficulty": "beginner",
+        "sensitivity": "standard",
+        "evidence_pack": [],
+        "needs_native_review": true,
+        "version": 1,
+        "reviewed": false,
+        "reviewed_at": null,
+        "source": "starter",
+        "updated_at": "2026-12-28T10:00:00.000Z"
+      }
+    }
+  ]
+}

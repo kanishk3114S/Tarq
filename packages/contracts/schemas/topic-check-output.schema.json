@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/topic-check-output.schema.json",
+  "title": "What the classifier answers (PRD 17.3)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "result", "proposition", "category", "reason"],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "result": {
+      "enum": ["allow", "careful", "reframe", "reject"]
+    },
+    "proposition": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 15,
+          "maxLength": 200
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "category": {
+      "anyOf": [
+        {
+          "enum": [
+            "technology",
+            "education",
+            "society",
+            "science",
+            "business",
+            "ethics",
+            "environment",
+            "public_policy",
+            "sports",
+            "philosophy"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reason": {
+      "anyOf": [
+        {
+          "enum": ["protected_group", "violence", "sexual", "self_harm", "crime", "private_person", "not_debatable"]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "if": {
+    "type": "object",
+    "properties": {
+      "result": {
+        "const": "reject"
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "proposition": {
+        "type": "null"
+      },
+      "category": {
+        "type": "null"
+      },
+      "reason": {
+        "enum": ["protected_group", "violence", "sexual", "self_harm", "crime", "private_person", "not_debatable"]
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "proposition": {
+        "type": "string",
+        "minLength": 15,
+        "maxLength": 200
+      },
+      "category": {
+        "enum": [
+          "technology",
+          "education",
+          "society",
+          "science",
+          "business",
+          "ethics",
+          "environment",
+          "public_policy",
+          "sports",
+          "philosophy"
+        ]
+      },
+      "reason": {
+        "type": "null"
+      }
+    }
+  }
+}

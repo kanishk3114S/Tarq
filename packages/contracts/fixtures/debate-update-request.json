@@ -1,0 +1,33 @@
+{
+  "schema": "debate-update-request",
+  "valid": [
+    {
+      "name": "side",
+      "payload": {
+        "version": 1,
+        "user_position": "against"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "no version",
+      "payload": {
+        "user_position": "against"
+      }
+    },
+    {
+      "name": "nothing",
+      "payload": {
+        "version": 1
+      }
+    },
+    {
+      "name": "changes the mode",
+      "payload": {
+        "version": 1,
+        "mode": "duo"
+      }
+    }
+  ]
+}

@@ -6,6 +6,7 @@ import { assertNoEviction, createBlockingRedis, createRedis } from './platform/r
 import { createEmail } from './platform/email.js';
 import { createStorage } from './platform/storage.js';
 import { createAccounts } from './modules/account/index.js';
+import { createDebates } from './modules/debates/index.js';
 import { createIdempotency } from './modules/idempotency/service.js';
 import { createOutboxRepository } from './modules/outbox/repository.js';
 import { createOutbox } from './modules/outbox/service.js';
@@ -36,6 +37,7 @@ export async function createContainer({ config, product, logger }) {
     const outboxRepository = createOutboxRepository(db);
     const outbox = createOutbox({ repository: outboxRepository, queues, logger });
     const idempotency = createIdempotency({ connection: db, hours: product.limits.api.idempotency_hours });
+    const ai = createAiClient(config.ai);
     const skeletonRepository = createSkeletonRepository(db);
     const skeleton = createSkeletonService({
       repository: skeletonRepository,
@@ -43,7 +45,7 @@ export async function createContainer({ config, product, logger }) {
       outbox,
       events,
       logger,
-      ai: createAiClient(config.ai),
+      ai,
       userRefSecret: config.userRefSecret,
     });
 
@@ -52,12 +54,29 @@ export async function createContainer({ config, product, logger }) {
     const storage = createStorage(config.storage);
     cleanups.push(() => storage.close());
     const accounts = createAccounts({ db, redis, queues, outbox, email, storage, config, product, logger });
+    const debates = createDebates({
+      db,
+      ai,
+      idempotency,
+      config,
+      product,
+      logger,
+      addEraser: accounts.services.addEraser,
+    });
 
     // Transactions cannot create collections reliably, so make them and their indexes first.
-    for (const model of [outboxRepository.model, idempotency.model, skeletonRepository.model, ...accounts.models]) {
+    const models = [
+      outboxRepository.model,
+      idempotency.model,
+      skeletonRepository.model,
+      ...accounts.models,
+      ...debates.models,
+    ];
+    for (const model of models) {
       await model.createCollection();
       await model.createIndexes();
     }
+    await debates.services.topics.addStarters();
 
     return {
       db,
@@ -67,6 +86,7 @@ export async function createContainer({ config, product, logger }) {
       outbox,
       skeleton,
       ...accounts.services,
+      ...debates.services,
       close,
       onClose: (cleanup) => cleanups.push(cleanup),
       checks: { mongodb: () => pingDatabase(db), redis: () => redis.ping() },

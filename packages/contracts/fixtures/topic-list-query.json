@@ -1,0 +1,39 @@
+{
+  "schema": "topic-list-query",
+  "valid": [
+    {
+      "name": "none",
+      "payload": {}
+    },
+    {
+      "name": "both",
+      "payload": {
+        "category": "sports",
+        "difficulty": "beginner",
+        "limit": "10"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "twice",
+      "payload": {
+        "category": ["sports", "science"]
+      }
+    },
+    {
+      "name": "unknown",
+      "payload": {
+        "status": "draft"
+      }
+    },
+    {
+      "name": "operator",
+      "payload": {
+        "difficulty": {
+          "$ne": ""
+        }
+      }
+    }
+  ]
+}

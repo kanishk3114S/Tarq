@@ -1,0 +1,20 @@
+{
+  "schema": "debate-deletion",
+  "valid": [
+    {
+      "name": "deleted",
+      "payload": {
+        "id": "dbt_0123456789abcdef0123456789abcdef",
+        "undo_until": "2026-12-28T10:00:00.000Z"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "no time",
+      "payload": {
+        "id": "dbt_0123456789abcdef0123456789abcdef"
+      }
+    }
+  ]
+}

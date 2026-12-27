@@ -1,9 +1,11 @@
 import { createHash } from 'node:crypto';
+import mongoose from 'mongoose';
 import { AppError } from '../../platform/errors.js';
 import { idempotencyModel } from './model.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const DUPLICATE_KEY = 11000;
+const { trusted } = mongoose;
 
 const canonical = (value) =>
   value && typeof value === 'object' && !Array.isArray(value)
@@ -63,5 +65,7 @@ export function createIdempotency({ connection, hours }) {
       }
       return { resourceId: existing.resource_id, replayed: true };
     },
+    /** Remove every key of a scope that starts like this. @param {string} prefix Our own text, never a client's. */
+    erase: (prefix) => Key.deleteMany({ _id: trusted({ $gte: prefix, $lt: `${prefix}\uffff` }) }),
   };
 }

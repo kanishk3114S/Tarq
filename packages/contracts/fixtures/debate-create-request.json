@@ -1,0 +1,189 @@
+{
+  "schema": "debate-create-request",
+  "valid": [
+    {
+      "name": "solo",
+      "payload": {
+        "mode": "solo",
+        "topic": {
+          "topic_id": "top_0123456789abcdef0123456789abcdef"
+        },
+        "user_position": "explore",
+        "difficulty": "beginner",
+        "language": "en",
+        "input_mode": "voice",
+        "keep_audio": false,
+        "config": {
+          "length_minutes": 3
+        }
+      }
+    },
+    {
+      "name": "duo with a custom topic",
+      "payload": {
+        "mode": "duo",
+        "topic": {
+          "check_token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "user_position": "against",
+        "difficulty": "beginner",
+        "language": "en",
+        "input_mode": "voice",
+        "keep_audio": false,
+        "config": {
+          "rounds": 5,
+          "personality": "socratic",
+          "voice": null,
+          "speed": 1
+        }
+      }
+    },
+    {
+      "name": "group",
+      "payload": {
+        "mode": "group",
+        "topic": {
+          "topic_id": "top_0123456789abcdef0123456789abcdef"
+        },
+        "user_position": "explore",
+        "difficulty": "beginner",
+        "language": "en",
+        "input_mode": "voice",
+        "keep_audio": false,
+        "config": {
+          "rounds": 4,
+          "agent_voice": false
+        }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "explore in duo",
+      "payload": {
+        "mode": "duo",
+        "topic": {
+          "check_token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "user_position": "explore",
+        "difficulty": "beginner",
+        "language": "en",
+        "input_mode": "voice",
+        "keep_audio": false,
+        "config": {
+          "rounds": 5,
+          "personality": "socratic",
+          "voice": null,
+          "speed": 1
+        }
+      }
+    },
+    {
+      "name": "wrong length",
+      "payload": {
+        "mode": "solo",
+        "topic": {
+          "topic_id": "top_0123456789abcdef0123456789abcdef"
+        },
+        "user_position": "explore",
+        "difficulty": "beginner",
+        "language": "en",
+        "input_mode": "voice",
+        "keep_audio": false,
+        "config": {
+          "length_minutes": 4
+        }
+      }
+    },
+    {
+      "name": "config of another mode",
+      "payload": {
+        "mode": "solo",
+        "topic": {
+          "topic_id": "top_0123456789abcdef0123456789abcdef"
+        },
+        "user_position": "explore",
+        "difficulty": "beginner",
+        "language": "en",
+        "input_mode": "voice",
+        "keep_audio": false,
+        "config": {
+          "rounds": 4,
+          "agent_voice": false
+        }
+      }
+    },
+    {
+      "name": "two topics",
+      "payload": {
+        "mode": "solo",
+        "topic": {
+          "topic_id": "top_0123456789abcdef0123456789abcdef",
+          "check_token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "user_position": "explore",
+        "difficulty": "beginner",
+        "language": "en",
+        "input_mode": "voice",
+        "keep_audio": false,
+        "config": {
+          "length_minutes": 3
+        }
+      }
+    },
+    {
+      "name": "own topic without a check",
+      "payload": {
+        "mode": "solo",
+        "topic": {
+          "title": "Anything I like to argue"
+        },
+        "user_position": "explore",
+        "difficulty": "beginner",
+        "language": "en",
+        "input_mode": "voice",
+        "keep_audio": false,
+        "config": {
+          "length_minutes": 3
+        }
+      }
+    },
+    {
+      "name": "sets its status",
+      "payload": {
+        "mode": "solo",
+        "topic": {
+          "topic_id": "top_0123456789abcdef0123456789abcdef"
+        },
+        "user_position": "explore",
+        "difficulty": "beginner",
+        "language": "en",
+        "input_mode": "voice",
+        "keep_audio": false,
+        "config": {
+          "length_minutes": 3
+        },
+        "status": "completed"
+      }
+    },
+    {
+      "name": "operator",
+      "payload": {
+        "mode": {
+          "$ne": ""
+        },
+        "topic": {
+          "topic_id": "top_0123456789abcdef0123456789abcdef"
+        },
+        "user_position": "explore",
+        "difficulty": "beginner",
+        "language": "en",
+        "input_mode": "voice",
+        "keep_audio": false,
+        "config": {
+          "length_minutes": 3
+        }
+      }
+    }
+  ]
+}

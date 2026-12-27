@@ -1,0 +1,168 @@
+import mongoose from 'mongoose';
+import { newResourceId } from '../../platform/ids.js';
+import { debateModels } from './model.js';
+
+const { trusted } = mongoose;
+const escaped = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const range = (from, to) => ({ ...(from === undefined ? {} : { $gte: from }), ...(to === undefined ? {} : to) });
+
+/**
+ * DATA-02: whatever a person asks for is looked up with their id. Only the sweeper works without one.
+ * @param {import('mongoose').Connection} connection
+ */
+export function createDebateRepository(connection) {
+  const { Debate, Turn, Event } = debateModels(connection);
+  const after = { returnDocument: 'after', runValidators: true };
+  const alive = { deleted_at: null };
+
+  return {
+    models: [Debate, Turn, Event],
+    /** @param {object} debate @param {import('mongoose').ClientSession} session */
+    create: async (debate, session) => (await Debate.create([debate], { session }))[0].toObject(),
+    /** @param {any} userId @param {string} id */
+    find: (userId, id) => Debate.findOne({ _id: id, user_id: userId, ...alive }).lean(),
+    /** LIFE-01. Null when somebody else moved it first. @param {{id: string, userId: any, from: string, version: number, to: string, changes: object}} move @param {import('mongoose').ClientSession} session */
+    move: ({ id, userId, from, version, to, changes }, session) =>
+      Debate.findOneAndUpdate(
+        { _id: id, user_id: userId, status: from, version, ...alive },
+        { $set: { ...changes, status: to }, $inc: { version: 1 } },
+        { ...after, session },
+      ).lean(),
+    /** @param {any} userId @param {string} id @param {number} version @param {object} changes */
+    changeDraft: (userId, id, version, changes) =>
+      Debate.findOneAndUpdate(
+        { _id: id, user_id: userId, status: 'draft', version, ...alive },
+        { $set: changes, $inc: { version: 1 } },
+        after,
+      ).lean(),
+    /** @param {object} event @param {import('mongoose').ClientSession} session */
+    addEvent: (event, session) => Event.create([event], { session }),
+    /** @param {string} id */
+    events: (id) => Event.find({ debate_id: id }).sort({ created_at: 1, _id: 1 }).limit(200).lean(),
+
+    /** @param {any} userId @param {string} status */
+    count: (userId, status) => Debate.countDocuments({ user_id: userId, status, ...alive }),
+    /** @param {any} userId */
+    findActive: (userId) => Debate.findOne({ user_id: userId, status: 'active', ...alive }).lean(),
+    /** @param {any} userId @param {string[]} statuses */
+    newestOf: (userId, statuses) =>
+      Debate.findOne({ user_id: userId, status: trusted({ $in: statuses }), ...alive })
+        .sort({ last_activity_at: -1 })
+        .lean(),
+    /** @param {any} userId @param {string} mode */
+    lastOfMode: (userId, mode) =>
+      Debate.findOne({ user_id: userId, mode, ...alive })
+        .sort({ created_at: -1 })
+        .lean(),
+    /** @param {any} userId @param {Date} since */
+    recentTopicIds: (userId, since) =>
+      Debate.distinct('topic.topic_id', {
+        user_id: userId,
+        started_at: trusted({ $gte: since }),
+        'topic.topic_id': trusted({ $ne: null }),
+      }),
+    /** @param {any} userId @param {string} groupId */
+    attempts: (userId, groupId) => Debate.countDocuments({ user_id: userId, attempt_group_id: groupId }),
+
+    /** HIST-02. @param {any} userId @param {any} filter */
+    list: (userId, { mode, status, category, from, to, q, scoreMin, scoreMax, after: position, limit }) =>
+      Debate.find({
+        user_id: userId,
+        ...alive,
+        status: status ?? trusted({ $ne: 'expired' }),
+        ...(mode ? { mode } : {}),
+        ...(category ? { 'topic.category': category } : {}),
+        ...(from || to ? { created_at: trusted(range(from, to && { $lt: to })) } : {}),
+        ...(q ? { 'topic.title': trusted({ $regex: escaped(q), $options: 'i' }) } : {}),
+        ...(scoreMin === undefined && scoreMax === undefined
+          ? {}
+          : {
+              'score_summary.total': trusted(range(scoreMin, scoreMax === undefined ? undefined : { $lte: scoreMax })),
+            }),
+        ...(position
+          ? {
+              $or: [
+                { created_at: trusted({ $lt: position.at }) },
+                { created_at: position.at, _id: trusted({ $lt: position.id }) },
+              ],
+            }
+          : {}),
+      })
+        .sort({ created_at: -1, _id: -1 })
+        .limit(limit)
+        .lean(),
+    /** @param {any} userId */
+    scored: (userId) =>
+      Debate.find({ user_id: userId, status: 'completed', 'score_summary.total': trusted({ $gte: 0 }), ...alive })
+        .select('mode score_summary completed_at')
+        .sort({ completed_at: -1 })
+        .limit(1000)
+        .lean(),
+    /** @param {any} userId */
+    modesTried: (userId) => Debate.distinct('mode', { user_id: userId, started_at: trusted({ $ne: null }), ...alive }),
+
+    /**
+     * TURN-05. The number comes from the debate, in the same transaction, so no two turns share one.
+     * @param {any} userId @param {string} debateId @param {object} fields @param {import('mongoose').ClientSession} session
+     */
+    async addTurn(userId, debateId, fields, session) {
+      const debate = await Debate.findOneAndUpdate(
+        { _id: debateId, user_id: userId, status: 'active', ...alive },
+        { $inc: { next_sequence: 1 }, $set: { last_activity_at: new Date() } },
+        { session, returnDocument: 'before' },
+      ).lean();
+      if (!debate) return null;
+      const row = { ...fields, _id: newResourceId('trn'), debate_id: debateId, user_id: userId };
+      return (await Turn.create([{ ...row, sequence_number: debate.next_sequence }], { session }))[0].toObject();
+    },
+    /** @param {any} userId @param {string} debateId @param {number} afterNumber @param {number} limit */
+    turns: (userId, debateId, afterNumber, limit) =>
+      Turn.find({ user_id: userId, debate_id: debateId, sequence_number: trusted({ $gt: afterNumber }) })
+        .sort({ sequence_number: 1 })
+        .limit(limit)
+        .lean(),
+    /** @param {string} debateId @param {import('mongoose').ClientSession} session */
+    saidAnything: async (debateId, session) =>
+      (await Turn.exists({ debate_id: debateId, participant: 'user', state: 'completed' }).session(session)) !== null,
+
+    /** @param {any} userId @param {string} id @param {string[]} not @param {Date} at */
+    hide: (userId, id, not, at) =>
+      Debate.findOneAndUpdate(
+        { _id: id, user_id: userId, status: trusted({ $nin: not }), ...alive },
+        { $set: { deleted_at: at } },
+        after,
+      ).lean(),
+    /** @param {any} userId @param {string} id @param {Date} since */
+    unhide: (userId, id, since) =>
+      Debate.findOneAndUpdate(
+        { _id: id, user_id: userId, deleted_at: trusted({ $gte: since }) },
+        { $set: { deleted_at: null } },
+        after,
+      ).lean(),
+
+    /** For the sweeper. @param {string} status @param {Date} before @param {number} limit */
+    idle: (status, before, limit) =>
+      Debate.find({ status, last_activity_at: trusted({ $lt: before }), ...alive })
+        .limit(limit)
+        .lean(),
+    /** @param {Date} before @param {number} limit */
+    hidden: (before, limit) =>
+      Debate.find({ deleted_at: trusted({ $lt: before }) })
+        .select('_id')
+        .limit(limit)
+        .lean(),
+    /** The debate goes last, so a crash in between is picked up again. @param {string} id */
+    async remove(id) {
+      await Turn.deleteMany({ debate_id: id });
+      await Event.deleteMany({ debate_id: id });
+      await Debate.deleteOne({ _id: id });
+    },
+    /** @param {any} userId */
+    async erase(userId) {
+      const ids = await Debate.distinct('_id', { user_id: userId });
+      await Turn.deleteMany({ user_id: userId });
+      await Event.deleteMany({ debate_id: trusted({ $in: ids }) });
+      await Debate.deleteMany({ user_id: userId });
+    },
+  };
+}

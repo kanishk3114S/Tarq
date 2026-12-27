@@ -1,0 +1,81 @@
+{
+  "schema": "debate-setup",
+  "valid": [
+    {
+      "name": "new person",
+      "payload": {
+        "modes": {
+          "solo": {
+            "available": false,
+            "from": "profile",
+            "defaults": {
+              "user_position": "for",
+              "difficulty": "beginner",
+              "language": "en",
+              "input_mode": "voice",
+              "keep_audio": false,
+              "config": {
+                "length_minutes": 3
+              }
+            }
+          },
+          "duo": {
+            "available": false,
+            "from": "profile",
+            "defaults": {
+              "user_position": "for",
+              "difficulty": "beginner",
+              "language": "en",
+              "input_mode": "voice",
+              "keep_audio": false,
+              "config": {
+                "rounds": 5,
+                "personality": "socratic",
+                "voice": null,
+                "speed": 1
+              }
+            }
+          },
+          "group": {
+            "available": false,
+            "from": "profile",
+            "defaults": {
+              "user_position": "for",
+              "difficulty": "beginner",
+              "language": "en",
+              "input_mode": "voice",
+              "keep_audio": false,
+              "config": {
+                "rounds": 4,
+                "agent_voice": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "a mode is missing",
+      "payload": {
+        "modes": {
+          "solo": {
+            "available": false,
+            "from": "profile",
+            "defaults": {
+              "user_position": "for",
+              "difficulty": "beginner",
+              "language": "en",
+              "input_mode": "voice",
+              "keep_audio": false,
+              "config": {
+                "length_minutes": 3
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

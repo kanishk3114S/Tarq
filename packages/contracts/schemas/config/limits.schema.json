@@ -159,7 +159,17 @@
     "lifecycle": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["draft_expiry_hours", "pause_after_minutes", "abandon_after_hours", "max_active", "max_paused"],
+      "required": [
+        "draft_expiry_hours",
+        "pause_after_minutes",
+        "abandon_after_hours",
+        "max_active",
+        "max_paused",
+        "max_drafts",
+        "undo_seconds",
+        "topic_rest_days",
+        "available_modes"
+      ],
       "properties": {
         "draft_expiry_hours": {
           "type": "integer",
@@ -175,11 +185,30 @@
         },
         "max_active": {
           "type": "integer",
-          "minimum": 1
+          "const": 1
         },
         "max_paused": {
           "type": "integer",
           "minimum": 1
+        },
+        "max_drafts": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "undo_seconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "topic_rest_days": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "available_modes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": ["solo", "duo", "group"]
+          }
         }
       }
     },

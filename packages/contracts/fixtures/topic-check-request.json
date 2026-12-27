@@ -1,0 +1,45 @@
+{
+  "schema": "topic-check-request",
+  "valid": [
+    {
+      "name": "English",
+      "payload": {
+        "text": "My city should build more parks",
+        "language": "en"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "too short",
+      "payload": {
+        "text": "Parks",
+        "language": "en"
+      }
+    },
+    {
+      "name": "too long",
+      "payload": {
+        "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "language": "en"
+      }
+    },
+    {
+      "name": "an object",
+      "payload": {
+        "text": {
+          "$gt": ""
+        },
+        "language": "en"
+      }
+    },
+    {
+      "name": "unknown field",
+      "payload": {
+        "text": "My city should build more parks",
+        "language": "en",
+        "admin": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/topic-list.schema.json",
+  "title": "A page of topics",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["topics"],
+  "properties": {
+    "topics": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "slug",
+          "titles",
+          "background",
+          "starters",
+          "category",
+          "difficulty",
+          "sensitivity",
+          "evidence_pack",
+          "needs_native_review"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^top_[0-9a-f]{32}$"
+          },
+          "slug": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "maxLength": 100
+          },
+          "titles": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["en", "hi", "hi-Latn"],
+            "properties": {
+              "en": {
+                "type": "string",
+                "minLength": 5,
+                "maxLength": 200
+              },
+              "hi": {
+                "type": "string",
+                "minLength": 5,
+                "maxLength": 200
+              },
+              "hi-Latn": {
+                "type": "string",
+                "minLength": 5,
+                "maxLength": 200
+              }
+            }
+          },
+          "background": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["en"],
+            "properties": {
+              "en": {
+                "type": "string",
+                "minLength": 5,
+                "maxLength": 500
+              },
+              "hi": {
+                "type": "string",
+                "minLength": 5,
+                "maxLength": 500
+              },
+              "hi-Latn": {
+                "type": "string",
+                "minLength": 5,
+                "maxLength": 500
+              }
+            }
+          },
+          "starters": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["en"],
+            "properties": {
+              "en": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["for", "against"],
+                "properties": {
+                  "for": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 300
+                  },
+                  "against": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 300
+                  }
+                }
+              },
+              "hi": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["for", "against"],
+                "properties": {
+                  "for": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 300
+                  },
+                  "against": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 300
+                  }
+                }
+              },
+              "hi-Latn": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["for", "against"],
+                "properties": {
+                  "for": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 300
+                  },
+                  "against": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 300
+                  }
+                }
+              }
+            }
+          },
+          "category": {
+            "enum": [
+              "technology",
+              "education",
+              "society",
+              "science",
+              "business",
+              "ethics",
+              "environment",
+              "public_policy",
+              "sports",
+              "philosophy"
+            ]
+          },
+          "difficulty": {
+            "enum": ["beginner", "intermediate", "advanced"]
+          },
+          "sensitivity": {
+            "enum": ["standard", "careful"]
+          },
+          "evidence_pack": {
+            "type": "array",
+            "maxItems": 6,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["fact", "source", "url", "publisher", "checked_at"],
+              "properties": {
+                "fact": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "source": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri",
+                  "pattern": "^https://",
+                  "maxLength": 500
+                },
+                "publisher": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "checked_at": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          },
+          "needs_native_review": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

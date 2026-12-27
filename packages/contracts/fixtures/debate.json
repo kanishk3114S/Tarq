@@ -1,0 +1,151 @@
+{
+  "schema": "debate",
+  "valid": [
+    {
+      "name": "a draft",
+      "payload": {
+        "id": "dbt_0123456789abcdef0123456789abcdef",
+        "mode": "solo",
+        "status": "draft",
+        "version": 1,
+        "available": false,
+        "topic": {
+          "topic_id": "top_0123456789abcdef0123456789abcdef",
+          "title": "Schools should ban smartphones during the day",
+          "proposition": "Schools should ban smartphones during the day",
+          "category": "technology",
+          "sensitivity": "standard",
+          "is_custom": false
+        },
+        "user_position": "for",
+        "difficulty": "beginner",
+        "language": "en",
+        "input_mode": "voice",
+        "keep_audio": false,
+        "config": {
+          "length_minutes": 3
+        },
+        "attempt_number": 1,
+        "rounds_completed": 0,
+        "user_speaking_ms": 0,
+        "created_at": "2026-12-28T10:00:00.000Z",
+        "started_at": null,
+        "ended_at": null,
+        "last_activity_at": "2026-12-28T10:00:00.000Z",
+        "end_reason": null,
+        "score": null
+      }
+    },
+    {
+      "name": "with a score",
+      "payload": {
+        "id": "dbt_0123456789abcdef0123456789abcdef",
+        "mode": "solo",
+        "status": "completed",
+        "version": 1,
+        "available": false,
+        "topic": {
+          "topic_id": "top_0123456789abcdef0123456789abcdef",
+          "title": "Schools should ban smartphones during the day",
+          "proposition": "Schools should ban smartphones during the day",
+          "category": "technology",
+          "sensitivity": "standard",
+          "is_custom": false
+        },
+        "user_position": "for",
+        "difficulty": "beginner",
+        "language": "en",
+        "input_mode": "voice",
+        "keep_audio": false,
+        "config": {
+          "length_minutes": 3
+        },
+        "attempt_number": 1,
+        "rounds_completed": 0,
+        "user_speaking_ms": 0,
+        "created_at": "2026-12-28T10:00:00.000Z",
+        "started_at": "2026-12-28T10:00:00.000Z",
+        "ended_at": "2026-12-28T10:00:00.000Z",
+        "last_activity_at": "2026-12-28T10:00:00.000Z",
+        "end_reason": "user_ended",
+        "score": {
+          "total": 71,
+          "label": "Strong"
+        }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "owner leaks",
+      "payload": {
+        "id": "dbt_0123456789abcdef0123456789abcdef",
+        "mode": "solo",
+        "status": "draft",
+        "version": 1,
+        "available": false,
+        "topic": {
+          "topic_id": "top_0123456789abcdef0123456789abcdef",
+          "title": "Schools should ban smartphones during the day",
+          "proposition": "Schools should ban smartphones during the day",
+          "category": "technology",
+          "sensitivity": "standard",
+          "is_custom": false
+        },
+        "user_position": "for",
+        "difficulty": "beginner",
+        "language": "en",
+        "input_mode": "voice",
+        "keep_audio": false,
+        "config": {
+          "length_minutes": 3
+        },
+        "attempt_number": 1,
+        "rounds_completed": 0,
+        "user_speaking_ms": 0,
+        "created_at": "2026-12-28T10:00:00.000Z",
+        "started_at": null,
+        "ended_at": null,
+        "last_activity_at": "2026-12-28T10:00:00.000Z",
+        "end_reason": null,
+        "score": null,
+        "user_id": "64b7f0a1c2d3e4f5a6b7c8d9"
+      }
+    },
+    {
+      "name": "unknown state",
+      "payload": {
+        "id": "dbt_0123456789abcdef0123456789abcdef",
+        "mode": "solo",
+        "status": "deleted",
+        "version": 1,
+        "available": false,
+        "topic": {
+          "topic_id": "top_0123456789abcdef0123456789abcdef",
+          "title": "Schools should ban smartphones during the day",
+          "proposition": "Schools should ban smartphones during the day",
+          "category": "technology",
+          "sensitivity": "standard",
+          "is_custom": false
+        },
+        "user_position": "for",
+        "difficulty": "beginner",
+        "language": "en",
+        "input_mode": "voice",
+        "keep_audio": false,
+        "config": {
+          "length_minutes": 3
+        },
+        "attempt_number": 1,
+        "rounds_completed": 0,
+        "user_speaking_ms": 0,
+        "created_at": "2026-12-28T10:00:00.000Z",
+        "started_at": null,
+        "ended_at": null,
+        "last_activity_at": "2026-12-28T10:00:00.000Z",
+        "end_reason": null,
+        "score": null
+      }
+    }
+  ]
+}
