@@ -13,20 +13,22 @@
 
 | Size, compressed                  | gzip     | brotli   | Budget |
 | --------------------------------- | -------- | -------- | ------ |
-| Landing page JavaScript before 3D | 98.3 KB  | 91.9 KB  | 150 KB |
-| App shell JavaScript              | 90.3 KB  | 84.3 KB  | 220 KB |
-| 3D hero, only where it is used    | 235.7 KB | 212.5 KB | 900 KB |
+| Landing page JavaScript before 3D | 104.2 KB | 97.5 KB  | 150 KB |
+| App shell JavaScript              | 92.0 KB  | 85.8 KB  | 220 KB |
+| 3D hero, only where it is used    | 236.5 KB | 213.1 KB | 900 KB |
 
 ## Done
 
 - **Design system** (DS-01 to 03, D-18): tokens, fonts for both scripts, components with all states on `/dev/components`, which is not in the production build.
-- **Pages** (LAND-01 to 03): landing page with nine sections, `/how-scoring-works`, `/about`, `/privacy`, `/terms`, 404. Readable without JavaScript.
-- **3D hero** (3D-01 to 03, MOTION-01 to 03): 16 draw calls, 256 triangles, draws only when something changes.
+- **Pages** (LAND-01 to 03): landing page, `/how-scoring-works`, `/about`, `/privacy`, `/terms`, 404. Readable without JavaScript.
+- **3D hero** (3D-01 to 03, MOTION-01 to 03): 88 bars in a few draw calls, draws only when something changes.
 - **[Audit](ui-audit-phase-1.md)** of looks, wording, accessibility and speed.
+
+- **Phase 1.5, the redesign** (ADR-0026): tokens and type, glass materials, reactive surfaces, folders, the bento of scoring, language, privacy and progress, and every info page. No new dependency.
 
 ## Checks
 
-The same run as in [Phase 0](phase-0.md#checks).
+On the redesign, 28 December 2026: 60 web tests, 90 browser tests passed and 13 skipped because they belong to another device, contrast of 74 colour pairs, class names, project rules, sizes above, largest paint 0.76 s, no layout shift, slowest tap 112 ms. API and AI code did not change in the redesign.
 
 ## Not done
 
