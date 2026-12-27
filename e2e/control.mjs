@@ -4,12 +4,15 @@
  */
 import { createServer } from 'node:http';
 import { Redis } from 'ioredis';
+import { setRole } from '../services/api/src/commands/set-role.js';
+import { connectDatabase } from '../services/api/src/platform/db.js';
 import { hmac } from '../services/api/src/platform/crypto.js';
 
-/** @param {{port: number, redisUrl: string, cacheUrl: string, pepper: string}} options */
-export async function startControl({ port, redisUrl, cacheUrl, pepper }) {
+/** @param {{port: number, redisUrl: string, cacheUrl: string, pepper: string, mongodbUri: string}} options */
+export async function startControl({ port, redisUrl, cacheUrl, pepper, mongodbUri }) {
   const redis = new Redis(redisUrl);
   const cache = new Redis(cacheUrl);
+  const db = await connectDatabase(mongodbUri);
   const remove = async (pattern, store = redis) => {
     const keys = await store.keys(pattern);
     if (keys.length) await store.del(keys);
@@ -21,6 +24,16 @@ export async function startControl({ port, redisUrl, cacheUrl, pepper }) {
     '/forget-address': async () => {
       await remove('otp:ip:*');
       await remove('rate:general:ip:*', cache);
+    },
+    /** Somebody is an editor now, as `npm run role` would make them. */
+    '/make-editor': (email) => setRole(db, email, 'content_editor'),
+    /** The newest debate of this person runs. No mode is open yet, so nobody can start one from the screen. */
+    '/run-debate': async (email) => {
+      const user = await db.collection('users').findOne({ email });
+      const newest = await db.collection('debates').findOne({ user_id: user._id }, { sort: { created_at: -1 } });
+      await db
+        .collection('debates')
+        .updateOne({ _id: newest._id }, { $set: { status: 'active', started_at: new Date() }, $inc: { version: 1 } });
     },
   };
   const server = createServer(async (req, res) => {
@@ -35,6 +48,7 @@ export async function startControl({ port, redisUrl, cacheUrl, pepper }) {
       server.close();
       redis.disconnect();
       cache.disconnect();
+      await db.close();
     },
   };
 }

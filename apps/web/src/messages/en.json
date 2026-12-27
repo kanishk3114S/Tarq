@@ -66,6 +66,26 @@
       "title": "Settings | TARQ",
       "description": "Your account, security, debate defaults and privacy."
     },
+    "/app/debate": {
+      "title": "Debate | TARQ",
+      "description": "One debate: its setup, what was said and how it ended."
+    },
+    "/app/debate/new": {
+      "title": "New debate | TARQ",
+      "description": "Pick a topic, a side and how hard it should be."
+    },
+    "/app/history": {
+      "title": "History | TARQ",
+      "description": "Every debate you set up, with filters and search."
+    },
+    "/app/progress": {
+      "title": "Progress | TARQ",
+      "description": "How your skills change over time."
+    },
+    "/admin": {
+      "title": "Topic editor | TARQ",
+      "description": "For people who write and review topics."
+    },
     "404": {
       "title": "Page not found | TARQ",
       "description": "There is no page at this address."

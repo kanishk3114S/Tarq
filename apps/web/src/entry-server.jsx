@@ -5,7 +5,7 @@ import { App } from './app/App.jsx';
 import { AUTH_PAGES, PUBLIC_PAGES, metaFor } from './app/pages.js';
 
 export const pages = [...PUBLIC_PAGES.map(({ path, module }) => ({ path, module })), { path: '/404', module: null }];
-export const accountPages = [...AUTH_PAGES.map(({ path }) => path), '/app'];
+export const accountPages = [...AUTH_PAGES.map(({ path }) => path), '/app', '/admin'];
 export { metaFor };
 
 /** @param {string} path @returns {Promise<string>} the page as HTML, with every lazy part already in place */

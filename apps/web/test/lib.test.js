@@ -12,6 +12,7 @@ describe('api', () => {
     const api = createApi({ baseUrl: 'http://api.test/api/v1', fetchImpl });
     expect(await api.request('/x', { method: 'POST', body: { a: 1 }, idempotencyKey: 'k' })).toEqual({
       data: { ok: 1 },
+      nextCursor: null,
       requestId: 'req_server',
       status: 202,
     });

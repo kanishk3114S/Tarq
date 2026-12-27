@@ -52,8 +52,19 @@
       "too_soon": "You can change your username once every 30 days.",
       "unknown": "Pick one from the list.",
       "format": "That doesn't look right.",
-      "picture_format": "Use a JPEG, PNG or WebP picture."
-    }
+      "picture_format": "Use a JPEG, PNG or WebP picture.",
+      "careful_topic": "This topic needs a calmer opponent. Pick another style.",
+      "before_from": "The first day must come before the last.",
+      "taken": "Another topic has this address.",
+      "maxWords": "Use at most 60 words."
+    },
+    "ACTIVE_DEBATE_EXISTS": "You already have a debate open. Finish or discard it first.",
+    "DEBATE_STATE_CONFLICT": "This debate has changed since you opened it. Load it again.",
+    "IDEMPOTENCY_MISMATCH": "Something changed while we were saving. Try again.",
+    "MODE_DISABLED": "This mode is coming soon. Your setup is saved.",
+    "QUOTA_EXCEEDED": "You have reached the limit for today.",
+    "TOPIC_NOT_ALLOWED": "We can't use this topic. Check it again or pick another.",
+    "STEP_UP_REQUIRED": "Enter the code we email you to go on."
   },
   "form": {
     "name": "Full name",
@@ -208,11 +219,68 @@
   },
   "home": {
     "title": "Hello, {name}",
-    "empty": {
-      "title": "Debates are not open yet",
-      "text": "Your account is ready. The debates themselves are still being built."
+    "resume": {
+      "title": "Go on where you stopped",
+      "action": "Open debate"
     },
-    "settings": "Go to settings"
+    "next": {
+      "first_debate": {
+        "title": "Set up your first debate",
+        "text": "Pick a topic and a side. You can save the setup now and start when debates open.",
+        "action": "Choose a topic"
+      },
+      "continue_debate": {
+        "title": "You have a debate open",
+        "text": "Finish it or discard it before you start another.",
+        "action": "Open debate"
+      },
+      "finish_setup": {
+        "title": "Your setup is waiting",
+        "text": "This {mode} debate is ready but not started. It is kept for 24 hours.",
+        "action": "Look at it"
+      },
+      "try_mode": {
+        "title": "Try {mode} next",
+        "text": "You have not used it yet. It trains something the others do not.",
+        "action": "Set up {mode}"
+      },
+      "debate_again": {
+        "title": "Ready for another one?",
+        "text": "Set up a new debate with your last choices.",
+        "action": "New debate"
+      }
+    },
+    "start": {
+      "title": "Start a debate",
+      "setUp": "Set up",
+      "setUpMode": "Set up {mode}",
+      "last": "Last time: {choices}",
+      "first": "Suggested: {choices}"
+    },
+    "modeTexts": {
+      "solo": "You speak alone and get feedback on your case.",
+      "duo": "You against one opponent, taking turns.",
+      "group": "You and other voices, with a facilitator."
+    },
+    "skills": {
+      "title": "Your skills",
+      "text": "After {needed} scored debates you see your strongest and weakest skill here.",
+      "progress": "{count} of {needed} scored debates",
+      "enough": "You have {count} scored debates."
+    },
+    "scores": {
+      "title": "Scores",
+      "mode": "Mode",
+      "latest": "Latest",
+      "best": "Best",
+      "none": "No score yet"
+    },
+    "recent": {
+      "title": "Recent debates",
+      "all": "See all",
+      "empty": "Your debates will be listed here. This is what one note in a report looks like.",
+      "failed": "This part didn't load"
+    }
   },
   "modes": {
     "solo": "SOLO",
@@ -336,5 +404,338 @@
       "largerText": "Larger text",
       "largerTextText": "Makes all text in TARQ about a fifth larger."
     }
+  },
+  "categories": {
+    "technology": "Technology",
+    "education": "Education",
+    "society": "Society",
+    "science": "Science",
+    "business": "Business",
+    "ethics": "Ethics",
+    "environment": "Environment",
+    "public_policy": "Public policy",
+    "sports": "Sports",
+    "philosophy": "Philosophy"
+  },
+  "sides": {
+    "for": "For",
+    "against": "Against",
+    "explore": "Explore"
+  },
+  "debates": {
+    "status": {
+      "draft": "Not started",
+      "active": "Running",
+      "paused": "Paused",
+      "ending": "Ending",
+      "evaluating": "Being scored",
+      "completed": "Finished",
+      "evaluation_failed": "Scoring failed",
+      "cancelled": "Discarded",
+      "abandoned": "Left unfinished",
+      "expired": "Expired"
+    },
+    "reasons": {
+      "user_ended": "You ended it",
+      "nothing_said": "No score: nothing was said",
+      "not_evaluated": "No score: scoring is not available yet",
+      "user_cancelled": "No score: you discarded it",
+      "inactive": "No score: it was left for a day",
+      "draft_expired": "It was never started"
+    },
+    "minutes": "{count} minutes",
+    "minute": "1 minute",
+    "rounds": "{count} rounds",
+    "soon": "Coming soon",
+    "inputs": {
+      "voice": "Voice",
+      "text": "Text"
+    },
+    "quota": "{left} of {limit} {mode} debates left today",
+    "quotaNone": "No {mode} debates left today. More at {time}."
+  },
+  "setup": {
+    "title": "New debate",
+    "editTitle": "Change your setup",
+    "mode": "Mode",
+    "topic": "Topic",
+    "position": "Your side",
+    "positions": {
+      "for": "For",
+      "against": "Against",
+      "explore": "Explore"
+    },
+    "positionHelp": {
+      "for": "You argue that this is right.",
+      "against": "You argue that this is wrong.",
+      "explore": "You look at both sides before you decide."
+    },
+    "change": "Another topic",
+    "browse": "All topics",
+    "own": "Write your own",
+    "careful": "Sensitive topic",
+    "carefulText": "People hold strong views on this. Judging looks at reasoning only, never at the side you take.",
+    "about": "Background and arguments",
+    "background": "Background",
+    "starterFor": "One argument for",
+    "starterAgainst": "One argument against",
+    "inEnglish": "In English",
+    "unreviewed": "This title has not been checked by a native speaker yet.",
+    "noTopic": "There is no topic for this yet. Pick one from the list or write your own.",
+    "details": "More choices",
+    "difficulty": "Difficulty",
+    "length": "Length",
+    "minutes": "{count} min",
+    "rounds": "Rounds",
+    "style": "Opponent",
+    "speed": "Speaking speed",
+    "speedValue": "{value} times",
+    "voice": "Agent voices",
+    "voiceText": "The other voices are read aloud. You can switch this off at any time.",
+    "language": "Language",
+    "input": "How you answer",
+    "keepAudio": "Keep the recording of this debate",
+    "keepAudioOff": "We turn your speech into text to give feedback. Audio is deleted after that.",
+    "keepAudioOn": "Audio is kept until you delete it.",
+    "textOnly": "You type, so nothing is recorded.",
+    "summary": "Your debate",
+    "start": "Start debate",
+    "save": "Save setup",
+    "saving": "Saving",
+    "starting": "Starting",
+    "soon": "{mode} is coming soon. You can save this setup now, and it is kept for 24 hours.",
+    "saved": "Setup saved.",
+    "calmer": "A sensitive topic needs a calmer opponent, so Aggressive is not available.",
+    "picker": {
+      "title": "All topics",
+      "category": "Category",
+      "any": "All",
+      "difficulty": "Difficulty",
+      "more": "Show more",
+      "loadingMore": "Loading",
+      "empty": "No topics match",
+      "emptyText": "Pick another category or difficulty.",
+      "pick": "Use this topic"
+    },
+    "custom": {
+      "title": "Write your own topic",
+      "text": "Write one claim that people can agree or disagree with. We check it and suggest a neutral wording.",
+      "label": "Your topic",
+      "placeholder": "Schools should start at ten",
+      "tooShort": "Use at least 15 characters.",
+      "tooLong": "Use at most 200 characters.",
+      "check": "Check topic",
+      "checking": "Checking",
+      "left": "{count} checks left today",
+      "allow": "This works. We suggest this wording:",
+      "careful": "This works. It is a sensitive topic, so we keep the wording neutral:",
+      "reframe": "As written, this is hard to argue fairly. This version works for both sides:",
+      "use": "Use this topic",
+      "again": "Change my words",
+      "rejectTitle": "We can't use this topic",
+      "alternatives": "Try one of these instead:",
+      "reasons": {
+        "protected_group": "We don't debate whether a group of people deserves rights or dignity.",
+        "violence": "We don't debate support for violence.",
+        "sexual": "We don't host sexual topics.",
+        "self_harm": "We don't host topics about ways to hurt yourself. If you are struggling, please talk to someone you trust or a local helpline.",
+        "crime": "We don't host topics about ways to commit a crime or build a weapon.",
+        "private_person": "We don't debate claims about private people.",
+        "not_debatable": "This isn't something two people could fairly argue about."
+      }
+    }
+  },
+  "debate": {
+    "back": "All debates",
+    "side": "Your side",
+    "mode": "Mode",
+    "length": "Length",
+    "language": "Language",
+    "difficulty": "Difficulty",
+    "input": "Answers by",
+    "recording": "Recording",
+    "kept": "Kept until you delete it",
+    "notKept": "Deleted after it is turned into text",
+    "created": "Set up",
+    "attempt": "Attempt",
+    "quota": "Today",
+    "draft": "Your setup is saved until {time}.",
+    "draftSoon": "{mode} is coming soon. Your setup is saved until {time}.",
+    "start": "Start debate",
+    "starting": "Starting",
+    "edit": "Change setup",
+    "pause": "Pause",
+    "resume": "Go on",
+    "end": "End debate",
+    "ending": "Ending",
+    "discard": "Discard",
+    "delete": "Delete",
+    "deleting": "Deleting",
+    "working": "Saving",
+    "room": "The debate room is still being built. You can pause, end or discard this debate here.",
+    "again": "Debate it again",
+    "otherSide": "Take the other side",
+    "endTitle": "End this debate?",
+    "endText": "You can't add to it afterwards.",
+    "discardTitle": "Discard this debate?",
+    "discardText": "It stays in your history without a score.",
+    "deleteTitle": "Delete this debate?",
+    "deleteText": "This removes everything that was said in it. You have 10 seconds to undo.",
+    "deleted": "Debate deleted.",
+    "undo": "Undo",
+    "undoHint": "Open your history to bring the debate back",
+    "restored": "The debate is back.",
+    "tooLate": "It is too late to undo.",
+    "transcript": "What was said",
+    "noTurns": "Nothing has been said in this debate.",
+    "turns": {
+      "user": "You",
+      "opponent": "Opponent",
+      "agent_a": "Agent A",
+      "agent_b": "Agent B",
+      "moderator": "Facilitator"
+    },
+    "gone": "It may have been deleted, or the link is wrong."
+  },
+  "history": {
+    "title": "History",
+    "new": "New debate",
+    "filters": "Filters",
+    "search": "Search topics",
+    "mode": "Mode",
+    "status": "Status",
+    "category": "Category",
+    "from": "From",
+    "to": "To",
+    "min": "Lowest score",
+    "max": "Highest score",
+    "any": "All",
+    "apply": "Show results",
+    "clear": "Clear filters",
+    "moreFilters": "More filters",
+    "list": "Debates",
+    "empty": {
+      "title": "No debates yet",
+      "text": "Every debate you set up is listed here, with its topic, side and result.",
+      "action": "Set up a debate"
+    },
+    "none": {
+      "title": "Nothing matches these filters",
+      "text": "Try fewer filters or another word."
+    },
+    "more": "Show more",
+    "loadingMore": "Loading",
+    "moreFailed": "The rest didn't load.",
+    "deleteLabel": "Delete: {topic}",
+    "score": "Score {score}"
+  },
+  "progress": {
+    "title": "Progress",
+    "empty": {
+      "title": "Your trends start after {needed} scored debates",
+      "text": "A trend from one or two debates would mostly be chance, so we wait. Then you see how each skill changes over time, with the range that is only noise marked.",
+      "action": "Set up a debate"
+    },
+    "count": "{count} of {needed} scored debates",
+    "soon": "Trends are still being built. Your scored debates are kept for them."
+  },
+  "admin": {
+    "title": "Topics",
+    "new": "New topic",
+    "editTitle": "Edit topic",
+    "back": "All topics",
+    "openUntil": "Open until {time}",
+    "stepUp": {
+      "title": "Confirm it is you",
+      "text": "The topic editor opens for 12 hours after you enter a code. We send it to your email address.",
+      "send": "Send code",
+      "sending": "Sending",
+      "label": "Six-digit code",
+      "action": "Open the editor",
+      "checking": "Checking"
+    },
+    "status": {
+      "draft": "Draft",
+      "active": "Published",
+      "retired": "Retired"
+    },
+    "filters": {
+      "label": "Filters",
+      "search": "Search titles",
+      "status": "Status",
+      "category": "Category",
+      "any": "All",
+      "apply": "Show results"
+    },
+    "empty": {
+      "title": "No topics match",
+      "text": "Try another word or filter."
+    },
+    "more": "Show more",
+    "loadingMore": "Loading",
+    "needsNative": "Needs a native reader",
+    "moves": {
+      "active": "Publish",
+      "draft": "Back to draft",
+      "retired": "Retire"
+    },
+    "publish": {
+      "title": "Publish this topic?",
+      "text": "By publishing you say that you have read it, that both sides are fair, and that every fact has a source. Your name is kept with this decision.",
+      "action": "Publish"
+    },
+    "retire": {
+      "title": "Retire this topic?",
+      "text": "Nobody gets it for a new debate. Debates that used it stay as they are.",
+      "action": "Retire"
+    },
+    "moved": "Topic is now: {status}.",
+    "moving": "Saving",
+    "save": "Save as draft",
+    "saving": "Saving",
+    "saved": "Saved as a draft.",
+    "returns": "Saving puts a published topic back to draft, because new words need a new review.",
+    "fields": {
+      "slug": "Address",
+      "slugHelp": "Small letters, numbers and hyphens.",
+      "slugInvalid": "Use small letters, numbers and single hyphens.",
+      "title": "Title",
+      "background": "Background",
+      "for": "One argument for",
+      "against": "One argument against",
+      "category": "Category",
+      "difficulty": "Difficulty",
+      "sensitivity": "Sensitivity",
+      "needsNative": "A native reader still has to check the Hindi and Hinglish",
+      "needsNativeText": "People see a note next to the title until this is off.",
+      "short": "Use at least {min} characters.",
+      "long": "Use at most {max} characters.",
+      "words": "Use at most 60 words.",
+      "pair": "Fill in both arguments or none."
+    },
+    "sensitivities": {
+      "standard": "Standard",
+      "careful": "Careful"
+    },
+    "languages": {
+      "en": "English",
+      "hi": "Hindi",
+      "hi-Latn": "Hinglish"
+    },
+    "optional": "Background and arguments are optional here. English is shown when they are missing.",
+    "sources": {
+      "title": "Facts with sources",
+      "text": "Up to 6. A debate may only quote facts from this list.",
+      "add": "Add a fact",
+      "remove": "Remove fact {number}",
+      "legend": "Fact {number}",
+      "fact": "Fact",
+      "source": "Source",
+      "url": "Link",
+      "publisher": "Publisher",
+      "urlInvalid": "Use a full link that starts with https://",
+      "incomplete": "Fill in every field of each fact, or remove it."
+    },
+    "settings": "About this topic"
   }
 }

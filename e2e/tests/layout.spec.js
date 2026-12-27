@@ -49,6 +49,10 @@ test('every screen behind the sign-in fits at 320, 360, 768 and 1280', async ({ 
   for (const path of [
     '/app',
     '/app/onboarding',
+    '/app/history',
+    '/app/progress',
+    '/app/debate/new',
+    '/app/debate/new?mode=duo',
     ...['account', 'security', 'debate', 'privacy', 'accessibility'].map((name) => `/app/settings/${name}`),
   ]) {
     for (const width of [320, 360, 768, 1280]) {

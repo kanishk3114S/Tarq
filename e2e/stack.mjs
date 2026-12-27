@@ -53,6 +53,7 @@ const control = await startControl({
   redisUrl: env.REDIS_URL,
   cacheUrl: env.REDIS_CACHE_URL,
   pepper: env.OTP_PEPPER,
+  mongodbUri: env.MONGODB_URI,
 });
 const children = new Map();
 const start = (name, command, args, options, restart = false) => {

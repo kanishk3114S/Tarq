@@ -10,6 +10,8 @@ const control = async (path) => {
   if (!response.ok) throw new Error(`Control server answered ${response.status}`);
 };
 export const expireCodes = (email) => control(`/expire-codes?email=${encodeURIComponent(email)}`);
+export const makeEditor = ({ email }) => control(`/make-editor?email=${encodeURIComponent(email)}`);
+export const runDebate = ({ email }) => control(`/run-debate?email=${encodeURIComponent(email)}`);
 
 /** Somebody nobody else in this run is. The password is only for this test stack. */
 export const newPerson = (name = 'Asha Rao') => ({
@@ -74,4 +76,27 @@ export async function signIn(page, person) {
   expect(response.status()).toBe(200);
   await remember(page);
   return (await response.json()).data.access_token;
+}
+
+const authorized = ({ token }, extra = {}) => ({ headers: { ...headers, authorization: `Bearer ${token}`, ...extra } });
+/** A saved setup, made without the screen. @returns {Promise<any>} */
+export async function makeDebate(page, person, changes = {}) {
+  const picked = await page.request.get(`${API_ORIGIN}/api/v1/topics/random?difficulty=beginner`, authorized(person));
+  expect(picked.status()).toBe(200);
+  const response = await page.request.post(`${API_ORIGIN}/api/v1/debates`, {
+    ...authorized(person, { 'idempotency-key': randomUUID() }),
+    data: {
+      mode: 'solo',
+      topic: { topic_id: (await picked.json()).data.id },
+      user_position: 'for',
+      difficulty: 'beginner',
+      language: 'en',
+      input_mode: 'voice',
+      keep_audio: false,
+      config: { length_minutes: 3 },
+      ...changes,
+    },
+  });
+  expect(response.status()).toBe(201);
+  return (await response.json()).data;
 }

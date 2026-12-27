@@ -47,6 +47,16 @@ export const APP_PAGES = [
   { path: '', Page: lazy(() => import('../features/home/HomePage.jsx')) },
   { path: 'onboarding', Page: lazy(() => import('../features/account/OnboardingPage.jsx')) },
   { path: 'settings/:section?', Page: lazy(() => import('../features/settings/SettingsPage.jsx')) },
+  { path: 'debate/new', Page: lazy(() => import('../features/debates/SetupPage.jsx')) },
+  { path: 'debate/:id', Page: lazy(() => import('../features/debates/DebatePage.jsx')) },
+  { path: 'history', Page: lazy(() => import('../features/debates/HistoryPage.jsx')) },
+  { path: 'progress', Page: lazy(() => import('../features/debates/ProgressPage.jsx')) },
+];
+
+/** For editors, below `/admin`. Own chunks, so nobody else downloads them (ADMIN-02). */
+export const ADMIN_PAGES = [
+  { path: 'topics', Page: lazy(() => import('../features/admin/TopicsPage.jsx')) },
+  { path: 'topics/:id', Page: lazy(() => import('../features/admin/TopicEditorPage.jsx')) },
 ];
 
 /** Tools for us. `__DEV_PAGES__` is false in production builds, which removes these imports and their chunks. */
@@ -57,8 +67,8 @@ export const DEV_PAGES = __DEV_PAGES__
     ]
   : [];
 
-/** Title and description. A page below `/app` without its own uses the nearest one above it. @param {string} path @returns {{title: string, description: string}} */
+/** Title and description. A page below `/app` or `/admin` without its own uses the nearest one above it. @param {string} path @returns {{title: string, description: string}} */
 export function metaFor(path) {
   if (messages.meta[path]) return messages.meta[path];
-  return path.startsWith('/app/') ? metaFor(path.slice(0, path.lastIndexOf('/'))) : messages.meta['404'];
+  return /^\/(app|admin)\//.test(path) ? metaFor(path.slice(0, path.lastIndexOf('/'))) : messages.meta['404'];
 }

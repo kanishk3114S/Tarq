@@ -82,7 +82,12 @@ export function createApi({ baseUrl, fetchImpl = (...args) => fetch(...args), ti
         retryAfter: Number(response.headers.get('retry-after')) || 0,
       });
     }
-    return { data: payload.data, requestId: payload.meta?.request_id ?? requestId, status: response.status };
+    return {
+      data: payload.data,
+      nextCursor: payload.meta?.next_cursor ?? null,
+      requestId: payload.meta?.request_id ?? requestId,
+      status: response.status,
+    };
   }
   return { request };
 }

@@ -1,10 +1,11 @@
 import { Toast as Radix } from 'radix-ui';
 import { createContext, use, useCallback, useMemo, useState } from 'react';
 import { AlertIcon, CheckIcon, CloseIcon, InfoIcon } from '../icons.jsx';
-import { IconButton } from './Button.jsx';
+import { Button, IconButton } from './Button.jsx';
 
 const ToastContext = createContext(
-  /** @type {(toast: {tone?: 'good' | 'bad' | 'info', title: string, text?: string}) => void} */ (() => {}),
+  /** @type {(toast: {tone?: 'good' | 'bad' | 'info', title: string, text?: string,
+   *   action?: {label: string, hint: string, run: () => void}, seconds?: number}) => void} */ (() => {}),
 );
 /** Show a short message that needs no answer. Errors that need an action belong next to the thing that failed. */
 export const useToast = () => use(ToastContext);
@@ -26,12 +27,13 @@ export function ToastProvider({ children, regionLabel, closeLabel }) {
     <ToastContext value={useMemo(() => show, [show])}>
       <Radix.Provider duration={6000} label={regionLabel}>
         {children}
-        {toasts.map(({ id, tone = 'info', title, text }) => {
+        {toasts.map(({ id, tone = 'info', title, text, action, seconds }) => {
           const { Icon, className } = TONES[tone];
           return (
             <Radix.Root
               key={id}
               type="background"
+              duration={seconds ? seconds * 1000 : undefined}
               onOpenChange={(open) => !open && remove(id)}
               className="enter-rise flex items-start gap-3 rounded-panel border border-rim bg-raised p-4 shadow-float"
             >
@@ -40,6 +42,13 @@ export function ToastProvider({ children, regionLabel, closeLabel }) {
                 <Radix.Title className="text-16 font-medium">{title}</Radix.Title>
                 {text && <Radix.Description className="text-14 text-muted">{text}</Radix.Description>}
               </div>
+              {action && (
+                <Radix.Action asChild altText={action.hint}>
+                  <Button variant="secondary" className="-my-1" onClick={action.run}>
+                    {action.label}
+                  </Button>
+                </Radix.Action>
+              )}
               <Radix.Close asChild>
                 <IconButton label={closeLabel} className="-my-2 -mr-2">
                   <CloseIcon className="size-4" />
@@ -48,7 +57,7 @@ export function ToastProvider({ children, regionLabel, closeLabel }) {
             </Radix.Root>
           );
         })}
-        <Radix.Viewport className="fixed bottom-4 right-4 z-toast flex w-full max-w-narrow flex-col gap-2 pl-8" />
+        <Radix.Viewport className="fixed bottom-24 right-4 z-toast flex w-full max-w-narrow flex-col gap-2 pl-8 md:bottom-4" />
       </Radix.Provider>
     </ToastContext>
   );

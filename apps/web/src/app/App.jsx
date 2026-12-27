@@ -1,11 +1,11 @@
 import { Component, Suspense, lazy, useEffect, useRef } from 'react';
-import { Link, NavLink, Outlet, Route, Routes, useLocation } from 'react-router';
+import { Link, NavLink, Navigate, Outlet, Route, Routes, useLocation } from 'react-router';
 import { TarqMark } from '../components/icons.jsx';
 import { buttonClass } from '../components/ui/Button.jsx';
 import { followPointer } from '../lib/pointer.js';
 import messages from '../messages/en.json';
 import { NotFoundPage } from './NotFoundPage.jsx';
-import { APP_PAGES, AUTH_PAGES, DEV_PAGES, PUBLIC_PAGES, metaFor } from './pages.js';
+import { ADMIN_PAGES, APP_PAGES, AUTH_PAGES, DEV_PAGES, PUBLIC_PAGES, metaFor } from './pages.js';
 
 const AccountArea = lazy(() => import('../features/account/AccountArea.jsx'));
 const AppShell = lazy(() => import('./AppShell.jsx'));
@@ -165,6 +165,11 @@ export function App() {
             <Route element={<PublicFrame />}>{routesOf(AUTH_PAGES)}</Route>
             <Route path="/app" element={<AppShell />}>
               {routesOf(APP_PAGES)}
+              <Route path="*" element={<NotFoundPage />} />
+            </Route>
+            <Route path="/admin" element={<AppShell />}>
+              <Route index element={<Navigate to="/admin/topics" replace />} />
+              {routesOf(ADMIN_PAGES)}
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Route>

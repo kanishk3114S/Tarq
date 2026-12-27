@@ -1,6 +1,14 @@
 import { Suspense, useEffect, useState, useSyncExternalStore } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router';
-import { HomeIcon, SettingsIcon, TarqMark } from '../components/icons.jsx';
+import {
+  DebateIcon,
+  HistoryIcon,
+  HomeIcon,
+  PersonIcon,
+  ProgressIcon,
+  TarqMark,
+  TopicsIcon,
+} from '../components/icons.jsx';
 import { buttonClass } from '../components/ui/Button.jsx';
 import { ErrorState, Loading, Skeleton } from '../components/ui/display.jsx';
 import { cx } from '../lib/cx.js';
@@ -15,8 +23,14 @@ const { common, nav, errors } = app;
 
 const PLACES = [
   { to: '/app', label: nav.home, Icon: HomeIcon, end: true },
-  { to: '/app/settings', label: nav.settings, Icon: SettingsIcon },
+  { to: '/app/debate/new', label: nav.debate, Icon: DebateIcon },
+  { to: '/app/history', label: nav.history, Icon: HistoryIcon },
+  { to: '/app/progress', label: nav.progress, Icon: ProgressIcon },
+  { to: '/app/settings', label: nav.profile, Icon: PersonIcon },
 ];
+/** Only editors see this one. The server decides what they may do there. */
+const TOPICS = { to: '/admin/topics', label: nav.admin, Icon: TopicsIcon };
+const EDITORS = ['content_editor', 'admin'];
 
 const subscribe = (notify) => {
   window.addEventListener('online', notify);
@@ -32,7 +46,8 @@ const PLACE =
   'motion-press group flex min-h-touch items-center gap-3 rounded-control text-muted hover:text-text aria-[current=page]:text-text';
 
 /** The way around: a rail beside the page, or a bar at the bottom where a thumb reaches it (PRD 29). */
-function Places() {
+function Places({ role }) {
+  const places = EDITORS.includes(role) ? [...PLACES, TOPICS] : PLACES;
   return (
     <nav
       aria-label={nav.main}
@@ -46,7 +61,7 @@ function Places() {
         <TarqMark className="size-5" />
         {messages.common.brand}
       </Link>
-      {PLACES.map(({ to, label, Icon, end }) => (
+      {places.map(({ to, label, Icon, end }) => (
         <NavLink
           key={to}
           to={to}
@@ -119,7 +134,7 @@ function Shell({ user, pathname, online }) {
   const alone = pathname === '/app/onboarding';
   return (
     <div className="flex grow flex-col md:flex-row">
-      {!alone && <Places />}
+      {!alone && <Places role={user.role} />}
       <div className="flex min-w-0 grow flex-col pb-24 md:pb-0">
         <header className="page-x flex min-h-touch items-center justify-end gap-4 pt-3">
           {!alone && (
