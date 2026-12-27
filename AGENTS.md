@@ -4,7 +4,7 @@ TARQ is a voice-first place to practise arguing.
 SOLO trains one complete argument, DUO a debate against an AI opponent, GROUP a discussion with two AI speakers.
 Feedback quotes the person's own words. A model picks levels, code computes scores.
 Debates run in English, Hinglish and Hindi. The interface is English.
-Phases 0 to 2 exist: the foundation, the design system, the public pages and accounts. Nobody can debate yet.
+Phases 0 to 3 exist: the foundation, the design system, the public pages, accounts, and everything around a debate: topics, setup, history. Nobody can debate yet: every mode is closed in `config/limits.json`.
 
 ## Read first
 
@@ -50,6 +50,7 @@ When sources disagree: PRD 46 and 51 to 53 (safety, security, privacy), then PRD
 | `npm run e2e`             | Real browsers against the whole stack                                          |
 | `npm run check:budgets`   | Production build and its size                                                  |
 | `npm run check:speed`     | Lighthouse and interaction delay on a slowed phone. Run after `check:budgets`  |
+| `npm run role`            | Give somebody a role: `npm run role -- person@example.com content_editor`      |
 | `npm run ci:local`        | All of it, as CI does                                                          |
 
 One test: `npm test -w @tarq/api -- test/skeleton.test.js`, `npm test -w @tarq/web -- <name>`, `node infra/scripts/py.mjs -m pytest tests/test_units.py`. `make` has the same names.
@@ -70,7 +71,7 @@ One test: `npm test -w @tarq/api -- test/skeleton.test.js`, `npm test -w @tarq/w
 ## Interface rules
 
 - Tokens only, no raw colours or sizes in components. Blue means For, violet means Against, and shape and words say it too.
-- Copy lives in `apps/web/src/messages/en.json`. Plain words, no claims we cannot prove, never "AI-powered".
+- Copy lives in `apps/web/src/messages/`: `en.json` for public pages, `app.en.json` behind the sign-in. Plain words, no claims we cannot prove, never "AI-powered".
 - Anything invented carries the label "Example". No button without a function.
 - Each screen has all its states: loading, empty, partial, error, offline, ready.
 - Keyboard, 200% zoom, 360 px width, reduced motion and both scripts work.

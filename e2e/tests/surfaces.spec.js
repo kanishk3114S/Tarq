@@ -35,16 +35,23 @@ test('the text on the front sheet of an open folder is not covered', async ({ pa
     await front.scrollIntoViewIfNeeded();
     await front.click();
     const sheet = folder(page, name).locator('.folder-sheet').first();
-    await page.waitForTimeout(600);
+    await expect(front).toHaveAttribute('aria-expanded', 'true');
+    // Until the folder rests, however long this computer needs for it.
+    await folder(page, name).evaluate((element) =>
+      Promise.allSettled(element.getAnimations({ subtree: true }).map(({ finished }) => finished)),
+    );
     // The lowest line of words has to be the topmost thing at its own place.
-    const clear = await sheet.evaluate((element) => {
+    const covering = await sheet.evaluate((element) => {
       const range = document.createRange();
       range.selectNodeContents(element.lastElementChild);
       const boxes = Array.from(range.getClientRects());
       const { left, bottom } = boxes.at(-1);
-      return document.elementFromPoint(left + 8, bottom - 4)?.closest('.folder-sheet') === element;
+      const top = document.elementFromPoint(left + 8, bottom - 4);
+      return top?.closest('.folder-sheet') === element
+        ? 'nothing'
+        : `${top?.outerHTML.slice(0, 200)} at ${Math.round(bottom)} of ${window.innerHeight}`;
     });
-    expect(clear, String(name)).toBe(true);
+    expect(covering, String(name)).toBe('nothing');
   }
 });
 

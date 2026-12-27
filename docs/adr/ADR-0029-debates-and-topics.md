@@ -15,6 +15,9 @@ Status: accepted
 - **A topic somebody wrote travels as a sealed token** from the check to the draft. It belongs to one person, lasts a day and cannot be changed, so an unchecked topic cannot be saved.
 - **Alternatives after a refusal come from our catalogue**, not from the model.
 - **The unique index on `(debate_id, idempotency_key)` is partial.** The PRD says sparse, but a sparse index on two fields still holds turns without a key, because `debate_id` is always there.
+- **The topic editor** (ADMIN-01 to 03) answers 404 to anybody without the role. With it, an emailed code opens it for 12 hours in that session. Every change and its audit entry are one transaction. New words put a topic back to draft, because they need a new review.
+- **Roles are given by a command**, `npm run role -- <email> <role>`, never over the network. Audit entries keep the id of who did it for 400 days, also after that account is gone.
+- **The dashboard is one answer made of blocks**. A block that fails says so and leaves the others alone (DASH-03).
 - At most 20 drafts per person, because every collection needs a limit.
 
 ## Limits to know

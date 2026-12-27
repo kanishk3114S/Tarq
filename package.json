@@ -43,7 +43,7 @@
     "audit:js": "npm audit --audit-level=high",
     "audit:py": "node infra/scripts/py.mjs -m pip_audit -r requirements.lock --disable-pip",
     "audit:secrets": "node infra/scripts/secret-scan.mjs",
-    "ci:local": "node infra/scripts/run.mjs --stages \"lint test audit:all\" \"check:budgets\" \"check:speed\" \"e2e\""
+    "ci:local": "node infra/scripts/run.mjs --stages \"lint audit:all\" \"test:web\" \"test:ai\" \"test:api\" \"check:budgets\" \"check:speed\" \"e2e\""
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",
