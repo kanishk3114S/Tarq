@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/config/rubrics.schema.json",
+  "title": "Scoring rubrics (PRD 9, 10). Weights must total 100 per mode; both services check this at start",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "modes"],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "modes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["solo", "duo", "group"],
+      "properties": {
+        "solo": {
+          "type": "array",
+          "minItems": 7,
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["key", "name", "weight", "skill"],
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "weight": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              },
+              "skill": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "logic",
+                      "critical_thinking",
+                      "clarity",
+                      "evidence",
+                      "counterargument",
+                      "coherence",
+                      "relevance"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "duo": {
+          "type": "array",
+          "minItems": 7,
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["key", "name", "weight", "skill"],
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "weight": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              },
+              "skill": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "logic",
+                      "critical_thinking",
+                      "clarity",
+                      "evidence",
+                      "counterargument",
+                      "coherence",
+                      "relevance"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "group": {
+          "type": "array",
+          "minItems": 7,
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["key", "name", "weight", "skill"],
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "weight": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              },
+              "skill": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "logic",
+                      "critical_thinking",
+                      "clarity",
+                      "evidence",
+                      "counterargument",
+                      "coherence",
+                      "relevance"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

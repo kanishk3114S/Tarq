@@ -1,0 +1,38 @@
+{
+  "schema": "internal-headers",
+  "valid": [
+    {
+      "name": "signed",
+      "payload": {
+        "x-tarq-timestamp": "1798365600000",
+        "x-tarq-signature": "v1=abababababababababababababababababababababababababababababababab",
+        "x-request-id": "req_0123456789abcdef"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "seconds not milliseconds",
+      "payload": {
+        "x-tarq-timestamp": "1798365600",
+        "x-tarq-signature": "v1=abababababababababababababababababababababababababababababababab",
+        "x-request-id": "req_0123456789abcdef"
+      }
+    },
+    {
+      "name": "unsigned",
+      "payload": {
+        "x-tarq-timestamp": "1798365600000",
+        "x-request-id": "req_0123456789abcdef"
+      }
+    },
+    {
+      "name": "no version prefix",
+      "payload": {
+        "x-tarq-timestamp": "1798365600000",
+        "x-tarq-signature": "abababababababababababababababababababababababababababababababab",
+        "x-request-id": "req_0123456789abcdef"
+      }
+    }
+  ]
+}

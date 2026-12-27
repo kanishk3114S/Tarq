@@ -1,0 +1,289 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/config/providers.schema.json",
+  "title": "Model slots (PRD 42.1). Every slot is a fake test double until Phase 0B chooses providers",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "slots", "stt", "tts"],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "slots": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["opponent", "group_agent", "judge", "report_writer", "classifier"],
+      "properties": {
+        "opponent": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "provider",
+            "model",
+            "temperature",
+            "max_output_tokens",
+            "timeout_ms",
+            "retries",
+            "fallback_slot"
+          ],
+          "properties": {
+            "provider": {
+              "type": "string",
+              "minLength": 1
+            },
+            "model": {
+              "type": "string",
+              "minLength": 1
+            },
+            "temperature": {
+              "type": ["number", "null"],
+              "minimum": 0,
+              "maximum": 2
+            },
+            "max_output_tokens": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "timeout_ms": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "retries": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3
+            },
+            "fallback_slot": {
+              "type": ["string", "null"]
+            }
+          }
+        },
+        "group_agent": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "provider",
+            "model",
+            "temperature",
+            "max_output_tokens",
+            "timeout_ms",
+            "retries",
+            "fallback_slot"
+          ],
+          "properties": {
+            "provider": {
+              "type": "string",
+              "minLength": 1
+            },
+            "model": {
+              "type": "string",
+              "minLength": 1
+            },
+            "temperature": {
+              "type": ["number", "null"],
+              "minimum": 0,
+              "maximum": 2
+            },
+            "max_output_tokens": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "timeout_ms": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "retries": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3
+            },
+            "fallback_slot": {
+              "type": ["string", "null"]
+            }
+          }
+        },
+        "judge": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "provider",
+            "model",
+            "temperature",
+            "max_output_tokens",
+            "timeout_ms",
+            "retries",
+            "fallback_slot"
+          ],
+          "properties": {
+            "provider": {
+              "type": "string",
+              "minLength": 1
+            },
+            "model": {
+              "type": "string",
+              "minLength": 1
+            },
+            "temperature": {
+              "type": ["number", "null"],
+              "minimum": 0,
+              "maximum": 2
+            },
+            "max_output_tokens": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "timeout_ms": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "retries": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3
+            },
+            "fallback_slot": {
+              "type": ["string", "null"]
+            }
+          }
+        },
+        "report_writer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "provider",
+            "model",
+            "temperature",
+            "max_output_tokens",
+            "timeout_ms",
+            "retries",
+            "fallback_slot"
+          ],
+          "properties": {
+            "provider": {
+              "type": "string",
+              "minLength": 1
+            },
+            "model": {
+              "type": "string",
+              "minLength": 1
+            },
+            "temperature": {
+              "type": ["number", "null"],
+              "minimum": 0,
+              "maximum": 2
+            },
+            "max_output_tokens": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "timeout_ms": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "retries": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3
+            },
+            "fallback_slot": {
+              "type": ["string", "null"]
+            }
+          }
+        },
+        "classifier": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "provider",
+            "model",
+            "temperature",
+            "max_output_tokens",
+            "timeout_ms",
+            "retries",
+            "fallback_slot"
+          ],
+          "properties": {
+            "provider": {
+              "type": "string",
+              "minLength": 1
+            },
+            "model": {
+              "type": "string",
+              "minLength": 1
+            },
+            "temperature": {
+              "type": ["number", "null"],
+              "minimum": 0,
+              "maximum": 2
+            },
+            "max_output_tokens": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "timeout_ms": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "retries": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3
+            },
+            "fallback_slot": {
+              "type": ["string", "null"]
+            }
+          }
+        }
+      }
+    },
+    "stt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "model", "timeout_ms", "retries"],
+      "properties": {
+        "provider": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "retries": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        }
+      }
+    },
+    "tts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "model", "timeout_ms", "retries"],
+      "properties": {
+        "provider": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "retries": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        }
+      }
+    }
+  }
+}

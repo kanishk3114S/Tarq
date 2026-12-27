@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/internal-headers.schema.json",
+  "title": "Signed internal request headers (ARCH-02)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["x-tarq-timestamp", "x-tarq-signature", "x-request-id"],
+  "properties": {
+    "x-tarq-timestamp": {
+      "type": "string",
+      "pattern": "^\\d{13}$"
+    },
+    "x-tarq-signature": {
+      "type": "string",
+      "pattern": "^v1=[0-9a-f]{64}$"
+    },
+    "x-request-id": {
+      "type": "string",
+      "pattern": "^req_[A-Za-z0-9_-]{16,64}$"
+    }
+  }
+}

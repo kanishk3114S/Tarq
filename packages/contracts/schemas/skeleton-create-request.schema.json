@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/skeleton-create-request.schema.json",
+  "title": "Public body: start a skeleton job",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [],
+  "properties": {
+    "pace": {
+      "enum": ["normal", "slow"]
+    }
+  }
+}

@@ -1,0 +1,47 @@
+/* Self-hosted, SIL OFL 1.1. Licences: /fonts/OFL-anek.txt and /fonts/OFL-plex.txt. Built by scripts/build-fonts.mjs. */
+@font-face {
+  font-family: 'Anek Latin';
+  src: url('/fonts/anek-latin.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+  unicode-range: U+20-7E, U+A0-FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+20B9, U+2212;
+}
+@font-face {
+  font-family: 'Anek Devanagari';
+  src: url('/fonts/anek-devanagari.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+  unicode-range: U+2BC, U+901-939, U+93C-94D, U+950, U+958-970, U+972, U+200C-200D, U+25CC;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('/fonts/plex-sans-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('/fonts/plex-sans-500.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Sans Devanagari';
+  src: url('/fonts/plex-devanagari-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+2BC, U+901-939, U+93C-94D, U+950, U+958-970, U+972, U+200C-200D, U+25CC;
+}
+@font-face {
+  font-family: 'IBM Plex Sans Devanagari';
+  src: url('/fonts/plex-devanagari-500.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+  unicode-range: U+2BC, U+901-939, U+93C-94D, U+950, U+958-970, U+972, U+200C-200D, U+25CC;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('/fonts/plex-mono-500.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}

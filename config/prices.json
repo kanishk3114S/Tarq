@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "checked_on": "2026-12-27",
+  "inr_per_usd": 95,
+  "items": [
+    {
+      "key": "stt.sarvam",
+      "amount": 0.49,
+      "currency": "INR",
+      "per": "audio_minute"
+    },
+    {
+      "key": "stt.deepgram_nova3_multilingual",
+      "amount": 0.0058,
+      "currency": "USD",
+      "per": "audio_minute"
+    },
+    {
+      "key": "tts.sarvam_bulbul_v4_flash",
+      "amount": 2.0,
+      "currency": "INR",
+      "per": "1000_characters"
+    },
+    {
+      "key": "llm.small.input",
+      "amount": 0.25,
+      "currency": "USD",
+      "per": "1000000_tokens"
+    },
+    {
+      "key": "llm.small.output",
+      "amount": 1.5,
+      "currency": "USD",
+      "per": "1000000_tokens"
+    },
+    {
+      "key": "llm.mid.input",
+      "amount": 2,
+      "currency": "USD",
+      "per": "1000000_tokens"
+    },
+    {
+      "key": "llm.mid.output",
+      "amount": 10,
+      "currency": "USD",
+      "per": "1000000_tokens"
+    },
+    {
+      "key": "storage.r2",
+      "amount": 0.015,
+      "currency": "USD",
+      "per": "gb_month"
+    }
+  ]
+}

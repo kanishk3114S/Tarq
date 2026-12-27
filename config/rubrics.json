@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "modes": {
+    "solo": [
+      {
+        "key": "logic",
+        "name": "Logical reasoning",
+        "weight": 20,
+        "skill": "logic"
+      },
+      {
+        "key": "critical_thinking",
+        "name": "Critical thinking",
+        "weight": 15,
+        "skill": "critical_thinking"
+      },
+      {
+        "key": "clarity",
+        "name": "Clarity of argument",
+        "weight": 15,
+        "skill": "clarity"
+      },
+      {
+        "key": "evidence",
+        "name": "Evidence and examples",
+        "weight": 15,
+        "skill": "evidence"
+      },
+      {
+        "key": "counterargument",
+        "name": "Counterargument handling",
+        "weight": 15,
+        "skill": "counterargument"
+      },
+      {
+        "key": "coherence",
+        "name": "Coherence and consistency",
+        "weight": 10,
+        "skill": "coherence"
+      },
+      {
+        "key": "relevance",
+        "name": "Relevance to topic",
+        "weight": 5,
+        "skill": "relevance"
+      },
+      {
+        "key": "conclusion",
+        "name": "Strength of conclusion",
+        "weight": 5,
+        "skill": null
+      }
+    ],
+    "duo": [
+      {
+        "key": "reasoning",
+        "name": "Strength of reasoning",
+        "weight": 20,
+        "skill": "logic"
+      },
+      {
+        "key": "rebuttal",
+        "name": "Rebuttal quality",
+        "weight": 20,
+        "skill": "counterargument"
+      },
+      {
+        "key": "counterargument",
+        "name": "Counterargument handling",
+        "weight": 15,
+        "skill": "counterargument"
+      },
+      {
+        "key": "evidence",
+        "name": "Evidence usage",
+        "weight": 15,
+        "skill": "evidence"
+      },
+      {
+        "key": "relevance",
+        "name": "Response relevance",
+        "weight": 10,
+        "skill": "relevance"
+      },
+      {
+        "key": "consistency",
+        "name": "Consistency",
+        "weight": 10,
+        "skill": "coherence"
+      },
+      {
+        "key": "adaptability",
+        "name": "Adaptability",
+        "weight": 10,
+        "skill": "critical_thinking"
+      }
+    ],
+    "group": [
+      {
+        "key": "logic",
+        "name": "Logical reasoning",
+        "weight": 20,
+        "skill": "logic"
+      },
+      {
+        "key": "contribution",
+        "name": "Contribution quality",
+        "weight": 15,
+        "skill": null
+      },
+      {
+        "key": "listening",
+        "name": "Listening and responsiveness",
+        "weight": 15,
+        "skill": null
+      },
+      {
+        "key": "counterargument",
+        "name": "Counterargument handling",
+        "weight": 15,
+        "skill": "counterargument"
+      },
+      {
+        "key": "clarity",
+        "name": "Clarity",
+        "weight": 10,
+        "skill": "clarity"
+      },
+      {
+        "key": "relevance",
+        "name": "Relevance",
+        "weight": 10,
+        "skill": "relevance"
+      },
+      {
+        "key": "new_perspectives",
+        "name": "New perspectives",
+        "weight": 10,
+        "skill": "critical_thinking"
+      },
+      {
+        "key": "constructiveness",
+        "name": "Constructiveness",
+        "weight": 5,
+        "skill": null
+      }
+    ]
+  }
+}

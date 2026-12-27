@@ -1,0 +1,26 @@
+{
+  "schema": "health",
+  "valid": [
+    {
+      "name": "ok",
+      "payload": {
+        "status": "ok"
+      }
+    },
+    {
+      "name": "unavailable",
+      "payload": {
+        "status": "unavailable"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "leaks dependency",
+      "payload": {
+        "status": "ok",
+        "mongodb": "10.0.0.1"
+      }
+    }
+  ]
+}

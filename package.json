@@ -1,0 +1,59 @@
+{
+  "name": "tarq",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "workspaces": [
+    "apps/web",
+    "services/api",
+    "packages/contracts",
+    "e2e"
+  ],
+  "scripts": {
+    "setup": "node infra/scripts/setup.mjs",
+    "dev": "node infra/scripts/dev.mjs",
+    "dev:docker": "docker compose up --build",
+    "build": "npm run build -w @tarq/web",
+    "build:production": "node infra/scripts/build-production.mjs",
+    "format": "prettier --write .",
+    "lint": "node infra/scripts/run.mjs lint:js lint:format lint:py lint:types check:classes check:contrast check:static",
+    "lint:js": "eslint . --max-warnings 0",
+    "lint:format": "prettier --check .",
+    "lint:py": "node infra/scripts/py.mjs -m ruff check . && node infra/scripts/py.mjs -m ruff format --check .",
+    "lint:types": "node infra/scripts/py.mjs -m mypy",
+    "test": "node infra/scripts/run.mjs test:web test:api test:ai",
+    "test:web": "npm test -w @tarq/web",
+    "test:api": "npm test -w @tarq/api",
+    "test:ai": "node infra/scripts/py.mjs -m pytest --cov=app --cov-report=term:skip-covered",
+    "contracts": "node infra/scripts/run.mjs contracts:js contracts:py",
+    "contracts:js": "npm test -w @tarq/api -- test/contracts.test.js",
+    "contracts:py": "node infra/scripts/py.mjs -m pytest tests/test_contracts.py",
+    "e2e": "npm test -w @tarq/e2e",
+    "check:classes": "node infra/scripts/class-check.mjs",
+    "check:contrast": "node infra/scripts/contrast-check.mjs",
+    "check:static": "node infra/scripts/static-checks.mjs",
+    "check:budgets": "npm run --silent build:production && node infra/scripts/size-budget.mjs",
+    "check:speed": "node infra/scripts/lighthouse.mjs",
+    "audit:all": "node infra/scripts/run.mjs audit:js audit:py audit:secrets",
+    "audit:js": "npm audit --audit-level=high",
+    "audit:py": "node infra/scripts/py.mjs -m pip_audit -r requirements.lock --disable-pip",
+    "audit:secrets": "node infra/scripts/secret-scan.mjs",
+    "ci:local": "node infra/scripts/run.mjs --stages \"lint test audit:all\" \"check:budgets\" \"check:speed\" \"e2e\""
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "concurrently": "10.1.0",
+    "eslint": "9.39.5",
+    "eslint-plugin-jsx-a11y": "6.10.2",
+    "eslint-plugin-react": "7.37.5",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.1",
+    "lighthouse": "13.9.1",
+    "mongodb-memory-server": "12.1.0",
+    "prettier": "3.10.3",
+    "redis-memory-server": "0.18.2"
+  }
+}

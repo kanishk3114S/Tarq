@@ -1,0 +1,122 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: 22.19.0
+  PYTHON_VERSION: '3.12'
+  # The workflow brings its own servers.
+  MONGOMS_DISABLE_POSTINSTALL: '1'
+  REDISMS_DISABLE_POSTINSTALL: '1'
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: '${{ env.PYTHON_VERSION }}' }
+      - run: npm ci --ignore-scripts
+      - run: npm run setup
+      - run: npm run lint
+
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      # One member replica set, reached directly because its own name only resolves inside Docker.
+      TEST_MONGODB_URI: mongodb://127.0.0.1:27017/?directConnection=true
+      TEST_REDIS_URL: redis://127.0.0.1:6379
+      TEST_NGINX: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: '${{ env.PYTHON_VERSION }}' }
+      - run: npm ci --ignore-scripts
+      - run: npm run setup
+      - run: docker compose up -d --wait mongo redis
+      - run: npm test
+      # The same fixtures are read by both languages, so a changed contract fails on the side that was forgotten.
+      - run: npm run contracts
+
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GITLEAKS_VERSION: 8.30.1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: '${{ env.PYTHON_VERSION }}' }
+      - run: npm ci --ignore-scripts
+      - run: npm run setup
+      - run: npm run audit:all
+      - name: Look for secrets in the whole history
+        run: docker run --rm -v "$PWD:/repo:ro" "ghcr.io/gitleaks/gitleaks:v${GITLEAKS_VERSION}" git /repo --redact --no-banner
+
+  images:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: '${{ env.NODE_VERSION }}' }
+      - run: node infra/scripts/setup.mjs --env-only
+      - name: The whole product starts from docker compose
+        run: docker compose --profile proxy up -d --build --wait --wait-timeout 300
+      - run: curl --fail --silent --show-error http://127.0.0.1:4000/api/v1/health/ready
+      - run: curl --fail --silent --show-error http://127.0.0.1:5173/healthz
+      - name: The ai service cannot be reached from outside
+        run: '! curl --silent --max-time 3 http://127.0.0.1:8000/health/live'
+      - if: failure()
+        run: docker compose logs --tail 100
+
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      TEST_MONGODB_URI: mongodb://127.0.0.1:27017/?directConnection=true
+      TEST_REDIS_URL: redis://127.0.0.1:6379
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: '${{ env.PYTHON_VERSION }}' }
+      - run: npm ci --ignore-scripts
+      - run: npm run setup
+      - run: npm run check:budgets
+      - run: docker compose up -d --wait mongo redis
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run check:speed
+      - run: npm run e2e
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: |
+            e2e/playwright-report
+            e2e/test-results
+          retention-days: 7

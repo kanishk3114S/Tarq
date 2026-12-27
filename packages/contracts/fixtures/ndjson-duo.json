@@ -1,0 +1,95 @@
+{
+  "schema": "ndjson-duo",
+  "valid": [
+    {
+      "name": "stage",
+      "payload": {
+        "type": "stage",
+        "stage": "transcribing"
+      }
+    },
+    {
+      "name": "transcript",
+      "payload": {
+        "type": "transcript",
+        "text": "Online classes mein koi nahi sunta tha.",
+        "language": "hi-Latn",
+        "confidence": null
+      }
+    },
+    {
+      "name": "sentence",
+      "payload": {
+        "type": "reply.sentence",
+        "index": 0,
+        "text": "You said nobody listened in online classes."
+      }
+    },
+    {
+      "name": "audio",
+      "payload": {
+        "type": "audio",
+        "index": 0,
+        "mime": "audio/mpeg",
+        "duration_ms": 2300,
+        "data_b64": "AAAA"
+      }
+    },
+    {
+      "name": "reply done",
+      "payload": {
+        "type": "reply.done",
+        "text": "…",
+        "move": "attack_premise",
+        "evidence_ids": [],
+        "ledger": {}
+      }
+    },
+    {
+      "name": "usage",
+      "payload": {
+        "type": "usage",
+        "items": [
+          {
+            "service": "stt",
+            "units": 31.2,
+            "unit": "seconds"
+          }
+        ]
+      }
+    },
+    {
+      "name": "done",
+      "payload": {
+        "type": "done"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "unknown move",
+      "payload": {
+        "type": "reply.done",
+        "text": "x",
+        "move": "insult",
+        "evidence_ids": [],
+        "ledger": {}
+      }
+    },
+    {
+      "name": "confidence above one",
+      "payload": {
+        "type": "transcript",
+        "text": "x",
+        "language": "en",
+        "confidence": 7
+      }
+    },
+    {
+      "name": "no type",
+      "payload": {
+        "index": 0
+      }
+    }
+  ]
+}

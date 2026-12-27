@@ -1,0 +1,281 @@
+{
+  "schema": "judge-output",
+  "valid": [
+    {
+      "name": "PRD example",
+      "payload": {
+        "schema_version": 1,
+        "argument_units": [
+          {
+            "id": "a1",
+            "type": "claim",
+            "role": "main",
+            "text": "AI tutors should not replace teachers",
+            "segment_ids": ["U1.1"],
+            "strength": 3,
+            "reasons": [],
+            "evidence": [],
+            "assumptions": []
+          }
+        ],
+        "criteria": [
+          {
+            "key": "evidence",
+            "level": 2,
+            "placement": "high",
+            "reason": "One personal example.",
+            "quotes": [
+              {
+                "segment_id": "U1.4",
+                "text": "nobody listened"
+              }
+            ]
+          },
+          {
+            "key": "counterargument",
+            "level": 1,
+            "placement": "mid",
+            "reason": "No opposing view.",
+            "quotes": [],
+            "absence": true
+          }
+        ],
+        "weak_units": [],
+        "missing_perspectives": [],
+        "missed_counterarguments": [],
+        "fallacies": [],
+        "injection_suspected": false
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "model invents a score",
+      "payload": {
+        "schema_version": 1,
+        "argument_units": [
+          {
+            "id": "a1",
+            "type": "claim",
+            "role": "main",
+            "text": "AI tutors should not replace teachers",
+            "segment_ids": ["U1.1"],
+            "strength": 3,
+            "reasons": [],
+            "evidence": [],
+            "assumptions": []
+          }
+        ],
+        "criteria": [
+          {
+            "key": "evidence",
+            "level": 2,
+            "placement": "high",
+            "reason": "One personal example.",
+            "quotes": [
+              {
+                "segment_id": "U1.4",
+                "text": "nobody listened"
+              }
+            ],
+            "score": 72
+          },
+          {
+            "key": "counterargument",
+            "level": 1,
+            "placement": "mid",
+            "reason": "No opposing view.",
+            "quotes": [],
+            "absence": true
+          }
+        ],
+        "weak_units": [],
+        "missing_perspectives": [],
+        "missed_counterarguments": [],
+        "fallacies": [],
+        "injection_suspected": false
+      }
+    },
+    {
+      "name": "level six",
+      "payload": {
+        "schema_version": 1,
+        "argument_units": [
+          {
+            "id": "a1",
+            "type": "claim",
+            "role": "main",
+            "text": "AI tutors should not replace teachers",
+            "segment_ids": ["U1.1"],
+            "strength": 3,
+            "reasons": [],
+            "evidence": [],
+            "assumptions": []
+          }
+        ],
+        "criteria": [
+          {
+            "key": "evidence",
+            "level": 6,
+            "placement": "high",
+            "reason": "One personal example.",
+            "quotes": [
+              {
+                "segment_id": "U1.4",
+                "text": "nobody listened"
+              }
+            ]
+          },
+          {
+            "key": "counterargument",
+            "level": 1,
+            "placement": "mid",
+            "reason": "No opposing view.",
+            "quotes": [],
+            "absence": true
+          }
+        ],
+        "weak_units": [],
+        "missing_perspectives": [],
+        "missed_counterarguments": [],
+        "fallacies": [],
+        "injection_suspected": false
+      }
+    },
+    {
+      "name": "level two without a quote",
+      "payload": {
+        "schema_version": 1,
+        "argument_units": [
+          {
+            "id": "a1",
+            "type": "claim",
+            "role": "main",
+            "text": "AI tutors should not replace teachers",
+            "segment_ids": ["U1.1"],
+            "strength": 3,
+            "reasons": [],
+            "evidence": [],
+            "assumptions": []
+          }
+        ],
+        "criteria": [
+          {
+            "key": "evidence",
+            "level": 2,
+            "placement": "high",
+            "reason": "One personal example.",
+            "quotes": []
+          },
+          {
+            "key": "counterargument",
+            "level": 1,
+            "placement": "mid",
+            "reason": "No opposing view.",
+            "quotes": [],
+            "absence": true
+          }
+        ],
+        "weak_units": [],
+        "missing_perspectives": [],
+        "missed_counterarguments": [],
+        "fallacies": [],
+        "injection_suspected": false
+      }
+    },
+    {
+      "name": "absence claimed at level two",
+      "payload": {
+        "schema_version": 1,
+        "argument_units": [
+          {
+            "id": "a1",
+            "type": "claim",
+            "role": "main",
+            "text": "AI tutors should not replace teachers",
+            "segment_ids": ["U1.1"],
+            "strength": 3,
+            "reasons": [],
+            "evidence": [],
+            "assumptions": []
+          }
+        ],
+        "criteria": [
+          {
+            "key": "evidence",
+            "level": 2,
+            "placement": "high",
+            "reason": "One personal example.",
+            "quotes": [
+              {
+                "segment_id": "U1.4",
+                "text": "nobody listened"
+              }
+            ],
+            "absence": true
+          },
+          {
+            "key": "counterargument",
+            "level": 1,
+            "placement": "mid",
+            "reason": "No opposing view.",
+            "quotes": [],
+            "absence": true
+          }
+        ],
+        "weak_units": [],
+        "missing_perspectives": [],
+        "missed_counterarguments": [],
+        "fallacies": [],
+        "injection_suspected": false
+      }
+    },
+    {
+      "name": "overall score field",
+      "payload": {
+        "schema_version": 1,
+        "argument_units": [
+          {
+            "id": "a1",
+            "type": "claim",
+            "role": "main",
+            "text": "AI tutors should not replace teachers",
+            "segment_ids": ["U1.1"],
+            "strength": 3,
+            "reasons": [],
+            "evidence": [],
+            "assumptions": []
+          }
+        ],
+        "criteria": [
+          {
+            "key": "evidence",
+            "level": 2,
+            "placement": "high",
+            "reason": "One personal example.",
+            "quotes": [
+              {
+                "segment_id": "U1.4",
+                "text": "nobody listened"
+              }
+            ]
+          },
+          {
+            "key": "counterargument",
+            "level": 1,
+            "placement": "mid",
+            "reason": "No opposing view.",
+            "quotes": [],
+            "absence": true
+          }
+        ],
+        "weak_units": [],
+        "missing_perspectives": [],
+        "missed_counterarguments": [],
+        "fallacies": [],
+        "injection_suspected": false,
+        "overall": 43
+      }
+    }
+  ]
+}

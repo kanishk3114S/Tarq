@@ -1,0 +1,65 @@
+{
+  "schema": "ndjson-skeleton",
+  "valid": [
+    {
+      "name": "stage",
+      "payload": {
+        "type": "stage",
+        "stage": "generating_response"
+      }
+    },
+    {
+      "name": "sentence",
+      "payload": {
+        "type": "reply.sentence",
+        "index": 2,
+        "text": "Three."
+      }
+    },
+    {
+      "name": "error",
+      "payload": {
+        "type": "error",
+        "code": "LLM_FAILED",
+        "retryable": true
+      }
+    },
+    {
+      "name": "done",
+      "payload": {
+        "type": "done"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "fourth sentence",
+      "payload": {
+        "type": "reply.sentence",
+        "index": 3,
+        "text": "x"
+      }
+    },
+    {
+      "name": "unknown type",
+      "payload": {
+        "type": "tool_call"
+      }
+    },
+    {
+      "name": "empty text",
+      "payload": {
+        "type": "reply.sentence",
+        "index": 0,
+        "text": ""
+      }
+    },
+    {
+      "name": "extra field",
+      "payload": {
+        "type": "done",
+        "score": 90
+      }
+    }
+  ]
+}

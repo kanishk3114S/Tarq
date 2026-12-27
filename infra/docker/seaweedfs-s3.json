@@ -1,0 +1,9 @@
+{
+  "identities": [
+    {
+      "name": "tarq-local",
+      "credentials": [{ "accessKey": "tarq-local-access", "secretKey": "tarq-local-only" }],
+      "actions": ["Admin", "Read", "Write", "List"]
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/config/voices.schema.json",
+  "title": "Reviewed voices (PRD TTS-04). Empty until Phase 0B reviews real voices and licences",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "voices"],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "voices": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "language", "gender", "provider", "licence"],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "language": {
+            "enum": ["en", "hi", "hi-Latn"]
+          },
+          "gender": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "licence": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

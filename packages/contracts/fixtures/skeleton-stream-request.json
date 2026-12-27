@@ -1,0 +1,62 @@
+{
+  "schema": "skeleton-stream-request",
+  "valid": [
+    {
+      "name": "start",
+      "payload": {
+        "job_id": "skj_a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "user_ref": "usr_0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f",
+        "pace": "normal",
+        "resume_from_index": 0
+      }
+    },
+    {
+      "name": "resume after two",
+      "payload": {
+        "job_id": "skj_a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "user_ref": "usr_0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f",
+        "pace": "normal",
+        "resume_from_index": 2
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "raw user id",
+      "payload": {
+        "job_id": "skj_a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "user_ref": "kul",
+        "pace": "normal",
+        "resume_from_index": 0
+      }
+    },
+    {
+      "name": "carries an email",
+      "payload": {
+        "job_id": "skj_a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "user_ref": "usr_0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f",
+        "pace": "normal",
+        "resume_from_index": 0,
+        "email": "a@example.com"
+      }
+    },
+    {
+      "name": "negative resume",
+      "payload": {
+        "job_id": "skj_a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "user_ref": "usr_0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f",
+        "pace": "normal",
+        "resume_from_index": -1
+      }
+    },
+    {
+      "name": "string resume",
+      "payload": {
+        "job_id": "skj_a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "user_ref": "usr_0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f",
+        "pace": "normal",
+        "resume_from_index": "1"
+      }
+    }
+  ]
+}

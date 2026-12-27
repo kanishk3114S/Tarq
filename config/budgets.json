@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "per_debate_ceiling_inr": 40,
+  "global_daily_cap_inr": null,
+  "alert_ratio": 0.7,
+  "degrade_ratio": 0.9
+}

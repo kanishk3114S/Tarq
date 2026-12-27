@@ -1,0 +1,7 @@
+# Direct runtime dependencies. requirements.lock pins the full tree. Reasons and licences: docs/adr/ADR-0024.
+fastapi==0.169.0
+jsonschema==4.26.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+referencing==0.37.0
+uvicorn==0.58.0

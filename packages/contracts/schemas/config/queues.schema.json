@@ -1,0 +1,207 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/config/queues.schema.json",
+  "title": "Queue settings (PRD 37)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "failed_retention_days", "queues"],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "failed_retention_days": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "queues": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["turn", "transcription", "evaluation", "media", "email", "account", "maintenance"],
+      "properties": {
+        "turn": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["concurrency", "attempts", "backoff_type", "backoff_ms", "timeout_ms"],
+          "properties": {
+            "concurrency": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "attempts": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "backoff_type": {
+              "enum": ["fixed", "exponential"]
+            },
+            "backoff_ms": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "timeout_ms": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "transcription": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["concurrency", "attempts", "backoff_type", "backoff_ms", "timeout_ms"],
+          "properties": {
+            "concurrency": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "attempts": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "backoff_type": {
+              "enum": ["fixed", "exponential"]
+            },
+            "backoff_ms": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "timeout_ms": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "evaluation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["concurrency", "attempts", "backoff_type", "backoff_ms", "timeout_ms"],
+          "properties": {
+            "concurrency": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "attempts": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "backoff_type": {
+              "enum": ["fixed", "exponential"]
+            },
+            "backoff_ms": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "timeout_ms": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "media": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["concurrency", "attempts", "backoff_type", "backoff_ms", "timeout_ms"],
+          "properties": {
+            "concurrency": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "attempts": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "backoff_type": {
+              "enum": ["fixed", "exponential"]
+            },
+            "backoff_ms": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "timeout_ms": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "email": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["concurrency", "attempts", "backoff_type", "backoff_ms", "timeout_ms"],
+          "properties": {
+            "concurrency": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "attempts": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "backoff_type": {
+              "enum": ["fixed", "exponential"]
+            },
+            "backoff_ms": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "timeout_ms": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "account": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["concurrency", "attempts", "backoff_type", "backoff_ms", "timeout_ms"],
+          "properties": {
+            "concurrency": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "attempts": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "backoff_type": {
+              "enum": ["fixed", "exponential"]
+            },
+            "backoff_ms": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "timeout_ms": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "maintenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["concurrency", "attempts", "backoff_type", "backoff_ms", "timeout_ms"],
+          "properties": {
+            "concurrency": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "attempts": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "backoff_type": {
+              "enum": ["fixed", "exponential"]
+            },
+            "backoff_ms": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "timeout_ms": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      }
+    }
+  }
+}

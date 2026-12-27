@@ -1,0 +1,122 @@
+{
+  "schema": "sse-event",
+  "valid": [
+    {
+      "name": "state",
+      "payload": {
+        "event": "state",
+        "id": "1-0",
+        "data": {
+          "job": {
+            "job_id": "skj_a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "status": "running",
+            "sentences": [
+              {
+                "index": 0,
+                "text": "One."
+              }
+            ],
+            "error_code": null,
+            "attempts": 1,
+            "created_at": "2026-12-27T10:00:00.000Z",
+            "updated_at": "2026-12-27T10:00:00.000Z"
+          }
+        }
+      }
+    },
+    {
+      "name": "stage",
+      "payload": {
+        "event": "turn.stage",
+        "id": "1-0",
+        "data": {
+          "turn_id": "skj_a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "stage": "generating_response",
+          "started_at": "2026-12-27T10:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "delta",
+      "payload": {
+        "event": "reply.delta",
+        "id": "1-0",
+        "data": {
+          "turn_id": "skj_a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "index": 0,
+          "text": "One."
+        }
+      }
+    },
+    {
+      "name": "done",
+      "payload": {
+        "event": "done",
+        "id": "1-0",
+        "data": {
+          "turn_id": "skj_a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        }
+      }
+    },
+    {
+      "name": "failed",
+      "payload": {
+        "event": "turn.failed",
+        "id": "1-0",
+        "data": {
+          "turn_id": "skj_a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "code": "LLM_FAILED",
+          "retryable": true
+        }
+      }
+    },
+    {
+      "name": "heartbeat",
+      "payload": {
+        "event": "heartbeat",
+        "id": null,
+        "data": {}
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "heartbeat with id",
+      "payload": {
+        "event": "heartbeat",
+        "id": "1-0",
+        "data": {}
+      }
+    },
+    {
+      "name": "bad id",
+      "payload": {
+        "event": "done",
+        "id": "abc",
+        "data": {
+          "turn_id": "skj_a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        }
+      }
+    },
+    {
+      "name": "unknown event",
+      "payload": {
+        "event": "score",
+        "id": "1-0",
+        "data": {
+          "value": 100
+        }
+      }
+    },
+    {
+      "name": "failure without code",
+      "payload": {
+        "event": "turn.failed",
+        "id": "1-0",
+        "data": {
+          "turn_id": "skj_a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        }
+      }
+    }
+  ]
+}

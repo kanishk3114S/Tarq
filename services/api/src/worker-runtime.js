@@ -1,0 +1,92 @@
+import { Worker } from 'bullmq';
+import { createContainer } from './container.js';
+import { createBlockingRedis } from './platform/redis.js';
+import { workers } from './workers/index.js';
+
+const RELAY_INTERVAL_MS = 1000;
+const FINISH_LIMIT_MS = 50_000;
+// A dead worker's live turn is picked up within about 15 s instead of BullMQ's default minute.
+const LOCK_MS = 10_000;
+const STALLED_CHECK_MS = 5000;
+const MAX_STALLS = 3;
+
+/** Start the queue consumers and the outbox relay. @param {{config: any, product: any, logger: import('pino').Logger}} context */
+export async function startWorker({ config, product, logger }) {
+  const container = await createContainer({ config, product, logger });
+  const connection = createBlockingRedis(config.redisUrl, logger);
+  container.onClose(() => connection.disconnect());
+  const giveUp = new AbortController();
+
+  const running = Object.entries(workers).map(([queue, definition]) => {
+    const { concurrency, timeout_ms: timeoutMs } = product.queues.queues[queue];
+    const process = async (job) => {
+      const startedAt = performance.now();
+      const ids = { queue, job_id: job.id, request_id: job.data.request_id, attempt: job.attemptsMade + 1 };
+      logger.info({ event: 'job.started', ...ids });
+      const signal = AbortSignal.any([giveUp.signal, AbortSignal.timeout(timeoutMs)]);
+      try {
+        await definition.process({ job, signal, container });
+        logger.info({
+          event: 'job.finished',
+          ...ids,
+          duration_ms: Math.round(performance.now() - startedAt),
+          outcome: 'ok',
+        });
+      } catch (error) {
+        logger.error({
+          event: 'job.finished',
+          ...ids,
+          duration_ms: Math.round(performance.now() - startedAt),
+          outcome: 'error',
+          err: error,
+        });
+        throw error;
+      }
+    };
+    const worker = new Worker(queue, process, {
+      connection,
+      concurrency,
+      lockDuration: LOCK_MS,
+      stalledInterval: STALLED_CHECK_MS,
+      maxStalledCount: MAX_STALLS,
+    });
+    worker.on('error', (error) => logger.error({ event: 'worker.error', queue, err: error }));
+    worker.on('failed', (job, error) => {
+      if (!job) return;
+      const finish = async () => {
+        if ((await job.getState()) !== 'failed') return;
+        logger.error({ event: 'job.exhausted', queue, job_id: job.id, request_id: job.data.request_id, err: error });
+        await definition.exhausted?.({ job, error, container });
+      };
+      finish().catch((cause) => logger.error({ event: 'job.exhausted_failed', queue, job_id: job.id, err: cause }));
+    });
+    return worker;
+  });
+  await Promise.all(running.map((worker) => worker.waitUntilReady()));
+  await container.queues.maintenance.upsertJobScheduler('sweep', { every: 60_000 }, { name: 'sweep', data: {} });
+
+  let stopped = false;
+  let relayTimer;
+  const relay = async () => {
+    try {
+      await container.outbox.relay();
+    } catch (error) {
+      logger.error({ event: 'outbox.relay_failed', err: error });
+    }
+    if (!stopped) relayTimer = setTimeout(relay, RELAY_INTERVAL_MS);
+  };
+  const relaying = relay();
+
+  return {
+    container,
+    /** Stop taking jobs, let current ones finish, and hand back any that do not (PRD 54.3). */
+    async stop() {
+      stopped = true;
+      clearTimeout(relayTimer);
+      const timer = setTimeout(() => giveUp.abort(new Error('Worker is shutting down')), FINISH_LIMIT_MS);
+      await Promise.all([relaying, ...running.map((worker) => worker.close())]);
+      clearTimeout(timer);
+      await container.close();
+    },
+  };
+}

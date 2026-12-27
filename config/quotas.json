@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "daily": {
+    "solo": 3,
+    "duo": 2,
+    "group": 2,
+    "topic_checks": 10,
+    "repairs": 5
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/config/budgets.schema.json",
+  "title": "Spend controls (PRD 56.3). global_daily_cap_inr stays null until the owner answers Q-03",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "per_debate_ceiling_inr", "global_daily_cap_inr", "alert_ratio", "degrade_ratio"],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "per_debate_ceiling_inr": {
+      "type": "number",
+      "minimum": 0
+    },
+    "global_daily_cap_inr": {
+      "type": ["number", "null"],
+      "exclusiveMinimum": 0
+    },
+    "alert_ratio": {
+      "type": "number"
+    },
+    "degrade_ratio": {
+      "type": "number"
+    }
+  }
+}

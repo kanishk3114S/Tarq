@@ -1,0 +1,230 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/judge-output.schema.json",
+  "title": "Judge output (PRD Appendix A.1). No 0 to 100 number is allowed (SCORE-01)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "argument_units",
+    "criteria",
+    "weak_units",
+    "missing_perspectives",
+    "missed_counterarguments",
+    "fallacies",
+    "injection_suspected"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "argument_units": {
+      "type": "array",
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "type", "role", "text", "segment_ids", "strength", "reasons", "evidence", "assumptions"],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "position",
+              "claim",
+              "reason",
+              "evidence",
+              "assumption",
+              "counterargument",
+              "rebuttal",
+              "conclusion"
+            ]
+          },
+          "role": {
+            "enum": ["main", "supporting"]
+          },
+          "text": {
+            "type": "string"
+          },
+          "segment_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "strength": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "assumptions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "criteria": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "level", "placement", "reason", "quotes"],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "level": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "placement": {
+            "enum": ["low", "mid", "high"]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "quotes": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["segment_id", "text"],
+              "properties": {
+                "segment_id": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "absence": {
+            "type": "boolean"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "level": {
+                  "type": "integer",
+                  "minimum": 2
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "properties": {
+                "quotes": {
+                  "type": "array",
+                  "minItems": 1
+                },
+                "absence": {
+                  "const": false
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "weak_units": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["unit_id", "weakness_type", "criterion"],
+        "properties": {
+          "unit_id": {
+            "type": "string"
+          },
+          "weakness_type": {
+            "type": "string"
+          },
+          "criterion": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "missing_perspectives": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "string"
+      }
+    },
+    "missed_counterarguments": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "string"
+      }
+    },
+    "fallacies": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "segment_id", "quote", "explanation", "confidence"],
+        "properties": {
+          "type": {
+            "enum": [
+              "straw_man",
+              "false_dilemma",
+              "hasty_generalisation",
+              "circular_reasoning",
+              "slippery_slope",
+              "personal_attack",
+              "appeal_to_popularity",
+              "appeal_to_authority",
+              "false_cause",
+              "red_herring"
+            ]
+          },
+          "segment_id": {
+            "type": "string"
+          },
+          "quote": {
+            "type": "string",
+            "minLength": 1
+          },
+          "explanation": {
+            "type": "string"
+          },
+          "confidence": {
+            "enum": ["low", "medium", "high"]
+          }
+        }
+      }
+    },
+    "injection_suspected": {
+      "type": "boolean"
+    }
+  }
+}

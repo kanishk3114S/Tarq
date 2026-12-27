@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "solo": {
+    "length_minutes": [1, 2, 3, 5, 10],
+    "default_minutes": 3,
+    "text_characters": 6000,
+    "upload_mb": 25
+  },
+  "duo": {
+    "rounds": [3, 5, 8],
+    "default_rounds": 5,
+    "wall_clock_minutes": 30,
+    "voice_turn_seconds_min": 10,
+    "voice_turn_seconds_max": 90,
+    "text_characters": 1200,
+    "upload_mb": 5,
+    "reply_words": {
+      "beginner": 60,
+      "intermediate": 80,
+      "advanced": 110
+    }
+  },
+  "group": {
+    "rounds": [3, 4, 6],
+    "default_rounds": 4,
+    "wall_clock_minutes": 40,
+    "voice_turn_seconds_max": 60,
+    "text_characters": 800,
+    "upload_mb": 5,
+    "reply_words_min": 50,
+    "reply_words_max": 90
+  },
+  "lifecycle": {
+    "draft_expiry_hours": 24,
+    "pause_after_minutes": 3,
+    "abandon_after_hours": 24,
+    "max_active": 1,
+    "max_paused": 3
+  },
+  "scoring": {
+    "min_words": 40,
+    "low_confidence_below_words": 90,
+    "noise_band_min_points": 4,
+    "edited_ratio_max": 0.15,
+    "skill_window": 10,
+    "skill_decay": 0.85,
+    "skill_min_scores": 3
+  },
+  "api": {
+    "json_body_kb": 100,
+    "requests_per_minute": 120,
+    "idempotency_hours": 24,
+    "page_size": 20,
+    "page_size_max": 50
+  },
+  "events": {
+    "retention_seconds": 3600,
+    "heartbeat_seconds": 15,
+    "max_events": 1000,
+    "max_connections": 500
+  }
+}

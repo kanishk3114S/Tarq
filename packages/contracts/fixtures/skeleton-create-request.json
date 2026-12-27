@@ -1,0 +1,36 @@
+{
+  "schema": "skeleton-create-request",
+  "valid": [
+    {
+      "name": "empty",
+      "payload": {}
+    },
+    {
+      "name": "slow",
+      "payload": {
+        "pace": "slow"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "operator injection",
+      "payload": {
+        "pace": {
+          "$gt": ""
+        }
+      }
+    },
+    {
+      "name": "unknown field",
+      "payload": {
+        "pace": "slow",
+        "admin": true
+      }
+    },
+    {
+      "name": "not an object",
+      "payload": []
+    }
+  ]
+}

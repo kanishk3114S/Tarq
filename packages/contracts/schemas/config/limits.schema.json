@@ -1,0 +1,282 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/config/limits.schema.json",
+  "title": "Limits (PRD 8.2, 8.3, 12, 39, 41.1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "solo", "duo", "group", "lifecycle", "scoring", "api", "events"],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "solo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["length_minutes", "default_minutes", "text_characters", "upload_mb"],
+      "properties": {
+        "length_minutes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "default_minutes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "text_characters": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "upload_mb": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "duo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rounds",
+        "default_rounds",
+        "wall_clock_minutes",
+        "voice_turn_seconds_min",
+        "voice_turn_seconds_max",
+        "text_characters",
+        "upload_mb",
+        "reply_words"
+      ],
+      "properties": {
+        "rounds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "default_rounds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "wall_clock_minutes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "voice_turn_seconds_min": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "voice_turn_seconds_max": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "text_characters": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "upload_mb": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "reply_words": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["beginner", "intermediate", "advanced"],
+          "properties": {
+            "beginner": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "intermediate": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "advanced": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      }
+    },
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rounds",
+        "default_rounds",
+        "wall_clock_minutes",
+        "voice_turn_seconds_max",
+        "text_characters",
+        "upload_mb",
+        "reply_words_min",
+        "reply_words_max"
+      ],
+      "properties": {
+        "rounds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "default_rounds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "wall_clock_minutes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "voice_turn_seconds_max": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "text_characters": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "upload_mb": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "reply_words_min": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "reply_words_max": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "lifecycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["draft_expiry_hours", "pause_after_minutes", "abandon_after_hours", "max_active", "max_paused"],
+      "properties": {
+        "draft_expiry_hours": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "pause_after_minutes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "abandon_after_hours": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_active": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_paused": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "scoring": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min_words",
+        "low_confidence_below_words",
+        "noise_band_min_points",
+        "edited_ratio_max",
+        "skill_window",
+        "skill_decay",
+        "skill_min_scores"
+      ],
+      "properties": {
+        "min_words": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "low_confidence_below_words": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "noise_band_min_points": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "edited_ratio_max": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "skill_window": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "skill_decay": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "skill_min_scores": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "api": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["json_body_kb", "requests_per_minute", "idempotency_hours", "page_size", "page_size_max"],
+      "properties": {
+        "json_body_kb": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "requests_per_minute": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "idempotency_hours": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "page_size": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "page_size_max": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "events": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["retention_seconds", "heartbeat_seconds", "max_events", "max_connections"],
+      "properties": {
+        "retention_seconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "heartbeat_seconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_events": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_connections": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

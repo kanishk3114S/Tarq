@@ -1,0 +1,30 @@
+{
+  "schema": "job-payload",
+  "valid": [
+    {
+      "name": "ids only",
+      "payload": {
+        "request_id": "req_0123456789abcdef",
+        "resource_id": "skj_a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "carries a transcript",
+      "payload": {
+        "request_id": "req_0123456789abcdef",
+        "resource_id": "skj_a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "transcript": "hello"
+      }
+    },
+    {
+      "name": "carries an email",
+      "payload": {
+        "request_id": "req_0123456789abcdef",
+        "resource_id": "skj_a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "email": "a@example.com"
+      }
+    }
+  ]
+}

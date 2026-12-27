@@ -1,0 +1,41 @@
+{
+  "skeleton": {
+    "title": "Walking skeleton",
+    "intro": "One button, the whole path: browser, API, MongoDB, queue, worker, signed Python call, and live events back. Not part of production builds.",
+    "start": "Run the skeleton",
+    "starting": "Starting",
+    "pace": "Pace",
+    "paces": { "normal": "Normal", "slow": "Slow" },
+    "drop": "Cut the connection",
+    "connection": "Connection",
+    "status": {
+      "idle": "Not started",
+      "connecting": "Connecting",
+      "live": "Live",
+      "reconnecting": "Connection lost. Trying again",
+      "polling": "Live updates are down. Checking every few seconds",
+      "closed": "Finished"
+    },
+    "jobId": "Job id",
+    "requestId": "Request id",
+    "stages": "Progress",
+    "queued": "Waiting for a worker",
+    "generating": "Writing the reply",
+    "stageStates": { "done": "done", "current": "in progress", "waiting": "waiting", "failed": "failed" },
+    "reply": "Reply",
+    "empty": "Nothing yet. Run the skeleton to see three sentences arrive one by one.",
+    "events": "Events",
+    "eventColumns": ["Id", "Event", "Detail"],
+    "failedTitle": "The run did not finish",
+    "startFailedTitle": "We couldn't start the run",
+    "failedText": "Code {code}. Sentences that arrived are kept.",
+    "lost": "The server says this job does not exist.",
+    "done": "Finished"
+  },
+  "gallery": {
+    "title": "Components",
+    "intro": "Every component in every state, in both scripts. Not part of production builds.",
+    "width": "Preview width",
+    "widths": { "full": "Full", "phone": "360 px" }
+  }
+}

@@ -1,0 +1,133 @@
+import { useId } from 'react';
+import { cx } from '../../lib/cx.js';
+
+/**
+ * Pick one of a few. Built on radio buttons, so arrow keys, forms and screen readers work without extra code. Segments
+ * have equal widths, and with more than three they fold into two columns where there is no room.
+ * @param {{label: string, options: {value: string, label: string, icon?: import('react').ReactNode, disabled?: boolean}[],
+ *   value: string, onChange: (value: string) => void, hideLabel?: boolean}} props
+ */
+export function SegmentedControl({ label, options, value, onChange, hideLabel = false }) {
+  const name = useId();
+  const index = Math.max(
+    0,
+    options.findIndex((option) => option.value === value),
+  );
+  const many = options.length > 3;
+  return (
+    <fieldset className={cx('min-w-0', many && '@container w-full')}>
+      <legend className={hideLabel ? 'sr-only' : 'mb-2 text-14 font-medium'}>{label}</legend>
+      <div
+        className={cx('max-w-full rounded-full border border-line-strong bg-well p-1', many ? 'block' : 'inline-block')}
+      >
+        <div
+          className={cx('segments', many && 'segments-many')}
+          style={{
+            '--count': options.length,
+            '--index': index,
+            '--rows': Math.ceil(options.length / 2),
+            '--column': index % 2,
+            '--row': Math.floor(index / 2),
+          }}
+        >
+          <span aria-hidden="true" className="segments-marker rounded-full bg-text shadow-button" />
+          {options.map((option) => (
+            <label
+              key={option.value}
+              className={cx(
+                'motion-press relative inline-flex min-h-touch items-center justify-center gap-2 rounded-full px-4 text-center text-14 font-medium',
+                'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-text',
+                option.disabled
+                  ? 'cursor-not-allowed text-line-strong'
+                  : value === option.value
+                    ? 'text-canvas'
+                    : 'text-muted hover:text-text',
+              )}
+            >
+              <input
+                type="radio"
+                name={name}
+                value={option.value}
+                checked={value === option.value}
+                disabled={option.disabled}
+                onChange={() => onChange(option.value)}
+                // Fills the label, so focusing it scrolls the whole choice into view.
+                className="absolute inset-0 size-full cursor-[inherit] appearance-none rounded-full opacity-0"
+              />
+              {option.icon}
+              {option.label}
+            </label>
+          ))}
+        </div>
+      </div>
+    </fieldset>
+  );
+}
+
+/** On or off, effective at once. `description` explains what changes. */
+export function Switch({ label, description, checked, onChange, disabled }) {
+  const id = useId();
+  return (
+    <div className="flex items-start justify-between gap-6">
+      <div className="flex flex-col">
+        <label htmlFor={id} className="flex min-h-touch items-center text-16 font-medium">
+          {label}
+        </label>
+        {description && (
+          <p id={`${id}-text`} className="text-14 text-muted">
+            {description}
+          </p>
+        )}
+      </div>
+      <span className="relative inline-flex h-touch w-12 shrink-0 items-center">
+        <input
+          id={id}
+          type="checkbox"
+          role="switch"
+          checked={checked}
+          disabled={disabled}
+          aria-describedby={description ? `${id}-text` : undefined}
+          onChange={(event) => onChange(event.target.checked)}
+          className="peer absolute inset-0 size-full cursor-pointer appearance-none rounded-full"
+        />
+        <span
+          aria-hidden="true"
+          className="motion-press pointer-events-none h-7 w-12 rounded-full border border-line-strong bg-well peer-checked:border-for peer-checked:bg-for peer-disabled:border-hairline peer-disabled:bg-surface"
+        />
+        <span
+          aria-hidden="true"
+          className="motion-press pointer-events-none absolute left-1 size-5 rounded-full bg-text shadow-button peer-checked:translate-x-5 peer-checked:bg-canvas peer-disabled:bg-line-strong"
+        />
+      </span>
+    </div>
+  );
+}
+
+/** A number on a range. `format` turns it into words for the eye and for screen readers. */
+export function Slider({ label, value, onChange, min, max, step, format = String, disabled }) {
+  const id = useId();
+  return (
+    <div className="flex flex-col gap-1">
+      <div className="flex items-baseline justify-between gap-4">
+        <label htmlFor={id} className="text-14 font-medium">
+          {label}
+        </label>
+        <output htmlFor={id} className="tabular text-14 text-muted">
+          {format(value)}
+        </output>
+      </div>
+      <input
+        id={id}
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        disabled={disabled}
+        aria-valuetext={format(value)}
+        onChange={(event) => onChange(Number(event.target.value))}
+        className="slider h-touch w-full"
+      />
+    </div>
+  );
+}

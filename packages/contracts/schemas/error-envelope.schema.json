@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/error-envelope.schema.json",
+  "title": "Error envelope (PRD 41.1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["success", "error", "meta"],
+  "properties": {
+    "success": {
+      "const": false
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message", "details", "retryable"],
+      "properties": {
+        "code": {
+          "enum": [
+            "BAD_REQUEST",
+            "VALIDATION_ERROR",
+            "UNAUTHENTICATED",
+            "SESSION_EXPIRED",
+            "INVALID_CREDENTIALS",
+            "OTP_INVALID",
+            "OTP_EXPIRED",
+            "RECENT_AUTH_REQUIRED",
+            "FORBIDDEN",
+            "ACCOUNT_SUSPENDED",
+            "STEP_UP_REQUIRED",
+            "ORIGIN_NOT_ALLOWED",
+            "NOT_FOUND",
+            "DEBATE_STATE_CONFLICT",
+            "ACTIVE_DEBATE_EXISTS",
+            "TURN_IN_PROGRESS",
+            "NOT_YOUR_TURN",
+            "USERNAME_TAKEN",
+            "FILE_TOO_LARGE",
+            "UNSUPPORTED_AUDIO",
+            "IDEMPOTENCY_MISMATCH",
+            "NO_SPEECH_DETECTED",
+            "TOO_SHORT_TO_EVALUATE",
+            "UNSUPPORTED_LANGUAGE",
+            "TOPIC_NOT_ALLOWED",
+            "CONSENT_REQUIRED",
+            "RATE_LIMITED",
+            "QUOTA_EXCEEDED",
+            "OTP_COOLDOWN",
+            "INTERNAL_ERROR",
+            "STT_FAILED",
+            "LLM_FAILED",
+            "TTS_FAILED",
+            "EVALUATION_FAILED",
+            "PROVIDER_TIMEOUT",
+            "SERVICE_UNAVAILABLE",
+            "MODE_DISABLED",
+            "CAPACITY_REACHED"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "details": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["field", "issue"],
+            "properties": {
+              "field": {
+                "type": "string"
+              },
+              "issue": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "retryable": {
+          "type": "boolean"
+        }
+      }
+    },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["request_id"],
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "pattern": "^req_[A-Za-z0-9_-]{16,64}$"
+        }
+      }
+    }
+  }
+}

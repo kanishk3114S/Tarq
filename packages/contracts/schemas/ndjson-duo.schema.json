@@ -1,0 +1,214 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/ndjson-duo.schema.json",
+  "title": "One NDJSON line of the DUO stream (PRD Appendix A.3)",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "stage"],
+      "properties": {
+        "type": {
+          "const": "stage"
+        },
+        "stage": {
+          "enum": ["transcribing", "analyzing", "generating_response", "generating_audio"]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "text", "language", "confidence"],
+      "properties": {
+        "type": {
+          "const": "transcript"
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 20000
+        },
+        "language": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 16
+        },
+        "confidence": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "index", "text"],
+      "properties": {
+        "type": {
+          "const": "reply.sentence"
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 40
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "index", "mime", "duration_ms", "data_b64"],
+      "properties": {
+        "type": {
+          "const": "audio"
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 40
+        },
+        "mime": {
+          "enum": ["audio/mpeg", "audio/mp4", "audio/ogg"]
+        },
+        "duration_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 60000
+        },
+        "data_b64": {
+          "type": "string",
+          "contentEncoding": "base64",
+          "maxLength": 2000000
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "text", "move", "evidence_ids", "ledger"],
+      "properties": {
+        "type": {
+          "const": "reply.done"
+        },
+        "text": {
+          "type": "string"
+        },
+        "move": {
+          "enum": ["attack_premise", "counterexample", "ask_evidence", "expose_contradiction", "press_unanswered"]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "string"
+          }
+        },
+        "ledger": {
+          "type": "object"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "items"],
+      "properties": {
+        "type": {
+          "const": "usage"
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["service", "units", "unit"],
+            "properties": {
+              "service": {
+                "enum": ["stt", "llm", "tts"]
+              },
+              "units": {
+                "type": "number",
+                "minimum": 0
+              },
+              "unit": {
+                "enum": ["seconds", "input_tokens", "output_tokens", "characters"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "code", "retryable"],
+      "properties": {
+        "type": {
+          "const": "error"
+        },
+        "code": {
+          "enum": [
+            "BAD_REQUEST",
+            "VALIDATION_ERROR",
+            "UNAUTHENTICATED",
+            "SESSION_EXPIRED",
+            "INVALID_CREDENTIALS",
+            "OTP_INVALID",
+            "OTP_EXPIRED",
+            "RECENT_AUTH_REQUIRED",
+            "FORBIDDEN",
+            "ACCOUNT_SUSPENDED",
+            "STEP_UP_REQUIRED",
+            "ORIGIN_NOT_ALLOWED",
+            "NOT_FOUND",
+            "DEBATE_STATE_CONFLICT",
+            "ACTIVE_DEBATE_EXISTS",
+            "TURN_IN_PROGRESS",
+            "NOT_YOUR_TURN",
+            "USERNAME_TAKEN",
+            "FILE_TOO_LARGE",
+            "UNSUPPORTED_AUDIO",
+            "IDEMPOTENCY_MISMATCH",
+            "NO_SPEECH_DETECTED",
+            "TOO_SHORT_TO_EVALUATE",
+            "UNSUPPORTED_LANGUAGE",
+            "TOPIC_NOT_ALLOWED",
+            "CONSENT_REQUIRED",
+            "RATE_LIMITED",
+            "QUOTA_EXCEEDED",
+            "OTP_COOLDOWN",
+            "INTERNAL_ERROR",
+            "STT_FAILED",
+            "LLM_FAILED",
+            "TTS_FAILED",
+            "EVALUATION_FAILED",
+            "PROVIDER_TIMEOUT",
+            "SERVICE_UNAVAILABLE",
+            "MODE_DISABLED",
+            "CAPACITY_REACHED"
+          ]
+        },
+        "retryable": {
+          "type": "boolean"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "const": "done"
+        }
+      }
+    }
+  ]
+}

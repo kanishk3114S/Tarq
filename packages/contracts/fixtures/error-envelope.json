@@ -1,0 +1,120 @@
+{
+  "schema": "error-envelope",
+  "valid": [
+    {
+      "name": "validation error",
+      "payload": {
+        "success": false,
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "message": "Check the highlighted fields.",
+          "details": [
+            {
+              "field": "email",
+              "issue": "invalid_format"
+            }
+          ],
+          "retryable": false
+        },
+        "meta": {
+          "request_id": "req_0123456789abcdef"
+        }
+      }
+    },
+    {
+      "name": "no details",
+      "payload": {
+        "success": false,
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "Check the highlighted fields.",
+          "details": [],
+          "retryable": false
+        },
+        "meta": {
+          "request_id": "req_0123456789abcdef"
+        }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "unknown code",
+      "payload": {
+        "success": false,
+        "error": {
+          "code": "OOPS",
+          "message": "Check the highlighted fields.",
+          "details": [
+            {
+              "field": "email",
+              "issue": "invalid_format"
+            }
+          ],
+          "retryable": false
+        },
+        "meta": {
+          "request_id": "req_0123456789abcdef"
+        }
+      }
+    },
+    {
+      "name": "leaks a stack",
+      "payload": {
+        "success": false,
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "message": "Check the highlighted fields.",
+          "details": [
+            {
+              "field": "email",
+              "issue": "invalid_format"
+            }
+          ],
+          "retryable": false,
+          "stack": "at x"
+        },
+        "meta": {
+          "request_id": "req_0123456789abcdef"
+        }
+      }
+    },
+    {
+      "name": "missing meta",
+      "payload": {
+        "success": false,
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "message": "Check the highlighted fields.",
+          "details": [
+            {
+              "field": "email",
+              "issue": "invalid_format"
+            }
+          ],
+          "retryable": false
+        }
+      }
+    },
+    {
+      "name": "bad request id",
+      "payload": {
+        "success": false,
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "message": "Check the highlighted fields.",
+          "details": [
+            {
+              "field": "email",
+              "issue": "invalid_format"
+            }
+          ],
+          "retryable": false
+        },
+        "meta": {
+          "request_id": "1"
+        }
+      }
+    }
+  ]
+}

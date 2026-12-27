@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/config/quotas.schema.json",
+  "title": "Free daily quota per user (PRD 56.3)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "daily"],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "daily": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["solo", "duo", "group", "topic_checks", "repairs"],
+      "properties": {
+        "solo": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "duo": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "group": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "topic_checks": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "repairs": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

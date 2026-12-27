@@ -1,0 +1,68 @@
+import { createAiClient } from './platform/ai-client.js';
+import { connectDatabase, pingDatabase } from './platform/db.js';
+import { createEventStream } from './platform/event-stream.js';
+import { createQueues } from './platform/queues.js';
+import { assertNoEviction, createBlockingRedis, createRedis } from './platform/redis.js';
+import { createIdempotency } from './modules/idempotency/service.js';
+import { createOutboxRepository } from './modules/outbox/repository.js';
+import { createOutbox } from './modules/outbox/service.js';
+import { createSkeletonRepository } from './modules/skeleton/repository.js';
+import { createSkeletonService } from './modules/skeleton/service.js';
+
+/**
+ * Connect the stores and build the services that api and worker share (ARCH-01).
+ * @param {{config: ReturnType<typeof import('./platform/config.js').loadConfig>, product: any, logger: import('pino').Logger}} input
+ */
+export async function createContainer({ config, product, logger }) {
+  const cleanups = [];
+  const close = async () => {
+    for (const cleanup of cleanups.splice(0).reverse()) await cleanup();
+  };
+  try {
+    const db = await connectDatabase(config.mongodbUri);
+    cleanups.push(() => db.close());
+    const redis = createRedis(config.redisUrl, logger);
+    cleanups.push(() => redis.disconnect());
+    await assertNoEviction(redis);
+    const queueRedis = createBlockingRedis(config.redisUrl, logger);
+    cleanups.push(() => queueRedis.disconnect());
+
+    const queues = createQueues(queueRedis, product.queues, logger);
+    cleanups.push(() => queues.close());
+    const events = createEventStream(redis, product.limits.events);
+    const outboxRepository = createOutboxRepository(db);
+    const outbox = createOutbox({ repository: outboxRepository, queues, logger });
+    const idempotency = createIdempotency({ connection: db, hours: product.limits.api.idempotency_hours });
+    const skeletonRepository = createSkeletonRepository(db);
+    const skeleton = createSkeletonService({
+      repository: skeletonRepository,
+      idempotency,
+      outbox,
+      events,
+      logger,
+      ai: createAiClient(config.ai),
+      userRefSecret: config.userRefSecret,
+    });
+
+    // Transactions cannot create collections reliably, so make them and their indexes first.
+    for (const model of [outboxRepository.model, idempotency.model, skeletonRepository.model]) {
+      await model.createCollection();
+      await model.createIndexes();
+    }
+
+    return {
+      db,
+      redis,
+      queues,
+      events,
+      outbox,
+      skeleton,
+      close,
+      onClose: (cleanup) => cleanups.push(cleanup),
+      checks: { mongodb: () => pingDatabase(db), redis: () => redis.ping() },
+    };
+  } catch (error) {
+    await close();
+    throw error;
+  }
+}

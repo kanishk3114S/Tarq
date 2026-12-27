@@ -1,0 +1,759 @@
+{
+  "common": {
+    "brand": "TARQ",
+    "skip": "Skip to content",
+    "close": "Close",
+    "retry": "Try again",
+    "requestId": "Request id",
+    "levels": ["Very weak", "Weak", "Adequate", "Strong", "Excellent"],
+    "absent": "Absent",
+    "for": "For",
+    "against": "Against",
+    "start": "Start debating",
+    "example": "Example",
+    "home": "TARQ home"
+  },
+  "meta": {
+    "/": {
+      "title": "TARQ: Think. Challenge. Defend.",
+      "description": "Practise arguing out loud in English, Hindi or Hinglish, and get feedback that quotes your own words."
+    },
+    "/how-scoring-works": {
+      "title": "How scoring works | TARQ",
+      "description": "The rubric, the weights, the levels and the limits behind every TARQ score."
+    },
+    "/about": {
+      "title": "About | TARQ",
+      "description": "What TARQ is for, the principles behind it, and what it will not do."
+    },
+    "/privacy": {
+      "title": "Privacy draft | TARQ",
+      "description": "What TARQ plans to keep, for how long, and how you delete it. Draft before legal review."
+    },
+    "/terms": {
+      "title": "Terms draft | TARQ",
+      "description": "The rules for using TARQ. Draft before legal review."
+    },
+    "404": {
+      "title": "Page not found | TARQ",
+      "description": "There is no page at this address."
+    }
+  },
+  "nav": {
+    "main": "Main",
+    "footer": "Footer",
+    "scoring": "How scoring works",
+    "scoringShort": "Scoring",
+    "about": "About",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "footerNote": "For practice only. Scores are not a certificate."
+  },
+  "crash": {
+    "title": "This page stopped working",
+    "text": "Something on our side broke. Nothing you wrote was sent anywhere. Reload the page to start again.",
+    "action": "Reload the page"
+  },
+  "startDialog": {
+    "title": "Debates open with accounts",
+    "text": "Accounts are the next thing we are building, so you can't start a debate yet. There is no waiting list, and we are not asking for your email.",
+    "next": "Until then, you can see exactly what you will get.",
+    "sample": "See a sample report",
+    "scoring": "Read how scoring works"
+  },
+  "landing": {
+    "hero": {
+      "title": "Think. Challenge. Defend.",
+      "text": "Argue a real topic out loud, face an AI opponent that pushes back, and get feedback that quotes your own words.",
+      "sample": "See a sample report",
+      "eyebrow": ["Voice first", "English", "Hinglish", "Hindi"],
+      "caption": "An example exchange",
+      "exchange": {
+        "for": {
+          "who": "You, For",
+          "text": "If a lecture is worth it, students will come without being forced."
+        },
+        "against": {
+          "who": "AI opponent, Against",
+          "text": "Then who turns up for the hard one at eight in the morning?"
+        }
+      }
+    },
+    "sample": {
+      "title": "What a report looks like",
+      "text": "One minute on one topic, and the feedback it gets. We wrote this example by hand to show the format.",
+      "language": "Language of the example",
+      "languages": {
+        "en": "English",
+        "hinglish": "Hinglish"
+      },
+      "topicLabel": "Topic",
+      "topic": "Colleges should make attendance optional",
+      "spoken": "What was said",
+      "verdictLabel": "Verdict",
+      "verdict": "Your point about lectures having to earn their audience is strong, but the other side gets dismissed instead of answered.",
+      "scoreLabel": "Score {score} out of {max}: {level}",
+      "outOf": "out of {max}",
+      "strongest": "Strongest argument",
+      "weakest": "Three weakest arguments",
+      "suggestion": "AI suggestion",
+      "noteLink": "Go to note {number}",
+      "slips": "Reasoning slips: {count}",
+      "slipsText": "A slip is only listed when we can quote it. Zero is a fine result.",
+      "strong": {
+        "heading": "It turns the rule against itself",
+        "why": "If good lectures fill up without force, then force only helps the weak ones. That follows, and it is hard to answer."
+      },
+      "weak": [
+        {
+          "slip": "Hasty generalisation",
+          "heading": "One habit, stretched to everyone",
+          "why": "A single classmate who learns better in a room is enough to break it."
+        },
+        {
+          "slip": "Personal attack",
+          "heading": "It answers the people, not their point",
+          "why": "The best case against you is about students who fall behind without a routine. It goes unanswered."
+        },
+        {
+          "slip": "Circular reasoning",
+          "heading": "The reason repeats the claim",
+          "why": "“Optional” and “a choice” mean the same thing, so your last line adds nothing."
+        }
+      ],
+      "content": {
+        "en": {
+          "lang": "en",
+          "segments": [
+            {
+              "seconds": 2,
+              "text": "I think colleges should make attendance optional."
+            },
+            {
+              "seconds": 7,
+              "text": "If a lecture is worth it, students will come without being forced, so the rule mostly protects lectures nobody would choose."
+            },
+            {
+              "seconds": 19,
+              "text": "Some of my friends travel two hours each way for a class where the teacher reads out the slides. That is four hours they could spend on projects or an internship."
+            },
+            {
+              "seconds": 36,
+              "text": "And everyone studies better on their own anyway."
+            },
+            {
+              "seconds": 42,
+              "text": "People who say students need the discipline are just old-fashioned."
+            },
+            {
+              "seconds": 49,
+              "text": "College should treat us as adults, and adults decide how to use their own time."
+            },
+            {
+              "seconds": 57,
+              "text": "So attendance should be optional, because coming to class should be a choice."
+            }
+          ],
+          "suggestions": [
+            "Many of us learn well on our own. In my case, [add a real example here].",
+            "Some students do need a routine. A college can support them with [add a real example here] without forcing everyone else.",
+            "So attendance should be optional. Lectures would have to earn the room, and students would get back the hours they now spend travelling."
+          ]
+        },
+        "hinglish": {
+          "lang": "hi-Latn",
+          "segments": [
+            {
+              "seconds": 2,
+              "text": "Mujhe lagta hai colleges ko attendance optional kar deni chahiye."
+            },
+            {
+              "seconds": 7,
+              "text": "Agar lecture achha hai toh students bina force kiye bhi aayenge, toh yeh rule zyada tar un lectures ko bachata hai jo koi choose nahi karta."
+            },
+            {
+              "seconds": 19,
+              "text": "Mere kuch friends ek taraf do ghante travel karte hain, aisi class ke liye jahan teacher bas slides padh dete hain. Woh chaar ghante project ya internship mein lag sakte hain."
+            },
+            {
+              "seconds": 36,
+              "text": "Aur waise bhi sab log khud se hi better padhte hain."
+            },
+            {
+              "seconds": 42,
+              "text": "Jo log kehte hain ki discipline zaroori hai, woh bas old-fashioned hain."
+            },
+            {
+              "seconds": 49,
+              "text": "College ko humein adults ki tarah treat karna chahiye, aur adults apna time khud decide karte hain."
+            },
+            {
+              "seconds": 57,
+              "text": "Isliye attendance optional honi chahiye, kyunki class aana ek choice honi chahiye."
+            }
+          ],
+          "suggestions": [
+            "Hum mein se kaafi log khud se achha padh lete hain. Mere case mein, [add a real example here].",
+            "Kuch students ko routine chahiye hota hai. College unhe [add a real example here] se support kar sakta hai, bina sabko force kiye.",
+            "Isliye attendance optional honi chahiye. Lectures ko apni audience kamani padegi, aur students ko travel ke ghante wapas milenge."
+          ]
+        }
+      },
+      "notes": "Notes on this argument"
+    },
+    "modes": {
+      "title": "Three ways to practise",
+      "who": "Who takes part",
+      "trains": "What it trains",
+      "input": "Starts with",
+      "items": [
+        {
+          "key": "solo",
+          "name": "SOLO",
+          "pitch": "Build one complete argument against the clock.",
+          "who": "You, alone",
+          "trains": "Structure, evidence, a clear ending",
+          "input": "Your voice",
+          "sheets": [
+            {
+              "title": "1 to 10 minutes",
+              "text": "Speak or type against a clock. You can pause while you record."
+            },
+            {
+              "title": "Transcript check",
+              "text": "Read what we heard and fix misheard words before anything is scored."
+            },
+            {
+              "title": "Eight-part report",
+              "text": "A level for each part of the rubric, backed by quotes from you."
+            }
+          ]
+        },
+        {
+          "key": "duo",
+          "name": "DUO",
+          "pitch": "Defend a position against an opponent that listens and answers your actual point.",
+          "who": "You and one AI opponent",
+          "trains": "Rebuttal, consistency, thinking on your feet",
+          "input": "Your voice",
+          "sheets": [
+            {
+              "title": "An AI opponent",
+              "text": "It answers the point you made, and it never invents a statistic."
+            },
+            {
+              "title": "Four personalities",
+              "text": "Friendly, Challenging, Aggressive or Socratic. You also set how deep it digs."
+            },
+            {
+              "title": "Turn timeline",
+              "text": "Afterwards, every turn gets a tag and one sentence, in order."
+            }
+          ]
+        },
+        {
+          "key": "group",
+          "name": "GROUP",
+          "pitch": "Enter a discussion between two sides, build on it, and steer it.",
+          "who": "You and two AI speakers, one on each side",
+          "trains": "Listening, timing, adding a new angle",
+          "input": "Text, or your voice",
+          "sheets": [
+            {
+              "title": "Agent A, For",
+              "text": "Defends the topic. Concrete, and quick with an example."
+            },
+            {
+              "title": "Agent B, Against",
+              "text": "Opposes it. Skeptical, and looks for costs and exceptions."
+            },
+            {
+              "title": "A fair moderator",
+              "text": "It follows fixed rules, not a model. Raise your hand and you speak next."
+            }
+          ]
+        }
+      ],
+      "text": "Any mode works by text, with the same report.",
+      "folder": {
+        "open": "Open the folder",
+        "close": "Close the folder",
+        "sheets": "three sheets"
+      }
+    },
+    "how": {
+      "title": "One argument, four moves",
+      "steps": [
+        {
+          "key": "argue",
+          "name": "Argue",
+          "text": "Pick a side and make your case.",
+          "example": "Phones should be banned in class. They distract everyone."
+        },
+        {
+          "key": "challenge",
+          "name": "Get challenged",
+          "text": "The other side goes for your weakest point.",
+          "example": "“Everyone”? What about a student who uses one to translate the lesson?"
+        },
+        {
+          "key": "repair",
+          "name": "Repair",
+          "text": "Fix that one argument while it is fresh.",
+          "example": "Ban phones by default, and let a teacher allow them when a student needs one to follow the lesson."
+        },
+        {
+          "key": "improve",
+          "name": "Improve",
+          "text": "Your report shows what the repair changed, in words and in the score for that skill.",
+          "example": "Counterargument handling: it now names an objection and answers it."
+        }
+      ]
+    },
+    "scoring": {
+      "title": ["We quote your own words.", "We never score your accent."],
+      "text": "A model reads the transcript, never the audio, and picks a level from 0 to 5 for each part of the rubric. It must quote you to justify each one."
+    },
+    "bento": {
+      "score": {
+        "title": "A score with its reasons",
+        "text": "The scale stops at 96 on purpose. No argument is beyond improvement.",
+        "weight": "{weight}% of SOLO",
+        "level": "{level}, level {number} of 5",
+        "link": "See the whole sample report"
+      },
+      "languages": {
+        "title": "Debate in the language you think in",
+        "label": "Language of the question",
+        "speaker": "AI opponent",
+        "samples": [
+          {
+            "name": "English",
+            "lang": "en",
+            "text": "What is the strongest case against me?"
+          },
+          {
+            "name": "Hinglish",
+            "lang": "hi-Latn",
+            "text": "Mere khilaaf sabse strong argument kya hai?"
+          },
+          {
+            "name": "Hindi",
+            "lang": "hi",
+            "text": "मेरे ख़िलाफ़ सबसे मज़बूत तर्क क्या है?"
+          }
+        ]
+      },
+      "privacy": {
+        "title": "Your voice stays yours",
+        "switch": "Keep my audio",
+        "off": "Deleted once you confirm the transcript. This is how it starts.",
+        "on": "Kept for 30 days, or until you delete it. You can change that to 7 or 90.",
+        "note": "Try it here, it changes nothing. Transcripts are kept until you delete the debate."
+      },
+      "pipeline": {
+        "title": "From your voice to a number you can check",
+        "steps": [
+          {
+            "key": "voice",
+            "name": "Voice",
+            "text": "Press to talk, press to stop"
+          },
+          {
+            "key": "transcript",
+            "name": "Transcript",
+            "text": "You can correct it"
+          },
+          {
+            "key": "levels",
+            "name": "Levels",
+            "text": "A model picks 0 to 5"
+          },
+          {
+            "key": "quotes",
+            "name": "Quotes",
+            "text": "Code checks they are real"
+          },
+          {
+            "key": "code",
+            "name": "Score",
+            "text": "Code does the arithmetic"
+          },
+          {
+            "key": "report",
+            "name": "Report",
+            "text": "Built on your own words"
+          }
+        ],
+        "text": "When a claim has nothing behind it, we say it “needs support”. We never call it false, because we don't check facts.",
+        "link": "See the full rubric and weights"
+      },
+      "trend": {
+        "title": "Growth, one skill at a time",
+        "text": "43 and 46 are “about the same”. A difference this small can be chance, so we don't call it progress."
+      },
+      "skills": {
+        "title": "Seven skills, three modes",
+        "text": "Each mode trains its own set. We show a number after three scored debates.",
+        "label": "Skills scored in",
+        "trained": "scored in this mode"
+      }
+    },
+    "progress": {
+      "trendTitle": "Evidence and examples, last 10 debates",
+      "needsOne": "Needs {count} more debate",
+      "needsMany": "Needs {count} more debates",
+      "trend": {
+        "summary": "From {first} to {last} over {count} scored debates.",
+        "band": "Changes within {band} points are about the same",
+        "break": "Scoring was updated here, so the line starts again",
+        "table": "Show the numbers",
+        "debate": "Debate",
+        "score": "Score",
+        "version": "Scoring version",
+        "inspect": "Look at one debate",
+        "point": "Debate {debate}: {score}",
+        "same": "About the same as the one before",
+        "up": "Up {points} points on the one before",
+        "down": "Down {points} points on the one before",
+        "first": "The first one here",
+        "restart": "First one after the scoring update"
+      }
+    },
+    "faq": {
+      "title": "Questions",
+      "items": [
+        {
+          "q": "Is it free?",
+          "a": "Yes. The first release has no payments and no subscriptions. There is a daily limit, because every debate costs money to run."
+        },
+        {
+          "q": "Is my audio stored?",
+          "a": "Not unless you ask for it. We turn your speech into text and delete the audio once you confirm the transcript, and within 24 hours of the debate ending at the latest. The transcript stays until you delete the debate."
+        },
+        {
+          "q": "Who is it for?",
+          "a": "People who have to argue well out loud: in placement group discussions, interviews, debates and presentations. You need to be 18 or older."
+        },
+        {
+          "q": "How are scores made?",
+          "a": "A model picks a level from 0 to 5 for each part of a published rubric, and has to quote you for it. Code does the arithmetic. Your accent, your gender and the side you choose are not part of it."
+        },
+        {
+          "q": "Can I show my score to a recruiter?",
+          "a": "Please don't. Scores are for practice. They are not made for hiring, grading or admission."
+        }
+      ]
+    },
+    "closing": {
+      "title": "Pick a side.",
+      "text": "Then find out how well it holds."
+    }
+  },
+  "scoringPage": {
+    "title": "How scoring works",
+    "intro": "Every score comes from a rubric you can read here. A model judges, code calculates, and your own words are the evidence.",
+    "contents": "On this page",
+    "steps": {
+      "title": "From speech to score",
+      "items": [
+        "Your speech becomes a transcript. You can correct words the software misheard.",
+        "A model reads the corrected transcript and picks a level from 0 to 5 for each criterion. It never sees or gives a score out of 96.",
+        "It must quote your words for every level of 2 or more. Code checks that each quote is really in your transcript.",
+        "Code turns levels into points, applies the weights, and adds them up. The same levels always give the same score."
+      ]
+    },
+    "levels": {
+      "title": "Levels and points",
+      "text": "Inside a level, the judge says whether you are low, in the middle or high. The top is 96, because no argument is beyond improvement.",
+      "columns": ["Level", "Name", "Low", "Middle", "High"]
+    },
+    "skills": {
+      "title": "What the levels mean",
+      "text": "Seven skills are tracked across all modes. Levels 2 and 4 sit between their neighbours.",
+      "columns": ["Skill", "Level 1", "Level 3", "Level 5"],
+      "items": [
+        {
+          "key": "logic",
+          "name": "Logic",
+          "anchors": [
+            "Assertions with no reasons, or reasons that don't support the claim",
+            "The main claim has reasons that mostly support it, with one important gap",
+            "Each step follows, and you name the condition under which the claim holds"
+          ]
+        },
+        {
+          "key": "critical_thinking",
+          "name": "Critical thinking",
+          "anchors": [
+            "Takes the question at face value",
+            "Notices one assumption or considers a second angle",
+            "Questions the framing, weighs trade-offs, and explains why one matters more"
+          ]
+        },
+        {
+          "key": "clarity",
+          "name": "Clarity",
+          "anchors": [
+            "A listener could not restate the position",
+            "The position is clear, but some points are buried or merged",
+            "Position, reasons and end point are easy to restate after one hearing"
+          ]
+        },
+        {
+          "key": "evidence",
+          "name": "Evidence",
+          "anchors": [
+            "No examples or support",
+            "At least one relevant example, loosely connected",
+            "Specific, relevant support for the main claims, with its limits acknowledged"
+          ]
+        },
+        {
+          "key": "counterargument",
+          "name": "Counterarguments",
+          "anchors": [
+            "No sign that another side exists",
+            "Mentions a real objection and answers part of it",
+            "States the strongest opposing case fairly, then answers it directly"
+          ]
+        },
+        {
+          "key": "coherence",
+          "name": "Coherence",
+          "anchors": [
+            "Contradicts itself, or changes position without saying so",
+            "The position holds, with one unexplained tension",
+            "Everything supports one position, and concessions are explained"
+          ]
+        },
+        {
+          "key": "relevance",
+          "name": "Relevance",
+          "anchors": [
+            "Mostly about something else",
+            "On topic, with some drift",
+            "Every point serves the exact question"
+          ]
+        }
+      ]
+    },
+    "weights": {
+      "title": "Weights in each mode",
+      "text": "Difficulty changes the topic and the opponent, never the rubric. A score is only comparable with scores from the same mode.",
+      "criterion": "Criterion",
+      "weight": "Weight",
+      "total": "Total",
+      "modes": {
+        "solo": "SOLO",
+        "duo": "DUO",
+        "group": "GROUP"
+      }
+    },
+    "caps": {
+      "title": "Limits on a score",
+      "items": [
+        "If you argued a different question, the overall score cannot go above 35, and the report says why.",
+        "If you switch sides without explaining it, coherence cannot go above level 2. This does not apply when you chose to explore.",
+        "If the judge cannot quote you for a level, that criterion shows “Not enough to judge” and is left out of the total. If two criteria fail this way, or logic does, there is no overall score.",
+        "If your corrections change more than 15% of the words, the score is marked “Edited transcript” and left out of your trends."
+      ]
+    },
+    "short": {
+      "title": "When there is not enough to judge",
+      "items": [
+        "Under 40 words: no score.",
+        "From 40 to 89 words: a score marked “Low confidence”, left out of your trends.",
+        "In GROUP, fewer than two contributions: a summary of the discussion and no score."
+      ]
+    },
+    "band": {
+      "title": "Small changes mean nothing",
+      "text": "The same argument can score a little differently twice. Before each release we score a fixed set of arguments five times and measure how far the results move. That is the noise band, and it is never less than {band} points. Anything inside it is “about the same”. Only a bigger change may be called better or worse."
+    },
+    "versions": {
+      "title": "When the scoring changes",
+      "text": "The rubric, instructions, model and settings are frozen together as one version, and every report names its version. Old reports are never rescored quietly. Where the version changed, your charts show a break."
+    },
+    "fair": {
+      "title": "What never affects a score",
+      "text": "Accent, gender, pitch, how fluent your English is, and which side you chose. Speaking statistics such as pauses and pace are shown separately and are not part of the score."
+    },
+    "practice": {
+      "title": "For practice only",
+      "text": "Models and people often disagree about how good an argument is. Use a score to choose what to work on next. It is not a certificate, and it is not made for hiring, grading or admission."
+    }
+  },
+  "aboutPage": {
+    "title": "About TARQ",
+    "name": {
+      "word": "तर्क",
+      "text": "Tark is Hindi for reasoning, or an argument made with reasons. TARQ is a place to practise that out loud."
+    },
+    "why": "Friends are polite. Coaches are expensive. Most chat assistants praise too easily and forget you afterwards. People who need to argue well rarely get practice that is honest and specific.",
+    "principles": {
+      "title": "What we hold ourselves to",
+      "items": [
+        {
+          "name": "Proof over praise",
+          "text": "Every judgement points at something you actually said. No quote, no claim."
+        },
+        {
+          "name": "Judge the argument, not the voice",
+          "text": "Accent, gender, pitch and fluency never affect a reasoning score."
+        },
+        {
+          "name": "One next step",
+          "text": "A report ends with one thing to do now, not twelve things to feel bad about."
+        },
+        {
+          "name": "Honest numbers",
+          "text": "If a score is unreliable, we say so. If there is no data, you see an empty space and not a zero."
+        },
+        {
+          "name": "The recording is yours",
+          "text": "Clear consent, easy deletion, and nothing missing if you never store audio."
+        },
+        {
+          "name": "AI with limits",
+          "text": "Every AI action has a limit on turns, time and money."
+        },
+        {
+          "name": "No dead ends",
+          "text": "We would rather ship less and finish it."
+        }
+      ]
+    },
+    "not": {
+      "title": "What TARQ will not do",
+      "items": [
+        "Check facts. It can say a claim needs support. It never says a claim is false.",
+        "Declare a winner. It measures your growth, not a victory over a model.",
+        "Certify anyone. Scores are not for hiring, grading or admission.",
+        "Listen all the time. You press to talk.",
+        "Rank people. The first release has no public profiles and no leaderboards."
+      ]
+    },
+    "languages": {
+      "title": "Languages and devices",
+      "text": "Debates run in English, Hinglish and Hindi. The interface is in English first. We build for a mid-range Android phone with Chrome, mobile data and cheap earphones, because that is what most practice happens on."
+    },
+    "status": {
+      "title": "Where things stand",
+      "text": "This site and the systems behind it are being built in stages. Accounts come next, then SOLO, DUO and GROUP. You can't debate yet, and nothing on this site collects your name or email."
+    }
+  },
+  "legal": {
+    "draft": "Draft, before legal review",
+    "draftText": "This page describes how TARQ is designed to work. A lawyer has not reviewed it yet, and it will change before accounts open. It is not a legal agreement.",
+    "privacy": {
+      "title": "Privacy",
+      "sections": [
+        {
+          "title": "Right now",
+          "paragraphs": [
+            "This site has no accounts, no forms, no analytics and no advertising. It sets no cookies. The server that sends you these pages sees your IP address, as every web server does."
+          ]
+        },
+        {
+          "title": "When debates open",
+          "paragraphs": [
+            "We will collect what a debate needs: your account details, your settings, what you say or type in a debate, and the reports made from it. AI providers will process your speech and text to transcribe it, reply to it and judge it. We will name them here before they process anything of yours."
+          ]
+        },
+        {
+          "title": "Your choices",
+          "paragraphs": [
+            "Three things are off until you turn them on: keeping your audio, using your debates to improve TARQ, and product email. You can use everything without them, and change your mind at any time."
+          ]
+        }
+      ],
+      "retention": {
+        "title": "How long things are kept",
+        "columns": ["What", "How long"],
+        "rows": [
+          [
+            "Audio, if you did not ask us to keep it",
+            "Until you confirm the transcript, and 24 hours after the debate ends at most"
+          ],
+          ["Audio you asked us to keep", "7, 30 or 90 days, or until you delete it. It starts at 30 days"],
+          ["Transcripts and reports", "Until you delete the debate or your account"],
+          ["Working state of a live debate", "7 days"],
+          ["Technical traces of AI calls, with private text removed", "14 days"],
+          ["App logs", "30 days"],
+          ["Security logs", "400 days"],
+          ["Usage and cost records, without your name", "400 days"],
+          ["Backups", "30 days, rolling"],
+          ["Sign-ups that were never confirmed", "15 minutes"]
+        ]
+      },
+      "after": [
+        {
+          "title": "Export and deletion",
+          "paragraphs": [
+            "You will be able to download your data and delete single debates or your whole account from your settings. After you confirm account deletion there are 7 days to cancel. Then the data goes, and backups follow within 30 days."
+          ]
+        },
+        {
+          "title": "Age",
+          "paragraphs": ["TARQ is for people aged 18 or older."]
+        },
+        {
+          "title": "Contact",
+          "paragraphs": ["A named privacy contact will be published here before accounts open."]
+        }
+      ]
+    },
+    "terms": {
+      "title": "Terms",
+      "sections": [
+        {
+          "title": "What TARQ is",
+          "paragraphs": [
+            "TARQ is a place to practise arguing. You debate a topic by voice or text, and software gives you feedback."
+          ]
+        },
+        {
+          "title": "Who can use it",
+          "paragraphs": ["You need to be 18 or older."]
+        },
+        {
+          "title": "Scores are for practice",
+          "paragraphs": [
+            "Feedback and scores are written by AI models and can be wrong. Don't use them to decide about hiring, grading or admission, for yourself or for anyone else."
+          ]
+        },
+        {
+          "title": "What the AI says",
+          "paragraphs": [
+            "AI opponents argue a side because you asked for one. What they say is not advice, not a checked fact, and not TARQ's opinion."
+          ]
+        },
+        {
+          "title": "Your words stay yours",
+          "paragraphs": [
+            "You own what you say and write. We use it to run your debates and make your reports. We use it to improve TARQ only if you turn that on."
+          ]
+        },
+        {
+          "title": "Fair use",
+          "paragraphs": [
+            "Don't attack the service, try to reach other people's debates, get around the limits, or use TARQ to threaten or harass anyone. We may pause an account that does."
+          ]
+        },
+        {
+          "title": "Changes",
+          "paragraphs": [
+            "The final terms will carry a date. If we change them later in a way that matters to you, we will tell you before it applies."
+          ]
+        }
+      ]
+    }
+  },
+  "notFound": {
+    "title": "There is nothing at this address",
+    "text": "The link may be old or mistyped. These pages do exist:",
+    "home": "The start page",
+    "scoring": "How scoring works"
+  }
+}

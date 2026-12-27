@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/skeleton-stream-request.schema.json",
+  "title": "Internal body: skeleton stream (Node to Python)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["job_id", "user_ref", "pace", "resume_from_index"],
+  "properties": {
+    "job_id": {
+      "type": "string",
+      "pattern": "^skj_[0-9a-f]{32}$"
+    },
+    "user_ref": {
+      "type": "string",
+      "pattern": "^usr_[0-9a-f]{64}$"
+    },
+    "pace": {
+      "enum": ["normal", "slow"]
+    },
+    "resume_from_index": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3
+    }
+  }
+}

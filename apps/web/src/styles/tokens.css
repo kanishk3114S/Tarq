@@ -1,0 +1,122 @@
+/*
+ * Design tokens (PRD 30, 31). This is the only file that may hold raw colours and pixel values (DS-02).
+ * Tailwind's own theme is switched off, so a class outside this list does not exist.
+ * Contrast of every pair in use is checked by infra/scripts/contrast-check.mjs.
+ */
+@theme static {
+  --*: initial;
+
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-canvas: #0b0c0f;
+  --color-surface: #14161b;
+  --color-raised: #1d2027;
+  --color-hairline: #2a2e37;
+  --color-line-strong: #6b7280;
+  --color-text: #f2efe9;
+  --color-muted: #a6abb8;
+  /* Paper that lies behind another sheet. */
+  --color-paper: #c9c6c0;
+  /* Side colours (D-18). The dim steps show earlier turns, and tint panels that belong to one side. */
+  --color-for: #4d8dff;
+  --color-for-bright: #78a9ff;
+  --color-for-mid: #2c559f;
+  --color-for-dim: #182a4a;
+  --color-against: #c3a1ff;
+  --color-against-mid: #6f58a0;
+  --color-against-dim: #302745;
+  --color-good: #5fd0a0;
+  --color-warn: #f2b84b;
+  --color-bad: #ff7a6b;
+  /* Light on the two materials of ADR-0026. Alpha lets them sit on any surface; contrast is checked at the worst case. */
+  --color-glass: rgb(20 22 27 / 0.86);
+  --color-rim: rgb(242 239 233 / 0.09);
+  --color-rim-bright: rgb(242 239 233 / 0.26);
+  --color-sheen: rgb(242 239 233 / 0.06);
+  --color-well: rgb(5 6 8 / 0.42);
+
+  --font-display: 'Anek Latin', 'Anek Devanagari', 'Arial', sans-serif;
+  --font-body: 'IBM Plex Sans', 'IBM Plex Sans Devanagari', 'Arial', sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Consolas', monospace;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-display: 500;
+
+  --text-12: 0.75rem;
+  --text-12--line-height: 1.5;
+  --text-14: 0.875rem;
+  --text-14--line-height: 1.5;
+  --text-16: 1rem;
+  --text-16--line-height: 1.55;
+  --text-18: 1.125rem;
+  --text-18--line-height: 1.55;
+  --text-20: 1.25rem;
+  --text-20--line-height: 1.4;
+  --text-24: 1.5rem;
+  --text-24--line-height: 1.25;
+  --text-28: 1.75rem;
+  --text-28--line-height: 1.2;
+  --text-48: 3rem;
+  --text-48--line-height: 1.05;
+  /* 26 to 36 and 35 to 54. The rem part keeps both growing when someone enlarges their text. */
+  --text-title: clamp(1.625rem, 1.2rem + 1.4vw, 2.25rem);
+  --text-title--line-height: 1.14;
+  --text-hero: clamp(2.2rem, 1.35rem + 2.9vw, 3.35rem);
+  --text-hero--line-height: 1.06;
+
+  --spacing-0: 0px;
+  --spacing-1: 0.25rem;
+  --spacing-2: 0.5rem;
+  --spacing-3: 0.75rem;
+  --spacing-4: 1rem;
+  --spacing-5: 1.25rem;
+  --spacing-6: 1.5rem;
+  --spacing-7: 1.75rem;
+  --spacing-8: 2rem;
+  --spacing-10: 2.5rem;
+  --spacing-12: 3rem;
+  --spacing-16: 4rem;
+  --spacing-24: 6rem;
+  --spacing-touch: 2.75rem;
+  --spacing-mic: 4.5rem;
+  /* Heights and widths of drawings. */
+  --spacing-figure-sm: 10rem;
+  --spacing-figure-md: 13rem;
+  --spacing-figure: 17rem;
+  --spacing-figure-lg: 22rem;
+
+  --container-measure: 38rem;
+  --container-narrow: 28rem;
+  --container-turn: 21rem;
+  --container-page: 76rem;
+
+  --radius-control: 12px;
+  --radius-inner: 14px;
+  --radius-panel: 22px;
+  --radius-full: 999px;
+  --shadow-rim: inset 0 1px 0 rgb(242 239 233 / 0.08);
+  --shadow-button: inset 0 1px 0 rgb(255 255 255 / 0.38), 0 10px 24px -14px rgb(0 0 0 / 0.9);
+  --shadow-panel: inset 0 1px 0 rgb(242 239 233 / 0.07), 0 28px 56px -36px rgb(0 0 0 / 0.95);
+  --shadow-float: inset 0 1px 0 rgb(242 239 233 / 0.1), 0 24px 64px -16px rgb(0 0 0 / 0.75);
+
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 60rem;
+  --breakpoint-lg: 80rem;
+
+  --z-index-sticky: 10;
+  --z-index-dock: 20;
+  --z-index-sheet: 30;
+  --z-index-dialog: 40;
+  --z-index-toast: 50;
+
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  --duration-press: 160ms;
+  --duration-enter: 200ms;
+  --duration-sheet: 260ms;
+  --duration-turn: 320ms;
+  --duration-open: 420ms;
+  --duration-score: 900ms;
+}

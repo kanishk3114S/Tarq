@@ -1,0 +1,140 @@
+import AxeBuilder from '@axe-core/playwright';
+import { PUBLIC_PATHS } from '../ports.mjs';
+import { expect, open, test } from './test.js';
+
+test.use({ allowedErrors: [[/404 \(Not Found\)/, /missing\.webm/, /Failed to load resource/], { option: true }] });
+
+const settle = (page) =>
+  page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((animation) => animation.effect?.getTiming().iterations !== Infinity)
+        // The browser freezes what is in a section it skips, far off screen. Waiting for that would never end.
+        .filter((animation) => animation.effect?.target?.checkVisibility({ contentVisibilityAuto: true }))
+        .map((animation) => animation.finished.catch(() => {})),
+    ),
+  );
+const check = async (page, name) => {
+  await settle(page);
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
+    .analyze();
+  expect(
+    violations.map(({ id, nodes }) => `${id}: ${nodes.map(({ html }) => html.slice(0, 160)).join(' | ')}`),
+    name,
+  ).toEqual([]);
+};
+
+for (const path of [...PUBLIC_PATHS, '/nothing-here', '/dev/components', '/dev/skeleton']) {
+  test(`${path} has no automatic accessibility findings`, async ({ page }) => {
+    await open(page, path);
+    await check(page, path);
+  });
+}
+
+test('open dialogs have none either', async ({ page }) => {
+  await open(page, '/');
+  await page.getByRole('button', { name: 'Start debating' }).first().click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await check(page, 'start dialog');
+  await open(page, '/dev/components');
+  for (const [button, role] of [
+    ['Open sheet', 'dialog'],
+    ['Delete debate', 'alertdialog'],
+  ]) {
+    await page.getByRole('button', { name: button }).click();
+    await expect(page.getByRole(role)).toBeVisible();
+    await check(page, button);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole(role)).toBeHidden();
+  }
+});
+
+test('the skip link is the first stop and moves focus to the content', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Needs a keyboard');
+  await open(page, '/');
+  await page.keyboard.press('Tab');
+  const skip = page.getByRole('link', { name: /skip/i });
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeInViewport();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('main')).toBeFocused();
+});
+
+test('every stop with the Tab key is visible and marked', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Needs a keyboard');
+  test.slow();
+  await open(page, '/');
+  // Sheets in a closed folder are inert: they must not be stops.
+  const total = await page
+    .locator('a[href]:visible, button:visible, summary:visible')
+    .evaluateAll((all) => all.filter((element) => !element.closest('[inert]')).length);
+  let stops = 0;
+  for (; stops < 80; stops += 1) {
+    await page.keyboard.press('Tab');
+    const stop = await page.evaluate(() => {
+      const element = document.activeElement;
+      if (!element || element === document.body) return null;
+      const target = element.matches('input[type=radio]') ? (element.closest('label') ?? element) : element;
+      const outlined = [element, target].some((item) => {
+        const { outlineStyle, outlineWidth, boxShadow } = getComputedStyle(item);
+        return (outlineStyle !== 'none' && parseFloat(outlineWidth) >= 2) || boxShadow !== 'none';
+      });
+      return { html: element.outerHTML.slice(0, 120), outlined };
+    });
+    if (!stop) break;
+    expect(stop.outlined, `no focus mark: ${stop.html}`).toBe(true);
+    // Scrolling there is smooth, so it may take a moment.
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() => {
+            const { top, bottom } = document.activeElement.getBoundingClientRect();
+            return bottom > 0 && top < window.innerHeight;
+          }),
+        { message: `off screen: ${stop.html}` },
+      )
+      .toBe(true);
+  }
+  expect(stops).toBeGreaterThanOrEqual(total - 2);
+});
+
+test.describe('with reduced motion', () => {
+  test.use({ contextOptions: { reducedMotion: 'reduce' } });
+  test('nothing moves (MOTION-02)', async ({ page }) => {
+    for (const path of ['/', '/dev/components']) {
+      await open(page, path);
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+      const moving = await page.evaluate(() =>
+        document
+          .getAnimations()
+          .filter(
+            (animation) =>
+              animation.playState === 'running' && Number(animation.effect?.getComputedTiming().duration) > 20,
+          )
+          .map((animation) => animation.effect?.target?.outerHTML.slice(0, 100)),
+      );
+      expect(moving, path).toEqual([]);
+    }
+    await open(page, '/');
+    await expect(page.locator('[data-scene] canvas')).toHaveCount(0);
+  });
+});
+
+test('languages are marked, so screen readers use the right voice', async ({ page }) => {
+  await open(page, '/');
+  expect(await page.locator('html').getAttribute('lang')).toBe('en');
+  const unmarked = await page.evaluate(() => {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const found = [];
+    while (walker.nextNode())
+      if (
+        /[\u0900-\u097f]/.test(walker.currentNode.data) &&
+        walker.currentNode.parentElement.closest('[lang]')?.lang !== 'hi'
+      )
+        found.push(walker.currentNode.data);
+    return found;
+  });
+  expect(unmarked).toEqual([]);
+});

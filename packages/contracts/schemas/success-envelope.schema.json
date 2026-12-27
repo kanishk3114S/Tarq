@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/success-envelope.schema.json",
+  "title": "Success envelope (PRD 41.1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["success", "data", "meta"],
+  "properties": {
+    "success": {
+      "const": true
+    },
+    "data": {
+      "type": ["object", "array"]
+    },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["request_id", "next_cursor"],
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "pattern": "^req_[A-Za-z0-9_-]{16,64}$"
+        },
+        "next_cursor": {
+          "type": ["string", "null"]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "schema": "success-envelope",
+  "valid": [
+    {
+      "name": "object",
+      "payload": {
+        "success": true,
+        "data": {},
+        "meta": {
+          "request_id": "req_0123456789abcdef",
+          "next_cursor": null
+        }
+      }
+    },
+    {
+      "name": "list",
+      "payload": {
+        "success": true,
+        "data": [],
+        "meta": {
+          "request_id": "req_0123456789abcdef",
+          "next_cursor": "abc"
+        }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "missing cursor",
+      "payload": {
+        "success": true,
+        "data": {},
+        "meta": {
+          "request_id": "req_0123456789abcdef"
+        }
+      }
+    },
+    {
+      "name": "success false",
+      "payload": {
+        "success": false,
+        "data": {},
+        "meta": {
+          "request_id": "req_0123456789abcdef",
+          "next_cursor": null
+        }
+      }
+    }
+  ]
+}

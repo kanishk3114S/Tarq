@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/ndjson-skeleton.schema.json",
+  "title": "One NDJSON line of the skeleton stream",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "stage"],
+      "properties": {
+        "type": {
+          "const": "stage"
+        },
+        "stage": {
+          "enum": ["generating_response"]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "index", "text"],
+      "properties": {
+        "type": {
+          "const": "reply.sentence"
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "code", "retryable"],
+      "properties": {
+        "type": {
+          "const": "error"
+        },
+        "code": {
+          "enum": [
+            "BAD_REQUEST",
+            "VALIDATION_ERROR",
+            "UNAUTHENTICATED",
+            "SESSION_EXPIRED",
+            "INVALID_CREDENTIALS",
+            "OTP_INVALID",
+            "OTP_EXPIRED",
+            "RECENT_AUTH_REQUIRED",
+            "FORBIDDEN",
+            "ACCOUNT_SUSPENDED",
+            "STEP_UP_REQUIRED",
+            "ORIGIN_NOT_ALLOWED",
+            "NOT_FOUND",
+            "DEBATE_STATE_CONFLICT",
+            "ACTIVE_DEBATE_EXISTS",
+            "TURN_IN_PROGRESS",
+            "NOT_YOUR_TURN",
+            "USERNAME_TAKEN",
+            "FILE_TOO_LARGE",
+            "UNSUPPORTED_AUDIO",
+            "IDEMPOTENCY_MISMATCH",
+            "NO_SPEECH_DETECTED",
+            "TOO_SHORT_TO_EVALUATE",
+            "UNSUPPORTED_LANGUAGE",
+            "TOPIC_NOT_ALLOWED",
+            "CONSENT_REQUIRED",
+            "RATE_LIMITED",
+            "QUOTA_EXCEEDED",
+            "OTP_COOLDOWN",
+            "INTERNAL_ERROR",
+            "STT_FAILED",
+            "LLM_FAILED",
+            "TTS_FAILED",
+            "EVALUATION_FAILED",
+            "PROVIDER_TIMEOUT",
+            "SERVICE_UNAVAILABLE",
+            "MODE_DISABLED",
+            "CAPACITY_REACHED"
+          ]
+        },
+        "retryable": {
+          "type": "boolean"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "const": "done"
+        }
+      }
+    }
+  ]
+}

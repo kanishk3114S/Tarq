@@ -1,0 +1,239 @@
+@import './fonts.css';
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css' layer(utilities);
+@import './tokens.css';
+@import './glass.css';
+
+/* The dialog library sets this on the body while scrolling is locked. It inherits by default, so opening or closing a
+   dialog would restyle every element on the page. Nothing of ours reads it. */
+@property --removed-body-scroll-bar-size {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@layer base {
+  /* An open dialog switches this off on body. Set here, that no longer restyles every element on the page, and the
+     backdrop still catches every click. */
+  #root {
+    pointer-events: auto;
+  }
+  html {
+    background: var(--color-canvas);
+    color: var(--color-text);
+    color-scheme: dark;
+    font-family: var(--font-body);
+    font-size: 100%;
+    line-height: 1.55;
+    overflow-x: clip;
+    scroll-behavior: smooth;
+    scroll-padding-top: var(--spacing-24);
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    min-height: 100dvh;
+    overflow-wrap: break-word;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+  button,
+  [role='button'],
+  summary,
+  label:has(input:not([type='text'])),
+  select {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  :disabled {
+    cursor: not-allowed;
+  }
+  ::selection {
+    background: var(--color-text);
+    color: var(--color-canvas);
+  }
+}
+
+/* One focus style for everything interactive (PRD 30.3). Unlayered, so no utility can remove it. */
+:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+/* Devanagari needs taller lines and no tightening. "hi-Latn" is Hinglish in Latin letters, so it is left out. */
+:lang(hi):not(:lang(hi-Latn)) {
+  line-height: 1.7;
+  letter-spacing: 0;
+}
+
+@utility display {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-display);
+  letter-spacing: var(--display-tracking, -0.02em);
+}
+
+@utility tabular {
+  font-family: var(--font-mono);
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+@utility page-x {
+  width: 100%;
+  max-width: calc(var(--container-page) + 2 * var(--spacing-4));
+  margin-inline: auto;
+  padding-inline: var(--spacing-4);
+  @media (width >= 40rem) {
+    max-width: calc(var(--container-page) + 2 * var(--spacing-8));
+    padding-inline: var(--spacing-8);
+  }
+}
+
+/* A plain text link, underlined so colour is never the only sign. */
+@utility link {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--color-line-strong);
+  transition: text-decoration-color var(--duration-press) var(--ease-standard);
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* Sections far below: the browser skips styling and layout until they come near, so a dialog opens and closes quickly.
+   Measured with check:speed: closing took 216 to 344 ms without this rule on a slowed phone, 112 to 176 ms with it. */
+@utility later {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 50rem;
+}
+@utility motion-fade {
+  transition: opacity var(--duration-turn) var(--ease-standard);
+}
+@utility motion-press {
+  transition:
+    background-color var(--duration-press) var(--ease-standard),
+    border-color var(--duration-press) var(--ease-standard),
+    color var(--duration-press) var(--ease-standard),
+    opacity var(--duration-press) var(--ease-standard),
+    transform var(--duration-press) var(--ease-standard),
+    translate var(--duration-turn) var(--ease-standard),
+    scale var(--duration-press) var(--ease-standard);
+}
+
+@utility enter-rise {
+  animation: rise var(--duration-enter) var(--ease-standard) both;
+}
+@utility enter-dialog {
+  animation: rise var(--duration-sheet) var(--ease-standard) both;
+}
+@utility enter-sheet {
+  animation: sheet var(--duration-sheet) var(--ease-standard) both;
+}
+@utility enter-fade {
+  animation: fade var(--duration-enter) var(--ease-standard) both;
+}
+@utility spin-slow {
+  animation: spin 900ms linear infinite;
+}
+@utility breathe {
+  animation: breathe 1400ms ease-in-out infinite;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes sheet {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* MOTION-03: no movement and instant states. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+}
+
+@media print {
+  html {
+    background: white;
+    color: black;
+  }
+}
+
+@layer components {
+  .slider {
+    appearance: none;
+    background: transparent;
+  }
+  .slider::-webkit-slider-runnable-track {
+    height: 0.25rem;
+    border-radius: var(--radius-full);
+    background: var(--color-line-strong);
+  }
+  .slider::-moz-range-track {
+    height: 0.25rem;
+    border-radius: var(--radius-full);
+    background: var(--color-line-strong);
+  }
+  .slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-top: -0.625rem;
+    border-radius: var(--radius-full);
+    background: var(--color-text);
+  }
+  .slider::-moz-range-thumb {
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: var(--color-text);
+  }
+  .slider:disabled::-webkit-slider-thumb {
+    background: var(--color-line-strong);
+  }
+  .slider:disabled::-moz-range-thumb {
+    background: var(--color-line-strong);
+  }
+}
