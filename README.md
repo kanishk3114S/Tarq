@@ -119,7 +119,7 @@ npm run ci:local
 ## How it is built
 
 ```mermaid
-flowchart LR
+flowchart TB
   web["Browser<br/>React"] <--> api["api<br/>Node, Express"]
   api <--> db[("MongoDB")]
   api --> queue[("Redis queue")]
