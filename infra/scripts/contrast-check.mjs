@@ -50,6 +50,16 @@ for (const behind of ['canvas', 'surface', 'raised', 'for', 'against', 'line-str
   colors[`glass over ${behind}`] = over(sheen, over(glass, colors[behind]));
 for (const surface of ['surface', 'raised']) colors[`lit ${surface}`] = over(sheen, colors[surface]);
 colors['well in surface'] = over(well, colors.surface);
+// The app (ADR-0031): the marker on the open place, the light of a side on a panel, and the far lights on the page.
+const lit = translucent('lit');
+colors['lit marker on glass'] = over(lit, over(glass, colors.raised));
+colors['lit chip on surface'] = over(lit, colors.surface);
+for (const side of ['for', 'against', 'explore'])
+  colors[`lit ${side} panel`] = over(sheen, over(translucent(`tint-${side}`), colors.raised));
+for (const side of ['for', 'against']) {
+  colors[`lit ${side} page`] = over(translucent(`ambient-${side}`), colors.canvas);
+  colors[`glass over ${side} page`] = over(sheen, over(glass, colors[`lit ${side} page`]));
+}
 for (const surface of Object.keys(colors).filter((name) => /^(glass over|lit|well in) /.test(name))) {
   pairs.push(...['text', 'muted'].map((color) => [color, surface, 4.5]));
   // The two marks are large shapes with a word next to them.

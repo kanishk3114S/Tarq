@@ -11,7 +11,7 @@ import {
 } from '../components/icons.jsx';
 import { buttonClass } from '../components/ui/Button.jsx';
 import { ErrorState, Loading, Skeleton } from '../components/ui/display.jsx';
-import { cx } from '../lib/cx.js';
+import { Ambient } from '../components/ui/InteractiveSurface.jsx';
 import { errorText } from '../lib/errors.js';
 import app from '../messages/app.en.json';
 import messages from '../messages/en.json';
@@ -42,39 +42,47 @@ const subscribe = (notify) => {
 };
 const useOnline = () => useSyncExternalStore(subscribe, () => navigator.onLine);
 
-const PLACE =
-  'motion-press group flex min-h-touch items-center gap-3 rounded-control text-muted hover:text-text aria-[current=page]:text-text';
+/** The place a page belongs to, or -1 for a page that has none, such as one debate. */
+const placeOf = (places, pathname) =>
+  places.findIndex(({ to, end }) => pathname === to || (!end && pathname.startsWith(`${to}/`)));
 
-/** The way around: a rail beside the page, or a bar at the bottom where a thumb reaches it (PRD 29). */
-function Places({ role }) {
+/** The way around: glass that floats beside the page, or above its bottom edge where a thumb reaches it (PRD 29). */
+function Places({ role, pathname }) {
   const places = EDITORS.includes(role) ? [...PLACES, TOPICS] : PLACES;
+  const index = placeOf(places, pathname);
   return (
     <nav
       aria-label={nav.main}
-      className="max-md:glass max-md:rim max-md:fixed! inset-x-0 bottom-0 z-dock flex justify-around px-2 md:border-r md:border-hairline md:bg-surface md:sticky md:inset-x-auto md:top-0 md:h-dvh md:w-figure-md md:shrink-0 md:flex-col md:justify-start md:gap-1 md:px-4 md:py-6"
+      className="dock-gap pointer-events-none fixed inset-x-0 bottom-0 z-dock px-2 md:sticky md:inset-x-auto md:top-0 md:h-dvh md:w-figure-md md:shrink-0 md:py-3 md:pl-3 md:pr-0"
     >
-      <Link
-        to="/app"
-        aria-label={messages.common.home}
-        className="display mb-6 hidden min-h-touch items-center gap-2 px-3 text-20 md:inline-flex"
-      >
-        <TarqMark className="size-5" />
-        {messages.common.brand}
-      </Link>
-      {places.map(({ to, label, Icon, end }) => (
-        <NavLink
-          key={to}
-          to={to}
-          end={end}
-          className={cx(
-            PLACE,
-            'min-w-0 grow basis-0 flex-col justify-center gap-0 py-2 text-12 md:grow-0 md:basis-auto md:flex-row md:justify-start md:gap-3 md:px-3 md:text-16 md:aria-[current=page]:bg-raised',
-          )}
+      <div className="glass rim pointer-events-auto mx-auto w-full max-w-measure rounded-panel p-1 shadow-float md:flex md:h-full md:flex-col md:overflow-y-auto md:p-3">
+        <Link
+          to="/app"
+          aria-label={messages.common.home}
+          className="display mb-5 hidden min-h-touch items-center gap-2 rounded-control px-3 text-20 md:inline-flex"
         >
-          <Icon className="size-5 shrink-0" />
-          {label}
-        </NavLink>
-      ))}
+          <TarqMark className="size-5" />
+          {messages.common.brand}
+        </Link>
+        <div
+          className="places"
+          data-none={index < 0 ? '' : undefined}
+          style={{ '--count': places.length, '--index': Math.max(0, index) }}
+        >
+          <span aria-hidden="true" className="places-marker" />
+          {places.map(({ to, label, Icon, end }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={end}
+              className="motion-press group relative flex h-12 min-w-0 flex-col items-center justify-center rounded-inner text-12 text-muted hover:text-text active:scale-97 aria-[current=page]:text-text md:flex-row md:justify-start md:gap-3 md:px-3 md:text-16"
+            >
+              <Icon className="motion-spring size-5 shrink-0 group-aria-[current=page]:scale-110" />
+              {label}
+            </NavLink>
+          ))}
+        </div>
+      </div>
     </nav>
   );
 }
@@ -132,9 +140,12 @@ function Shell({ user, pathname, online }) {
   useSettings();
   // The first questions stand alone, so nothing competes with them. Skipping is always possible (ONB-01).
   const alone = pathname === '/app/onboarding';
+  // The sections of the settings are one page. Any other address is a new one, and comes in.
+  const page = pathname.startsWith('/app/settings') ? '/app/settings' : pathname;
   return (
     <div className="flex grow flex-col md:flex-row">
-      {!alone && <Places role={user.role} />}
+      <Ambient />
+      {!alone && <Places role={user.role} pathname={pathname} />}
       <div className="flex min-w-0 grow flex-col pb-24 md:pb-0">
         <header className="page-x flex min-h-touch items-center justify-end gap-4 pt-3">
           {!alone && (
@@ -155,7 +166,9 @@ function Shell({ user, pathname, online }) {
         )}
         <main id="main" tabIndex={-1} className="grow outline-none">
           <Suspense fallback={<Waiting />}>
-            <Outlet />
+            <div key={page} className="enter-page">
+              <Outlet />
+            </div>
           </Suspense>
         </main>
       </div>

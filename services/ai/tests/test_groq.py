@@ -10,13 +10,15 @@ from pydantic import SecretStr
 
 from app.core.config import ConfigError
 from app.core.contracts import contract_schema
+from app.core.logging import JsonFormatter
 from app.core.product_config import PRODUCT_CONFIG_DIR, load_checked, load_rubrics
-from app.evals.calibration import Paused, score_all
+from app.evals.calibration import PAUSE_S, Paused, score_all
 from app.evals.datasets import read_dataset, starter
 from app.evals.setup import build_evaluator
 from app.evaluation.prepare import prepare
 from app.evaluation.requests import judge_messages
 from app.providers.base import LLMRequest, ProviderError, STTRequest
+from app.providers.http import error_for
 from app.providers.llm.fake import FakeLLMProvider
 from app.providers.llm.groq import MIN_ANSWER, GroqProvider, estimate_tokens
 from app.providers.llm.schema import strict_schema
@@ -122,6 +124,41 @@ async def test_failures_have_a_kind(reply, kind):
     with pytest.raises(ProviderError) as caught:
         await llm(network).generate(ASK)
     assert (caught.value.kind, len(network.requests)) == (kind, 1)
+
+
+async def test_a_failed_call_logs_its_sizes_and_never_what_was_said(caplog):
+    said = "my private argument"
+    refusal = {"error": {"code": "json_validate_failed", "message": said, "failed_generation": said}}
+    with pytest.raises(ProviderError) as caught:
+        await llm(Network(httpx.Response(400, json=refusal))).generate(
+            LLMRequest("judge", "rules", said, 4000, 0, contract_schema("judge-output"))
+        )
+    lines = [json.loads(JsonFormatter("test").format(record)) for record in caplog.records]
+    failed = next(line for line in lines if line["event"] == "llm.failed")
+    assert (caught.value.kind, failed["error_kind"], failed["code"]) == (
+        "malformed",
+        "malformed",
+        "json_validate_failed",
+    )
+    assert failed["slot"] == "judge"
+    assert failed["estimated_prompt_tokens"] + failed["room"] == 8000
+    assert failed["max_completion_tokens"] <= failed["room"]
+    assert said not in caplog.text + json.dumps(lines)
+    assert "not-a-real-key" not in caplog.text + json.dumps(lines)
+
+
+@pytest.mark.parametrize(
+    ("body", "code"),
+    [
+        ({"error": {"code": "rate_limit_exceeded"}}, "rate_limit_exceeded"),
+        ({"error": {"code": "You said: my private argument"}}, None),
+        ({"error": {"code": 7}}, None),
+        ({"error": "text"}, None),
+        ([], None),
+    ],
+)
+def test_an_error_code_that_is_not_a_short_name_is_dropped(body, code):
+    assert error_for(httpx.Response(400, json=body), "groq").code == code
 
 
 async def test_the_limit_per_minute_is_waited_for():
@@ -231,14 +268,14 @@ def test_paid_providers_are_off():
 
 
 class Judge:
-    """Answers until its limit of the day is used up."""
+    """Answers until its limit of the day is used up, and never the questions in ``missed``."""
 
-    def __init__(self, version, limit):
-        self.version, self.limit, self.asked = version, limit, 0
+    def __init__(self, version, limit, missed=()):
+        self.version, self.limit, self.missed, self.asked = version, limit, missed, 0
 
     async def run(self, _request):
         self.asked += 1
-        failed = self.asked > self.limit
+        failed = self.asked > self.limit or self.asked in self.missed
         return {
             "evaluator_version": self.version,
             "reason": "provider_failed" if failed else None,
@@ -249,14 +286,33 @@ class Judge:
 async def test_a_scoring_run_goes_on_where_it_stopped(tmp_path):
     items = [{"id": name, "request": {}} for name in ("a", "b")]
     saved = tmp_path / "out" / "runs.jsonl"
+    first, waits = Judge("v1", 3), []
+
+    async def sleep(seconds):
+        waits.append(seconds)
+
     with pytest.raises(Paused, match="3 of 4 are done"):
-        await score_all(Judge("v1", 3), items, 2, saved)
+        await score_all(first, items, 2, saved, sleep)
+    # Asked once more after a minute, and no more than that.
+    assert (first.asked, waits) == (5, [PAUSE_S])
     second = Judge("v1", 9)
     runs = await score_all(second, items, 2, saved)
     assert ({name: len(rows) for name, rows in runs.items()}, second.asked) == ({"a": 2, "b": 2}, 1)
     changed = Judge("v2", 9)
     await score_all(changed, items, 2, saved)
     assert changed.asked == 4
+
+
+async def test_one_missing_answer_does_not_end_a_scoring_run(tmp_path):
+    items = [{"id": name, "request": {}} for name in ("a", "b")]
+    saved, waits = tmp_path / "runs.jsonl", []
+
+    async def sleep(seconds):
+        waits.append(seconds)
+
+    runs = await score_all(Judge("v1", 9, missed=(2,)), items, 1, saved, sleep)
+    assert ({name: len(rows) for name, rows in runs.items()}, waits) == ({"a": 1, "b": 1}, [PAUSE_S])
+    assert "provider_failed" not in saved.read_text(encoding="utf-8")
 
 
 async def test_a_whole_debate_is_scored_through_the_free_setup():

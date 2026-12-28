@@ -71,7 +71,7 @@ export function Checkbox({ checked, onChange, error, helper, children, name }) {
   return (
     <div className="flex flex-col gap-1">
       <div className="flex items-start gap-3">
-        <span className="relative inline-flex size-touch shrink-0 items-center justify-center">
+        <span className="group relative inline-flex size-touch shrink-0 items-center justify-center">
           <input
             id={id}
             name={name}
@@ -86,7 +86,7 @@ export function Checkbox({ checked, onChange, error, helper, children, name }) {
             aria-hidden="true"
             className="motion-press pointer-events-none flex size-6 items-center justify-center rounded-check border border-line-strong bg-well text-transparent peer-checked:border-for peer-checked:bg-for peer-checked:text-canvas peer-aria-invalid:border-bad"
           >
-            <CheckIcon className="size-4" />
+            <CheckIcon className="motion-spring size-4 scale-50 group-has-checked:scale-100" />
           </span>
         </span>
         <label htmlFor={id} className="py-2 text-16">
@@ -117,7 +117,7 @@ export function Switch({ label, description, checked, onChange, disabled }) {
           {label}
         </label>
         {description && (
-          <p id={`${id}-text`} className="text-14 text-muted">
+          <p id={`${id}-text`} key={description} className="enter-fade text-14 text-muted">
             {description}
           </p>
         )}
@@ -139,7 +139,7 @@ export function Switch({ label, description, checked, onChange, disabled }) {
         />
         <span
           aria-hidden="true"
-          className="motion-press pointer-events-none absolute left-1 size-5 rounded-full bg-text shadow-button peer-checked:translate-x-5 peer-checked:bg-canvas peer-disabled:bg-line-strong"
+          className="motion-spring pointer-events-none absolute left-1 size-5 rounded-full bg-text shadow-button peer-checked:translate-x-5 peer-checked:bg-canvas peer-active:scale-x-115 peer-disabled:bg-line-strong"
         />
       </span>
     </div>
@@ -170,6 +170,7 @@ export function Slider({ label, value, onChange, min, max, step, format = String
         aria-valuetext={format(value)}
         onChange={(event) => onChange(Number(event.target.value))}
         className="slider h-touch w-full"
+        style={{ '--fill': (value - min) / (max - min) }}
       />
     </div>
   );

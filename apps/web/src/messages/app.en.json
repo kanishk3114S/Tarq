@@ -73,7 +73,11 @@
     "email": "Email",
     "password": "Password",
     "newPassword": "New password",
-    "passwordHelp": "At least 10 characters. A few words are easier to remember than symbols.",
+    "passwordChecks": {
+      "length": "At least 10 characters",
+      "words": "A few words, if you like. Symbols are not needed.",
+      "done": "Done."
+    },
     "show": "Show",
     "hide": "Hide",
     "showPassword": "Show password",
@@ -151,6 +155,29 @@
       "recentTitle": "Confirm that it is you",
       "recentText": "You signed in a while ago. Sign in once more to change this.",
       "leave": "Sign out instead"
+    },
+    "exchange": {
+      "label": "What makes an argument better",
+      "pause": "Pause the examples",
+      "play": "Play the examples",
+      "next": "Next example",
+      "items": [
+        {
+          "title": "Answer the point, not the person",
+          "against": "You only want uniforms because you never liked fashion.",
+          "reply": "My taste is not the question. Uniforms end the daily contest over who can afford what."
+        },
+        {
+          "title": "Take on the strongest objection first",
+          "against": "Ban phones, and nobody can call home in an emergency.",
+          "reply": "That matters. So the school keeps one phone per class, and pupils keep their attention."
+        },
+        {
+          "title": "Say what would change your mind",
+          "against": "Free buses only move costs to people who never ride them.",
+          "reply": "If a one year trial shows no fewer cars, I would end it. That is why I ask for a trial."
+        }
+      ]
     }
   },
   "onboarding": {
@@ -613,6 +640,8 @@
     "apply": "Show results",
     "clear": "Clear filters",
     "moreFilters": "More filters",
+    "inUse": "Filters in use",
+    "takeOff": "Take off",
     "list": "Debates",
     "empty": {
       "title": "No debates yet",
@@ -637,7 +666,27 @@
       "action": "Set up a debate"
     },
     "count": "{count} of {needed} scored debates",
-    "soon": "Trends are still being built. Your scored debates are kept for them."
+    "soon": "Trends are still being built. Your scored debates are kept for them.",
+    "ahead": {
+      "title": "What you will see then",
+      "items": [
+        { "key": "trend", "name": "Each skill over time", "text": "One line per skill, over your scored debates." },
+        {
+          "key": "skills",
+          "name": "Strongest and weakest",
+          "text": "Which skill carries your arguments, and which one to work on next."
+        },
+        {
+          "key": "noise",
+          "name": "What is only chance",
+          "text": "Small ups and downs are marked, so you don't read meaning into them."
+        }
+      ]
+    },
+    "preview": {
+      "label": "Show an example",
+      "text": "Made up numbers, to see what the page looks like when it is filled."
+    }
   },
   "admin": {
     "title": "Topics",

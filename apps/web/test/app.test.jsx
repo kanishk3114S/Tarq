@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { expect, test } from 'vitest';
@@ -20,6 +20,11 @@ const open = (path) =>
       <App />
     </MemoryRouter>,
   );
+
+// The very first render and search are several times slower than any later one, so they happen here, for the same reason.
+await act(async () => open('/'));
+screen.queryAllByRole('heading');
+cleanup();
 
 test.each(['/', '/how-scoring-works', '/about', '/privacy', '/terms', '/nope'])(
   '%s has one main heading and no skipped levels',

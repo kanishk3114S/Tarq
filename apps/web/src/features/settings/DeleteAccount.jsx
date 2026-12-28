@@ -74,6 +74,7 @@ export function DeleteAccount() {
             value={form.values.code}
             onChange={(digits) => form.set('code', digits)}
             error={form.problems.code}
+            refused={form.failure}
           />
           <FormError>{form.failureText}</FormError>
           <Button type="submit" variant="destructive" loading={form.busy} loadingLabel={copy.confirming}>

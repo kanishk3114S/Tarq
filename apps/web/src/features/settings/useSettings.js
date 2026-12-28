@@ -49,7 +49,7 @@ export function useChangeSettings() {
     queries.setQueryData(KEY, next);
     if (changes.accessibility) saveLook(next.accessibility);
   };
-  const { mutate, isPending } = useMutation({
+  const { mutate, isPending, isSuccess } = useMutation({
     mutationFn: async ({ changes }) =>
       (await session.request('/users/me/settings', { method: 'PATCH', body: changes })).data,
     scope: { id: 'settings' },
@@ -63,6 +63,8 @@ export function useChangeSettings() {
   });
   return {
     isPending,
+    /** For the sign next to the controls. */
+    state: /** @type {'' | 'saving' | 'saved'} */ (isPending ? 'saving' : isSuccess ? 'saved' : ''),
     /** @param {Record<string, any>} changes @param {{onSuccess?: () => void, onError?: (error: any) => void}} [then] */
     mutate(changes, then) {
       const old = before(queries.getQueryData(KEY), changes);

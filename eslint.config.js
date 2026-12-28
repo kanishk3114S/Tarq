@@ -19,6 +19,8 @@ export default [
       '**/.vite/',
       'e2e/test-results/',
       'e2e/playwright-report/',
+      // Written by an editor extension on this computer. Git ignores it too.
+      '.github/modernize/',
     ],
   },
   js.configs.recommended,

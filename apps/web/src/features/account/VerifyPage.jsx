@@ -43,6 +43,7 @@ export default function VerifyPage() {
           onChange={(digits) => form.set('code', digits)}
           helper={copy.spam}
           error={form.problems.code}
+          refused={form.failure}
         />
         <FormError>{form.failureText}</FormError>
         <Button type="submit" loading={form.busy} loadingLabel={copy.submitting}>

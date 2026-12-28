@@ -1,18 +1,22 @@
 import limits from '../../../../../config/limits.json';
 import rubrics from '../../../../../config/rubrics.json';
 import { scoreFor } from '../../components/scoring/levels.js';
+import { Surface } from '../../components/ui/InteractiveSurface.jsx';
 import { fill } from '../../lib/format.js';
 import messages from '../../messages/en.json';
 import { InfoPage, InfoSection, InfoTable, List, Text } from './InfoPage.jsx';
 
 const { scoringPage: copy, common } = messages;
 
+/** The largest weight of any mode fills the bar, so the three modes can be compared by eye. */
+const LARGEST = Math.max(...Object.values(rubrics.modes).flatMap((mode) => mode.map(({ weight }) => weight)));
+
 /** Weights and the noise band come from the same config files that the scoring service loads, so this page cannot drift. */
 function Weights() {
   return (
     <div className="grid gap-4 lg:grid-cols-3">
       {Object.entries(rubrics.modes).map(([mode, criteria]) => (
-        <div key={mode} className="panel rim self-start p-5">
+        <Surface key={mode} className="self-start p-5">
           <table className="w-full text-left text-14">
             <caption className="display pb-2 text-left text-20">{copy.weights.modes[mode]}</caption>
             <thead className="sr-only">
@@ -23,9 +27,15 @@ function Weights() {
             </thead>
             <tbody>
               {criteria.map(({ key, name, weight }) => (
-                <tr key={key} className="border-t border-hairline">
+                <tr key={key} className="group border-t border-hairline">
                   <th scope="row" className="py-2 pr-4 font-normal">
                     {name}
+                    <span aria-hidden="true" className="mt-2 block h-1 overflow-hidden rounded-full bg-hairline">
+                      <span
+                        className="bar motion-press block h-full rounded-full bg-line-strong group-hover:bg-text"
+                        style={{ '--part': weight / LARGEST }}
+                      />
+                    </span>
                   </th>
                   <td className="tabular text-right">{weight}</td>
                 </tr>
@@ -40,7 +50,7 @@ function Weights() {
               </tr>
             </tfoot>
           </table>
-        </div>
+        </Surface>
       ))}
     </div>
   );

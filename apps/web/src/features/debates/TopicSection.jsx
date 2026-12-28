@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { RetryIcon } from '../../components/icons.jsx';
+import { AgainstMark, ForMark, RetryIcon } from '../../components/icons.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { Badge, Skeleton } from '../../components/ui/display.jsx';
+import { Surface } from '../../components/ui/InteractiveSurface.jsx';
 import messages from '../../messages/app.en.json';
 import { Loaded } from '../settings/parts.jsx';
 import { CustomTopic } from './CustomTopic.jsx';
@@ -11,17 +12,18 @@ import { TopicPicker } from './TopicPicker.jsx';
 const { setup: copy, categories } = messages;
 
 /** Text in the language of the debate, or in English and marked as English. */
-function InLanguage({ label, texts, language, side }) {
+function InLanguage({ label, texts, language, mark }) {
   const own = texts[language] !== undefined;
   const text = own ? texts[language] : texts.en;
   return (
     <div>
-      <dt className="text-14 text-muted">
+      <dt className="flex items-center gap-2 text-14 text-muted">
+        {mark}
         {label}
         {!own && `. ${copy.inEnglish}`}
       </dt>
       <dd lang={own ? language : 'en'} className="mt-1 max-w-measure text-16">
-        {side ? text[side] : text}
+        {text}
       </dd>
     </div>
   );
@@ -42,10 +44,20 @@ function Topic({ topic, language }) {
       {topic.unreviewed && <p className="mt-2 text-14 text-muted">{copy.unreviewed}</p>}
       {topic.background && (
         <Fold title={copy.about} className="mt-3">
-          <dl className="flex flex-col gap-4 pt-1">
+          <dl className="flex flex-col gap-5 pt-1">
             <InLanguage label={copy.background} texts={topic.background} language={language} />
-            <InLanguage label={copy.starterFor} texts={side(topic.starters, 'for')} language={language} />
-            <InLanguage label={copy.starterAgainst} texts={side(topic.starters, 'against')} language={language} />
+            <InLanguage
+              mark={<ForMark className="size-3 shrink-0 text-for" />}
+              label={copy.starterFor}
+              texts={side(topic.starters, 'for')}
+              language={language}
+            />
+            <InLanguage
+              mark={<AgainstMark className="size-3 shrink-0 text-against" />}
+              label={copy.starterAgainst}
+              texts={side(topic.starters, 'against')}
+              language={language}
+            />
           </dl>
         </Fold>
       )}
@@ -65,13 +77,17 @@ export function TopicSection({ query, topic, language, onAnother, onPick, onOwn 
       <Skeleton className="h-8 w-full" />
       <Skeleton className="h-8 w-3/4" />
       <Skeleton className="mt-3 h-24 w-full" />
+      {/* Wide screens show the background and both arguments at once, so more room is kept for them. */}
+      <Skeleton className="h-24 w-full max-md:hidden" />
     </div>
   );
   return (
-    <div>
+    <Surface className="p-5 sm:p-7">
       <div aria-live="polite">
         {topic ? (
-          <Topic topic={topic} language={language} />
+          <div key={topic.id ?? topic.title} className="enter-fade">
+            <Topic topic={topic} language={language} />
+          </div>
         ) : query.error?.code === 'NOT_FOUND' ? (
           <p className="max-w-measure text-16 text-muted">{copy.noTopic}</p>
         ) : (
@@ -116,6 +132,6 @@ export function TopicSection({ query, topic, language, onAnother, onPick, onOwn 
           }}
         />
       )}
-    </div>
+    </Surface>
   );
 }

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { ActionLink } from '../../app/AppShell.jsx';
 import { usePages } from '../../app/useRead.js';
-import { TrashIcon } from '../../components/icons.jsx';
+import { CloseIcon, TrashIcon } from '../../components/icons.jsx';
 import { Button, IconButton } from '../../components/ui/Button.jsx';
 import { EmptyState, Skeleton } from '../../components/ui/display.jsx';
 import { Input, Select } from '../../components/ui/Field.jsx';
@@ -28,6 +28,36 @@ const any = (labels) => [
 const filtersIn = (params) =>
   new URLSearchParams(FILTERS.flatMap((name) => (params.get(name) ? [[name, params.get(name) ?? '']] : [])));
 
+const NAMES_OF = { mode: modes, status: debates.status, category: categories };
+const LABELS = {
+  q: copy.search,
+  mode: copy.mode,
+  status: copy.status,
+  category: copy.category,
+  from: copy.from,
+  to: copy.to,
+  score_min: copy.min,
+  score_max: copy.max,
+};
+
+/** Every filter in use, each with a way to take only that one off. */
+const Chips = ({ active, onApply }) => (
+  <div role="group" aria-label={copy.inUse} className="flex flex-wrap gap-2">
+    {[...active].map(([name, value]) => (
+      <button
+        key={name}
+        type="button"
+        onClick={() => onApply(new URLSearchParams([...active].filter(([other]) => other !== name)))}
+        className="enter-pop motion-press inline-flex min-h-touch max-w-full items-center gap-2 rounded-full bg-lit pl-4 pr-3 text-left text-14 hover:bg-raised active:scale-97"
+      >
+        <span className="sr-only">{copy.takeOff}</span>
+        <span className="min-w-0">{`${LABELS[name]}: ${NAMES_OF[name]?.[value] ?? value}`}</span>
+        <CloseIcon className="size-4 shrink-0 text-muted" />
+      </button>
+    ))}
+  </div>
+);
+
 /** The filters live in the address, so a view can be kept, shared and gone back to (HIST-02). */
 function Filters({ active, problems, onApply }) {
   const [values, setValues] = useState(() => Object.fromEntries(FILTERS.map((name) => [name, active.get(name) ?? ''])));
@@ -47,7 +77,7 @@ function Filters({ active, problems, onApply }) {
         event.preventDefault();
         onApply(new URLSearchParams(Object.entries(values).filter(([, value]) => value.trim())));
       }}
-      className="flex flex-col gap-4 border-b border-hairline pb-6"
+      className="glass rim flex flex-col gap-4 rounded-panel p-5 shadow-panel sm:p-6"
     >
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
         <div className="sm:col-span-2 lg:col-span-1">
@@ -57,8 +87,8 @@ function Filters({ active, problems, onApply }) {
         <Select {...field('status', copy.status)} options={any(debates.status)} />
       </div>
       {open && (
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))]">
-          <div className="col-span-2 lg:col-span-1">
+        <div className="enter-page grid gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))]">
+          <div className="sm:col-span-2 lg:col-span-1">
             <Select {...field('category', copy.category)} options={any(categories)} />
           </div>
           <Input {...field('from', copy.from)} type="date" />
@@ -82,6 +112,7 @@ function Filters({ active, problems, onApply }) {
           </Button>
         )}
       </div>
+      {active.size > 0 && <Chips active={active} onApply={onApply} />}
     </form>
   );
 }
@@ -119,7 +150,7 @@ function Debates({ query, filtered, onClear }) {
   return (
     <>
       <h2 className="sr-only">{copy.list}</h2>
-      <ul aria-busy={query.isPlaceholderData}>
+      <ul aria-busy={query.isPlaceholderData} className="stagger flex flex-col gap-3">
         {query.items.map((debate) => (
           <DebateRow
             key={debate.id}
@@ -173,7 +204,7 @@ function Debates({ query, filtered, onClear }) {
 const waiting = (
   <div className="flex flex-col gap-4">
     {[1, 2, 3, 4].map((row) => (
-      <Skeleton key={row} className="h-16 w-full" />
+      <Skeleton key={row} className="h-24 w-full" />
     ))}
   </div>
 );
@@ -193,7 +224,7 @@ export default function HistoryPage() {
       <div className="mt-6">
         <Filters key={active.toString()} active={active} problems={problems} onApply={(next) => setParams(next)} />
       </div>
-      <div className="mt-4">
+      <div className="mt-6">
         <Loaded query={query} skeleton={waiting}>
           {() => <Debates query={query} filtered={active.size > 0} onClear={() => setParams(new URLSearchParams())} />}
         </Loaded>

@@ -1,7 +1,8 @@
 import { useState, useSyncExternalStore } from 'react';
-import { AlertIcon } from '../../components/icons.jsx';
+import { AlertIcon, CheckIcon } from '../../components/icons.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { PasswordInput } from '../../components/ui/Field.jsx';
+import { cx } from '../../lib/cx.js';
 import { errorText } from '../../lib/errors.js';
 import { clock, fill } from '../../lib/format.js';
 import messages from '../../messages/app.en.json';
@@ -16,6 +17,36 @@ export const Password = (props) => (
     hideText={form.hide}
     {...props}
   />
+);
+
+const CHECKS = [
+  [form.passwordChecks.length, (value) => value.length >= 10 && value.length <= 128],
+  [form.passwordChecks.words, (value) => /\S\s+\S/.test(value)],
+];
+/** What a new password needs, ticked while somebody types. Only the length is a rule: no symbols are asked for (AUTH-07). */
+const PasswordChecks = ({ value }) =>
+  CHECKS.map(([label, passes]) => {
+    const done = passes(value);
+    return (
+      <span key={label} className="flex items-center gap-2 py-1">
+        <span
+          aria-hidden="true"
+          className={cx(
+            'motion-press inline-flex size-5 shrink-0 items-center justify-center rounded-full border',
+            done ? 'border-good text-good' : 'border-line-strong text-transparent',
+          )}
+        >
+          {done && <CheckIcon className="enter-pop size-3" />}
+        </span>
+        <span className={cx('motion-press', done && 'text-text')}>{label}</span>
+        <span className="sr-only">{done ? form.passwordChecks.done : ''}</span>
+      </span>
+    );
+  });
+
+/** A password that is being chosen. */
+export const NewPassword = (props) => (
+  <Password autoComplete="new-password" helper={<PasswordChecks value={props.value} />} {...props} />
 );
 
 /** Tells password managers whose password this is, on forms where the address is already known. */
@@ -34,7 +65,8 @@ export const UsernameHint = ({ email }) => (
 
 /** Why sending failed, above the button that failed. Always mounted, so screen readers hear the change. */
 export const FormError = ({ children }) => (
-  <div role="alert">
+  // Always there, so a screen reader hears what appears in it. Empty, it takes no room between the fields.
+  <div role="alert" className="empty:absolute">
     {children && (
       <p className="flex items-start gap-3 rounded-inner border border-bad/45 px-4 py-3 text-14">
         <AlertIcon className="mt-1 size-4 shrink-0 text-bad" />
@@ -58,6 +90,7 @@ const useCountdown = (until) =>
  */
 export function ResendCode({ wait, send, onSent }) {
   const [until, setUntil] = useState(() => Date.now() + wait * 1000);
+  const [whole, setWhole] = useState(wait);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
   const left = useCountdown(until);
@@ -67,10 +100,14 @@ export function ResendCode({ wait, send, onSent }) {
     try {
       const { resend_after_seconds: seconds } = await send();
       setUntil(Date.now() + seconds * 1000);
+      setWhole(seconds);
       setNote(auth.verify.resent);
       onSent?.();
     } catch (error) {
-      if (error.retryAfter) setUntil(Date.now() + error.retryAfter * 1000);
+      if (error.retryAfter) {
+        setUntil(Date.now() + error.retryAfter * 1000);
+        setWhole(error.retryAfter);
+      }
       setNote(errorText(error));
     } finally {
       setBusy(false);
@@ -78,6 +115,14 @@ export function ResendCode({ wait, send, onSent }) {
   };
   return (
     <div className="flex flex-col items-start gap-1">
+      {left > 0 && (
+        <span aria-hidden="true" className="block h-1 w-full max-w-narrow overflow-hidden rounded-full bg-hairline">
+          <span
+            className="bar bar-tick block h-full rounded-full bg-text"
+            style={{ '--part': Math.min(1, left / Math.max(1, whole)) }}
+          />
+        </span>
+      )}
       <Button
         variant="ghost"
         className="-ml-5"

@@ -11,6 +11,8 @@ export function followPointer() {
   if (!window.matchMedia(MOUSE).matches) return () => {};
   /** @type {HTMLElement[]} */
   let lit = [];
+  /** The light behind the page. It moves with the mouse wherever that is. @type {HTMLElement | null} */
+  let ambient = null;
   let from = null;
   let frame = 0;
   let x = 0;
@@ -24,9 +26,12 @@ export function followPointer() {
     frame = 0;
     // All reading before all writing, so the browser lays the page out at most once.
     const boxes = lit.map((element) => element.getBoundingClientRect());
+    const { innerWidth, innerHeight } = window;
+    const share = (value) => Math.max(-1, Math.min(1, value)).toFixed(3);
+    ambient?.style.setProperty('--tx', share((x / innerWidth) * 2 - 1));
+    ambient?.style.setProperty('--ty', share((y / innerHeight) * 2 - 1));
     lit.forEach((element, index) => {
       const { left, top, width, height } = boxes[index];
-      const share = (value) => Math.max(-1, Math.min(1, value)).toFixed(3);
       element.style.setProperty('--tx', share(((x - left) / width) * 2 - 1));
       element.style.setProperty('--ty', share(((y - top) / height) * 2 - 1));
       element.dataset.lit = '';
@@ -38,12 +43,13 @@ export function followPointer() {
     y = event.clientY;
     if (event.target !== from) {
       from = event.target;
+      ambient = document.querySelector('[data-ambient]');
       const chain = [];
       for (let at = from.closest?.('[data-follow]'); at; at = at.parentElement?.closest('[data-follow]'))
         chain.push(at);
       release(chain);
     }
-    if (lit.length) frame ||= requestAnimationFrame(draw);
+    if (lit.length || ambient) frame ||= requestAnimationFrame(draw);
   };
   const leave = () => {
     from = null;

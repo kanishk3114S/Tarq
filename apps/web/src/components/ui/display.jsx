@@ -39,7 +39,7 @@ export const Badge = ({ tone = 'neutral', children }) => (
 );
 
 /** Initials, never a photo or a face. The person always has the warm white ring (ROOM-06). */
-export function Avatar({ name, kind = 'person' }) {
+export function Avatar({ name, kind = 'person', className = 'size-touch text-18' }) {
   const looks = {
     person: 'border-text text-text',
     for: 'border-for bg-for-dim text-text',
@@ -49,8 +49,9 @@ export function Avatar({ name, kind = 'person' }) {
     <span
       aria-hidden="true"
       className={cx(
-        'display inline-flex size-touch shrink-0 items-center justify-center rounded-full border-2 text-18',
+        'display inline-flex shrink-0 items-center justify-center rounded-full border-2',
         looks[kind],
+        className,
       )}
     >
       {Array.from(name.trim())[0]?.toUpperCase()}
@@ -73,8 +74,8 @@ export const Loading = ({ label, children }) => (
 
 /** What this place is, and one thing to do. */
 export const EmptyState = ({ title, text, action, as: Title = 'h2' }) => (
-  <div className="flex flex-col items-start gap-3 border-l-2 border-line-strong py-2 pl-6">
-    <Title className="display text-20">{title}</Title>
+  <div className="panel rim flex flex-col items-start gap-3 p-6 sm:p-8">
+    <Title className="display text-24">{title}</Title>
     <p className="max-w-measure text-16 text-muted">{text}</p>
     {action && <div className="mt-2">{action}</div>}
   </div>
@@ -91,7 +92,7 @@ export const ErrorState = ({
   requestIdLabel,
   as: Title = 'h2',
 }) => (
-  <div role="alert" className="flex flex-col items-start gap-3 border-l-2 border-bad py-2 pl-6">
+  <div role="alert" className="panel rim flex flex-col items-start gap-3 p-6 sm:p-8">
     <Title className="display flex items-center gap-2 text-20">
       <AlertIcon className="size-6 shrink-0 text-bad" />
       {title}

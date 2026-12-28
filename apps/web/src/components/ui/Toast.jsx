@@ -35,7 +35,7 @@ export function ToastProvider({ children, regionLabel, closeLabel }) {
               type="background"
               duration={seconds ? seconds * 1000 : undefined}
               onOpenChange={(open) => !open && remove(id)}
-              className="enter-rise flex items-start gap-3 rounded-panel border border-rim bg-raised p-4 shadow-float"
+              className="enter-dialog glass rim flex items-start gap-3 overflow-hidden rounded-panel p-4 shadow-float"
             >
               <Icon className={`mt-1 size-4 shrink-0 ${className}`} />
               <div className="min-w-0 grow">
@@ -54,6 +54,13 @@ export function ToastProvider({ children, regionLabel, closeLabel }) {
                   <CloseIcon className="size-4" />
                 </IconButton>
               </Radix.Close>
+              {action && seconds && (
+                <span
+                  aria-hidden="true"
+                  className="time-left absolute inset-x-0 bottom-0 h-1 bg-for"
+                  style={{ '--time': `${seconds}s` }}
+                />
+              )}
             </Radix.Root>
           );
         })}

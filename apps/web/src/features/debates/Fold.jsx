@@ -13,7 +13,7 @@ export function Fold({ title, note, className = '', children }) {
         </span>
         <ChevronDownIcon className="motion-press size-5 shrink-0 text-muted group-open:rotate-180" />
       </summary>
-      {children}
+      <div className="fold-body">{children}</div>
     </details>
   );
 }

@@ -47,8 +47,14 @@ export function Button({
       onClick={loading ? (event) => event.preventDefault() : onClick}
       className={buttonClass({ variant, className })}
     >
-      {loading && <SpinnerIcon className="size-4 spin-slow" />}
-      {loading && loadingLabel ? loadingLabel : children}
+      {loading ? (
+        <span className="enter-fade inline-flex items-center gap-2">
+          <SpinnerIcon className="size-4 spin-slow" />
+          {loadingLabel ?? children}
+        </span>
+      ) : (
+        children
+      )}
     </button>
   );
 }

@@ -4,13 +4,16 @@ import { ActionLink } from '../../app/AppShell.jsx';
 import { useSession } from '../../app/session-context.js';
 import { useRead } from '../../app/useRead.js';
 import { QuoteBlock } from '../../components/debate/talk.jsx';
+import { ArrowRightIcon } from '../../components/icons.jsx';
 import { Badge, ErrorState, SideBadge, Skeleton } from '../../components/ui/display.jsx';
+import { SideLight, Surface } from '../../components/ui/InteractiveSurface.jsx';
 import { fill } from '../../lib/format.js';
 import messages from '../../messages/app.en.json';
 import publicMessages from '../../messages/en.json';
 import { DebateRow } from '../debates/DebateRow.jsx';
 import { ScoredSteps } from '../debates/ScoredSteps.jsx';
 import { choicesOf } from '../debates/words.js';
+import { VoicesArt } from '../landing/VoicesArt.jsx';
 import { WEAK_SEGMENTS } from '../landing/example-data.js';
 import { Loaded } from '../settings/parts.jsx';
 
@@ -19,11 +22,12 @@ const { common, landing } = publicMessages;
 const setupPath = (mode) => `/app/debate/new?mode=${mode}`;
 
 /** One block of the page. When its data is missing it says so and leaves the others alone (DASH-03). */
-function Block({ title, block, aside, query, children }) {
+function Block({ title, block, aside, query, panel = false, children }) {
   const id = useId();
+  const Tag = panel ? Surface : 'section';
   return (
-    <section aria-labelledby={id}>
-      <div className="flex min-h-touch items-center justify-between gap-4">
+    <Tag {...(panel && { as: 'section' })} aria-labelledby={id} className={panel ? 'p-5 sm:p-6' : undefined}>
+      <div className={`flex items-center justify-between gap-4 ${panel ? 'mb-2' : 'min-h-touch'}`}>
         <h2 id={id} className="display text-20">
           {title}
         </h2>
@@ -41,23 +45,32 @@ function Block({ title, block, aside, query, children }) {
           retryLabel={common.retry}
         />
       )}
-    </section>
+    </Tag>
   );
 }
 
-const MainPanel = ({ title, text, children }) => (
-  <section className="panel rim flex flex-col items-start gap-6 p-6 sm:p-8">
-    <div className="flex flex-col gap-2">
+/** The largest thing on the page, in the light of a side when the debate has one. */
+const MainPanel = ({ title, text, side = 'explore', children }) => (
+  <Surface as="section" className="flex flex-col items-start justify-center gap-6 overflow-hidden p-6 sm:p-8">
+    <SideLight side={side} />
+    <span
+      aria-hidden="true"
+      data-side={side}
+      className="voices-corner absolute inset-y-6 right-0 -z-1 hidden w-1/2 lg:block"
+    >
+      <VoicesArt />
+    </span>
+    <div className="flex max-w-measure flex-col gap-2 lg:max-w-narrow">
       <h2 className="display text-28">{title}</h2>
       {text && <p className="max-w-measure text-16 text-muted">{text}</p>}
     </div>
     {children}
-  </section>
+  </Surface>
 );
 
 function Resume({ debate }) {
   return (
-    <MainPanel title={home.resume.title}>
+    <MainPanel title={home.resume.title} side={debate.user_position}>
       <div className="flex flex-col items-start gap-3">
         <p lang={debate.language} className="text-20">
           {debate.topic.title}
@@ -85,36 +98,48 @@ function NextAction({ action, suggested }) {
   );
 }
 
+/** One sheet for every voice that takes part. */
+const SHEETS = { solo: ['bg-for'], duo: ['bg-against', 'bg-for'], group: ['bg-paper', 'bg-against', 'bg-for'] };
+
+/** Three small folders. The whole folder leads to the setup. */
 function QuickStart({ setups }) {
   return (
-    <ul>
-      {Object.entries(setups).map(([mode, { available, from, defaults }]) => (
-        <li
-          key={mode}
-          className="flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-hairline py-4 first:border-t-0"
-        >
-          <div className="min-w-0 grow basis-figure">
-            <h3 className="flex items-center gap-3 text-18 font-medium">
-              {modes[mode]}
-              {!available && <Badge>{words.soon}</Badge>}
-            </h3>
-            <p className="text-16 text-muted">{home.modeTexts[mode]}</p>
-            <p className="text-14 text-muted">
-              {fill(from === 'last_debate' ? home.start.last : home.start.first, {
-                choices: choicesOf({ mode, ...defaults }),
-              })}
-            </p>
-          </div>
-          <ActionLink
-            to={setupPath(mode)}
-            variant="secondary"
-            aria-label={fill(home.start.setUpMode, { mode: modes[mode] })}
-          >
-            {home.start.setUp}
-          </ActionLink>
-        </li>
-      ))}
-    </ul>
+    <div className="@container">
+      <ul className="stagger mt-3 grid gap-5 @measure:grid-cols-3">
+        {Object.entries(setups).map(([mode, { available, from, defaults }]) => (
+          <li key={mode} className="mini lift">
+            {SHEETS[mode].map((color, index) => (
+              <span
+                key={color}
+                aria-hidden="true"
+                className={`mini-sheet ${color}`}
+                style={{ '--place': index + 3 - SHEETS[mode].length }}
+              />
+            ))}
+            <Surface className="flex w-full flex-col p-5">
+              <h3 className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                <span className="display text-24">{modes[mode]}</span>
+                {!available && <Badge>{words.soon}</Badge>}
+              </h3>
+              <p className="mt-2 text-14 text-muted">{home.modeTexts[mode]}</p>
+              <p className="mt-3 text-14">
+                {fill(from === 'last_debate' ? home.start.last : home.start.first, {
+                  choices: choicesOf({ mode, ...defaults }),
+                })}
+              </p>
+              <Link
+                to={setupPath(mode)}
+                aria-label={fill(home.start.setUpMode, { mode: modes[mode] })}
+                className="group mt-auto flex min-h-touch items-center justify-between pt-3 text-16 font-medium before:absolute before:inset-0 before:rounded-panel"
+              >
+                {home.start.setUp}
+                <ArrowRightIcon className="motion-spring size-5 text-muted group-hover:translate-x-1 group-hover:text-text" />
+              </Link>
+            </Surface>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -132,7 +157,7 @@ const Skills = ({ scored_debates: count, needed }) =>
 const Score = ({ value }) =>
   value === null ? (
     <td className="py-2 text-right text-muted">
-      <span aria-hidden="true">-</span>
+      <span aria-hidden="true">—</span>
       <span className="sr-only">{home.scores.none}</span>
     </td>
   ) : (
@@ -172,7 +197,7 @@ function ExampleNote() {
   return (
     <div>
       <p className="max-w-measure text-16 text-muted">{home.recent.empty}</p>
-      <div className="mt-4 rounded-panel border border-hairline p-5 sm:p-6">
+      <Surface className="mt-4 p-5 sm:p-6">
         <h3>
           <Badge>{common.example}</Badge>
         </h3>
@@ -185,19 +210,19 @@ function ExampleNote() {
           {...sample.weak[0]}
           suggestion={{ label: sample.suggestion, text: suggestions[0] }}
         />
-      </div>
+      </Surface>
     </div>
   );
 }
 
 const waiting = (
-  <div className="grid gap-12 md:grid-cols-[minmax(0,1fr)_17rem]">
-    <div className="flex flex-col gap-8">
+  <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_17rem]">
+    <div className="flex flex-col gap-10">
       <Skeleton className="h-figure-md w-full" />
       <Skeleton className="h-figure w-full" />
     </div>
-    <div className="flex flex-col gap-8">
-      <Skeleton className="h-figure-sm w-full" />
+    <div className="flex flex-col gap-6">
+      <Skeleton className="h-figure-md w-full" />
       <Skeleton className="h-figure-sm w-full" />
     </div>
   </div>
@@ -215,8 +240,8 @@ export default function HomePage() {
       <div className="mt-6 md:mt-8">
         <Loaded query={query} skeleton={waiting}>
           {({ resume, next_action: next, quick_start: start, skills, scores, recent }) => (
-            <div className="grid gap-x-16 gap-y-12 md:grid-cols-[minmax(0,1fr)_17rem]">
-              <div className="flex min-w-0 flex-col gap-12">
+            <div className="grid gap-x-6 gap-y-10 md:grid-cols-[minmax(0,1fr)_17rem]">
+              <div className="flex min-w-0 flex-col gap-10">
                 {resume.ok && resume.data ? (
                   <Resume debate={resume.data} />
                 ) : next.ok ? (
@@ -239,7 +264,7 @@ export default function HomePage() {
                 >
                   {(debates) =>
                     debates.length ? (
-                      <ul>
+                      <ul className="stagger mt-3 flex flex-col gap-3">
                         {debates.map((debate) => (
                           <DebateRow key={debate.id} debate={debate} />
                         ))}
@@ -250,11 +275,11 @@ export default function HomePage() {
                   }
                 </Block>
               </div>
-              <div className="flex flex-col gap-12">
-                <Block title={home.skills.title} block={skills} query={query}>
+              <div className="flex flex-col gap-6">
+                <Block panel title={home.skills.title} block={skills} query={query}>
                   {(data) => <Skills {...data} />}
                 </Block>
-                <Block title={home.scores.title} block={scores} query={query}>
+                <Block panel title={home.scores.title} block={scores} query={query}>
                   {(data) => <Scores scores={data} />}
                 </Block>
               </div>

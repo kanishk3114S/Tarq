@@ -6,7 +6,7 @@ import { checks, useForm } from '../../lib/form.js';
 import { fill } from '../../lib/format.js';
 import messages from '../../messages/app.en.json';
 import { AuthPage } from './AuthPage.jsx';
-import { FormError, Password, ResendCode, UsernameHint } from './fields.jsx';
+import { FormError, NewPassword, ResendCode, UsernameHint } from './fields.jsx';
 
 const { auth, form: words } = messages;
 const copy = auth.reset;
@@ -34,13 +34,9 @@ export default function ResetPasswordPage() {
           value={form.values.code}
           onChange={(digits) => form.set('code', digits)}
           error={form.problems.code}
+          refused={form.failure}
         />
-        <Password
-          label={words.newPassword}
-          helper={words.passwordHelp}
-          autoComplete="new-password"
-          {...form.field('password')}
-        />
+        <NewPassword label={words.newPassword} {...form.field('password')} />
         <p className="text-14 text-muted">{copy.note}</p>
         <FormError>{form.failureText}</FormError>
         <Button type="submit" loading={form.busy} loadingLabel={copy.submitting}>

@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { cx } from '../../lib/cx.js';
+import { reducedMotion } from '../../lib/motion.js';
 import { AlertIcon, ChevronDownIcon } from '../icons.jsx';
 
 const control =
@@ -135,31 +136,50 @@ export function Select({ label, helper, error, options, ...rest }) {
 
 /**
  * Six digits in one real input, drawn as six boxes. One input means paste, autofill from SMS and screen readers all work.
- * @param {{label: string, value: string, onChange: (digits: string) => void, helper?: string, error?: string, disabled?: boolean, focusFirst?: boolean}} props
- * `focusFirst` is for a step that is nothing but this field.
+ * @param {{label: string, value: string, onChange: (digits: string) => void, helper?: string, error?: string, disabled?: boolean, focusFirst?: boolean, refused?: unknown}} props
+ * `focusFirst` is for a step that is nothing but this field. `refused` is the last failure, whose words stand elsewhere.
  */
-export function OtpInput({ label, value, onChange, helper, error, disabled, focusFirst = false }) {
+export function OtpInput({ label, value, onChange, helper, error, disabled, focusFirst = false, refused }) {
   const [focused, setFocused] = useState(false);
   const input = useRef(/** @type {HTMLInputElement | null} */ (null));
   useEffect(() => {
     if (focusFirst) input.current?.focus();
   }, [focusFirst]);
+  const boxes = useRef(/** @type {HTMLDivElement | null} */ (null));
+  const wrong = error ?? refused;
+  useEffect(() => {
+    if (!wrong || reducedMotion()) return;
+    boxes.current?.animate?.(
+      [0, -6, 5, -3, 2, 0].map((x) => ({ transform: `translateX(${x}px)` })),
+      { duration: 320, easing: 'ease-out' },
+    );
+  }, [wrong]);
+  // Typing again is a new try, so the red goes.
+  const bad = Boolean(error) || (Boolean(refused) && !value);
   const active = Math.min(value.length, 5);
   return (
     <Field label={label} helper={helper} error={error}>
       {(attributes) => (
         <div className="relative w-full max-w-narrow">
-          <div aria-hidden="true" className="grid grid-cols-6 gap-2">
+          <div ref={boxes} aria-hidden="true" className="grid grid-cols-6 gap-2">
             {Array.from({ length: 6 }, (_, index) => (
               <span
                 key={index}
                 className={cx(
-                  'tabular flex h-12 items-center justify-center rounded-control border text-20',
-                  error ? 'border-bad' : focused && index === active ? 'border-text' : 'border-line-strong',
+                  'motion-press tabular flex h-12 items-center justify-center rounded-control border bg-well text-20',
+                  bad
+                    ? 'border-bad'
+                    : focused && index === active
+                      ? '-translate-y-1 border-text shadow-float ring-2 ring-rim-bright'
+                      : 'border-line-strong',
                   disabled && 'border-hairline bg-surface text-muted',
                 )}
               >
-                {value[index] ?? ''}
+                {value[index] && (
+                  <span key={value[index]} className="enter-pop">
+                    {value[index]}
+                  </span>
+                )}
               </span>
             ))}
           </div>

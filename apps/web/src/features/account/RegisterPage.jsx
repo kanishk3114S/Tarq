@@ -8,7 +8,7 @@ import { Input } from '../../components/ui/Field.jsx';
 import { checks, useForm } from '../../lib/form.js';
 import messages from '../../messages/app.en.json';
 import { AuthPage } from './AuthPage.jsx';
-import { FormError, Password } from './fields.jsx';
+import { FormError, NewPassword } from './fields.jsx';
 
 const { auth, form: words } = messages;
 const copy = auth.register;
@@ -69,12 +69,7 @@ export default function RegisterPage() {
           spellCheck={false}
           {...form.field('email')}
         />
-        <Password
-          label={words.password}
-          helper={words.passwordHelp}
-          autoComplete="new-password"
-          {...form.field('password')}
-        />
+        <NewPassword label={words.password} {...form.field('password')} />
         <div className="-ml-3 flex flex-col gap-1">
           <Checkbox
             name="adult_confirmed"
