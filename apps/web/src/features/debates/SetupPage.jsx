@@ -6,6 +6,7 @@ import { useRead } from '../../app/useRead.js';
 import { Button } from '../../components/ui/Button.jsx';
 import { SegmentedControl, Switch } from '../../components/ui/choices.jsx';
 import { SideBadge, Skeleton } from '../../components/ui/display.jsx';
+import { SideLight, Surface } from '../../components/ui/InteractiveSurface.jsx';
 import { useToast } from '../../components/ui/Toast.jsx';
 import { errorText } from '../../lib/errors.js';
 import { fill } from '../../lib/format.js';
@@ -150,8 +151,8 @@ function Setup({ setups, draft, params, setParams }) {
   const ready = topic.unchanged || topic.body !== null;
 
   return (
-    <div className="grid gap-x-16 gap-y-10 md:grid-cols-[minmax(0,1fr)_21rem]">
-      <div className="flex min-w-0 flex-col gap-10">
+    <div className="grid gap-x-8 gap-y-8 md:grid-cols-[minmax(0,1fr)_21rem]">
+      <div className="flex min-w-0 flex-col gap-8">
         {!draft && (
           <div>
             <SegmentedControl
@@ -166,7 +167,9 @@ function Setup({ setups, draft, params, setParams }) {
                 setParams(next, { replace: true });
               }}
             />
-            <p className="mt-2 text-14 text-muted">{home.modeTexts[mode]}</p>
+            <p key={mode} className="enter-fade mt-2 text-14 text-muted">
+              {home.modeTexts[mode]}
+            </p>
           </div>
         )}
         <Section title={copy.topic}>
@@ -186,13 +189,16 @@ function Setup({ setups, draft, params, setParams }) {
             value={choices.user_position}
             onChange={(position) => change({ user_position: position })}
           />
-          <p className="mt-2 text-14 text-muted">{copy.positionHelp[choices.user_position]}</p>
+          <p key={choices.user_position} className="enter-fade mt-2 text-14 text-muted">
+            {copy.positionHelp[choices.user_position]}
+          </p>
         </div>
         <SetupFields mode={mode} choices={choices} careful={careful} onChange={change} />
       </div>
 
       <aside aria-label={copy.summary} className="md:sticky md:top-6 md:self-start">
-        <div className="panel rim flex flex-col items-stretch gap-5 p-6">
+        <Surface className="flex flex-col items-stretch gap-5 p-6">
+          <SideLight side={choices.user_position} />
           <div>
             <h2 className="display text-20">{copy.summary}</h2>
             <p className="mt-3 flex flex-wrap items-center gap-3 text-14 text-muted">
@@ -251,14 +257,14 @@ function Setup({ setups, draft, params, setParams }) {
               {copy.save}
             </Button>
           </div>
-        </div>
+        </Surface>
       </aside>
     </div>
   );
 }
 
 const waiting = (
-  <div className="grid gap-x-16 gap-y-10 md:grid-cols-[minmax(0,1fr)_21rem]">
+  <div className="grid gap-x-8 gap-y-8 md:grid-cols-[minmax(0,1fr)_21rem]">
     <div className="flex flex-col gap-8">
       <Skeleton className="h-12 w-full max-w-narrow" />
       <Skeleton className="h-figure w-full" />

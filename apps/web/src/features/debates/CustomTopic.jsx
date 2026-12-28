@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { useSession } from '../../app/session-context.js';
 import { useRead } from '../../app/useRead.js';
+import { AlertIcon, CheckIcon } from '../../components/icons.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { Textarea } from '../../components/ui/Field.jsx';
 import { Dialog } from '../../components/ui/overlays.jsx';
@@ -14,6 +15,12 @@ import { TopicList } from './TopicPicker.jsx';
 
 const { custom } = messages.setup;
 const MIN = 15;
+const TONES = {
+  allow: 'border-good text-good',
+  careful: 'border-warn text-warn',
+  reframe: 'border-warn text-warn',
+  reject: 'border-bad text-bad',
+};
 const MAX = 200;
 
 /** Somebody's own topic: checked once, reworded neutrally, and only then used (TOPIC-07). */
@@ -87,7 +94,13 @@ export function CustomTopic({ language, onPick, onOwn, onClose }) {
         </form>
       )}
       {result && (
-        <div ref={answer} tabIndex={-1} className="mt-6 flex flex-col items-start gap-4 outline-none">
+        <div ref={answer} tabIndex={-1} className="enter-page mt-6 flex flex-col items-start gap-4 outline-none">
+          <span
+            aria-hidden="true"
+            className={`enter-pop inline-flex size-10 items-center justify-center rounded-full border ${TONES[result.result]}`}
+          >
+            {result.result === 'allow' ? <CheckIcon className="size-5" /> : <AlertIcon className="size-5" />}
+          </span>
           {result.result === 'reject' ? (
             <>
               <h3 className="text-18 font-medium">{custom.rejectTitle}</h3>

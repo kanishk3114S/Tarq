@@ -4,6 +4,7 @@
 @import 'tailwindcss/utilities.css' layer(utilities);
 @import './tokens.css';
 @import './glass.css';
+@import './app.css';
 
 /* The dialog library sets this on the body while scrolling is locked. It inherits by default, so opening or closing a
    dialog would restyle every element on the page. Nothing of ours reads it. */
@@ -134,7 +135,7 @@
   animation: rise var(--duration-enter) var(--ease-standard) both;
 }
 @utility enter-dialog {
-  animation: rise var(--duration-sheet) var(--ease-standard) both;
+  animation: arrive var(--duration-turn) var(--ease-spring) both;
 }
 @utility enter-sheet {
   animation: sheet var(--duration-sheet) var(--ease-standard) both;
@@ -153,6 +154,12 @@
   from {
     opacity: 0;
     transform: translateY(8px);
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
   }
 }
 @keyframes sheet {
@@ -221,15 +228,23 @@ html[data-text='large'] {
     appearance: none;
     background: transparent;
   }
+  .slider {
+    /* The part up to the thumb is light, the rest is not. */
+    --track: linear-gradient(
+      90deg,
+      var(--color-text) calc(var(--fill, 0) * 100%),
+      var(--color-line-strong) calc(var(--fill, 0) * 100%)
+    );
+  }
   .slider::-webkit-slider-runnable-track {
     height: 0.25rem;
     border-radius: var(--radius-full);
-    background: var(--color-line-strong);
+    background: var(--track);
   }
   .slider::-moz-range-track {
     height: 0.25rem;
     border-radius: var(--radius-full);
-    background: var(--color-line-strong);
+    background: var(--track);
   }
   .slider::-webkit-slider-thumb {
     appearance: none;
@@ -238,6 +253,11 @@ html[data-text='large'] {
     margin-top: -0.625rem;
     border-radius: var(--radius-full);
     background: var(--color-text);
+    box-shadow: var(--shadow-button);
+    transition: transform var(--duration-turn) var(--ease-spring);
+  }
+  .slider:active::-webkit-slider-thumb {
+    transform: scale(1.18);
   }
   .slider::-moz-range-thumb {
     width: 1.5rem;
@@ -245,6 +265,11 @@ html[data-text='large'] {
     border: 0;
     border-radius: var(--radius-full);
     background: var(--color-text);
+    box-shadow: var(--shadow-button);
+    transition: transform var(--duration-turn) var(--ease-spring);
+  }
+  .slider:active::-moz-range-thumb {
+    transform: scale(1.18);
   }
   .slider:disabled::-webkit-slider-thumb {
     background: var(--color-line-strong);

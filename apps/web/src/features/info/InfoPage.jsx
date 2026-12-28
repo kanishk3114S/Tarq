@@ -1,7 +1,10 @@
+import { Ambient } from '../../components/ui/InteractiveSurface.jsx';
+
 /** The reading layout shared by the information pages: one column of text under a large title. */
 export function InfoPage({ title, intro, children }) {
   return (
     <article className="page-x py-12 md:py-24">
+      <Ambient />
       <h1 className="display text-hero">{title}</h1>
       {intro && <p className="mt-4 max-w-measure text-18 text-muted">{intro}</p>}
       {children}

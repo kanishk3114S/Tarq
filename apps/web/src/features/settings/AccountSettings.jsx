@@ -52,13 +52,16 @@ function Picture() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-5">
-        <UserAvatar
-          key={`${user.has_avatar}-${busy}`}
-          user={user}
-          size={256}
-          alt={copy.pictureAlt}
-          className="size-24"
-        />
+        <span className="relative inline-flex rounded-full p-1 ring-2 ring-rim-bright">
+          <UserAvatar
+            key={`${user.has_avatar}-${busy}`}
+            user={user}
+            size={256}
+            alt={copy.pictureAlt}
+            className="enter-pop size-24"
+            textClass="text-48"
+          />
+        </span>
         <div className="flex flex-wrap gap-2">
           <input
             ref={input}

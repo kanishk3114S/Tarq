@@ -3,6 +3,7 @@
 import asyncio
 import logging
 import random
+import re
 import time
 from collections.abc import Awaitable, Callable
 from typing import Any
@@ -14,20 +15,30 @@ from app.core.logging import log_event
 from app.providers.base import ProviderError
 
 MAX_BACKOFF_S = 8.0
+_CODE = re.compile(r"[a-z][a-z0-9_]{0,59}")
+
+
+def _code(response: httpx.Response) -> str | None:
+    """The short name in ``error.code``. The message beside it can repeat what was sent, so it is dropped."""
+    try:
+        code = response.json()["error"]["code"]
+    except (ValueError, KeyError, TypeError):
+        return None
+    return code if isinstance(code, str) and _CODE.fullmatch(code) else None
 
 
 def error_for(response: httpx.Response, provider: str) -> ProviderError:
-    status = response.status_code
+    status, code = response.status_code, _code(response)
     try:
         wait: float | None = max(0.0, float(response.headers["retry-after"]))
     except (KeyError, ValueError):
         wait = None
     may_retry = response.headers.get("x-should-retry") != "false"
     if status == 429:
-        return ProviderError("rate_limited", provider, retryable=may_retry, retry_after_s=wait)
+        return ProviderError("rate_limited", provider, retryable=may_retry, retry_after_s=wait, code=code)
     if status in (408, 409) or status >= 500:
-        return ProviderError("unavailable", provider, retryable=may_retry, retry_after_s=wait)
-    return ProviderError("rejected", provider)
+        return ProviderError("unavailable", provider, retryable=may_retry, retry_after_s=wait, code=code)
+    return ProviderError("rejected", provider, code=code)
 
 
 class ProviderHttp:
@@ -100,6 +111,8 @@ class ProviderHttp:
                     level=logging.WARNING,
                     provider=self.provider,
                     outcome=error.kind,
+                    code=error.code,
+                    retry_after_s=error.retry_after_s,
                     attempt=attempt,
                     will_retry=again,
                     latency_ms=round((time.perf_counter() - started) * 1000),

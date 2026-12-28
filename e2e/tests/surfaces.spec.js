@@ -92,22 +92,19 @@ test('scrolling through leaves everything visible and every score at its real nu
   // Back at every section: whatever was still on its way there finishes, and nothing stays faint.
   for (const section of await page.locator('main section').all()) {
     await section.evaluate((element) => element.scrollIntoView({ behavior: 'instant' }));
+    // Both at the same moment: an entrance may still start right after a look that found nothing moving.
     await expect
       .poll(
         () =>
-          section.evaluate(
-            (element) =>
-              element.getAnimations({ subtree: true }).filter(({ playState }) => playState === 'running').length,
-          ),
+          section.evaluate((element) => ({
+            moving: element.getAnimations({ subtree: true }).filter(({ playState }) => playState === 'running').length,
+            faint: Array.from(element.querySelectorAll('li, article, [data-tile]'))
+              .filter((item) => getComputedStyle(item).opacity !== '1')
+              .map((item) => item.outerHTML.slice(0, 100)),
+          })),
         { timeout: 10_000 },
       )
-      .toBe(0);
-    const faint = await section.evaluate((element) =>
-      Array.from(element.querySelectorAll('li, article, [data-tile]'))
-        .filter((item) => getComputedStyle(item).opacity !== '1')
-        .map((item) => item.outerHTML.slice(0, 100)),
-    );
-    expect(faint).toEqual([]);
+      .toEqual({ moving: 0, faint: [] });
   }
   const dials = await page.getByRole('img', { name: /43/ }).all();
   expect(dials.length).toBe(2);

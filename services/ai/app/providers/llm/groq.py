@@ -1,11 +1,13 @@
-"""Open models on Groq, made for its free plan. Follows the documented contract; not yet run live."""
+"""Open models on Groq, made for its free plan."""
 
 import json
+import logging
 from collections.abc import AsyncIterator
 from typing import Any
 
 from pydantic import SecretStr
 
+from app.core.logging import log_event
 from app.providers.base import LLMChunk, LLMRequest, LLMResult, ProviderError
 from app.providers.http import ProviderHttp
 from app.providers.llm.schema import strict_schema
@@ -16,6 +18,8 @@ URL = "https://api.groq.com/openai/v1/chat/completions"
 THINKING_ROOM = 2048
 # With less room than this an answer would only be cut off, so nothing is sent.
 MIN_ANSWER = 1500
+# Groq's name for an answer that never became valid JSON, most often because the limit cut it off.
+NOT_JSON = "json_validate_failed"
 
 
 def estimate_tokens(text: str) -> int:
@@ -42,7 +46,8 @@ class GroqProvider:
         self._effort = effort
         self._per_minute = tokens_per_minute
 
-    def _body(self, request: LLMRequest) -> dict[str, Any]:
+    def _body(self, request: LLMRequest, facts: dict[str, Any]) -> dict[str, Any]:
+        """The request. ``facts`` collects the sizes that explain a failure, and nothing that was said."""
         body: dict[str, Any] = {
             "model": self._model,
             "messages": [
@@ -64,19 +69,43 @@ class GroqProvider:
                 },
             }
         wanted = request.max_output_tokens + THINKING_ROOM
+        facts["wanted_max_completion_tokens"] = wanted
         if self._per_minute is not None:
             asked = json.dumps([body["messages"], body.get("response_format")], ensure_ascii=False)
-            room = self._per_minute - estimate_tokens(asked)
+            estimated = estimate_tokens(asked)
+            room = self._per_minute - estimated
+            facts.update(estimated_prompt_tokens=estimated, room=room)
             if room < min(MIN_ANSWER, wanted):
                 raise ProviderError("rejected", self._http.provider)
             wanted = min(wanted, room)
-        body["max_completion_tokens"] = wanted
+        body["max_completion_tokens"] = facts["max_completion_tokens"] = wanted
         return body
 
     async def generate(self, request: LLMRequest) -> LLMResult:
+        facts: dict[str, Any] = {"slot": request.slot, "model": self._model}
+        try:
+            return await self._generate(request, facts)
+        except ProviderError as error:
+            log_event(
+                "llm.failed",
+                level=logging.WARNING,
+                outcome="error",
+                error_kind=error.kind,
+                code=error.code,
+                retry_after_s=error.retry_after_s,
+                **facts,
+            )
+            raise
+
+    async def _generate(self, request: LLMRequest, facts: dict[str, Any]) -> LLMResult:
         name = self._http.provider
         headers = {"Authorization": f"Bearer {self._key.get_secret_value()}"}
-        body = await self._http.post(URL, json=self._body(request), headers=headers)
+        try:
+            body = await self._http.post(URL, json=self._body(request, facts), headers=headers)
+        except ProviderError as error:
+            if error.code == NOT_JSON:
+                raise ProviderError("malformed", name, code=error.code) from None
+            raise
         try:
             choice = body["choices"][0]
             refused = choice["message"].get("refusal")
@@ -85,6 +114,9 @@ class GroqProvider:
             used = (int(body["usage"]["prompt_tokens"]), int(body["usage"]["completion_tokens"]))
         except (KeyError, IndexError, TypeError, ValueError, AttributeError):
             raise ProviderError("malformed", name) from None
+        facts.update(
+            finish_reason=str(choice["finish_reason"])[:40], prompt_tokens=used[0], completion_tokens=used[1]
+        )
         if refused:
             raise ProviderError("refused", name)
         # An answer cut off at the limit is half a JSON document.

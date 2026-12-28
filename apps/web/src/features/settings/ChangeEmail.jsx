@@ -75,6 +75,7 @@ export function ChangeEmail() {
         value={code.values.code}
         onChange={(digits) => code.set('code', digits)}
         error={code.problems.code}
+        refused={code.failure}
       />
       <FormError>{code.failureText}</FormError>
       <div className="flex flex-wrap gap-2">

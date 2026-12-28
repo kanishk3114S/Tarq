@@ -181,9 +181,14 @@ test('settings show at once, stay after a reload, and go back when saving fails 
   await open(page, '/app/settings/accessibility');
   await page.getByRole('switch', { name: 'Larger text' }).check();
   await expect(page.locator('html')).toHaveAttribute('data-text', 'large');
+  // Waiting for a quiet network is no proof: that state was reached before the click.
+  const saved = page.waitForResponse(
+    (response) => response.request().method() === 'PATCH' && response.request().postData().includes('motion'),
+  );
   await page.getByText('Less', { exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduce');
-  await page.waitForLoadState('networkidle');
+  expect((await saved).status()).toBe(200);
+  await expect(page.getByText('Saved', { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('switch', { name: 'Larger text' })).toBeChecked();
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduce');

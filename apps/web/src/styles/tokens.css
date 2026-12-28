@@ -34,6 +34,14 @@
   --color-rim-bright: rgb(242 239 233 / 0.26);
   --color-sheen: rgb(242 239 233 / 0.06);
   --color-well: rgb(5 6 8 / 0.42);
+  /* The marker on what is open, and light in the colour of a side on a panel. */
+  --color-lit: rgb(242 239 233 / 0.1);
+  --color-tint-for: rgb(77 141 255 / 0.17);
+  --color-tint-against: rgb(195 161 255 / 0.12);
+  --color-tint-explore: rgb(107 114 128 / 0.2);
+  /* The far lights behind the page. */
+  --color-ambient-for: rgb(77 141 255 / 0.17);
+  --color-ambient-against: rgb(195 161 255 / 0.12);
 
   --font-display: 'Anek Latin', 'Anek Devanagari', 'Arial', sans-serif;
   --font-body: 'IBM Plex Sans', 'IBM Plex Sans Devanagari', 'Arial', sans-serif;
@@ -111,6 +119,8 @@
   --z-index-toast: 50;
 
   --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Goes a little past its goal and comes back. For small things only. */
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
 }
 
 :root {

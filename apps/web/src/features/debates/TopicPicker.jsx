@@ -18,13 +18,13 @@ const choices = (labels) => [
 
 /** A list of topics where each one is a button. */
 export const TopicList = ({ topics, language, onPick }) => (
-  <ul>
+  <ul className="stagger">
     {topics.map((topic) => (
       <li key={topic.id} className="border-t border-hairline first:border-t-0">
         <button
           type="button"
           onClick={() => onPick(topic)}
-          className="motion-press flex min-h-touch w-full flex-col items-start gap-1 rounded-control px-3 py-3 text-left hover:bg-surface"
+          className="motion-press flex min-h-touch w-full flex-col items-start gap-1 rounded-control px-3 py-3 text-left hover:bg-lit active:scale-98"
         >
           <span lang={language} className="text-16 font-medium">
             {topic.titles[language]}

@@ -37,7 +37,7 @@ export function SetupFields({ mode, choices, careful, onChange }) {
     <Fold
       title={copy.details}
       note={`${choicesOf({ mode, ...choices })}, ${debates.inputs[choices.input_mode]}`}
-      className="border-y border-hairline py-1"
+      className="panel rim px-4 py-2 sm:px-7"
     >
       <div className="flex flex-col items-stretch gap-6 pb-6 pt-3">
         <SegmentedControl

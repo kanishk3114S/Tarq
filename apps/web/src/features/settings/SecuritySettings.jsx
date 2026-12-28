@@ -10,7 +10,7 @@ import { checks, useForm } from '../../lib/form.js';
 import { dayAndTime, fill } from '../../lib/format.js';
 import messages from '../../messages/app.en.json';
 import { useConfirmed } from '../account/ConfirmIdentity.jsx';
-import { FormError, Password, UsernameHint } from '../account/fields.jsx';
+import { FormError, NewPassword, UsernameHint } from '../account/fields.jsx';
 import { Group, Loaded } from './parts.jsx';
 
 const { settings, form: words, common } = messages;
@@ -34,12 +34,7 @@ function ChangePassword() {
   return (
     <form {...form.form} className="flex flex-col gap-5">
       <UsernameHint email={user.email} />
-      <Password
-        label={words.newPassword}
-        helper={words.passwordHelp}
-        autoComplete="new-password"
-        {...form.field('password')}
-      />
+      <NewPassword label={words.newPassword} {...form.field('password')} />
       <FormError>{form.failureText}</FormError>
       <Button type="submit" variant="secondary" className="self-start" loading={form.busy} loadingLabel={copy.changing}>
         {copy.change}
@@ -67,11 +62,11 @@ function Devices() {
   return (
     <Loaded query={query}>
       {(sessions) => (
-        <ul className="flex flex-col">
+        <ul className="flex flex-col gap-3">
           {sessions.map(({ id, device, current, last_used_at: used }) => (
             <li
               key={id}
-              className="flex min-h-touch flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-hairline py-3 first:border-t-0"
+              className="well lift flex min-h-touch flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3"
             >
               <div className="min-w-0">
                 <p className="text-16">{device}</p>

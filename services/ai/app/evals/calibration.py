@@ -1,15 +1,21 @@
 """Scores a set several times: noise band, language parity, side parity, padding, injection (PRD 47.3)."""
 
+import asyncio
 import json
+import logging
 import statistics
 from collections import defaultdict
+from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import Any
 
+from app.core.logging import log_event, request_id_var
 from app.evals.statistics import mean_gap, noise_band
 from app.graphs.evaluation import Evaluator
 
 GATES = {"median_spread": 3.0, "language_gap": 4.0, "side_gap": 3.0, "padding_gain": 2.0}
+# Free plans count per minute, so a minute later the same question may be answered.
+PAUSE_S = 65.0
 
 
 class Paused(RuntimeError):
@@ -29,19 +35,36 @@ def _finished(saved: Path | None, version: str) -> dict[str, list[dict[str, Any]
 
 
 async def score_all(
-    evaluator: Evaluator, items: list[dict[str, Any]], times: int, saved: Path | None = None
+    evaluator: Evaluator,
+    items: list[dict[str, Any]],
+    times: int,
+    saved: Path | None = None,
+    sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
 ) -> dict[str, list[dict[str, Any]]]:
     """Every item ``times`` times, one after the other, so a live run stays inside rate limits.
 
-    With ``saved`` each result is kept at once, and the next run goes on where this one stopped.
+    With ``saved`` each result is kept at once, and the next run goes on where this one stopped. A model
+    that gives no answer is asked once more after a minute, then the run stops.
     """
     finished = _finished(saved, evaluator.version)
     runs = {item["id"]: finished.get(item["id"], [])[:times] for item in items}
     for item in items:
         rows = runs[item["id"]]
+        # Every log line of this item then carries its name.
+        request_id_var.set(item["id"])
         while len(rows) < times:
             result = await evaluator.run(item["request"])
             if saved is not None:
+                if result["reason"] == "provider_failed":
+                    log_event(
+                        "evals.waiting",
+                        level=logging.WARNING,
+                        item_id=item["id"],
+                        seconds=PAUSE_S,
+                        outcome="error",
+                    )
+                    await sleep(PAUSE_S)
+                    result = await evaluator.run(item["request"])
                 if result["reason"] == "provider_failed":
                     done = sum(len(found) for found in runs.values())
                     raise Paused(

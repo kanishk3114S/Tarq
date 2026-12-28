@@ -1,0 +1,303 @@
+/*
+ * What the app adds to the two materials (ADR-0026): the light behind every signed-in page, the sliding marker of the
+ * way around, light in the colour of a side, and small answers to a tap. Movement is transform and opacity only.
+ */
+
+/* Two far lights, For on the left and Against on the right. They drift a little with the mouse; lib/pointer.js moves
+   them. Each is its own layer, so the two colours never meet in one gradient (D-18). */
+@layer components {
+  .ambient {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: clip;
+    pointer-events: none;
+  }
+  .ambient::before,
+  .ambient::after {
+    content: '';
+    position: absolute;
+    width: 56rem;
+    height: 56rem;
+    transition: transform var(--duration-score) var(--ease-standard);
+  }
+  .ambient::before {
+    top: -28rem;
+    left: -20rem;
+    background: radial-gradient(closest-side, var(--color-ambient-for), transparent);
+    transform: translate(calc(var(--tx, 0) * 2.5rem), calc(var(--ty, 0) * 2rem));
+  }
+  .ambient::after {
+    right: -24rem;
+    bottom: -30rem;
+    background: radial-gradient(closest-side, var(--color-ambient-against), transparent);
+    transform: translate(calc(var(--tx, 0) * -2.5rem), calc(var(--ty, 0) * -2rem));
+  }
+
+  /* The way around. Places have equal sizes, so the marker finds the open one without measuring. */
+  .places {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  }
+  .places-marker {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(100% / var(--count));
+    height: 100%;
+    padding: 0.125rem;
+    transform: translateX(calc(var(--index) * 100%));
+    transition:
+      transform var(--duration-open) var(--ease-spring),
+      opacity var(--duration-enter) var(--ease-standard);
+  }
+  .places-marker::before {
+    content: '';
+    display: block;
+    height: 100%;
+    border-radius: var(--radius-inner);
+    background: var(--color-lit);
+    box-shadow: var(--shadow-rim);
+  }
+  .places[data-none] .places-marker {
+    opacity: 0;
+  }
+  @media (width < 60rem) {
+    /* Long names fold into rows on a phone, and rows have no one path for a marker. */
+    .places-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--spacing-2);
+    }
+    .places-wrap > .places-marker {
+      display: none;
+    }
+  }
+  @media (width >= 60rem) {
+    .places {
+      grid-template-columns: minmax(0, 1fr);
+      grid-auto-rows: minmax(0, 1fr);
+    }
+    .places-marker {
+      width: 100%;
+      height: calc(100% / var(--count));
+      transform: translateY(calc(var(--index) * 100%));
+    }
+  }
+  .dock-gap {
+    padding-bottom: max(var(--spacing-2), env(safe-area-inset-bottom));
+  }
+
+  /* Light in the colour of a side. All three are there and one is visible, so changing sides is a cross-fade. */
+  .side-lights,
+  .side-lights > span {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  .side-lights {
+    z-index: -1;
+  }
+  .side-lights > span {
+    opacity: 0;
+    transition: opacity var(--duration-open) var(--ease-standard);
+    background: radial-gradient(120% 100% at 0% 0%, var(--tint), transparent 72%);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--side) 34%, transparent),
+      0 1.5rem 4rem -2rem color-mix(in srgb, var(--side) 45%, transparent);
+  }
+  .side-lights > [data-light='for'] {
+    --side: var(--color-for);
+    --tint: var(--color-tint-for);
+  }
+  .side-lights > [data-light='against'] {
+    --side: var(--color-against);
+    --tint: var(--color-tint-against);
+  }
+  .side-lights > [data-light='explore'] {
+    --side: var(--color-line-strong);
+    --tint: var(--color-tint-explore);
+  }
+  .side-lights[data-side='for'] > [data-light='for'],
+  .side-lights[data-side='against'] > [data-light='against'],
+  .side-lights[data-side='explore'] > [data-light='explore'] {
+    opacity: 1;
+  }
+
+  /* The edge of a debate in a list, in the colour of its side. */
+  .side-edge {
+    position: absolute;
+    inset-block: var(--spacing-5);
+    left: 0;
+    width: 0.1875rem;
+    border-radius: 0 var(--radius-full) var(--radius-full) 0;
+    transition: transform var(--duration-turn) var(--ease-standard);
+    transform: scaleY(0.6);
+  }
+  @media (hover: hover) {
+    :hover > .side-edge {
+      transform: none;
+    }
+  }
+
+  /* A small folder with one sheet for every voice in the debate. */
+  .mini {
+    position: relative;
+    display: flex;
+    padding-top: 2rem;
+  }
+  .mini-sheet {
+    position: absolute;
+    inset: calc(var(--place) * 0.55rem) calc(1.6rem - var(--place) * 0.45rem) 50%;
+    border-radius: var(--radius-inner) var(--radius-inner) 0 0;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.25),
+      0 -0.5rem 1rem -0.5rem rgb(0 0 0 / 0.5);
+    transition: transform var(--duration-open) var(--ease-spring);
+  }
+  @media (hover: hover) {
+    .mini:hover .mini-sheet {
+      transform: translateY(calc((3 - var(--place)) * -0.3rem)) rotate(calc((var(--place) - 1) * 1.4deg));
+    }
+  }
+  .mini:focus-within .mini-sheet {
+    transform: translateY(calc((3 - var(--place)) * -0.3rem)) rotate(calc((var(--place) - 1) * 1.4deg));
+  }
+
+  /* Two voices taking turns: while one speaks the other listens. Only while somebody lets it play. */
+  .voices[data-playing] [data-side] {
+    animation: listen 5s ease-in-out infinite alternate;
+  }
+  .voices[data-playing] [data-side='against'] {
+    animation-direction: alternate-reverse;
+  }
+  .voices-corner {
+    mask: linear-gradient(90deg, transparent 38%, black);
+    opacity: 0.55;
+  }
+  /* The voice on the far side of the fade is the one of the debate, so the picture is turned round for For. */
+  .voices-corner[data-side='for'] {
+    transform: scaleX(-1);
+    mask: linear-gradient(270deg, transparent 38%, black);
+  }
+  .voices-corner[data-side='explore'] {
+    mask: linear-gradient(90deg, transparent, black 60%);
+  }
+
+  /* Time running out, drawn once by the browser. It waits when the toast waits: under the mouse or with focus in it. */
+  .time-left {
+    transform-origin: 0 50%;
+    animation: run-out var(--time) linear forwards;
+  }
+  :is(:hover, :focus-within) > .time-left {
+    animation-play-state: paused;
+  }
+  .bar {
+    transform-origin: 0 50%;
+    transform: scaleX(var(--part));
+    transition: transform var(--duration-open) var(--ease-standard);
+  }
+  .bar-in {
+    animation: grow-x var(--duration-score) var(--ease-standard) backwards;
+  }
+  .bar-tick {
+    transition: transform 500ms linear;
+  }
+
+  /* Neighbours follow each other in, the first ones only: nobody waits for a long list. */
+  .stagger > * {
+    animation: rise var(--duration-turn) var(--ease-standard) backwards;
+  }
+  .stagger > :nth-child(2) {
+    animation-delay: 40ms;
+  }
+  .stagger > :nth-child(3) {
+    animation-delay: 80ms;
+  }
+  .stagger > :nth-child(4) {
+    animation-delay: 120ms;
+  }
+  .stagger > :nth-child(n + 5) {
+    animation-delay: 160ms;
+  }
+
+  /* What a fold holds comes in when it opens. */
+  details[open] > .fold-body {
+    animation: rise var(--duration-enter) var(--ease-standard) backwards;
+  }
+}
+
+/* A card that comes up a little under the mouse. */
+@utility lift {
+  transition: translate var(--duration-turn) var(--ease-standard);
+}
+@media (hover: hover) {
+  html:not([data-motion='reduce']) .lift:hover {
+    translate: 0 -0.1875rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion='allow']) .lift:hover {
+    translate: none;
+  }
+}
+
+@utility motion-spring {
+  transition:
+    transform var(--duration-turn) var(--ease-spring),
+    translate var(--duration-turn) var(--ease-spring),
+    scale var(--duration-turn) var(--ease-spring),
+    background-color var(--duration-press) var(--ease-standard);
+}
+/* Without a fill afterwards: a finished animation of transform would keep the page in a layer of its own. */
+@utility enter-page {
+  animation: rise var(--duration-enter) var(--ease-standard) backwards;
+}
+@utility enter-pop {
+  animation: pop var(--duration-turn) var(--ease-spring) backwards;
+}
+@utility enter-next {
+  animation: next var(--duration-turn) var(--ease-standard) backwards;
+}
+@utility enter-back {
+  animation: back var(--duration-turn) var(--ease-standard) backwards;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+@keyframes next {
+  from {
+    opacity: 0;
+    transform: translateX(1.5rem);
+  }
+}
+@keyframes back {
+  from {
+    opacity: 0;
+    transform: translateX(-1.5rem);
+  }
+}
+@keyframes run-out {
+  to {
+    transform: scaleX(0);
+  }
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes listen {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.4;
+  }
+}

@@ -34,8 +34,8 @@ function Facts({ facts, error, onChange }) {
   return (
     <Group title={sources.title} text={sources.text}>
       {facts.map((fact, index) => (
-        <fieldset key={index} className="flex flex-col gap-4 border-l-2 border-hairline pl-5">
-          <legend className="text-14 font-medium">{fill(sources.legend, { number: index + 1 })}</legend>
+        <fieldset key={index} className="well flex flex-col gap-4 p-4 sm:p-5">
+          <legend className="float-left text-14 font-medium">{fill(sources.legend, { number: index + 1 })}</legend>
           {[
             ['fact', 300],
             ['source', 200],
@@ -188,7 +188,7 @@ function Editor({ topic }) {
         </div>
         {topic && <Moves topic={topic} onMoved={store} />}
       </div>
-      <form {...form} className="mt-8 max-w-measure">
+      <form {...form} className="mt-8 flex max-w-measure flex-col gap-5">
         {LANGUAGES.map((language) => (
           <Group key={language} title={copy.languages[language]} text={language === 'en' ? undefined : copy.optional}>
             <Input {...field(`titles.${language}`)} label={fields.title} lang={language} maxLength={200} />
@@ -224,7 +224,7 @@ function Editor({ topic }) {
           error={problems.evidence_pack}
           onChange={(facts) => set('evidence_pack', facts)}
         />
-        <div className="flex flex-col items-start gap-4 border-t border-hairline pt-6">
+        <div className="flex flex-col items-start gap-4 pt-2">
           {topic?.status === 'active' && <p className="max-w-measure text-14 text-muted">{copy.returns}</p>}
           <FormError>{failure && failureText}</FormError>
           <Button type="submit" loading={busy} loadingLabel={copy.saving}>

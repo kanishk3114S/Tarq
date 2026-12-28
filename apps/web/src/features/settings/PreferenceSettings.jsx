@@ -18,13 +18,17 @@ export function DebateSettings() {
   const query = useSettings();
   const change = useChangeSettings();
   const toast = useToast();
+  const [language, setLanguageState] = useState(/** @type {'' | 'saving' | 'saved'} */ (''));
   /** Part of the profile, but changed the same way: at once, and back when saving fails. */
-  const setLanguage = async (language) => {
-    session.setUser({ ...user, debate_language: language });
+  const setLanguage = async (wanted) => {
+    session.setUser({ ...user, debate_language: wanted });
+    setLanguageState('saving');
     try {
-      const body = { debate_language: language };
+      const body = { debate_language: wanted };
       session.setUser((await session.request('/users/me', { method: 'PATCH', body })).data);
+      setLanguageState('saved');
     } catch (error) {
+      setLanguageState('');
       const now = session.getState().user;
       if (now) session.setUser({ ...now, debate_language: user.debate_language });
       toast({ tone: 'bad', title: copy.failed, text: errorText(error) });
@@ -33,7 +37,11 @@ export function DebateSettings() {
   return (
     <Loaded query={query}>
       {({ debate }) => (
-        <Group title={copy.sections.debate} text={copy.debate.text}>
+        <Group
+          title={copy.sections.debate}
+          text={copy.debate.text}
+          save={language === 'saving' ? language : change.state || language}
+        >
           <Select
             label={copy.debate.language}
             value={user.debate_language}
@@ -53,7 +61,9 @@ export function DebateSettings() {
               value={debate.personality}
               onChange={(personality) => change.mutate({ debate: { personality } })}
             />
-            <p className="mt-2 text-14 text-muted">{copy.debate.personalityTexts[debate.personality]}</p>
+            <p key={debate.personality} className="enter-fade mt-2 text-14 text-muted">
+              {copy.debate.personalityTexts[debate.personality]}
+            </p>
           </div>
         </Group>
       )}
@@ -81,7 +91,7 @@ export function PrivacySettings() {
   return (
     <Loaded query={query}>
       {({ privacy }) => (
-        <Group title={copy.sections.privacy} text={copy.privacy.notYet}>
+        <Group title={copy.sections.privacy} text={copy.privacy.notYet} save={change.state}>
           <Switch
             label={copy.privacy.keepAudio}
             description={copy.privacy.keepAudioText}
@@ -125,7 +135,7 @@ export function AccessibilitySettings() {
   return (
     <Loaded query={query}>
       {({ accessibility }) => (
-        <Group title={copy.sections.accessibility}>
+        <Group title={copy.sections.accessibility} save={change.state}>
           <SegmentedControl
             label={copy.accessibility.motion}
             options={options(copy.accessibility.motions)}

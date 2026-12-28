@@ -32,12 +32,13 @@ function Code({ wait, send }) {
     },
   });
   return (
-    <form {...form} className="flex flex-col items-start gap-5">
+    <form {...form} className="enter-next flex flex-col gap-5">
       <OtpInput
         focusFirst
         label={copy.label}
         value={values.code}
         error={problems.code}
+        refused={failure}
         onChange={(code) => set('code', code)}
       />
       <FormError>{failure && failureText}</FormError>
@@ -67,21 +68,23 @@ function StepUp() {
     }
   };
   return (
-    <div className="page-x flex flex-col items-start gap-6 py-8">
-      <div>
-        <h1 className="display text-title">{copy.title}</h1>
-        <p className="mt-3 max-w-measure text-16 text-muted">{copy.text}</p>
+    <div className="page-x flex justify-center py-8 md:py-16">
+      <div className="glass rim flex w-full max-w-narrow flex-col items-stretch gap-6 rounded-panel p-6 shadow-float sm:p-8">
+        <div>
+          <h1 className="display text-title">{copy.title}</h1>
+          <p className="mt-3 max-w-measure text-16 text-muted">{copy.text}</p>
+        </div>
+        {wait === null ? (
+          <>
+            <FormError>{failure}</FormError>
+            <Button onClick={first} loading={busy} loadingLabel={copy.sending}>
+              {copy.send}
+            </Button>
+          </>
+        ) : (
+          <Code wait={wait} send={send} />
+        )}
       </div>
-      {wait === null ? (
-        <>
-          <FormError>{failure}</FormError>
-          <Button onClick={first} loading={busy} loadingLabel={copy.sending}>
-            {copy.send}
-          </Button>
-        </>
-      ) : (
-        <Code wait={wait} send={send} />
-      )}
     </div>
   );
 }

@@ -27,15 +27,25 @@ export function VoicesArt() {
         <Fill id={`${id}for`} color="var(--color-for)" />
         <Fill id={`${id}against`} color="var(--color-against)" />
       </defs>
-      {BARS.map(({ side, x, height, strength }) => (
-        <g key={x} opacity={strength} transform={`translate(${middle.x + x} ${middle.y - height / 2})`}>
-          <rect x={-BAR_WIDTH / 2} width={BAR_WIDTH} height={height} rx={BAR_WIDTH / 2} fill={`url(#${id}${side})`} />
-          <path
-            d={`M${-BAR_WIDTH / 2 + 2.2} ${BAR_WIDTH / 2}V${height - BAR_WIDTH / 2}`}
-            className="stroke-text"
-            strokeOpacity="0.34"
-            strokeLinecap="round"
-          />
+      {['for', 'against'].map((voice) => (
+        <g key={voice} data-side={voice}>
+          {BARS.filter(({ side }) => side === voice).map(({ x, height, strength }) => (
+            <g key={x} opacity={strength} transform={`translate(${middle.x + x} ${middle.y - height / 2})`}>
+              <rect
+                x={-BAR_WIDTH / 2}
+                width={BAR_WIDTH}
+                height={height}
+                rx={BAR_WIDTH / 2}
+                fill={`url(#${id}${voice})`}
+              />
+              <path
+                d={`M${-BAR_WIDTH / 2 + 2.2} ${BAR_WIDTH / 2}V${height - BAR_WIDTH / 2}`}
+                className="stroke-text"
+                strokeOpacity="0.34"
+                strokeLinecap="round"
+              />
+            </g>
+          ))}
         </g>
       ))}
     </svg>

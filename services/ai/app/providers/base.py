@@ -11,13 +11,21 @@ class ProviderError(RuntimeError):
     """A provider did not answer usefully. The message never holds what was sent or what came back."""
 
     def __init__(
-        self, kind: FailureKind, provider: str, *, retryable: bool = False, retry_after_s: float | None = None
+        self,
+        kind: FailureKind,
+        provider: str,
+        *,
+        retryable: bool = False,
+        retry_after_s: float | None = None,
+        code: str | None = None,
     ) -> None:
         super().__init__(f"{provider}: {kind}")
         self.kind = kind
         self.provider = provider
         self.retryable = retryable
         self.retry_after_s = retry_after_s
+        # The provider's own short name for the failure, never its message.
+        self.code = code
 
 
 @dataclass(frozen=True, slots=True)

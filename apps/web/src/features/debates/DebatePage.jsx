@@ -5,6 +5,7 @@ import { useRead } from '../../app/useRead.js';
 import { TrashIcon } from '../../components/icons.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { Badge, EmptyState, SideBadge } from '../../components/ui/display.jsx';
+import { SideLight, Surface } from '../../components/ui/InteractiveSurface.jsx';
 import { ConfirmDestructive } from '../../components/ui/overlays.jsx';
 import { useToast } from '../../components/ui/Toast.jsx';
 import { errorText } from '../../lib/errors.js';
@@ -18,6 +19,7 @@ import { lengthOf, quotaText, resultOf } from './words.js';
 const { debate: copy, common, debates, modes, onboarding, sides, home, errors } = messages;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const RUNNING = ['active', 'paused'];
+const TONES = { active: 'good', paused: 'warn', evaluation_failed: 'bad' };
 const OVER = ['completed', 'evaluation_failed', 'cancelled', 'abandoned', 'expired'];
 
 function Facts({ debate }) {
@@ -32,7 +34,7 @@ function Facts({ debate }) {
     ...(debate.attempt_number > 1 ? [[copy.attempt, debate.attempt_number]] : []),
   ];
   return (
-    <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
+    <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
       {facts.map(([label, value]) => (
         <div key={label}>
           <dt className="text-14 text-muted">{label}</dt>
@@ -129,64 +131,74 @@ function Debate({ debate }) {
       </h1>
       <p className="mt-4 flex flex-wrap items-center gap-3 text-14 text-muted">
         <SideBadge side={debate.user_position} label={sides[debate.user_position]} />
-        <Badge>{debates.status[debate.status]}</Badge>
+        <span key={debate.status} className="enter-pop inline-flex">
+          <Badge tone={TONES[debate.status]}>{debates.status[debate.status]}</Badge>
+        </span>
       </p>
 
-      <div className="panel rim mt-8 flex max-w-measure flex-col items-start gap-5 p-6 sm:p-8">
-        {draft && (
-          <>
-            <p className="max-w-measure text-16">
-              {fill(debate.available ? copy.draft : copy.draftSoon, { mode, time: until })}
-            </p>
-            {quota.data && (
-              <p className="text-14 text-muted">
-                {quotaText(quota.data[debate.mode], debate.mode, quota.data.resets_at)}
-              </p>
-            )}
-          </>
-        )}
-        {running && <p className="max-w-measure text-16">{copy.room}</p>}
-        {!draft && !running && (
-          <p className="flex items-baseline gap-3 text-16">
-            {score !== null && <span className="display tabular text-title">{score}</span>}
-            {text}
-          </p>
-        )}
-        <FormError>
-          {failure && (
+      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
+        <Surface key={debate.status} className="enter-page flex flex-col items-start gap-5 p-6 sm:p-8">
+          <SideLight side={debate.user_position} />
+          {draft && (
             <>
-              {errorText(failure)}{' '}
-              {open && (
-                <Link to={`/app/debate/${open}`} className="link inline-flex min-h-touch items-center">
-                  {home.resume.action}
-                </Link>
+              <p className="max-w-measure text-16">
+                {fill(debate.available ? copy.draft : copy.draftSoon, { mode, time: until })}
+              </p>
+              {quota.data && (
+                <p className="text-14 text-muted">
+                  {quotaText(quota.data[debate.mode], debate.mode, quota.data.resets_at)}
+                </p>
               )}
             </>
           )}
-        </FormError>
-        <div className="flex flex-wrap gap-3">
-          {draft && debate.available && action('start', copy.start, copy.starting, () => act('start'))}
-          {draft && (
-            <ActionLink to={`/app/debate/new?draft=${debate.id}`} variant={debate.available ? 'secondary' : 'primary'}>
-              {copy.edit}
-            </ActionLink>
+          {running && <p className="max-w-measure text-16">{copy.room}</p>}
+          {!draft && !running && (
+            <p className="flex items-baseline gap-3 text-16">
+              {score !== null && <span className="display tabular text-title">{score}</span>}
+              {text}
+            </p>
           )}
-          {debate.status === 'active' && action('pause', copy.pause, copy.working, () => act('pause'), 'secondary')}
-          {debate.status === 'paused' && action('resume', copy.resume, copy.working, () => act('resume'))}
-          {running && action('end', copy.end, copy.ending, () => setAsking('end'), 'secondary')}
-          {(draft || running) && action('cancel', copy.discard, copy.working, () => setAsking('cancel'), 'ghost')}
-          {over && action('again', copy.again, copy.working, () => again(false))}
-          {over &&
-            debate.user_position !== 'explore' &&
-            action('other', copy.otherSide, copy.working, () => again(true), 'secondary')}
-        </div>
+          <FormError>
+            {failure && (
+              <>
+                {errorText(failure)}{' '}
+                {open && (
+                  <Link to={`/app/debate/${open}`} className="link inline-flex min-h-touch items-center">
+                    {home.resume.action}
+                  </Link>
+                )}
+              </>
+            )}
+          </FormError>
+          <div className="flex flex-wrap gap-3">
+            {draft && debate.available && action('start', copy.start, copy.starting, () => act('start'))}
+            {draft && (
+              <ActionLink
+                to={`/app/debate/new?draft=${debate.id}`}
+                variant={debate.available ? 'secondary' : 'primary'}
+              >
+                {copy.edit}
+              </ActionLink>
+            )}
+            {debate.status === 'active' && action('pause', copy.pause, copy.working, () => act('pause'), 'secondary')}
+            {debate.status === 'paused' && action('resume', copy.resume, copy.working, () => act('resume'))}
+            {running && action('end', copy.end, copy.ending, () => setAsking('end'), 'secondary')}
+            {(draft || running) && action('cancel', copy.discard, copy.working, () => setAsking('cancel'), 'ghost')}
+            {over && action('again', copy.again, copy.working, () => again(false))}
+            {over &&
+              debate.user_position !== 'explore' &&
+              action('other', copy.otherSide, copy.working, () => again(true), 'secondary')}
+          </div>
+        </Surface>
+        <Surface className="p-6">
+          <Facts debate={debate} />
+        </Surface>
       </div>
 
       <div className="mt-10 flex max-w-measure flex-col gap-10">
-        <Facts debate={debate} />
         {debate.started_at && <Transcript debate={debate} />}
         {over && (
-          <div className="border-t border-hairline pt-4">
+          <div>
             <Button variant="ghost" className="-ml-5" onClick={() => setAsking('delete')}>
               <TrashIcon className="size-4" />
               {copy.delete}

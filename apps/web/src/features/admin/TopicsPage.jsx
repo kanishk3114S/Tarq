@@ -4,6 +4,7 @@ import { ActionLink } from '../../app/AppShell.jsx';
 import { usePages } from '../../app/useRead.js';
 import { Button } from '../../components/ui/Button.jsx';
 import { Badge, EmptyState } from '../../components/ui/display.jsx';
+import { Surface } from '../../components/ui/InteractiveSurface.jsx';
 import { Input, Select } from '../../components/ui/Field.jsx';
 import { errorText } from '../../lib/errors.js';
 import { dayAndTime, fill } from '../../lib/format.js';
@@ -13,7 +14,11 @@ import { AdminGate } from './StepUp.jsx';
 
 const { admin: copy, categories, onboarding } = messages;
 const TONES = { draft: 'warn', active: 'good', retired: 'neutral' };
-export const StatusBadge = ({ status }) => <Badge tone={TONES[status]}>{copy.status[status]}</Badge>;
+export const StatusBadge = ({ status }) => (
+  <span key={status} className="enter-pop inline-flex">
+    <Badge tone={TONES[status]}>{copy.status[status]}</Badge>
+  </span>
+);
 
 const NAMES = ['q', 'status', 'category'];
 const any = (labels) => [
@@ -35,7 +40,7 @@ function Filters({ active, onApply }) {
         event.preventDefault();
         onApply(new URLSearchParams(Object.entries(values).filter(([, value]) => value.trim())));
       }}
-      className="grid items-end gap-4 border-b border-hairline pb-6 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto]"
+      className="glass rim grid items-end gap-4 rounded-panel p-5 shadow-panel sm:p-6 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto]"
     >
       <Input {...field('q')} label={copy.filters.search} type="search" maxLength={100} />
       <Select {...field('status')} label={copy.filters.status} options={any(copy.status)} />
@@ -48,11 +53,11 @@ function Filters({ active, onApply }) {
 }
 
 const Row = ({ topic }) => (
-  <li className="relative flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-hairline py-4 first:border-t-0">
+  <Surface as="li" className="lift flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-4">
     <div className="min-w-0 basis-figure grow">
       <Link
         to={`/admin/topics/${topic.id}`}
-        className="text-18 font-medium before:absolute before:inset-0 before:rounded-control hover:underline"
+        className="text-18 font-medium before:absolute before:inset-0 before:rounded-panel"
       >
         {topic.titles.en}
       </Link>
@@ -66,7 +71,7 @@ const Row = ({ topic }) => (
       {topic.needs_native_review && <Badge>{copy.needsNative}</Badge>}
       <StatusBadge status={topic.status} />
     </p>
-  </li>
+  </Surface>
 );
 
 function Topics({ access }) {
@@ -90,7 +95,7 @@ function Topics({ access }) {
       <Loaded query={query}>
         {() =>
           query.items.length ? (
-            <ul aria-busy={query.isPlaceholderData}>
+            <ul aria-busy={query.isPlaceholderData} className="stagger mt-6 flex flex-col gap-3">
               {query.items.map((topic) => (
                 <Row key={topic.id} topic={topic} />
               ))}
