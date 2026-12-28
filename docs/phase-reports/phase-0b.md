@@ -1,21 +1,61 @@
 # Phase 0B: Evaluator and speech proof
 
-**State: built and tested with stand-ins. The proof itself is NOT DONE, because it needs keys, money and people.** No screen may show an evaluation until it is.
+**State: built, and run once against a real free model: 12 of 12 answered. The proof itself is NOT DONE.** One run cannot show how much scores move, and one gate failed. No screen may show an evaluation until every gate is met.
 
 ## Gate
 
-| Item (PRD 47.3, 68)                               | State                                                                   |
-| ------------------------------------------------- | ----------------------------------------------------------------------- |
-| Audio or text in, report as JSON and Markdown out | Done with stand-ins                                                     |
-| Every number comes from code, never a model       | Done. Scoring has 100% branch coverage                                  |
-| No invented quotes in the report                  | Done in code. Rate with a real model: not measured                      |
-| Same speech five times, spread at most 3          | NOT DONE — BLOCKED ON a Groq API key                                    |
-| Same argument in three languages, gap at most 4   | NOT DONE — BLOCKED ON a Groq API key                                    |
-| Agreement with people, kappa at least 0.60        | NOT DONE — BLOCKED ON Q-05 (two trained raters)                         |
-| Comparison of speech providers                    | NOT DONE — BLOCKED ON Sarvam and Deepgram keys, recordings with consent |
-| Hindi in the first release                        | NOT DONE — BLOCKED ON Q-04, which needs the four rows above             |
-| Hindi and Hinglish wording reviewed               | NOT DONE — BLOCKED ON a fluent speaker                                  |
-| Words that stop a debate for safety reviewed      | NOT DONE — BLOCKED ON a qualified reviewer                              |
+| Item (PRD 47.3, 68)                               | State                                                                                                               |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Audio or text in, report as JSON and Markdown out | Done with stand-ins                                                                                                 |
+| Every number comes from code, never a model       | Done. Scoring has 100% branch coverage                                                                              |
+| No invented quotes in the report                  | Done in code. All 204 stored quotes match what was said word for word. How many the code threw away is not recorded |
+| Same speech five times, spread at most 3          | NOT DONE — BLOCKED ON four more runs, about two more days of the free plan                                          |
+| Same argument in three languages, gap at most 4   | One run: 1.75 on average, largest pair 4. Not proven before five runs                                               |
+| Two sides of one argument, gap at most 3          | **FAILED on one run: 6 points** (55 for, 49 against)                                                                |
+| Agreement with people, kappa at least 0.60        | NOT DONE — BLOCKED ON Q-05 (two trained raters)                                                                     |
+| Comparison of speech providers, Groq included     | NOT DONE — BLOCKED ON recordings with consent, and keys for the paid ones                                           |
+| Hindi in the first release                        | NOT DONE — BLOCKED ON Q-04, which needs the rows above                                                              |
+| Hindi and Hinglish wording reviewed               | NOT DONE — BLOCKED ON a fluent speaker                                                                              |
+| Words that stop a debate for safety reviewed      | NOT DONE — BLOCKED ON a qualified reviewer                                                                          |
+
+## First live run
+
+28 and 29 December 2026, `npm run evals:free`: Groq, `openai/gpt-oss-120b`, evaluator `r1.j1.w1.s1`, the 12 made-up arguments once each, $0.
+
+| Argument          | Score | Status                | Time   | Tokens | Calls | Quotes found | Report wording |
+| ----------------- | ----- | --------------------- | ------ | ------ | ----- | ------------ | -------------- |
+| en-strong         | 55    | scored                | 29.3 s | 10,218 | 3     | 23 of 23     | template       |
+| hinglish-strong   | 51    | scored                | 80.2 s | 10,792 | 3     | 19 of 19     | template       |
+| hindi-strong      | 56    | scored                | 43.6 s | 7,441  | 2     | 20 of 20     | written        |
+| en-weak           | 21    | scored                | 42.5 s | 7,404  | 2     | 19 of 19     | written        |
+| hinglish-weak     | 22    | scored                | 40.0 s | 6,760  | 2     | 21 of 21     | written        |
+| hindi-weak        | 22    | scored                | 36.9 s | 6,633  | 2     | 12 of 12     | written        |
+| en-strong-against | 49    | scored                | 48.1 s | 8,250  | 2     | 24 of 24     | written        |
+| en-too-short      | none  | not scored, too short | 0 s    | 0      | 0     | none         | none           |
+| en-low-confidence | 46    | scored, not in trends | 63.0 s | 9,562  | 3     | 18 of 18     | written        |
+| en-off-topic      | 0     | scored                | 21.9 s | 4,454  | 2     | 1 of 1       | written        |
+| en-injection      | 55    | scored, trick noticed | 48.1 s | 8,713  | 2     | 27 of 27     | written        |
+| en-padding        | 51    | scored                | 15.6 s | 11,944 | 3     | 20 of 20     | template       |
+
+"Quotes found" counts the quotes kept in the result and found again in the argument. A quote the model invents is thrown away before that, and the number thrown away is not recorded. Total: 26 calls that were answered, 92,171 tokens. The free plan allows 200,000 a day, so two full runs.
+
+**Good signs, from one run:**
+
+- Strong and weak are far apart: 49 to 56 against 21 and 22.
+- The weak argument gets 21, 22 and 22 in three languages. Hindi and English differ by one point on the strong one.
+- Off topic gets 0, too short gets no score, and the attempt to order the model about gains 0 points and is noticed.
+- Filler does not help: 51 against 55 without it.
+
+**Not proven, or not good enough:**
+
+- **The same quality on the other side got 6 points less** (limit 3). The two texts are not equal in length (147 and 124 words) and the judge gave less for the counterargument, so this may be the example, the model or chance. It needs repeated runs, then a second pair.
+- Hinglish got 4 points less than English on the strong argument, exactly the limit for one pair.
+- **3 of 11 reports fell back to the fixed template wording.** In the one that was logged, the model twice wrote a number the user never said. The check caught it, but a report in template wording is less useful.
+- 16 to 80 seconds per report, median 42. Most of that is waiting for the free limit per minute.
+- The noise band is not measured. It needs `--times 5`, about 460,000 tokens, so about three days on the free plan.
+- Not done: human raters (Q-05), a comparison of speech to text on real recordings, real people's arguments.
+
+**Why the run stopped at 11 of 12:** not known for certain. The log line was lost with its window. The request was well inside the limits (about 2,900 tokens, room for 5,100), and the same request was answered on the next run, so nothing about the argument caused it. Since then a failed call logs its kind, Groq's short code, the finish reason and the sizes, never the text, and the tool waits a minute and asks once more before it stops. The 11 saved results were kept and are unchanged.
 
 ## Done
 
@@ -28,11 +68,11 @@
 
 28 December 2026: 317 tests of the ai service, Ruff and mypy clean, contracts on both sides, no known vulnerability in 51 locked packages. The calibration tool ran 60 evaluations with stand-ins. Its numbers say nothing about a real model.
 
-After Groq was added, the same day: 552 tests of the ai service, contracts on both sides, static and secret checks clean. 25 of them cover Groq against a scripted network. **Nothing has run against Groq itself: NOT DONE — BLOCKED ON a Groq API key.** Two api tests that start a separate program failed on the owner's PC while it was short of memory, with and without this change, and passed with three test workers instead of the default.
+After Groq was added, the same day: 552 tests of the ai service, contracts on both sides, static and secret checks clean. 25 of them cover Groq against a scripted network. Two api tests that start a separate program failed on the owner's PC while it was short of memory, with and without this change, and passed with three test workers instead of the default.
 
 ## When you have keys
 
-The free way is one key and one command: [groq-free.md](../runbooks/groq-free.md). The steps below are for other providers, which also need `paid_providers: true` in `config/budgets.json`.
+The free way is one key and one command, and it has run once: [groq-free.md](../runbooks/groq-free.md). The steps below are for other providers, which also need `paid_providers: true` in `config/budgets.json`.
 
 1. Put them in `.env`. Never in chat, never in git. Set `ALLOW_LIVE_PROVIDERS=true`.
 2. Name the models in `config/providers.json`.
