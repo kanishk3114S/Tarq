@@ -38,20 +38,21 @@ When sources disagree: PRD 46 and 51 to 53 (safety, security, privacy), then PRD
 
 ## Commands
 
-| Command                   | Does                                                                           |
-| ------------------------- | ------------------------------------------------------------------------------ |
-| `npm run setup`           | `.env` with random local secrets, Python environment                           |
-| `npm run dev`             | Everything on this computer, without Docker or paid keys                       |
-| `npm run dev:docker`      | The same in containers                                                         |
-| `npm run lint`            | ESLint, Prettier, Ruff, mypy, contrast, class names, project rules             |
-| `npm test`                | Unit and integration tests of web, api and ai                                  |
-| `npm run contracts`       | The same example payloads through both services                                |
-| `npm run evals -- --help` | One debate in, a report out. Calibration, speech comparison, sheets for raters |
-| `npm run e2e`             | Real browsers against the whole stack                                          |
-| `npm run check:budgets`   | Production build and its size                                                  |
-| `npm run check:speed`     | Lighthouse and interaction delay on a slowed phone. Run after `check:budgets`  |
-| `npm run role`            | Give somebody a role: `npm run role -- person@example.com content_editor`      |
-| `npm run ci:local`        | All of it, as CI does                                                          |
+| Command                   | Does                                                                                        |
+| ------------------------- | ------------------------------------------------------------------------------------------- |
+| `npm run setup`           | `.env` with random local secrets, Python environment                                        |
+| `npm run dev`             | Everything on this computer, without Docker or paid keys                                    |
+| `npm run dev:docker`      | The same in containers                                                                      |
+| `npm run lint`            | ESLint, Prettier, Ruff, mypy, contrast, class names, project rules                          |
+| `npm test`                | Unit and integration tests of web, api and ai                                               |
+| `npm run contracts`       | The same example payloads through both services                                             |
+| `npm run evals:free`      | Scores the 12 examples on Groq's free plan. Needs a key ([how](docs/runbooks/groq-free.md)) |
+| `npm run evals -- --help` | One debate in, a report out. Calibration, speech comparison, sheets for raters              |
+| `npm run e2e`             | Real browsers against the whole stack                                                       |
+| `npm run check:budgets`   | Production build and its size                                                               |
+| `npm run check:speed`     | Lighthouse and interaction delay on a slowed phone. Run after `check:budgets`               |
+| `npm run role`            | Give somebody a role: `npm run role -- person@example.com content_editor`                   |
+| `npm run ci:local`        | All of it, as CI does                                                                       |
 
 One test: `npm test -w @tarq/api -- test/skeleton.test.js`, `npm test -w @tarq/web -- <name>`, `node infra/scripts/py.mjs -m pytest tests/test_units.py`. `make` has the same names.
 
@@ -110,4 +111,4 @@ Codes and their HTTP status: `packages/contracts/schemas/error-codes.json`. A me
 ## Waiting for the owner
 
 - **DUO and GROUP.** `CLAUDE.md` calls DUO a two-participant debate and GROUP one with an AI facilitator. The PRD says one person against an AI, and one person with two AI speakers. We build the PRD. Confirm before Phase 5.
-- Hosting ([ADR-0023](docs/adr/ADR-0023-hosting.md)), the name and domain (Q-06), legal review (Q-01, Q-02), budget and raters for Phase 0B (Q-03 to Q-05).
+- Hosting ([ADR-0023](docs/adr/ADR-0023-hosting.md)), the name and domain (Q-06), legal review (Q-01, Q-02), Hindi in the first release and raters (Q-04, Q-05). Money (Q-03) is answered: free plans only ([ADR-0030](docs/adr/ADR-0030-free-models.md)).

@@ -59,6 +59,10 @@
             },
             "effort": {
               "enum": ["low", "medium", "high"]
+            },
+            "tokens_per_minute": {
+              "type": "integer",
+              "minimum": 1
             }
           }
         },
@@ -106,6 +110,10 @@
             },
             "effort": {
               "enum": ["low", "medium", "high"]
+            },
+            "tokens_per_minute": {
+              "type": "integer",
+              "minimum": 1
             }
           }
         },
@@ -153,6 +161,10 @@
             },
             "effort": {
               "enum": ["low", "medium", "high"]
+            },
+            "tokens_per_minute": {
+              "type": "integer",
+              "minimum": 1
             }
           }
         },
@@ -200,6 +212,10 @@
             },
             "effort": {
               "enum": ["low", "medium", "high"]
+            },
+            "tokens_per_minute": {
+              "type": "integer",
+              "minimum": 1
             }
           }
         },
@@ -247,6 +263,10 @@
             },
             "effort": {
               "enum": ["low", "medium", "high"]
+            },
+            "tokens_per_minute": {
+              "type": "integer",
+              "minimum": 1
             }
           }
         }

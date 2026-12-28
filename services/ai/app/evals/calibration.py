@@ -1,7 +1,9 @@
 """Scores a set several times: noise band, language parity, side parity, padding, injection (PRD 47.3)."""
 
+import json
 import statistics
 from collections import defaultdict
+from pathlib import Path
 from typing import Any
 
 from app.evals.statistics import mean_gap, noise_band
@@ -10,11 +12,47 @@ from app.graphs.evaluation import Evaluator
 GATES = {"median_spread": 3.0, "language_gap": 4.0, "side_gap": 3.0, "padding_gain": 2.0}
 
 
+class Paused(RuntimeError):
+    """The model stopped answering. What was finished is saved."""
+
+
+def _finished(saved: Path | None, version: str) -> dict[str, list[dict[str, Any]]]:
+    if saved is None or not saved.exists():
+        return {}
+    found = defaultdict(list)
+    for line in saved.read_text(encoding="utf-8").splitlines():
+        row = json.loads(line)
+        # Results of another prompt, rubric or model version cannot be compared.
+        if row["result"]["evaluator_version"] == version:
+            found[row["id"]].append(row["result"])
+    return found
+
+
 async def score_all(
-    evaluator: Evaluator, items: list[dict[str, Any]], times: int
+    evaluator: Evaluator, items: list[dict[str, Any]], times: int, saved: Path | None = None
 ) -> dict[str, list[dict[str, Any]]]:
-    """Every item ``times`` times, one after the other, so a live run stays inside rate limits."""
-    return {item["id"]: [await evaluator.run(item["request"]) for _ in range(times)] for item in items}
+    """Every item ``times`` times, one after the other, so a live run stays inside rate limits.
+
+    With ``saved`` each result is kept at once, and the next run goes on where this one stopped.
+    """
+    finished = _finished(saved, evaluator.version)
+    runs = {item["id"]: finished.get(item["id"], [])[:times] for item in items}
+    for item in items:
+        rows = runs[item["id"]]
+        while len(rows) < times:
+            result = await evaluator.run(item["request"])
+            if saved is not None:
+                if result["reason"] == "provider_failed":
+                    done = sum(len(found) for found in runs.values())
+                    raise Paused(
+                        "The model gave no answer. The line above says why. "
+                        f"{done} of {len(items) * times} are done and saved. Run the same command to go on."
+                    )
+                saved.parent.mkdir(parents=True, exist_ok=True)
+                with saved.open("a", encoding="utf-8", newline="\n") as file:
+                    file.write(json.dumps({"id": item["id"], "result": result}, ensure_ascii=False) + "\n")
+            rows.append(result)
+    return runs
 
 
 def _pairs(items: list[dict[str, Any]], mean: dict[str, float], relation: str) -> list[tuple[float, float]]:

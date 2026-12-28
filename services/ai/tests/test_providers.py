@@ -445,6 +445,7 @@ def live_config(tmp_path, **changes):
     return make_settings(provider_config_path=path, allow_live_providers=True, **keys)
 
 
+@pytest.mark.usefixtures("paid")
 async def test_live_providers_are_built_from_configuration(tmp_path):
     network = Network(claude("yes"))
     providers = build_providers(live_config(tmp_path), transport=httpx.MockTransport(network))
@@ -456,6 +457,7 @@ async def test_live_providers_are_built_from_configuration(tmp_path):
     await providers.close()
 
 
+@pytest.mark.usefixtures("paid")
 @pytest.mark.parametrize("second", ["judge", "nobody"])
 def test_a_fallback_must_be_another_known_slot(tmp_path, second):
     with pytest.raises(ConfigError, match="fallback"):

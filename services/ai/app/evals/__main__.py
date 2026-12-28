@@ -3,6 +3,7 @@
 import argparse
 import asyncio
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -13,18 +14,18 @@ from app.core.config import ConfigError, Settings
 from app.core.logging import configure_logging
 from app.core.product_config import load_rubrics
 from app.evals.bakeoff import MIME, read_clips, run_bakeoff
-from app.evals.calibration import score_all, summarise
+from app.evals.calibration import Paused, score_all, summarise
 from app.evals.datasets import read_dataset, starter
 from app.evals.raters import compare, export_sheet, import_sheet
 from app.evals.report_text import as_markdown
 from app.evals.setup import build_evaluator, is_stand_in, tool_settings
 from app.providers.base import ProviderError, STTProvider, STTRequest
 from app.providers.http import ProviderHttp
-from app.providers.registry import STT
+from app.providers.registry import STT, live_key, stt_key
 from app.providers.stt.fake import FakeSTTProvider
 from app.providers.stt.routing import NoSpeech, transcribe
 
-STT_MODELS = {"sarvam": "saaras:v4", "deepgram": "nova-3"}
+STT_MODELS = {"sarvam": "saaras:v4", "deepgram": "nova-3", "groq": "whisper-large-v3"}
 
 
 def _write(path: Path, text: str) -> None:
@@ -76,8 +77,10 @@ async def _evaluate(args: argparse.Namespace) -> int:
 async def _calibrate(args: argparse.Namespace) -> int:
     evaluator, providers = build_evaluator(tool_settings(args.providers))
     items = read_dataset(args.dataset)
+    name = f"runs.{args.dataset.stem}.{args.providers.stem}.jsonl"
+    saved = None if is_stand_in(providers) else args.out / name
     try:
-        runs = await score_all(evaluator, items, args.times)
+        runs = await score_all(evaluator, items, args.times, saved)
     finally:
         await providers.close()
     summary = {**summarise(items, runs), "stand_in": is_stand_in(providers), "dataset": args.dataset.name}
@@ -99,6 +102,7 @@ def _speech_providers(
     keys: dict[str, SecretStr | None] = {
         "sarvam": settings.stt_primary_api_key,
         "deepgram": settings.stt_fallback_api_key,
+        "groq": stt_key("groq", settings),
     }
     providers: dict[str, STTProvider] = {}
     https = []
@@ -106,9 +110,7 @@ def _speech_providers(
         if name == "fake":
             providers[name] = FakeSTTProvider(settings.app_env)
             continue
-        key = keys[name]
-        if not settings.allow_live_providers or key is None:
-            raise ConfigError([f"{name} needs ALLOW_LIVE_PROVIDERS=true and its API key"])
+        key = live_key(name, tuple(STT), "the comparison", keys[name], settings)
         http = ProviderHttp(name, timeout_s=60, retries=1)
         https.append(http)
         providers[name] = STT[name](http, api_key=key, model=STT_MODELS[name])
@@ -159,7 +161,8 @@ def parser() -> argparse.ArgumentParser:
         item.set_defaults(run=run)
         return item
 
-    out, live = Path("eval-output"), Path("config/providers.json")
+    out = Path("eval-output")
+    live = Path(os.environ.get("PROVIDER_CONFIG_PATH") or "config/providers.json")
     one = command("evaluate", _evaluate, "one debate in, report.json and report.md out")
     source = one.add_mutually_exclusive_group(required=True)
     source.add_argument("--request", type=Path, help="a full request in the shape of evaluation-request")
@@ -197,12 +200,12 @@ def parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
-    configure_logging("error", "evals")
+    configure_logging("warning", "evals")
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     try:
         code: int = asyncio.run(args.run(args))
-    except (ConfigError, ProviderError, NoSpeech, ValueError, KeyError, OSError) as error:
+    except (ConfigError, ProviderError, NoSpeech, Paused, ValueError, KeyError, OSError) as error:
         sys.stderr.write(f"Stopped. {error}\n")
         return 2
     return code

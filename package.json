@@ -29,6 +29,7 @@
     "test:api": "npm test -w @tarq/api",
     "test:ai": "node infra/scripts/py.mjs -m pytest --cov=app --cov-branch --cov-report=term:skip-covered && node infra/scripts/py.mjs -m coverage report --include=app/scoring/* --fail-under=100",
     "evals": "node infra/scripts/py.mjs -m app.evals",
+    "evals:free": "node infra/scripts/py.mjs -m app.evals calibrate --times 1 --providers config/providers.groq.json",
     "contracts": "node infra/scripts/run.mjs contracts:js contracts:py",
     "contracts:js": "npm test -w @tarq/api -- test/contracts.test.js",
     "contracts:py": "node infra/scripts/py.mjs -m pytest tests/test_contracts.py",

@@ -83,6 +83,7 @@ def test_fake_providers_refuse_production() -> None:
         create_app(make_settings(app_env="production"))
 
 
+@pytest.mark.usefixtures("paid")
 def test_live_provider_needs_the_flag_an_adapter_and_a_key(tmp_path: Path) -> None:
     config = json.loads((PRODUCT_CONFIG_DIR / "providers.json").read_text(encoding="utf-8"))
     config["slots"]["judge"]["provider"] = "somevendor"

@@ -26,3 +26,28 @@ def provider_schema(schema: dict[str, Any]) -> dict[str, Any]:
     if schema.get("type") == "integer" and "minimum" in schema and "maximum" in schema:
         result["enum"] = list(range(schema["minimum"], schema["maximum"] + 1))
     return result
+
+
+def strict_schema(schema: dict[str, Any]) -> dict[str, Any]:
+    """For strict mode: every field is required, one value is a list of one, "or null" is a choice."""
+    return _strict(provider_schema(schema))
+
+
+def _strict(schema: dict[str, Any]) -> dict[str, Any]:
+    result = dict(schema)
+    if "const" in result:
+        value = result.pop("const")
+        result.update(type="integer" if isinstance(value, int) else "string", enum=[value])
+    if "enum" in result and "type" not in result:
+        result["type"] = "string"
+    if isinstance(kinds := result.get("type"), list):
+        return {"anyOf": [{**result, "type": kind} for kind in kinds]}
+    if "properties" in result:
+        result["properties"] = {name: _strict(item) for name, item in result["properties"].items()}
+        result["required"] = list(result["properties"])
+        result["additionalProperties"] = False
+    if "items" in result:
+        result["items"] = _strict(result["items"])
+    if "anyOf" in result:
+        result["anyOf"] = [_strict(item) for item in result["anyOf"]]
+    return result

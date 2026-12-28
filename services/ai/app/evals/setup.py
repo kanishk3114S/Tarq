@@ -4,6 +4,8 @@ import os
 from pathlib import Path
 from typing import Any
 
+import httpx
+
 from app.core.config import Settings
 from app.core.paths import PRODUCT_CONFIG_DIR
 from app.core.product_config import load_checked, load_rubrics
@@ -37,8 +39,10 @@ def tool_settings(providers: Path = Path("config/providers.json")) -> Settings:
     return Settings(**values)
 
 
-def build_evaluator(settings: Settings) -> tuple[Evaluator, Providers]:
-    providers = build_providers(settings)
+def build_evaluator(
+    settings: Settings, *, transport: httpx.AsyncBaseTransport | None = None
+) -> tuple[Evaluator, Providers]:
+    providers = build_providers(settings, transport=transport)
     limits = load_checked(PRODUCT_CONFIG_DIR / "limits.json", "config/limits")
     return Evaluator(providers.llm, providers.slots, load_rubrics(), limits), providers
 

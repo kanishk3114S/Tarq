@@ -34,6 +34,12 @@ def make_settings(**changes: Any) -> Settings:
 
 
 @pytest.fixture
+def paid(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The owner has allowed providers that cost money. The network is still scripted."""
+    monkeypatch.setattr("app.providers.registry.paid_allowed", lambda: True)
+
+
+@pytest.fixture
 def client() -> Iterator[TestClient]:
     with TestClient(create_app(make_settings()), raise_server_exceptions=False) as test_client:
         yield test_client

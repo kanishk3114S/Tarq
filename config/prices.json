@@ -74,6 +74,30 @@
       "amount": 0.015,
       "currency": "USD",
       "per": "gb_month"
+    },
+    {
+      "key": "llm.openai/gpt-oss-120b.input",
+      "amount": 0,
+      "currency": "USD",
+      "per": "1000000_tokens"
+    },
+    {
+      "key": "llm.openai/gpt-oss-120b.output",
+      "amount": 0,
+      "currency": "USD",
+      "per": "1000000_tokens"
+    },
+    {
+      "key": "llm.openai/gpt-oss-20b.input",
+      "amount": 0,
+      "currency": "USD",
+      "per": "1000000_tokens"
+    },
+    {
+      "key": "llm.openai/gpt-oss-20b.output",
+      "amount": 0,
+      "currency": "USD",
+      "per": "1000000_tokens"
     }
   ]
 }

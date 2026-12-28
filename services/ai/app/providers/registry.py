@@ -9,21 +9,32 @@ from pydantic import SecretStr
 
 from app.core.circuit_breaker import CircuitBreaker
 from app.core.config import ConfigError, Settings
+from app.core.paths import PRODUCT_CONFIG_DIR
 from app.core.product_config import load_checked
 from app.providers.base import LLMProvider, STTProvider, TTSProvider
 from app.providers.http import ProviderHttp
 from app.providers.llm.anthropic import AnthropicProvider
 from app.providers.llm.fake import FakeLLMProvider
 from app.providers.llm.fallback import FallbackLLMProvider
+from app.providers.llm.groq import GroqProvider
 from app.providers.stt.deepgram import DeepgramSTTProvider
 from app.providers.stt.fake import FakeSTTProvider
+from app.providers.stt.groq import GroqSTTProvider
 from app.providers.stt.sarvam import SarvamSTTProvider
 from app.providers.tts.fake import FakeTTSProvider
 from app.providers.tts.sarvam import SarvamTTSProvider
 
-STT: dict[str, Callable[..., STTProvider]] = {"sarvam": SarvamSTTProvider, "deepgram": DeepgramSTTProvider}
+STT: dict[str, Callable[..., STTProvider]] = {
+    "sarvam": SarvamSTTProvider,
+    "deepgram": DeepgramSTTProvider,
+    "groq": GroqSTTProvider,
+}
 TTS: dict[str, Callable[..., TTSProvider]] = {"sarvam": SarvamTTSProvider}
-LLM = ("anthropic",)
+LLM = ("anthropic", "groq")
+# Vendors that refuse a request instead of charging for it, while no payment card is on file.
+FREE = ("groq",)
+# These slots answer live, sentence by sentence.
+STREAMING = ("opponent", "group_agent")
 
 
 @dataclass(frozen=True, slots=True)
@@ -39,7 +50,12 @@ class Providers:
             await http.close()
 
 
-def _live(
+def paid_allowed() -> bool:
+    """The owner's decision about money (Q-03)."""
+    return bool(load_checked(PRODUCT_CONFIG_DIR / "budgets.json", "config/budgets")["paid_providers"])
+
+
+def live_key(
     name: str, known: tuple[str, ...], use: str, key: SecretStr | None, settings: Settings
 ) -> SecretStr:
     """Every condition for spending money, checked before the port opens."""
@@ -47,9 +63,18 @@ def _live(
         raise ConfigError([f"{use} uses the live provider '{name}', but ALLOW_LIVE_PROVIDERS is false"])
     if name not in known:
         raise ConfigError([f"{use} names the provider '{name}', which has no adapter"])
+    if name not in FREE and not paid_allowed():
+        raise ConfigError(
+            [f"{use} uses '{name}', which costs money, but config/budgets.json has paid_providers false"]
+        )
     if key is None:
         raise ConfigError([f"{use} uses the live provider '{name}', but its API key is missing"])
     return key
+
+
+def stt_key(name: str, settings: Settings) -> SecretStr | None:
+    """One Groq key opens both its models and its speech recognition."""
+    return settings.llm_primary_api_key if name == "groq" else settings.stt_primary_api_key
 
 
 def build_providers(settings: Settings, *, transport: httpx.AsyncBaseTransport | None = None) -> Providers:
@@ -76,10 +101,15 @@ def build_providers(settings: Settings, *, transport: httpx.AsyncBaseTransport |
         options = config["slots"][slot]
         if options["provider"] == "fake":
             return FakeLLMProvider(settings.app_env)
-        key = _live(options["provider"], LLM, f"slot '{slot}'", settings.llm_primary_api_key, settings)
-        return AnthropicProvider(
-            http("llm", options), api_key=key, model=options["model"], effort=options.get("effort", "low")
-        )
+        key = live_key(options["provider"], LLM, f"slot '{slot}'", settings.llm_primary_api_key, settings)
+        shared = {"api_key": key, "model": options["model"], "effort": options.get("effort", "low")}
+        if options["provider"] == "groq":
+            if slot in STREAMING:
+                raise ConfigError([f"slot '{slot}' needs live answers, which groq does not give yet"])
+            return GroqProvider(
+                http("llm", options), tokens_per_minute=options.get("tokens_per_minute"), **shared
+            )
+        return AnthropicProvider(http("llm", options), **shared)
 
     slots: dict[str, LLMProvider] = {}
     for slot, options in config["slots"].items():
@@ -92,7 +122,7 @@ def build_providers(settings: Settings, *, transport: httpx.AsyncBaseTransport |
     stt: STTProvider = (
         FakeSTTProvider(settings.app_env)
         if config["stt"]["provider"] == "fake"
-        else _speech(STT, "stt", config["stt"], settings.stt_primary_api_key, settings, http)
+        else _speech(STT, "stt", config["stt"], stt_key(config["stt"]["provider"], settings), settings, http)
     )
     tts: TTSProvider = (
         FakeTTSProvider(settings.app_env)
@@ -111,5 +141,5 @@ def _speech[T](
     http: Callable[[str, dict[str, Any]], ProviderHttp],
 ) -> T:
     name = options["provider"]
-    checked = _live(name, tuple(known), kind, key, settings)
+    checked = live_key(name, tuple(known), kind, key, settings)
     return known[name](http(kind, options), api_key=checked, model=options["model"])

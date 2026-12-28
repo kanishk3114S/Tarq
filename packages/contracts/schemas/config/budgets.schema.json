@@ -1,14 +1,24 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://contracts.tarq.internal/config/budgets.schema.json",
-  "title": "Spend controls (PRD 56.3). global_daily_cap_inr stays null until the owner answers Q-03",
+  "title": "Spend controls (PRD 56.3). Without paid_providers only free plans may be used (Q-03)",
   "type": "object",
   "additionalProperties": false,
-  "required": ["version", "per_debate_ceiling_inr", "global_daily_cap_inr", "alert_ratio", "degrade_ratio"],
+  "required": [
+    "version",
+    "paid_providers",
+    "per_debate_ceiling_inr",
+    "global_daily_cap_inr",
+    "alert_ratio",
+    "degrade_ratio"
+  ],
   "properties": {
     "version": {
       "type": "integer",
       "minimum": 1
+    },
+    "paid_providers": {
+      "type": "boolean"
     },
     "per_debate_ceiling_inr": {
       "type": "number",

@@ -165,7 +165,8 @@ class Evaluator:
         repaired = None if problems is None else True
         try:
             value, changes = await self._ask("judge", "judge-output", messages, state)
-        except ProviderError:
+        except ProviderError as error:
+            log_event("model.failed", level=logging.WARNING, slot="judge", kind=error.kind, outcome="error")
             if checked is not None:
                 # What was already proven still counts. Scoring decides whether it is enough.
                 return {"judged": None, "repaired": True, "attempts": state["attempts"] + 1}
@@ -219,7 +220,10 @@ class Evaluator:
         rewritten = bool(problems)
         try:
             value, changes = await self._ask("report_writer", "report-writer-output", messages, state)
-        except ProviderError:
+        except ProviderError as error:
+            log_event(
+                "model.failed", level=logging.WARNING, slot="report_writer", kind=error.kind, outcome="error"
+            )
             return {"wording": None, "rewritten": True, "attempts": state["attempts"] + 1}
         return {**changes, "wording": value, "rewritten": rewritten}
 

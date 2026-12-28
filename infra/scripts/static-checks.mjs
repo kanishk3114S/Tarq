@@ -62,7 +62,7 @@ forbid(
 );
 forbid(
   node,
-  /\b(api\.openai\.com|api\.anthropic\.com|generativelanguage\.googleapis|api\.deepgram\.com|api\.sarvam\.ai)/,
+  /\b(api\.openai\.com|api\.anthropic\.com|api\.groq\.com|generativelanguage\.googleapis|api\.deepgram\.com|api\.sarvam\.ai)/,
   'providers are called from the ai service only',
 );
 forbid([...node, ...web], /console\.(log|info|debug)\(/, 'logs go through the logger (OBS-01)');

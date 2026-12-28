@@ -1,5 +1,6 @@
 {
   "version": 1,
+  "paid_providers": false,
   "per_debate_ceiling_inr": 40,
   "global_daily_cap_inr": null,
   "alert_ratio": 0.7,

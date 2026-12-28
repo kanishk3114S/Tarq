@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "slots": {
+    "opponent": {
+      "provider": "fake",
+      "model": "fake-llm-1",
+      "temperature": 0.7,
+      "max_output_tokens": 700,
+      "timeout_ms": 25000,
+      "retries": 1,
+      "fallback_slot": null
+    },
+    "group_agent": {
+      "provider": "fake",
+      "model": "fake-llm-1",
+      "temperature": 0.7,
+      "max_output_tokens": 450,
+      "timeout_ms": 25000,
+      "retries": 1,
+      "fallback_slot": null
+    },
+    "judge": {
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "temperature": 0,
+      "max_output_tokens": 4000,
+      "timeout_ms": 65000,
+      "retries": 3,
+      "fallback_slot": null,
+      "effort": "medium",
+      "tokens_per_minute": 8000
+    },
+    "report_writer": {
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "temperature": 0.4,
+      "max_output_tokens": 3000,
+      "timeout_ms": 65000,
+      "retries": 3,
+      "fallback_slot": null,
+      "effort": "low",
+      "tokens_per_minute": 8000
+    },
+    "classifier": {
+      "provider": "groq",
+      "model": "openai/gpt-oss-20b",
+      "temperature": 0,
+      "max_output_tokens": 300,
+      "timeout_ms": 8000,
+      "retries": 1,
+      "fallback_slot": null,
+      "effort": "low",
+      "tokens_per_minute": 8000
+    }
+  },
+  "stt": {
+    "provider": "groq",
+    "model": "whisper-large-v3",
+    "timeout_ms": 65000,
+    "retries": 2
+  },
+  "tts": {
+    "provider": "fake",
+    "model": "fake-tts-1",
+    "timeout_ms": 6000,
+    "retries": 1
+  }
+}
