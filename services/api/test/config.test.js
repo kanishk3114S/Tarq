@@ -115,6 +115,50 @@ describe('environment', () => {
     expect(problems.join()).toMatch(/NODE_ENV/);
   });
 
+  test('staging and production refuse OPEN_MODES, http origins, dev secrets, equal secrets and missing vars', () => {
+    const liveSecrets = {
+      JWT_ACCESS_SECRET: '9f3c7e1a5b2d4f6081a3c5e7b9d0f214a6c8e0b2d4f6a8c0',
+      OTP_PEPPER: '4b8d2f6a0c4e8a2c6e0b4d8f2a6c0e4b8d2f6a0c4e8a2c6e',
+      USER_REF_SECRET: '7c1e5a9d3f7b1d5f9a3c7e1b5d9f3a7c1e5a9d3f7b1d5f9a',
+      MEDIA_TOKEN_SECRET: '2a6c0e4b8d2f6a0c4e8a2c6e0b4d8f2a6c0e4b8d2f6a0c4e',
+      JOB_PAYLOAD_KEY: '5d9f3a7c1e5a9d3f7b1d5f9a3c7e1b5d9f3a7c1e5a9d3f7b',
+      AI_SERVICE_HMAC_KEY: '8e2b6f0c4a8d2f6b0e4c8a2d6f0b4e8c2a6d0f4b8e2c6a0d',
+    };
+    for (const appEnv of ['staging', 'production']) {
+      const ok = {
+        ...baseEnv,
+        ...liveSecrets,
+        NODE_ENV: 'production',
+        APP_ENV: appEnv,
+        WEB_ORIGIN: 'https://app.tarq.test',
+        API_ORIGIN: 'https://api.tarq.test',
+        OBJECT_STORAGE_ENDPOINT: 'https://storage.tarq.test',
+      };
+      expect(problemsOf(() => loadConfig(ok))).toEqual([]);
+      expect(problemsOf(() => loadConfig({ ...ok, OPEN_MODES: 'solo' })).join()).toMatch(/OPEN_MODES/);
+      expect(problemsOf(() => loadConfig({ ...ok, WEB_ORIGIN: 'http://app.tarq.test' })).join()).toMatch(/https/);
+      expect(problemsOf(() => loadConfig({ ...ok, JWT_ACCESS_SECRET: ok.OTP_PEPPER })).join()).toMatch(
+        /must not reuse/,
+      );
+      expect(problemsOf(() => loadConfig({ ...ok, MONGODB_URI: '' })).join()).toMatch(/MONGODB_URI is missing/);
+      for (const bad of [
+        'CHANGE_ME_0123456789abcdef0123456789',
+        'dev-secret-0123456789abcdef0123456789',
+        'a'.repeat(40),
+        'local-only-0123456789abcdef0123456789',
+      ]) {
+        const problems = problemsOf(() => loadConfig({ ...ok, JWT_ACCESS_SECRET: bad }));
+        expect(problems.join()).toMatch(/development or placeholder/);
+        expect(problems.join()).not.toContain(bad);
+      }
+      expect(
+        problemsOf(() =>
+          loadConfig({ ...ok, AI_SERVICE_HMAC_KEY_PREVIOUS: 'placeholder-0123456789abcdef012345' }),
+        ).join(),
+      ).toMatch(/AI_SERVICE_HMAC_KEY_PREVIOUS/);
+    }
+  });
+
   test('.env.example documents every variable and holds no secret', () => {
     const example = readFileSync(new URL('../../../.env.example', import.meta.url), 'utf8');
     for (const name of variableNames) expect(example).toMatch(new RegExp(`^${name}=`, 'm'));

@@ -1,4 +1,5 @@
 const MIN_SECRET = 32;
+const DEV_SECRET = /change[_-]?me|replace[_-]?me|placeholder|local[-_]only|dev[-_]secret|^(.)\1+$/i;
 
 const url = (protocols) => (value) => {
   try {
@@ -133,6 +134,13 @@ export function loadConfig(env) {
   }
   if (deployed && env.OPEN_MODES?.trim()) {
     problems.push('OPEN_MODES is for local use only. Open a mode in config/limits.json instead');
+  }
+  if (deployed) {
+    for (const [name, { secret: isSecret }] of Object.entries(VARIABLES)) {
+      if (!isSecret && name !== 'AI_SERVICE_HMAC_KEY_PREVIOUS') continue;
+      const value = env[name]?.trim() ?? '';
+      if (value && DEV_SECRET.test(value)) problems.push(`${name} must not use a development or placeholder secret`);
+    }
   }
   if (problems.length > 0) throw new ConfigError(problems);
 

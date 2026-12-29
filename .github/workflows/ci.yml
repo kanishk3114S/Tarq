@@ -87,8 +87,8 @@ jobs:
         run: docker compose --profile proxy up -d --build --wait --wait-timeout 300
       - run: curl --fail --silent --show-error http://127.0.0.1:4000/api/v1/health/ready
       - run: curl --fail --silent --show-error http://127.0.0.1:5173/healthz
-      - name: The ai service cannot be reached from outside
-        run: '! curl --silent --max-time 3 http://127.0.0.1:8000/health/live'
+      - name: Verify non-root users, no secrets/source maps, headers, no /dev, private ai/metrics, SSE and SIGTERM
+        run: node infra/scripts/verify-images.mjs
       - if: failure()
         run: docker compose logs --tail 100
 
