@@ -7,7 +7,7 @@ import { Redis } from 'ioredis';
 import { setRole } from '../services/api/src/commands/set-role.js';
 import { connectDatabase } from '../services/api/src/platform/db.js';
 import { hmac, seal } from '../services/api/src/platform/crypto.js';
-import { addPractice } from './practice.mjs';
+import { addPractice, addSpeech } from './practice.mjs';
 
 /** @param {{port: number, redisUrl: string, cacheUrl: string, pepper: string, secret: string, mongodbUri: string, checkpointUri: string,
  *   storage: {objects: Map<string, any>}}} options */
@@ -60,6 +60,11 @@ export async function startControl(options) {
     '/add-practice': async (email) => {
       const newest = await newestOf(email);
       await addPractice(db, newest.user_id, newest);
+    },
+    /** Every finished debate of this person was spoken, too. */
+    '/add-speech': async (email) => {
+      const user = await db.collection('users').findOne({ email });
+      await addSpeech(db, user._id);
     },
     /** What the link at the end of an email holds. The email itself waits for the morning (NOTIF-01). */
     '/unsubscribe-token': async (email) => {

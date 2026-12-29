@@ -168,9 +168,12 @@ function Files({ data, lines, tracks }) {
 
 function Replay({ data, recordings }) {
   const [params] = useSearchParams();
-  const at = params.get('at');
   const { debate, evaluation } = data;
   const lines = useMemo(() => linesOf(data), [data]);
+  // A place in the original words may have no line of its own after a correction. Then it is the start of that turn.
+  const wanted = params.get('at');
+  const at = (lines.find(({ key }) => key === wanted) ?? lines.find(({ turn_id: turn }) => wanted?.startsWith(turn)))
+    ?.key;
   const notes = useMemo(() => notesOf(evaluation, lines), [evaluation, lines]);
   const tracks = useMemo(() => tracksOf(recordings), [recordings]);
   const sound = useSound(tracks);

@@ -55,6 +55,12 @@ export function createDebateRepository(connection) {
         .sort({ completed_at: -1, _id: -1 })
         .session(session ?? null)
         .lean(),
+    /** @param {any} userId @param {string[]} ids */
+    finishedAmong: (userId, ids) =>
+      Debate.find({ _id: trusted({ $in: ids }), user_id: userId, ended_at: trusted({ $ne: null }), ...alive })
+        .select('topic.title mode language ended_at')
+        .sort({ ended_at: -1, _id: -1 })
+        .lean(),
     /** Whoever got a score since then. @param {Date} since */
     activeSince: (since) =>
       Debate.distinct('user_id', {

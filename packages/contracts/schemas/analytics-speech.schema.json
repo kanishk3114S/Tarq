@@ -1,0 +1,260 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/analytics-speech.schema.json",
+  "title": "How somebody speaks, apart from every score (PRD 22.2)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["debates", "ranges", "range_needs"],
+  "properties": {
+    "debates": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "debate_id",
+          "title",
+          "mode",
+          "language",
+          "spoken_at",
+          "words",
+          "speaking_ms",
+          "pace",
+          "fillers",
+          "pauses",
+          "repeats"
+        ],
+        "properties": {
+          "debate_id": {
+            "type": "string",
+            "pattern": "^dbt_[0-9a-f]{32}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "mode": {
+            "enum": ["solo", "duo", "group"]
+          },
+          "language": {
+            "enum": ["en", "hi", "hi-Latn"]
+          },
+          "spoken_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "words": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "speaking_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pace": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fillers": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["count", "per_minute", "kinds", "places"],
+                "properties": {
+                  "count": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "per_minute": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "kinds": {
+                    "type": "array",
+                    "maxItems": 7,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["filler", "count"],
+                      "properties": {
+                        "filler": {
+                          "enum": ["um", "uh", "like", "you know", "matlab", "toh", "basically"]
+                        },
+                        "count": {
+                          "type": "integer",
+                          "minimum": 1
+                        }
+                      }
+                    }
+                  },
+                  "places": {
+                    "type": "array",
+                    "maxItems": 30,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["filler", "turn_id", "segment_id", "at_ms", "before", "words", "after"],
+                      "properties": {
+                        "filler": {
+                          "enum": ["um", "uh", "like", "you know", "matlab", "toh", "basically"]
+                        },
+                        "turn_id": {
+                          "type": "string",
+                          "pattern": "^trn_[0-9a-f]{32}$"
+                        },
+                        "segment_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 20
+                        },
+                        "at_ms": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "before": {
+                          "type": "string",
+                          "minLength": 0,
+                          "maxLength": 2000
+                        },
+                        "words": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "after": {
+                          "type": "string",
+                          "minLength": 0,
+                          "maxLength": 2000
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pauses": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["count", "longest_ms"],
+                "properties": {
+                  "count": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "longest_ms": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 2000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "repeats": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["phrase", "count"],
+              "properties": {
+                "phrase": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 2
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "ranges": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["language", "debates", "range"],
+        "properties": {
+          "language": {
+            "enum": ["en", "hi", "hi-Latn"]
+          },
+          "debates": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "range": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["low", "high"],
+                "properties": {
+                  "low": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "high": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "range_needs": {
+      "type": "integer",
+      "minimum": 1
+    }
+  }
+}

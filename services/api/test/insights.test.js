@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { MIGRATIONS, migrate } from '../src/platform/migrations.js';
 import { addDays, localDay } from '../src/platform/local-time.js';
@@ -116,6 +117,36 @@ describe('statistics (DATA-03, ANA-01 to ANA-03)', () => {
     expect([await count(), await stored()]).toEqual([0, 0]);
     expect((await person.post(`/debates/${id}/restore`)).status).toBe(200);
     expect([await count(), await stored()]).toEqual([1, 1]);
+  });
+
+  test('speech is only your own, of finished debates, and out of every score (SPEECH-01, SPEECH-02)', async () => {
+    const person = await app.person();
+    const id = await debate(person);
+    expect(await get(person, '/analytics/speech', 'analytics-speech')).toMatchObject({ debates: [], ranges: [] });
+    const { _id: userId } = await row(person);
+    const turn = await table('debate_turns').findOne({ debate_id: id, participant: 'user' });
+    const text = `Um, ${SPEECH}`;
+    const transcript = (changes) => ({
+      ...{ _id: `trs_${randomUUID().replaceAll('-', '')}`, debate_id: id, turn_id: turn._id, user_id: userId },
+      ...{ original_segments: [{ id: 's1', start_ms: 0, end_ms: 30_000, text }], words: null, duration_ms: 30_000 },
+      ...{ is_verbatim: true, created_at: new Date(), ...changes },
+    });
+    await table('transcripts').insertOne(transcript({}));
+    // Words that were thrown away and said again do not count twice.
+    await table('transcripts').insertOne(transcript({ turn_id: `trn_${'0'.repeat(32)}` }));
+    const scores = await table('debate_evaluations').find({ user_id: userId }).toArray();
+    const { debates, ranges } = await get(person, '/analytics/speech', 'analytics-speech');
+    expect(debates).toHaveLength(1);
+    expect(debates[0]).toMatchObject({ debate_id: id, pauses: null, fillers: { count: 1, places: [{ at_ms: 0 }] } });
+    expect(debates[0].words).toBe(text.split(' ').length);
+    expect(ranges).toEqual([{ language: 'en', debates: 1, range: null }]);
+    expect(await table('debate_evaluations').find({ user_id: userId }).toArray()).toEqual(scores);
+
+    const other = await app.person();
+    expect((await get(other, '/analytics/speech', 'analytics-speech')).debates).toEqual([]);
+    await person.del(`/debates/${id}`);
+    expect((await get(person, '/analytics/speech', 'analytics-speech')).debates).toEqual([]);
+    expect((await app.browser().get('/analytics/speech')).status).toBe(401);
   });
 
   test('the progress page: average of three, a second try, and what comes back in three reports', async () => {

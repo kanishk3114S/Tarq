@@ -13,7 +13,8 @@ const LABELS = {
   sides: app.sides,
 };
 
-function Part({ title, text, children }) {
+/** A part of the page with its heading. */
+export function Part({ title, text, children }) {
   const id = useId();
   return (
     <section aria-labelledby={id}>

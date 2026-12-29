@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { act, addPractice, practise, signUp } from './people.js';
+import { act, addPractice, addSpeech, practise, signUp } from './people.js';
 import { expect, open, test } from './test.js';
 
 // Pictures of practice over time for the phase reports, like shots.spec.js.
@@ -41,6 +41,16 @@ test('progress, home, daily, messages', async ({ page }) => {
   await take(page, '/app', 'home-practised');
   await take(page, '/app/daily', 'daily-done');
   await take(page, '/app/progress', 'progress-reasoning');
+  await take(page, '/app/progress', 'speech-empty', {
+    before: () => page.getByRole('tab', { name: 'Speech' }).click(),
+  });
+  await addSpeech(person);
+  await take(page, '/app/progress', 'progress-speech', {
+    before: async () => {
+      await page.getByRole('tab', { name: 'Speech' }).click();
+      await expect(page.getByText(/You usually speak at/)).toBeVisible();
+    },
+  });
   await take(page, '/app/settings/notifications', 'settings-messages');
 });
 

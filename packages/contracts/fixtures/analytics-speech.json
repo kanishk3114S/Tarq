@@ -1,0 +1,204 @@
+{
+  "schema": "analytics-speech",
+  "valid": [
+    {
+      "name": "measured",
+      "payload": {
+        "debates": [
+          {
+            "debate_id": "dbt_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "title": "Later school",
+            "mode": "solo",
+            "language": "en",
+            "spoken_at": "2026-12-29T10:00:00.000Z",
+            "words": 300,
+            "speaking_ms": 120000,
+            "pace": 150,
+            "fillers": {
+              "count": 1,
+              "per_minute": 0.5,
+              "kinds": [
+                {
+                  "filler": "um",
+                  "count": 1
+                }
+              ],
+              "places": [
+                {
+                  "filler": "um",
+                  "turn_id": "trn_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                  "segment_id": "s1",
+                  "at_ms": 1200,
+                  "before": "I think",
+                  "words": "um,",
+                  "after": "that"
+                }
+              ]
+            },
+            "pauses": {
+              "count": 1,
+              "longest_ms": 2600
+            },
+            "repeats": [
+              {
+                "phrase": "at the end of the day",
+                "count": 2
+              }
+            ]
+          }
+        ],
+        "ranges": [
+          {
+            "language": "en",
+            "debates": 5,
+            "range": {
+              "low": 130,
+              "high": 150
+            }
+          }
+        ],
+        "range_needs": 5
+      }
+    },
+    {
+      "name": "not verbatim, no word times",
+      "payload": {
+        "debates": [
+          {
+            "debate_id": "dbt_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "title": "Later school",
+            "mode": "solo",
+            "language": "en",
+            "spoken_at": "2026-12-29T10:00:00.000Z",
+            "words": 300,
+            "speaking_ms": 120000,
+            "pace": null,
+            "fillers": null,
+            "pauses": null,
+            "repeats": []
+          }
+        ],
+        "ranges": [
+          {
+            "language": "en",
+            "debates": 0,
+            "range": null
+          }
+        ],
+        "range_needs": 5
+      }
+    },
+    {
+      "name": "nothing spoken",
+      "payload": {
+        "debates": [],
+        "ranges": [],
+        "range_needs": 5
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "a confidence score",
+      "payload": {
+        "debates": [
+          {
+            "debate_id": "dbt_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "title": "Later school",
+            "mode": "solo",
+            "language": "en",
+            "spoken_at": "2026-12-29T10:00:00.000Z",
+            "words": 300,
+            "speaking_ms": 120000,
+            "pace": 150,
+            "fillers": {
+              "count": 1,
+              "per_minute": 0.5,
+              "kinds": [
+                {
+                  "filler": "um",
+                  "count": 1
+                }
+              ],
+              "places": [
+                {
+                  "filler": "um",
+                  "turn_id": "trn_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                  "segment_id": "s1",
+                  "at_ms": 1200,
+                  "before": "I think",
+                  "words": "um,",
+                  "after": "that"
+                }
+              ]
+            },
+            "pauses": {
+              "count": 1,
+              "longest_ms": 2600
+            },
+            "repeats": [
+              {
+                "phrase": "at the end of the day",
+                "count": 2
+              }
+            ],
+            "confidence": 70
+          }
+        ],
+        "ranges": [],
+        "range_needs": 5
+      }
+    },
+    {
+      "name": "an accent score",
+      "payload": {
+        "debates": [
+          {
+            "debate_id": "dbt_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "title": "Later school",
+            "mode": "solo",
+            "language": "en",
+            "spoken_at": "2026-12-29T10:00:00.000Z",
+            "words": 300,
+            "speaking_ms": 120000,
+            "pace": 150,
+            "fillers": {
+              "count": 1,
+              "per_minute": 0.5,
+              "kinds": [
+                {
+                  "filler": "um",
+                  "count": 1
+                }
+              ],
+              "places": [
+                {
+                  "filler": "um",
+                  "turn_id": "trn_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                  "segment_id": "s1",
+                  "at_ms": 1200,
+                  "before": "I think",
+                  "words": "um,",
+                  "after": "that"
+                }
+              ]
+            },
+            "pauses": {
+              "count": 1,
+              "longest_ms": 2600
+            },
+            "repeats": [
+              {
+                "phrase": "at the end of the day",
+                "count": 2
+              }
+            ],
+            "accent": "strong"
+          }
+        ],
+        "ranges": [],
+        "range_needs": 5
+      }
+    }
+  ]
+}

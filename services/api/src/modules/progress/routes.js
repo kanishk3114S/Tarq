@@ -4,12 +4,13 @@ import { validateBody } from '../../middleware/validate.js';
 import { sendData } from '../../platform/envelope.js';
 
 /** @param {any} services */
-export function analyticsRoutes({ auth, progress }) {
+export function analyticsRoutes({ auth, progress, speech }) {
   const router = Router();
   router.use(requireUser(auth.sessions));
   router.get('/skills', async (_req, res) => sendData(res, await progress.skills(res.locals.user._id)));
   router.get('/progress', async (_req, res) => sendData(res, await progress.progress(res.locals.user._id)));
   router.get('/practice', async (_req, res) => sendData(res, await progress.practice(res.locals.user._id)));
+  router.get('/speech', async (_req, res) => sendData(res, await speech.of(res.locals.user._id)));
   return router;
 }
 

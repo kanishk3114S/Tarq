@@ -143,6 +143,8 @@ export function createRooms(dependencies) {
 
   return {
     models: [transcripts.model, usage.model],
+    /** What was said, for whoever measures the speaking. */
+    said: { turns, transcripts },
     hooks: {
       started: (debate, requestId, session, user) => modes[debate.mode].started?.(debate, requestId, session, user),
       resumed: (debate) => modes[debate.mode].resumed?.(debate) ?? {},

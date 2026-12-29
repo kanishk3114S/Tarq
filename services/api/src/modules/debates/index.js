@@ -12,6 +12,7 @@ import { createEvaluationRepository } from '../evaluations/repository.js';
 import { createReminders } from '../notifications/reminders.js';
 import { createPractice } from '../practice/service.js';
 import { createRepairRepository } from '../repairs/repository.js';
+import { createSpeech } from '../speech/service.js';
 import { createStatistics } from '../statistics/service.js';
 import { createRooms } from '../rooms/index.js';
 import { createDebateService } from './service.js';
@@ -88,6 +89,7 @@ export function createDebates(dependencies) {
       practice,
       remind,
       ...rooms.services,
+      speech: createSpeech({ debates, ...rooms.said }),
       debates: { ...service, end: rooms.end },
       dashboard: createDashboard({
         debates,

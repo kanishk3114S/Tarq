@@ -117,3 +117,31 @@ def test_same_input_same_score_and_a_better_level_never_costs_points(levels, key
     assert 0 <= before.overall <= 96
     better = {**levels, key: (min(5, levels[key][0] + 1), levels[key][1])}
     assert score_evaluation(judged(**better)).overall >= before.overall
+
+
+def test_nothing_that_scores_knows_how_somebody_speaks() -> None:
+    """SPEECH-02, followed through every import and not only the first."""
+    import ast
+    from pathlib import Path
+
+    root = Path(__file__).parents[1] / "app"
+    waiting = [path for part in ("evaluation", "scoring") for path in (root / part).rglob("*.py")]
+    assert waiting
+    seen: set[Path] = set()
+    while waiting:
+        path = waiting.pop()
+        if path in seen:
+            continue
+        seen.add(path)
+        for node in ast.walk(ast.parse(path.read_text("utf-8"))):
+            names = [node.module or ""] if isinstance(node, ast.ImportFrom) else []
+            if isinstance(node, ast.ImportFrom):
+                names += [f"{node.module}.{alias.name}" for alias in node.names]
+            if isinstance(node, ast.Import):
+                names += [alias.name for alias in node.names]
+            for name in names:
+                assert "speech" not in name.split("."), f"{path.name} imports {name}"
+                file = root.parent / Path(*name.split("."))
+                for found in (file.with_suffix(".py"), file / "__init__.py"):
+                    if name.startswith("app") and found.is_file():
+                        waiting.append(found)

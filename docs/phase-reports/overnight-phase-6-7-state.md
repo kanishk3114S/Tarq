@@ -16,7 +16,7 @@ Decided by the owner on 2026-12-29: GROUP is PRD 16, one person with Agent A (Fo
 | 6.5 Phase 6 gate and report                             | DONE  |
 | 7.1 Analytics, rebuild check, notifications             | DONE  |
 | 7.2 Repair round, switch sides                          | DONE  |
-| 7.3 Speech analytics                                    | TODO  |
+| 7.3 Speech analytics                                    | DONE  |
 | 7.4 Daily challenge, streaks, achievements              | DONE  |
 | 7.5 Argument map                                        | TODO  |
 | 7.6 Phase 7 gate and report                             | TODO  |

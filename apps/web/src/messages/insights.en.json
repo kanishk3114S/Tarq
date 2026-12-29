@@ -89,6 +89,11 @@
       "title": "Repairs landed",
       "text": "Arguments you made again, at least one level better.",
       "none": "In a report, pick a weak argument and make it again. When it gets a level better, it counts here."
+    },
+    "tabs": {
+      "label": "What to look at",
+      "reasoning": "Reasoning",
+      "speech": "Speech"
     }
   },
   "daily": {
@@ -215,5 +220,67 @@
     "gone": "There is nothing to repair here",
     "goneText": "The report may have been deleted, or it is not ready yet.",
     "all": "All debates"
+  },
+  "speech": {
+    "text": "Counted from your own recordings, for you only. How you speak never changes a score.",
+    "missing": "Not available",
+    "one": "Debate",
+    "option": "{title}, {date}",
+    "pace": {
+      "name": "Pace",
+      "unit": "words a minute",
+      "range": "You usually speak at {low} to {high}. That is your own range, not a goal.",
+      "later": "Your own range shows after {needed} spoken debates in {language}. So far: {count}.",
+      "short": "Too little was said to measure a pace."
+    },
+    "fillers": {
+      "name": "Filler words",
+      "unit": "a minute",
+      "total": {
+        "one": "1 in this debate",
+        "many": "{count} in this debate"
+      },
+      "none": "None in this debate.",
+      "missing": "This transcript leaves such words out, so we can't count them."
+    },
+    "pauses": {
+      "name": "Long pauses",
+      "longest": "Over 2 seconds. The longest was {seconds} seconds.",
+      "none": "None over 2 seconds.",
+      "missing": "This transcript has no time for each word, so we can't see them."
+    },
+    "time": {
+      "name": "Speaking time",
+      "unit": "minutes",
+      "words": "{count} words, long pauses left out"
+    },
+    "places": {
+      "title": "Where the filler words are",
+      "text": "Open one to hear that place. Now and then is normal in speech.",
+      "times": {
+        "one": "once",
+        "many": "{count} times"
+      },
+      "more": "{count} more"
+    },
+    "repeats": {
+      "title": "Said again within 30 seconds",
+      "text": "Repeating on purpose can be strong. Repeating by accident costs time.",
+      "none": "No phrase of three words or more came back that soon."
+    },
+    "earlier": {
+      "title": "Your spoken debates",
+      "text": "Newest first, up to 20.",
+      "debate": "Debate",
+      "pace": "Words a minute",
+      "fillers": "Fillers a minute",
+      "pauses": "Long pauses"
+    },
+    "empty": {
+      "title": "Speak in a debate first",
+      "text": "After a debate with your voice you see your pace, pauses, filler words and repeated phrases here. A debate you type has none of that.",
+      "action": "Set up a debate"
+    },
+    "numbers": "What we counted"
   }
 }

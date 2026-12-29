@@ -62,6 +62,13 @@ export function createTurnRepository(connection) {
         .limit(100)
         .session(session ?? null)
         .lean(),
+    /** Which of these turns are part of what was said, and in what order. @param {string[]} ids @returns {Promise<Map<string, number>>} */
+    counted: async (ids) => {
+      const rows = await Turn.find({ _id: trusted({ $in: ids }), participant: 'user', state: 'completed' })
+        .select('sequence_number')
+        .lean();
+      return new Map(rows.map((row) => [row._id, row.sequence_number]));
+    },
     /** Recordings that were turned into words cost money, so they are counted (COST-01). @param {string} debateId @param {import('mongoose').ClientSession} session */
     heard: (debateId, session) =>
       Turn.countDocuments({

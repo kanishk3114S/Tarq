@@ -1,4 +1,4 @@
-import { addPractice, practise, signUp, unsubscribeToken } from './people.js';
+import { addPractice, addSpeech, practise, signUp, unsubscribeToken } from './people.js';
 import { expect, open, test } from './test.js';
 
 // Refused requests are part of these journeys, and browsers print every one of them.
@@ -115,4 +115,33 @@ test('the topic of today: taken on, done, and the day counts (PRD 24)', async ({
   await expect(page.getByText('You practised on 1 of the last 35 days.')).toBeAttached();
   await expect(page.getByText(/^Reached on/)).toHaveCount(1);
   await expect(page.getByText('1 of 13 so far')).toBeVisible();
+});
+
+test('speech has a tab of its own, with facts and the way to each place (SPEECH-01 to SPEECH-03)', async ({ page }) => {
+  const person = await signUp(page);
+  await open(page, '/app/progress');
+  await page.getByRole('tab', { name: 'Speech' }).click();
+  await expect(page.getByRole('heading', { name: 'Speak in a debate first' })).toBeVisible();
+
+  await practise(page, person);
+  await page.reload();
+  await page.getByRole('tab', { name: 'Speech' }).click();
+  await expect(page.getByRole('heading', { name: 'Speak in a debate first' })).toBeVisible();
+
+  await addPractice(person);
+  await addSpeech(person);
+  await page.reload();
+  await page.getByRole('tab', { name: 'Speech' }).click();
+  await expect(page.getByText('How you speak never changes a score.')).toBeVisible();
+  await expect(page.getByText(/You usually speak at \d+ to \d+/)).toBeVisible();
+  await expect(page.getByText(/The longest was 3\.4 seconds/)).toBeVisible();
+  await expect(page.getByText('at the end of the day a', { exact: true })).toBeVisible();
+  await expect(page.getByRole('table', { name: 'Your spoken debates' }).getByRole('row')).toHaveCount(10);
+  await page.getByLabel('Debate', { exact: true }).selectOption({ index: 8 });
+  await expect(page.getByText(/The longest was 2\.6 seconds/)).toBeVisible();
+  // Nothing that sounds like a judgement of the person.
+  await expect(page.getByText(/accent|confiden|personality|emotion|pronunciation/i)).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.getByRole('link', { name: /costs very little, and, like/ }).click();
+  await expect(page).toHaveURL(/\/replay\?at=trn_/);
 });

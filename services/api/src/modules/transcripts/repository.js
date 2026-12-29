@@ -45,6 +45,7 @@ const schema = new Schema(
 );
 schema.index({ turn_id: 1 }, { unique: true, name: 'by_turn' });
 schema.index({ debate_id: 1 }, { name: 'by_debate' });
+schema.index({ user_id: 1, created_at: -1 }, { name: 'recent' });
 schema.index({ user_id: 1, checksum: 1 }, { name: 'same_sound' });
 
 /** @param {import('mongoose').Connection} connection */
@@ -58,6 +59,13 @@ export function createTranscriptRepository(connection) {
     ofTurn: (turnId) => Transcript.findOne({ turn_id: turnId }).lean(),
     /** @param {string} debateId */
     ofDebate: (debateId) => Transcript.find({ debate_id: debateId }).limit(100).lean(),
+    /** Newest first. @param {any} userId @param {number} [limit] */
+    recentOf: (userId, limit = 200) =>
+      Transcript.find({ user_id: userId })
+        .select('debate_id turn_id original_segments words duration_ms is_verbatim')
+        .sort({ created_at: -1, _id: -1 })
+        .limit(limit)
+        .lean(),
     /** Only a person's own earlier words: nobody can learn from the cache what others said. @param {any} userId @param {string} checksum */
     sameSound: (userId, checksum) => Transcript.findOne({ user_id: userId, checksum }).lean(),
     /** @param {string} id @param {object} changes @param {import('mongoose').ClientSession} [session] */

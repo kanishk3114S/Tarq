@@ -19,6 +19,7 @@ export const isStored = async (key) => (await control(`/stored?key=${encodeURICo
 export const runDebate = ({ email }) => control(`/run-debate?email=${encodeURIComponent(email)}`);
 
 export const addPractice = ({ email }) => control(`/add-practice?email=${encodeURIComponent(email)}`);
+export const addSpeech = ({ email }) => control(`/add-speech?email=${encodeURIComponent(email)}`);
 export const unsubscribeToken = async ({ email }) =>
   (await control(`/unsubscribe-token?email=${encodeURIComponent(email)}`)).token;
 

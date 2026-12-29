@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { AUTH_PATHS, PUBLIC_PATHS } from '../ports.mjs';
-import { practise, signUp } from './people.js';
+import { addSpeech, practise, signUp } from './people.js';
 import { expect, open, test } from './test.js';
 
 test.use({ allowedErrors: [[/404 \(Not Found\)/, /missing\.webm/, /Failed to load resource/], { option: true }] });
@@ -175,4 +175,14 @@ test('a report and its repair, before and after', async ({ page }) => {
   await page.getByRole('button', { name: 'Check it' }).click();
   await expect(page.getByRole('heading', { name: 'What changed' })).toBeVisible({ timeout: 20_000 });
   await check(page, 'result');
+});
+
+test('the speech tab', async ({ page }) => {
+  const person = await signUp(page);
+  await practise(page, person);
+  await addSpeech(person);
+  await open(page, '/app/progress');
+  await page.getByRole('tab', { name: 'Speech' }).click();
+  await expect(page.getByRole('heading', { name: 'Where the filler words are' })).toBeVisible();
+  await check(page, 'speech');
 });
