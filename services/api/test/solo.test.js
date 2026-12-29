@@ -179,6 +179,26 @@ describe('turns (TURN-01, TURN-02, UPLOAD-01, UPLOAD-03)', () => {
     expect(await send({ ...sound().body, mime_type: 'text/html' })).toBe(400);
   });
 
+  test('more time: half as long again, fixed when the debate starts (A11Y-08)', async () => {
+    const person = await app.person();
+    const more = (on) => person.patch('/users/me/settings', { accessibility: { more_time: on } });
+    await more(true);
+    const debate = await steps.running(person, { ...VOICE, config: { length_minutes: 1 } });
+    expect(debate.time_factor).toBe(1.5);
+    await more(false);
+    const send = async (id, ms) =>
+      (await person.post(`/debates/${id}/turns`, { ...sound().body, duration_ms: ms }, key())).status;
+    expect(await send(debate.id, 110_000)).toBe(400);
+    const before = ai.to('/transcribe').length;
+    await turnIn(person, debate.id, await speak(person, debate.id), 'completed');
+    expect(ai.to('/transcribe')[before].body.max_seconds).toBe(
+      60 * 1.5 + app.context.product.limits.solo.grace_seconds + 5,
+    );
+    await person.post(`/debates/${debate.id}/abandon`, { version: (await room(person, debate.id)).debate.version });
+    const next = await steps.running(await app.person(), { ...VOICE, config: { length_minutes: 1 } });
+    expect(next.time_factor).toBe(1);
+  });
+
   test('silence is said plainly, and the next take works', async () => {
     const person = await app.person();
     const { id } = await steps.running(person, VOICE);

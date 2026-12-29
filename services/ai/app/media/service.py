@@ -15,6 +15,8 @@ from app.providers.stt.audio import NotWav, read_wav
 from app.providers.stt.routing import NoSpeech, transcribe
 
 GRACE_MS = 1500
+# The longest SOLO speech, ten minutes, half as long again with "More time" (A11Y-08), and some room.
+MAX_SECONDS = 1000
 
 
 class Media:
@@ -100,8 +102,8 @@ class Media:
             mime = container_of(data)
             if mime is None:
                 return {"status": "failed", **nothing}
-            wav = await self._ffmpeg.convert(data, mime, SPEECH, max_seconds=700)
-            copy = await self._ffmpeg.convert(data, mime, PLAYBACK, max_seconds=700)
+            wav = await self._ffmpeg.convert(data, mime, SPEECH, max_seconds=MAX_SECONDS)
+            copy = await self._ffmpeg.convert(data, mime, PLAYBACK, max_seconds=MAX_SECONDS)
         except (FileProblem, Unreadable, TimeoutError):
             return {"status": "failed", **nothing}
         if not await self._files.store(request["target_url"], copy, "audio/mp4"):

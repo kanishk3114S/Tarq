@@ -91,3 +91,9 @@ The real gate needs 90 arguments from people who agreed, 30 per language.
 ## Cost
 
 Nothing was bought and no paid service was called.
+
+## Phase 8 note: the report writer changed
+
+3 of the 11 live reports fell back to plain wording because the model wrote a number the person never said. The old instructions held figures themselves ("60 seconds", "25 words"). `report_writer/write.v2.md` and `rewrite.v2.md` hold none and forbid every figure, also in examples and placeholders. The check in code is unchanged.
+
+This makes the evaluator `r1.j1.w2.s1`. The judge and the arithmetic are the same, so scores stay comparable, and progress and second attempts still compare across the two. The saved run `runs.starter.v1.providers.groq.jsonl` is untouched: its rows belong to `w1`, and the next `npm run evals:free` scores again under the new name. NOT DONE — BLOCKED ON the owner running it: whether real models now keep to the rule.

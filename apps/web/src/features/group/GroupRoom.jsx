@@ -19,7 +19,6 @@ import { lastOf } from '../room/room-state.js';
 import { AGENTS, sideOf } from '../room/speakers.js';
 import { rulesFor, useTalk } from '../room/useTalk.js';
 import { useWork } from '../room/useWork.js';
-import { useSettings } from '../settings/useSettings.js';
 import { Moment } from './Moment.jsx';
 import { People } from './People.jsx';
 import { Answers } from './Talk.jsx';
@@ -30,12 +29,10 @@ import { useWindow } from './useWindow.js';
 
 const { group: copy, duo, frame, mic } = messages;
 const rules = limits.group;
-const MORE_TIME = 1.5;
 
 /** You and two agents, with a moderator that is code (PRD 16). The server decides who is next; this shows it. */
 export function GroupRoom({ room, onLeave, onEnd }) {
   const { debate, turns, live } = room.data;
-  const { data: settings } = useSettings();
   const work = useWork();
   const voice = useVoice(room, { speakers: AGENTS, start: debate.config.agent_voice });
   const [checked, setChecked] = useState(micChecked);
@@ -54,8 +51,11 @@ export function GroupRoom({ room, onLeave, onEnd }) {
   const closing = live?.phase === 'closing';
   const side = debate.user_position;
   const newest = lastOf(turns, 'user');
-  const factor = settings?.accessibility.more_time ? MORE_TIME : 1;
-  const speech = useMemo(() => rulesFor(closing ? rules.closing_seconds : rules.voice_turn_seconds_max), [closing]);
+  const { time_factor: factor } = debate;
+  const speech = useMemo(
+    () => rulesFor((closing ? rules.closing_seconds : rules.voice_turn_seconds_max) * factor),
+    [closing, factor],
+  );
   const longest = closing ? rules.closing_characters : rules.text_characters;
   const send = useMemo(() => ({ about: aboutOf(target, mentions) }), [target, mentions]);
 

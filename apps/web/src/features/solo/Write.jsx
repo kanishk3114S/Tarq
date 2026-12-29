@@ -54,7 +54,9 @@ export function Write({ debate, store, busy, error, onSend }) {
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 text-14 text-muted">
         <span className="tabular text-16 text-text">{fill(copy.words, { count: words })}</span>
         <span className="tabular">
-          {fill(copy.time, { time: `${clock(seconds)} / ${clock(debate.config.length_minutes * 60)}` })}
+          {fill(copy.time, {
+            time: `${clock(seconds)} / ${clock(debate.config.length_minutes * debate.time_factor * 60)}`,
+          })}
         </span>
       </div>
       {words > 0 && words < least && <p className="text-14 text-warn">{fill(copy.short, { count: least })}</p>}

@@ -4,6 +4,7 @@ import { useOnline } from '../../app/AppShell.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { Textarea } from '../../components/ui/Field.jsx';
 import { errorText } from '../../lib/errors.js';
+import { fill } from '../../lib/format.js';
 import { canRecord } from '../../lib/recorder.js';
 import messages from '../../messages/insights.en.json';
 import { FormError } from '../account/fields.jsx';
@@ -11,13 +12,15 @@ import { MicrophoneProblem, SavedCard } from '../room/DeviceCard.jsx';
 import { SpeakDock } from '../room/SpeakDock.jsx';
 import { useTake } from '../room/useTake.js';
 import { useWork } from '../room/useWork.js';
+import { useSettings } from '../settings/useSettings.js';
 import { nameOf } from './name.js';
 import { Preview, Recording, Sending } from '../solo/Recording.jsx';
 
 const { repair: copy } = messages;
 const { seconds: SECONDS, characters: CHARACTERS } = limits.repairs;
 const GRACE = 3;
-const RULES = Object.freeze({ stop_ms: (SECONDS + GRACE) * 1000, longest_ms: (SECONDS + 5) * 1000 });
+const MORE_TIME = 1.5;
+const rulesFor = (seconds) => ({ stop_ms: (seconds + GRACE) * 1000, longest_ms: (seconds + 5) * 1000 });
 const TAKES = 3;
 
 /** In writing: the same question and the same judge. What is written stays on this device until it is sent. */
@@ -72,12 +75,16 @@ function Write({ debate, weak, name, store, onSent, onSpeak }) {
 /** Speaking or writing the argument again. Speaking goes the same way as every turn: safe here until the server has it. */
 export function Again({ debate, weak, writing, onWriting, onSent }) {
   const online = useOnline();
+  const { data: settings } = useSettings();
+  // The server reads the same setting when the try begins (A11Y-08).
+  const seconds = SECONDS * (settings?.accessibility.more_time ? MORE_TIME : 1);
+  const rules = useMemo(() => rulesFor(seconds), [seconds]);
   const name = nameOf(debate.id, weak.unit_id);
   const to = useMemo(() => ({ path: `/debates/${debate.id}/repairs`, item: 'repair' }), [debate.id]);
   const sent = useCallback(async () => {
     await onSent();
   }, [onSent]);
-  const take = useTake({ debateId: name, to, limits: RULES, onSent: sent });
+  const take = useTake({ debateId: name, to, limits: rules, onSent: sent });
   const send = () => void take.send({ about: { argument_unit_id: weak.unit_id } });
   const write = () => onWriting(true);
 
@@ -126,9 +133,9 @@ export function Again({ debate, weak, writing, onWriting, onSent }) {
   return (
     <div className="panel rim flex flex-col items-center gap-6 p-5 sm:p-7">
       {live ? (
-        <Recording take={take} side={debate.user_position} seconds={SECONDS} grace={GRACE} offline={!online} />
+        <Recording take={take} side={debate.user_position} seconds={seconds} grace={GRACE} offline={!online} />
       ) : (
-        <p className="max-w-narrow text-center text-18">{copy.speakText}</p>
+        <p className="max-w-narrow text-center text-18">{fill(copy.speakText, { seconds })}</p>
       )}
       <SpeakDock tapOnly take={take} onStart={begin} onStop={take.stop} onWrite={live ? undefined : write} />
     </div>

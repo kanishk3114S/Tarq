@@ -5,6 +5,7 @@ import { PASSWORD, PHONE, startAccounts } from './people.js';
 let app;
 beforeAll(async () => {
   app = await startAccounts(9, {
+    env: { COUNTRY_HEADER: 'cf-ipcountry' },
     limits: {
       otp_cooldown_seconds: 1,
       otp_per_ip_hour: 10_000,
@@ -125,6 +126,8 @@ describe('registration', () => {
       'aaaaaaaaaaaa',
       'abcdefghijkl',
       'qwertyuiop12',
+      'monkeymonkey',
+      'P@ssw0rdP@ssw0rd!',
     ]) {
       const answer = await browser.post('/auth/register', { ...app.form(app.newEmail()), password });
       expect(answer.error.details).toEqual([{ field: 'password', issue: 'too_common' }]);
@@ -241,6 +244,20 @@ describe('signing in', () => {
 });
 
 describe('sessions', () => {
+  test('where a session is: what our own CDN says, and otherwise nothing at all (PRD 19.3)', async () => {
+    const list = async (headers) => {
+      const { email } = await app.person();
+      const device = app.browser();
+      await device.post('/auth/login', { email, password: PASSWORD }, { headers });
+      return (await device.get('/users/me/sessions')).data.find(({ current }) => current);
+    };
+    expect((await list({ 'cf-ipcountry': 'in' })).country).toBe('IN');
+    for (const odd of ['XX', 'T1', '<b>', 'IND']) expect((await list({ 'cf-ipcountry': odd })).country).toBeNull();
+    const plain = await list({});
+    expect(plain.country).toBeNull();
+    expect(JSON.stringify(plain)).not.toMatch(/127\.0|ip_prefix/);
+  });
+
   test('two tabs refreshing together stay signed in with one session (AUTH-12)', async () => {
     const person = await app.person();
     const { cookie } = person.state;

@@ -13,6 +13,8 @@ The core experience revolves around live debates, voice interaction, debate reco
 We have three primary modes:
 
 - **SOLO:** A user receives a debate topic, presents their arguments through voice, and gets evaluated by AI on reasoning, argument quality, communication and related criteria.
+> Decided since (owner, 2026-12-29): `docs/PRD.md` supersedes the DUO and GROUP lines below. DUO is one person against one AI. GROUP is one person, two AI speakers and a moderator that is code. Details: `AGENTS.md`, "Waiting for the owner".
+
 - **DUO:** A two-participant debate experience. Final interaction rules and features should be confirmed before implementation.
 - **GROUP:** A multi-participant debate experience. It should support an AI voice assistant as a facilitator or assistant, rather than relying on AI-versus-AI debates.
 

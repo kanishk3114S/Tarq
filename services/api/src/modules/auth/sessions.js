@@ -8,7 +8,7 @@ const expired = () => new AppError('SESSION_EXPIRED', 'Sign in again to go on.')
 const missing = () => new AppError('NOT_FOUND', "We couldn't find that.");
 
 /**
- * @typedef {{ip: string, userAgent: string | undefined, requestId: string, refreshToken?: string}} Visit
+ * @typedef {{ip: string, userAgent: string | undefined, requestId: string, refreshToken?: string, country?: string | null}} Visit
  * What a request says about where it came from.
  */
 
@@ -68,6 +68,7 @@ export function createSessions({ db, sessions, users, requests, tokens, mailer, 
             authenticated_at: now,
             device,
             ip_prefix: ipPrefix(visit.ip),
+            country: visit.country ?? null,
             last_used_at: now,
             expires_at: lifetime(now, endsAt),
             ends_at: endsAt,
@@ -158,6 +159,7 @@ export function createSessions({ db, sessions, users, requests, tokens, mailer, 
       (await sessions.listLive(userId)).map((session) => ({
         id: String(session._id),
         device: session.device,
+        country: session.country ?? null,
         current: String(session._id) === String(currentId),
         created_at: session.created_at.toISOString(),
         last_used_at: session.last_used_at.toISOString(),

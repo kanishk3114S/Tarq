@@ -35,7 +35,8 @@
         "end_reason": null,
         "score": null,
         "report_possible": false,
-        "switched_from": null
+        "switched_from": null,
+        "time_factor": 1
       }
     },
     {
@@ -75,7 +76,8 @@
           "label": "Strong"
         },
         "report_possible": false,
-        "switched_from": null
+        "switched_from": null,
+        "time_factor": 1
       }
     }
   ],
@@ -115,7 +117,8 @@
         "score": null,
         "user_id": "64b7f0a1c2d3e4f5a6b7c8d9",
         "report_possible": false,
-        "switched_from": null
+        "switched_from": null,
+        "time_factor": 1
       }
     },
     {
@@ -152,7 +155,8 @@
         "end_reason": null,
         "score": null,
         "report_possible": false,
-        "switched_from": null
+        "switched_from": null,
+        "time_factor": 1
       }
     }
   ]

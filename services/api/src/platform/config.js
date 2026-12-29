@@ -11,6 +11,8 @@ const oneOf = (values) => (value) => (values.includes(value) ? null : `must be o
 const secret = (value) => (value.length >= MIN_SECRET ? null : `must be at least ${MIN_SECRET} characters`);
 const port = (value) => (/^\d+$/.test(value) && +value > 0 && +value < 65536 ? null : 'must be a port number');
 const any = () => null;
+const hops = (value) => (/^[0-5]$/.test(value) ? null : 'must be a whole number from 0 to 5');
+const headerName = (value) => (/^[a-z][a-z0-9-]{1,60}$/.test(value) ? null : 'must be a header name in small letters');
 const origin = (value) => {
   const issue = url(['http:', 'https:'])(value);
   if (issue) return issue;
@@ -36,6 +38,8 @@ const VARIABLES = {
   PORT: { check: port },
   WEB_ORIGIN: { check: origins },
   API_ORIGIN: { check: origin },
+  TRUST_PROXY_HOPS: { check: hops, optional: true },
+  COUNTRY_HEADER: { check: headerName, optional: true },
   LOG_LEVEL: { check: oneOf(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']) },
   RELEASE: { check: any },
   MONGODB_URI: { check: url(['mongodb:', 'mongodb+srv:']) },
@@ -111,6 +115,10 @@ export function loadConfig(env) {
     port: Number(env.PORT),
     webOrigins: env.WEB_ORIGIN.split(',').map((item) => item.trim()),
     apiOrigin: env.API_ORIGIN,
+    /** How many proxies of our own stand in front. One too many and anybody can write their own address. */
+    trustProxyHops: env.TRUST_PROXY_HOPS?.trim() ? Number(env.TRUST_PROXY_HOPS) : deployed ? 1 : 0,
+    /** Set only where our own CDN writes this header on every request. Without it nobody's country is known. */
+    countryHeader: env.COUNTRY_HEADER?.trim() || null,
     logLevel: env.LOG_LEVEL,
     release: env.RELEASE,
     mongodbUri: env.MONGODB_URI,

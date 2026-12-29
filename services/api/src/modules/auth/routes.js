@@ -13,9 +13,17 @@ const readCookie = (req) =>
     .find((item) => item.startsWith(`${COOKIE}=`))
     ?.slice(COOKIE.length + 1);
 
+/** Cloudflare says XX for unknown and T1 for Tor. @param {import('express').Request} req */
+const countryOf = (req) => {
+  const name = req.app.get('country header');
+  const code = name ? (req.get(name) ?? '').toUpperCase() : '';
+  return /^[A-Z]{2}$/.test(code) && code !== 'XX' ? code : null;
+};
+
 /** @param {import('express').Request} req @param {import('express').Response} res @returns {import('./sessions.js').Visit} */
 export const visitOf = (req, res) => ({
   ip: req.ip ?? '',
+  country: countryOf(req),
   userAgent: req.get('user-agent'),
   requestId: res.locals.requestId,
   refreshToken: readCookie(req),

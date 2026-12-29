@@ -31,8 +31,8 @@
         },
         "speed": {
           "type": "number",
-          "minimum": 0.5,
-          "maximum": 2
+          "minimum": 0.8,
+          "maximum": 1.2
         }
       },
       "minProperties": 1

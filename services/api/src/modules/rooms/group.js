@@ -9,7 +9,6 @@ const MINUTE_MS = 60_000;
 const EARLY_MS = 1000;
 const STUCK_MS = 3 * MINUTE_MS;
 const BATCH = 200;
-const MORE_TIME = 1.5;
 const QUOTE_SPACE = /\s+/g;
 const plain = (text) => text.replace(QUOTE_SPACE, ' ').trim();
 
@@ -109,14 +108,14 @@ export function createGroup(dependencies) {
   return {
     isIdle,
     rest,
-    /** @param {any} debate @param {string} requestId @param {import('mongoose').ClientSession} session @param {any} user */
-    async started(debate, requestId, session, user) {
+    /** @param {any} debate @param {string} requestId @param {import('mongoose').ClientSession} session */
+    async started(debate, requestId, session) {
       const live = {
         phase: 'opening',
         offer: null,
-        ends_at: iso(now() + rules.wall_clock_minutes * MINUTE_MS),
+        ends_at: iso(now() + rules.wall_clock_minutes * MINUTE_MS * (debate.time_factor ?? 1)),
         group: newDiscussion(debate.config.rounds),
-        window_factor: user.settings.accessibility.more_time ? MORE_TIME : 1,
+        window_factor: debate.time_factor ?? 1,
         window_ends_at: null,
         user_active_at: iso(),
         hand_raised: false,

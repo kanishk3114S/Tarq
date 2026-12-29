@@ -77,7 +77,7 @@ test('the first questions', async ({ page }) => {
 
 test('settings', async ({ page }) => {
   await signUp(page);
-  for (const name of ['account', 'security', 'debate', 'privacy', 'accessibility']) {
+  for (const name of ['account', 'security', 'debate', 'audio', 'privacy', 'accessibility']) {
     await open(page, `/app/settings/${name}`);
     await take(page, `settings-${name}`);
   }

@@ -56,7 +56,7 @@ const INSIDE = [
   '/app/daily',
   '/app/debate/new',
   '/app/debate/new?mode=duo',
-  ...['account', 'security', 'debate', 'notifications', 'privacy', 'accessibility'].map(
+  ...['account', 'security', 'debate', 'audio', 'notifications', 'privacy', 'accessibility'].map(
     (name) => `/app/settings/${name}`,
   ),
 ];

@@ -2,6 +2,7 @@ import { inTransaction, isDuplicate } from '../../platform/db.js';
 import { AppError } from '../../platform/errors.js';
 import { newResourceId } from '../../platform/ids.js';
 import { wordsOf } from '../../platform/words.js';
+import { timeFactor } from '../turns/rules.js';
 import { presentRepair, presentRepairs } from './present.js';
 
 const ID = /^rep_[0-9a-f]{32}$/;
@@ -44,7 +45,10 @@ export function createRepairs({
   const { limits, providers } = product;
   const rules = limits.repairs;
   const { provider, model } = providers.slots.judge;
-  const allowed = { seconds: rules.seconds + SLACK_SECONDS, bytes: rules.upload_mb * MB };
+  const allowedFor = ({ time_factor: factor = 1 }) => ({
+    seconds: rules.seconds * factor + SLACK_SECONDS,
+    bytes: rules.upload_mb * MB,
+  });
 
   async function reportOf(userId, debateId) {
     const debate = await own(userId, debateId);
@@ -97,7 +101,7 @@ export function createRepairs({
 
   async function listen(row, debate, job) {
     const spoken = { id: row._id, userId: row.user_id, recordingId: row.recording_id, run: row.run };
-    const { original_text: text } = await recognise(spoken, debate, allowed, { ...job, live: true });
+    const { original_text: text } = await recognise(spoken, debate, allowedFor(row), { ...job, live: true });
     if (wordsOf(text).length < LEAST_WORDS) throw tooShort();
     // Saved before the judge is asked, so a second go starts here (TURN-03).
     const next = await repairs.advance(row._id, ['listening'], { state: 'judging', text: text.slice(0, 6000) });
@@ -200,6 +204,7 @@ export function createRepairs({
                 text: written ? body.content.trim() : null,
                 recording_id: sound?._id ?? null,
                 quota_day: day,
+                time_factor: timeFactor(user),
                 ...(written ? await practice.stamp(user, new Date(), session) : {}),
               },
               session,

@@ -52,7 +52,7 @@ export function createDuo({ debates, turns, outbox, limits, lifecycle, conclude,
     async started(debate, requestId, session) {
       const live = {
         phase: 'opening',
-        ends_at: new Date(now() + limits.duo.wall_clock_minutes * MINUTE_MS).toISOString(),
+        ends_at: new Date(now() + limits.duo.wall_clock_minutes * MINUTE_MS * (debate.time_factor ?? 1)).toISOString(),
         off_topic_streak: 0,
         offer: null,
         ledger: EMPTY_LEDGER,

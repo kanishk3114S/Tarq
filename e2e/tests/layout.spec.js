@@ -54,7 +54,7 @@ test('every screen behind the sign-in fits at 320, 360, 768 and 1280', async ({ 
     '/app/daily',
     '/app/debate/new',
     '/app/debate/new?mode=duo',
-    ...['account', 'security', 'debate', 'notifications', 'privacy', 'accessibility'].map(
+    ...['account', 'security', 'debate', 'audio', 'notifications', 'privacy', 'accessibility'].map(
       (name) => `/app/settings/${name}`,
     ),
   ]) {

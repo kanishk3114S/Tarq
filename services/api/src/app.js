@@ -24,7 +24,8 @@ import { userRoutes } from './modules/users/routes.js';
 export function createApp({ config, product, logger, checks, cache, services, sse }) {
   const app = express();
   app.disable('x-powered-by');
-  app.set('trust proxy', ['staging', 'production'].includes(config.appEnv) ? 1 : false);
+  app.set('trust proxy', config.trustProxyHops || false);
+  app.set('country header', config.countryHeader);
   app.set('query parser', 'simple');
 
   app.use(requestContext(logger));

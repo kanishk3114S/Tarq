@@ -18,3 +18,6 @@ export const timezones = (current) =>
     value: zone,
     label: zone.replaceAll('_', ' '),
   })).toSorted((a, b) => a.label.localeCompare(b.label));
+
+/** @param {string} code Two letters. */
+export const countryName = (code) => new Intl.DisplayNames('en', { type: 'region' }).of(code) ?? code;

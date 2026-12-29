@@ -14,6 +14,8 @@ const schema = new Schema(
     stepped_up_at: { type: Date, default: null },
     device: { type: String, required: true, maxlength: 80 },
     ip_prefix: { type: String, default: null },
+    /** Two letters from our own CDN, or null. Nobody else is ever asked where an address is. */
+    country: { type: String, default: null, match: /^[A-Z]{2}$/ },
     last_used_at: { type: Date, required: true },
     expires_at: { type: Date, required: true },
     ends_at: { type: Date, required: true },

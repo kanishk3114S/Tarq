@@ -3,14 +3,25 @@ import { AppError } from '../../platform/errors.js';
 import { EMPTY_LEDGER } from './duo.js';
 
 const RECENT = 6;
-/** Whole reply, one repeat of a short one, and the last sentences of sound (PRD 39). */
-const FIRST_BYTE_MS = 20_000;
+/** After this the ai service has given up by itself and said why. */
+const MARGIN_MS = 3000;
+/** The `turn` job ends after 60 seconds. */
+const LONGEST_WAIT_MS = 55_000;
+
+/**
+ * How long the first words may take. Longer than the model's own limit, or a full free plan would look like a broken
+ * service: the breaker would open for everybody and the person would never hear that trying again helps.
+ * @param {{timeout_ms: number, retries: number}} slot
+ */
+export const firstWordsMs = ({ timeout_ms: each, retries }) =>
+  Math.min(LONGEST_WAIT_MS, each * (1 + retries) + MARGIN_MS);
 
 /**
  * The opponent's answer (PRD 37, 43.3): one model call, saved before it is shown, and never paid for twice.
  * @param {any} dependencies
  */
-export function createReplies({ db, debates, turns, duo, usage, spending, ai, events, audio, refOf, logger }) {
+export function createReplies({ db, debates, turns, duo, usage, spending, ai, events, audio, refOf, logger, slot }) {
+  const firstByteMs = firstWordsMs(slot);
   const publish = (turn, key, event, data) =>
     events.publishOnce(turn.debate_id, `${turn._id}:${turn.attempt}:${key}`, event, data);
   const ready = (turn, part = 'text') => publish(turn, `ready:${part}`, 'turn.ready', { turn_id: turn._id });
@@ -78,7 +89,7 @@ export function createReplies({ db, debates, turns, duo, usage, spending, ai, ev
     let text = '';
     let done = null;
     try {
-      const lines = ai.stream({ path, body, contract: 'ndjson-duo', requestId, signal, firstByteMs: FIRST_BYTE_MS });
+      const lines = ai.stream({ path, body, contract: 'ndjson-duo', requestId, signal, firstByteMs });
       for await (const line of lines) {
         if (line.type === 'error')
           throw new AppError(line.code, 'The answer stopped early.', { retryable: line.retryable });

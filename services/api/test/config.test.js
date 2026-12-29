@@ -7,6 +7,7 @@ import { afterAll, describe, expect, test } from 'vitest';
 import { ConfigError, loadConfig, variableNames } from '../src/platform/config.js';
 import { loadProductConfig } from '../src/platform/product-config.js';
 import { PRODUCT_CONFIG_DIR } from '../src/platform/paths.js';
+import { firstWordsMs } from '../src/modules/rooms/reply.js';
 import { baseEnv } from './helpers.js';
 
 const problemsOf = (run) => {
@@ -30,8 +31,30 @@ describe('environment', () => {
       'ERROR_TRACKER_DSN',
       'OTEL_EXPORTER_OTLP_ENDPOINT',
       'OPEN_MODES',
+      'TRUST_PROXY_HOPS',
+      'COUNTRY_HEADER',
     ];
     expect(problems).toHaveLength(variableNames.length - optional.length);
+  });
+
+  test('how many proxies to trust: one when deployed, none here, and never a guess', () => {
+    const deployed = {
+      ...baseEnv,
+      NODE_ENV: 'production',
+      APP_ENV: 'production',
+      WEB_ORIGIN: 'https://tarq.test',
+      API_ORIGIN: 'https://api.tarq.test',
+      OBJECT_STORAGE_ENDPOINT: 'https://storage.test',
+    };
+    expect(loadConfig(baseEnv).trustProxyHops).toBe(0);
+    expect(loadConfig(deployed).trustProxyHops).toBe(1);
+    expect(loadConfig({ ...deployed, TRUST_PROXY_HOPS: '' }).trustProxyHops).toBe(1);
+    expect(loadConfig({ ...deployed, TRUST_PROXY_HOPS: '2' }).trustProxyHops).toBe(2);
+    for (const wrong of ['-1', '6', '1.5', 'true', 'two', '10.0.0.0/8']) {
+      const problems = problemsOf(() => loadConfig({ ...deployed, TRUST_PROXY_HOPS: wrong }));
+      expect(problems.join()).toMatch(/TRUST_PROXY_HOPS/);
+    }
+    expect(problemsOf(() => loadConfig({ ...baseEnv, COUNTRY_HEADER: 'X Country' })).join()).toMatch(/COUNTRY_HEADER/);
   });
 
   test('malformed values are named and never printed', () => {
@@ -67,6 +90,16 @@ describe('environment', () => {
     const example = readFileSync(new URL('../../../.env.example', import.meta.url), 'utf8');
     for (const name of variableNames) expect(example).toMatch(new RegExp(`^${name}=`, 'm'));
   });
+});
+
+test.each(['providers.json', 'providers.groq.json'])('%s: Node waits longer than the model itself', (file) => {
+  const { slots } = JSON.parse(readFileSync(new URL(file, PRODUCT_CONFIG_DIR), 'utf8'));
+  const { timeout_ms: each, retries } = slots.opponent;
+  const wait = firstWordsMs(slots.opponent);
+  // The ai service says why it stopped before Node gives up on it, and both fit in the 60 seconds of the job.
+  expect(wait).toBeGreaterThan(each);
+  expect(wait).toBeLessThan(60_000);
+  expect(retries).toBeLessThanOrEqual(1);
 });
 
 describe('product configuration', () => {

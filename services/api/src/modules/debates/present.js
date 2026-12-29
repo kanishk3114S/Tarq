@@ -21,6 +21,7 @@ export const presentDebate = (debate, availableModes) => ({
   input_mode: debate.input_mode,
   keep_audio: debate.keep_audio,
   config: debate.config,
+  time_factor: debate.time_factor ?? 1,
   attempt_number: debate.attempt_number,
   switched_from: debate.switched_from ?? null,
   rounds_completed: debate.rounds_completed,

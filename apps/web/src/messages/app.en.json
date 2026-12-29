@@ -363,6 +363,7 @@
       "account": "Account",
       "security": "Security",
       "debate": "Debate defaults",
+      "audio": "Audio",
       "notifications": "Messages",
       "privacy": "Recording and privacy",
       "accessibility": "Accessibility"
@@ -428,7 +429,8 @@
       "everywhere": "Sign out everywhere",
       "everywhereTitle": "Sign out on every device?",
       "everywhereText": "This includes the one you are using now.",
-      "signingOut": "Signing out"
+      "signingOut": "Signing out",
+      "nowhere": "Unknown location"
     },
     "debate": {
       "text": "Every new debate starts with these. You can change them each time.",
@@ -447,9 +449,24 @@
         "aggressive": "Presses hard on weak spots. Never insults.",
         "socratic": "Answers mostly with questions."
       },
+      "voice": "Voice of the opponent",
+      "noVoice": "No voice, I read",
+      "voiceNone": "No voice has been listened to and approved yet. Until then your phone or computer can read the answers aloud, and they are always there to read.",
+      "speed": "How fast answers are spoken"
+    },
+    "audio": {
+      "playback": "What you hear",
       "autoplay": "Say the answers aloud",
       "autoplayText": "In DUO, when a voice is available. You can always read them too.",
-      "volume": "How loud"
+      "volume": "How loud",
+      "microphone": "What we hear",
+      "microphoneText": "This choice stays on this device.",
+      "which": "Microphone",
+      "whichText": "We use it the next time you speak.",
+      "unnamed": "Your browser shows the names once you turn on the microphone below.",
+      "missing": "The one you chose is not connected. We use the usual one until it is back.",
+      "usual": "The usual one",
+      "away": "Your chosen microphone, not connected"
     },
     "privacy": {
       "keepAudio": "Keep my recordings",
@@ -490,7 +507,9 @@
       },
       "talkText": "For live debates. In SOLO it is always one tap to start and one to stop.",
       "moreTime": "More time",
-      "moreTimeText": "Your turn in a group discussion lasts half as long again."
+      "moreTimeText": "Every speaking and writing window lasts half as long again: your turns, closing words, SOLO speeches and second tries. It counts from your next debate and never changes a score.",
+      "captions": "Captions",
+      "captionsText": "Always on. Everything that is said aloud also stands on the screen as text."
     },
     "notifications": {
       "text": "Emails never hold your words or your scores, and they wait until morning when it is late.",

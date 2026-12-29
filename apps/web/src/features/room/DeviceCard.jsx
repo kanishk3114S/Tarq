@@ -32,7 +32,7 @@ export function DeviceCard({ title, text, children, actions }) {
 
 /**
  * There is no microphone to use.
- * @param {{problem: 'denied' | 'missing' | 'busy' | 'unsupported', onRetry: () => void, onWrite: () => void}} props
+ * @param {{problem: 'denied' | 'missing' | 'busy' | 'unsupported', onRetry: () => void, onWrite?: () => void}} props
  */
 export function MicrophoneProblem({ problem, onRetry, onWrite }) {
   const { title, text, steps } = /** @type {any} */ (device[problem]);
@@ -43,9 +43,11 @@ export function MicrophoneProblem({ problem, onRetry, onWrite }) {
       actions={
         <>
           {problem !== 'unsupported' && <Button onClick={onRetry}>{device.retry}</Button>}
-          <Button variant={problem === 'unsupported' ? 'primary' : 'secondary'} onClick={onWrite}>
-            {device.write}
-          </Button>
+          {onWrite && (
+            <Button variant={problem === 'unsupported' ? 'primary' : 'secondary'} onClick={onWrite}>
+              {device.write}
+            </Button>
+          )}
         </>
       }
     >

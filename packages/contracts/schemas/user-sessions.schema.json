@@ -7,7 +7,7 @@
   "items": {
     "type": "object",
     "additionalProperties": false,
-    "required": ["id", "device", "current", "created_at", "last_used_at"],
+    "required": ["id", "device", "country", "current", "created_at", "last_used_at"],
     "properties": {
       "id": {
         "type": "string",
@@ -16,6 +16,17 @@
       "device": {
         "type": "string",
         "maxLength": 80
+      },
+      "country": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
+          },
+          {
+            "type": "null"
+          }
+        ]
       },
       "current": {
         "type": "boolean"

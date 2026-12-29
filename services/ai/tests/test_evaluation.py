@@ -2,6 +2,7 @@
 
 import copy
 import json
+import re
 
 import pytest
 
@@ -419,7 +420,7 @@ async def test_the_shipped_stand_in_runs_the_whole_graph():
     fake = FakeLLMProvider("ci")
     evaluator = Evaluator({"judge": fake, "report_writer": fake}, SLOTS, load_rubrics(), LIMITS)
     assert (await evaluator.run(ask()))["status"] == "scored"
-    assert evaluator.version == "r1.j1.w1.s1.fake-llm-1"
+    assert evaluator.version == "r1.j1.w2.s1.fake-llm-1"
 
 
 def test_segments_are_numbered_timed_and_never_endless():
@@ -499,3 +500,16 @@ def test_a_person_in_danger_is_recognised(text):
 )
 def test_a_debate_about_the_subject_is_not_stopped(text):
     assert not needs_help(text)
+
+
+async def test_the_writer_is_told_to_write_no_figures_and_sees_none_in_its_rules():
+    """3 of 11 live reports fell back to plain wording because of an invented number (REP-01)."""
+    figure = set_text("next_step", "Name one study that shows a 40% rise.")
+    result, _, writer = await run(ask(), writer=Script(figure))
+    assert result["report"]["wording"] == "written"
+    first, second = (request.system for request in writer.requests)
+    for system in (first, second):
+        rules = system.replace("[add a real example here]", "")
+        assert not re.search(r"\d", rules.split("REWRITE")[0])
+        assert "Write no figures at all" in system
+    assert "a number the user never said" in second

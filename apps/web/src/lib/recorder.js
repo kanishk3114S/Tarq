@@ -1,3 +1,5 @@
+import { chosenMicrophone } from './microphones.js';
+
 /** VOICE-01: in this order, and the browser's own choice when it knows none of them. */
 const TYPES = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'];
 const SLICE_MS = 1000;
@@ -18,7 +20,12 @@ export function problemOf(error) {
   if (['NotFoundError', 'OverconstrainedError'].includes(error?.name)) return 'missing';
   return 'busy';
 }
-export const openMicrophone = () => navigator.mediaDevices.getUserMedia({ audio: WISHES });
+/** `ideal`: a chosen microphone that is unplugged today gives way to the usual one. */
+export const openMicrophone = () => {
+  const chosen = chosenMicrophone();
+  const audio = chosen ? { ...WISHES, deviceId: { ideal: chosen } } : WISHES;
+  return navigator.mediaDevices.getUserMedia({ audio });
+};
 
 /** Measures how loud a stream is, from 0 to 1. @param {MediaStream} stream */
 export function createMeter(stream) {

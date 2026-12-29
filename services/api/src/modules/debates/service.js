@@ -3,6 +3,7 @@ import { AppError } from '../../platform/errors.js';
 import { newResourceId } from '../../platform/ids.js';
 import { MODES } from './model.js';
 import { assertPossible, setupFor } from './setup.js';
+import { timeFactor } from '../turns/rules.js';
 import { OVER, RUNNING } from './states.js';
 
 const ID = /^dbt_[0-9a-f]{32}$/;
@@ -14,7 +15,7 @@ const invalid = (field, issue, message) => new AppError('VALIDATION_ERROR', mess
 
 /**
  * Debates from setup to the end (PRD 8, 13). Every method takes the person first and finds only what is theirs.
- * @param {{db: any, debates: ReturnType<typeof import('./repository.js').createDebateRepository>, lifecycle: ReturnType<typeof import('./lifecycle.js').createLifecycle>, topics: any, quotas: any, idempotency: any, limits: any, voices: string[], hooks: {started: (debate: any, requestId: string, session: any, user: any) => Promise<void>, resumed: (debate: any) => object, afterResume: (debate: any, requestId: string, session: any) => Promise<void>, scoresChanged: (userId: any) => Promise<any>}}} dependencies `hooks` let a mode do its part in the same transaction.
+ * @param {{db: any, debates: ReturnType<typeof import('./repository.js').createDebateRepository>, lifecycle: ReturnType<typeof import('./lifecycle.js').createLifecycle>, topics: any, quotas: any, idempotency: any, limits: any, voices: string[], hooks: {started: (debate: any, requestId: string, session: any) => Promise<void>, resumed: (debate: any) => object, afterResume: (debate: any, requestId: string, session: any) => Promise<void>, scoresChanged: (userId: any) => Promise<any>}}} dependencies `hooks` let a mode do its part in the same transaction.
  */
 export function createDebateService({ db, debates, lifecycle, topics, quotas, idempotency, limits, voices, hooks }) {
   const { lifecycle: rules } = limits;
@@ -133,11 +134,17 @@ export function createDebateService({ db, debates, lifecycle, topics, quotas, id
             }
             const started = await lifecycle.transition(
               current,
-              { to: 'active', actor: 'user', reason: 'started', requestId, changes: { quota_day: day } },
+              {
+                to: 'active',
+                actor: 'user',
+                reason: 'started',
+                requestId,
+                changes: { quota_day: day, time_factor: timeFactor(user) },
+              },
               session,
             );
             await quotas.reserve(user._id, current.mode, { day, session });
-            await hooks.started(started, requestId, session, user);
+            await hooks.started(started, requestId, session);
           },
         }),
       );

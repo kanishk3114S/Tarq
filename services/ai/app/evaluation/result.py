@@ -10,7 +10,7 @@ from app.providers.base import LLMResult
 from app.scoring.evaluation import Scored
 
 # Raise when prompts, anchors or the arithmetic change. Each one makes scores no longer comparable.
-JUDGE_PROMPT, WRITER_PROMPT, SCORING = 1, 1, 1
+JUDGE_PROMPT, WRITER_PROMPT, SCORING = 1, 2, 1
 FAILURES = ("judge_failed", "provider_failed")
 MAX_TEXT, MAX_PARTS, MAX_ID = 400, 6, 20
 

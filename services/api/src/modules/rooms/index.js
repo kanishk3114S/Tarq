@@ -100,7 +100,7 @@ export function createRooms(dependencies) {
     rules: limits.audio,
   });
   const listener = createListener({ ...shared, modes, hurry });
-  const replies = createReplies({ ...shared, duo, audio });
+  const replies = createReplies({ ...shared, duo, audio, slot: product.providers.slots.opponent });
   const [first, second] = product.voices.voices;
   const voices = first && second ? { agent_a: first.key, agent_b: second.key, speed: 1 } : null;
   const { announce } = closing;
@@ -147,7 +147,7 @@ export function createRooms(dependencies) {
     /** What was said, for whoever measures the speaking. */
     said: { turns, transcripts },
     hooks: {
-      started: (debate, requestId, session, user) => modes[debate.mode].started?.(debate, requestId, session, user),
+      started: (debate, requestId, session) => modes[debate.mode].started?.(debate, requestId, session),
       resumed: (debate) => modes[debate.mode].resumed?.(debate) ?? {},
       afterResume: (debate, requestId, session) => modes[debate.mode].catchUp?.(debate, requestId, session),
     },

@@ -15,5 +15,5 @@ Status: accepted
 
 ## Limits to know
 
-- The list of common passwords (`common-passwords.txt`) was written by hand, about 540 entries, plus rules for repeats, runs, years at the end and look-alike letters. A breach list is much longer. Add one before launch.
+- The list of common passwords (`common-passwords.txt`) was written by hand, about 540 entries, plus rules for repeats, runs, years at the end and look-alike letters. A breach list is much longer, but most of its first 10,000 entries are shorter than our minimum of 10 characters and are refused by length already. Phase 8 kept the list, and added that a common word said twice (`monkeymonkey`) counts as that word. No file was downloaded.
 - The new-device email names the device, not the place: that needs a location database (PRD 18.4 asks for an approximate place).
