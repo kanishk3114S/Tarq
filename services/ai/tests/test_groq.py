@@ -17,6 +17,7 @@ from app.evals.datasets import read_dataset, starter
 from app.evals.setup import build_evaluator
 from app.evaluation.prepare import prepare
 from app.evaluation.requests import judge_messages
+from app.graphs import group_speaker as turns
 from app.providers.base import LLMRequest, ProviderError, STTRequest
 from app.providers.http import error_for
 from app.providers.llm.fake import FakeLLMProvider
@@ -25,6 +26,9 @@ from app.providers.llm.schema import strict_schema
 from app.providers.registry import build_providers
 from app.providers.stt.groq import MAX_BYTES, ROMAN_STYLE, GroqSTTProvider
 from tests.conftest import make_settings
+from tests.test_group import FIRST, SECOND, play
+from tests.test_group import answer as agent_answer
+from tests.test_group import ask as ask_group
 from tests.test_providers import Network
 
 SECRET = SecretStr("not-a-real-key")
@@ -61,7 +65,9 @@ async def test_the_request_and_its_price():
     assert (result.text, result.cost_usd, result.input_tokens) == ("hello", 0, 1000)
 
 
-@pytest.mark.parametrize("contract", ["judge-output", "report-writer-output", "topic-check-output"])
+@pytest.mark.parametrize(
+    "contract", ["judge-output", "report-writer-output", "topic-check-output", "group-agent-output"]
+)
 def test_strict_schemas_require_every_field(contract):
     def walk(node):
         if isinstance(node, list):
@@ -263,6 +269,14 @@ def test_what_the_free_setup_refuses(tmp_path, slot, vendor, message):
         )
 
 
+def test_nobody_who_speaks_or_judges_is_a_stand_in():
+    """A person who switches to real models must not meet a stand-in in one of the rooms."""
+    config = load_checked(PRODUCT_CONFIG_DIR / "providers.groq.json", "config/providers")
+    vendors = {slot: options["provider"] for slot, options in config["slots"].items()}
+    assert set(vendors.values()) == {"groq"}, vendors
+    assert config["stt"]["provider"] == "groq"
+
+
 def test_paid_providers_are_off():
     assert load_checked(PRODUCT_CONFIG_DIR / "budgets.json", "config/budgets")["paid_providers"] is False
 
@@ -350,3 +364,32 @@ async def test_groq_answers_a_live_turn_in_one_piece():
     assert [chunk.text for chunk in chunks] == ["yes"]
     assert chunks[0].result is not None
     assert len(network.requests) == 1
+
+
+async def test_both_group_agents_ask_groq():
+    """The whole way of one step with the real setup. Only the network is a pretend one."""
+    asked = []
+
+    async def reply(request):
+        body = json.loads(request.content)
+        asked.append(body)
+        is_for = '"your_side": "for"' in body["messages"][1]["content"]
+        written = {"reply": SECOND, "stance": "for"} if is_for else {"reply": FIRST, "stance": "against"}
+        return answer(agent_answer(**written))
+
+    providers = build_providers(
+        free(allow_live_providers=True, llm_primary_api_key="not-a-real-key"),
+        transport=httpx.MockTransport(Network(reply)),
+    )
+    lines = await play(providers.llm["group_agent"], ask_group({"type": "open"}, turns.new_state(4)))
+    await providers.close()
+    said = [line for line in lines if line["type"] == "reply.done" and line["speaker"] != "moderator"]
+    assert {line["speaker"] for line in said} == {"agent_a", "agent_b"}
+    assert not any("stand-in" in line["text"] for line in said)
+    assert len(asked) == len(said)
+    assert {body["model"] for body in asked} == {"openai/gpt-oss-120b"}
+    assert all(body["response_format"]["json_schema"]["name"] == "group_agent" for body in asked)
+    # Question and longest answer together stay inside the free limit of a minute.
+    for body in asked:
+        question = json.dumps([body["messages"], body["response_format"]], ensure_ascii=False)
+        assert estimate_tokens(question) + body["max_completion_tokens"] <= 8000

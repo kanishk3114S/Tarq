@@ -67,6 +67,8 @@ Run on this computer on 2026-12-29, part by part and not as one single `ci:local
 - Two Groq tests failed after the clean-up commit `592c9f8`. That was my mistake, and `788f3e8` fixes it.
 - On a phone the hand, the text field and "What was said" did not fit together. They now share one row.
 
+- After the phase: `config/providers.groq.json` still named the stand-in for the two agents, so somebody with a Groq key met real models in SOLO and DUO and a stand-in in GROUP. The setup now names Groq, and a test refuses a stand-in there.
+
 ## Clean-up before the phase
 
 DUO's voice switch and speed stand in one row, the person's own ring is warm white in every room, and a calibration run now saves how many quotes were refused and which level each criterion got. The calibration set has a second balanced pair with swapped sides.
