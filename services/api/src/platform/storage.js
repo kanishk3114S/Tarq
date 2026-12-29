@@ -2,6 +2,7 @@ import {
   DeleteObjectCommand,
   DeleteObjectsCommand,
   GetObjectCommand,
+  HeadObjectCommand,
   HeadBucketCommand,
   ListObjectsV2Command,
   PutObjectCommand,
@@ -24,11 +25,24 @@ export function createStorage({ endpoint, region, bucket, accessKey, secretKey }
     credentials: { accessKeyId: accessKey, secretAccessKey: secretKey },
     requestHandler: { requestTimeout: 10_000, connectionTimeout: 3000 },
   });
-  const sign = (command) => getSignedUrl(client, command, { expiresIn: URL_TTL_SECONDS });
+  const sign = (command, expiresIn = URL_TTL_SECONDS) => getSignedUrl(client, command, { expiresIn });
   return {
-    /** @param {string} key @param {{contentType: string, contentLength: number}} object */
-    uploadUrl: (key, { contentType, contentLength }) =>
-      sign(new PutObjectCommand({ Bucket: bucket, Key: key, ContentType: contentType, ContentLength: contentLength })),
+    /** The address takes exactly this type and length. @param {string} key @param {{contentType: string, contentLength?: number, seconds?: number}} object */
+    uploadUrl: (key, { contentType, contentLength, seconds }) =>
+      sign(
+        new PutObjectCommand({ Bucket: bucket, Key: key, ContentType: contentType, ContentLength: contentLength }),
+        seconds,
+      ),
+    /** What really arrived, or null. @param {string} key @returns {Promise<{size: number, type: string} | null>} */
+    async head(key) {
+      try {
+        const { ContentLength, ContentType } = await client.send(new HeadObjectCommand({ Bucket: bucket, Key: key }));
+        return { size: ContentLength ?? 0, type: ContentType ?? '' };
+      } catch (error) {
+        if (error?.$metadata?.httpStatusCode === 404) return null;
+        throw error;
+      }
+    },
     /** @param {string} key */
     downloadUrl: (key) => sign(new GetObjectCommand({ Bucket: bucket, Key: key })),
     /** @param {string} key @param {Buffer} body @param {string} contentType */

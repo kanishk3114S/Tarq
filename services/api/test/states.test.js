@@ -24,6 +24,7 @@ const ALLOWED = [
   'evaluating>completed',
   'evaluating>evaluation_failed',
   'evaluation_failed>evaluating',
+  'abandoned>evaluating', // LIFE-04
 ];
 
 describe('changes of state', () => {

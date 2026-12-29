@@ -1,0 +1,31 @@
+{
+  "schema": "media-playback-result",
+  "valid": [
+    {
+      "name": "made",
+      "payload": {
+        "status": "ok",
+        "mime_type": "audio/mp4",
+        "size_bytes": 10,
+        "duration_ms": 100
+      }
+    },
+    {
+      "name": "no ffmpeg here",
+      "payload": {
+        "status": "unavailable",
+        "mime_type": null,
+        "size_bytes": null,
+        "duration_ms": null
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "half",
+      "payload": {
+        "status": "ok"
+      }
+    }
+  ]
+}

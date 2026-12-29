@@ -1,0 +1,28 @@
+{
+  "schema": "media-playback-request",
+  "valid": [
+    {
+      "name": "one",
+      "payload": {
+        "recording_id": "rec_cccccccccccccccccccccccccccccccc",
+        "source_url": "https://storage.example/a",
+        "target_url": "https://storage.example/b",
+        "mime_type": "audio/webm",
+        "max_bytes": 26214400
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "a command",
+      "payload": {
+        "recording_id": "rec_cccccccccccccccccccccccccccccccc",
+        "source_url": "https://storage.example/a",
+        "target_url": "https://storage.example/b",
+        "mime_type": "audio/webm",
+        "max_bytes": 26214400,
+        "arguments": "-f"
+      }
+    }
+  ]
+}

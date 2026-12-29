@@ -1,0 +1,132 @@
+{
+  "schema": "transcript-view",
+  "valid": [
+    {
+      "name": "untouched",
+      "payload": {
+        "turn_id": "trn_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "language": "en",
+        "confidence": null,
+        "is_verbatim": true,
+        "original_text": "Homework helps.",
+        "original_segments": [
+          {
+            "id": "s1",
+            "start_ms": 0,
+            "end_ms": 4200,
+            "text": "Homework helps.",
+            "confidence": null
+          }
+        ],
+        "corrected_text": null,
+        "corrected_segments": null,
+        "words": null,
+        "change_ratio": 0,
+        "change_limit": 0.15,
+        "counts_in_progress": true,
+        "needs_check": false,
+        "editable": true,
+        "recording_id": null,
+        "duration_ms": 4200
+      }
+    },
+    {
+      "name": "corrected",
+      "payload": {
+        "turn_id": "trn_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "language": "en",
+        "confidence": null,
+        "is_verbatim": true,
+        "original_text": "Homework helps.",
+        "original_segments": [
+          {
+            "id": "s1",
+            "start_ms": 0,
+            "end_ms": 4200,
+            "text": "Homework helps.",
+            "confidence": null
+          }
+        ],
+        "corrected_text": "Homework really helps.",
+        "corrected_segments": [
+          {
+            "id": "s1",
+            "start_ms": 0,
+            "end_ms": 4200,
+            "text": "Homework really helps.",
+            "confidence": null
+          }
+        ],
+        "words": null,
+        "change_ratio": 0.5,
+        "change_limit": 0.15,
+        "counts_in_progress": false,
+        "needs_check": false,
+        "editable": true,
+        "recording_id": null,
+        "duration_ms": 4200
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "the provider",
+      "payload": {
+        "turn_id": "trn_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "language": "en",
+        "confidence": null,
+        "is_verbatim": true,
+        "original_text": "Homework helps.",
+        "original_segments": [
+          {
+            "id": "s1",
+            "start_ms": 0,
+            "end_ms": 4200,
+            "text": "Homework helps.",
+            "confidence": null
+          }
+        ],
+        "corrected_text": null,
+        "corrected_segments": null,
+        "words": null,
+        "change_ratio": 0,
+        "change_limit": 0.15,
+        "counts_in_progress": true,
+        "needs_check": false,
+        "editable": true,
+        "recording_id": null,
+        "duration_ms": 4200,
+        "provider": "x"
+      }
+    },
+    {
+      "name": "a share above one",
+      "payload": {
+        "turn_id": "trn_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "language": "en",
+        "confidence": null,
+        "is_verbatim": true,
+        "original_text": "Homework helps.",
+        "original_segments": [
+          {
+            "id": "s1",
+            "start_ms": 0,
+            "end_ms": 4200,
+            "text": "Homework helps.",
+            "confidence": null
+          }
+        ],
+        "corrected_text": null,
+        "corrected_segments": null,
+        "words": null,
+        "change_ratio": 1.2,
+        "change_limit": 0.15,
+        "counts_in_progress": true,
+        "needs_check": false,
+        "editable": true,
+        "recording_id": null,
+        "duration_ms": 4200
+      }
+    }
+  ]
+}

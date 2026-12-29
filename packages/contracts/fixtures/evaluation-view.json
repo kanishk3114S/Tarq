@@ -1,0 +1,385 @@
+{
+  "schema": "evaluation-view",
+  "valid": [
+    {
+      "name": "running",
+      "payload": {
+        "id": "evl_dddddddddddddddddddddddddddddddd",
+        "debate_id": "dbt_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "status": "running",
+        "stage": "reading",
+        "reason": null,
+        "evaluator_version": null,
+        "noise_band": 4,
+        "overall": null,
+        "level_name": null,
+        "labels": [],
+        "counts_in_trends": false,
+        "user_words": 0,
+        "edited_ratio": 0,
+        "criteria": [],
+        "report": null,
+        "turn_tags": [],
+        "turns": [
+          {
+            "label": "U1",
+            "turn_id": "trn_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "round": 1
+          }
+        ],
+        "previous": null,
+        "retries_left": 3,
+        "next_retry_at": null,
+        "feedback": null,
+        "created_at": "2026-12-29T10:00:00.000Z",
+        "completed_at": null
+      }
+    },
+    {
+      "name": "ready",
+      "payload": {
+        "id": "evl_dddddddddddddddddddddddddddddddd",
+        "debate_id": "dbt_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "status": "ready",
+        "stage": null,
+        "reason": null,
+        "evaluator_version": "r1.j1.w1.s1.fake-llm-1",
+        "noise_band": 4,
+        "overall": 50,
+        "level_name": "Adequate",
+        "labels": [],
+        "counts_in_trends": false,
+        "user_words": 120,
+        "edited_ratio": 0,
+        "criteria": [
+          {
+            "key": "logic",
+            "name": "Logical reasoning",
+            "weight": 20,
+            "skill": "logic",
+            "level": 3,
+            "placement": "mid",
+            "score": 50,
+            "level_name": "Adequate",
+            "absence": false,
+            "reason": "One reason supports the claim.",
+            "quotes": [
+              {
+                "segment_id": "U1.1",
+                "text": "students need a person who notices them",
+                "turn_id": "U1",
+                "start_ms": null,
+                "end_ms": null
+              }
+            ],
+            "improvement": "Say when the claim would not hold."
+          }
+        ],
+        "report": {
+          "verdict": "A clear position with one real reason.",
+          "next_step": {
+            "criterion": "evidence",
+            "instruction": "Add one example."
+          },
+          "strongest": {
+            "unit_id": "a1",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "students need a person who notices them",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "why_it_worked": "It gives a reason."
+          },
+          "weakest": [],
+          "missing_perspectives": [],
+          "missed_counterarguments": [],
+          "needs_support": [],
+          "reasoning_slips": [],
+          "wording": "template"
+        },
+        "turn_tags": [
+          {
+            "turn_id": "U1",
+            "tag": "solid",
+            "note": "You answered the question."
+          }
+        ],
+        "turns": [
+          {
+            "label": "U1",
+            "turn_id": "trn_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "round": 1
+          }
+        ],
+        "previous": {
+          "debate_id": "dbt_ffffffffffffffffffffffffffffffff",
+          "attempt_number": 1,
+          "user_position": "for",
+          "overall": 50,
+          "level_name": "Adequate",
+          "criteria": [
+            {
+              "key": "logic",
+              "score": 50
+            }
+          ],
+          "comparable": true,
+          "change": "same"
+        },
+        "retries_left": 3,
+        "next_retry_at": null,
+        "feedback": {
+          "fair": true,
+          "reason": null,
+          "shared": false
+        },
+        "created_at": "2026-12-29T10:00:00.000Z",
+        "completed_at": "2026-12-29T10:00:00.000Z"
+      }
+    },
+    {
+      "name": "too short",
+      "payload": {
+        "id": "evl_dddddddddddddddddddddddddddddddd",
+        "debate_id": "dbt_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "status": "not_scored",
+        "stage": null,
+        "reason": "too_short",
+        "evaluator_version": null,
+        "noise_band": 4,
+        "overall": null,
+        "level_name": null,
+        "labels": [],
+        "counts_in_trends": false,
+        "user_words": 0,
+        "edited_ratio": 0,
+        "criteria": [],
+        "report": null,
+        "turn_tags": [],
+        "turns": [
+          {
+            "label": "U1",
+            "turn_id": "trn_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "round": 1
+          }
+        ],
+        "previous": null,
+        "retries_left": 3,
+        "next_retry_at": null,
+        "feedback": null,
+        "created_at": "2026-12-29T10:00:00.000Z",
+        "completed_at": "2026-12-29T10:00:00.000Z"
+      }
+    },
+    {
+      "name": "failed",
+      "payload": {
+        "id": "evl_dddddddddddddddddddddddddddddddd",
+        "debate_id": "dbt_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "status": "failed",
+        "stage": null,
+        "reason": "provider_failed",
+        "evaluator_version": null,
+        "noise_band": 4,
+        "overall": null,
+        "level_name": null,
+        "labels": [],
+        "counts_in_trends": false,
+        "user_words": 0,
+        "edited_ratio": 0,
+        "criteria": [],
+        "report": null,
+        "turn_tags": [],
+        "turns": [
+          {
+            "label": "U1",
+            "turn_id": "trn_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "round": 1
+          }
+        ],
+        "previous": null,
+        "retries_left": 3,
+        "next_retry_at": "2026-12-29T10:00:00.000Z",
+        "feedback": null,
+        "created_at": "2026-12-29T10:00:00.000Z",
+        "completed_at": null
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "a score of a hundred",
+      "payload": {
+        "id": "evl_dddddddddddddddddddddddddddddddd",
+        "debate_id": "dbt_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "status": "ready",
+        "stage": null,
+        "reason": null,
+        "evaluator_version": "r1.j1.w1.s1.fake-llm-1",
+        "noise_band": 4,
+        "overall": 100,
+        "level_name": "Adequate",
+        "labels": [],
+        "counts_in_trends": false,
+        "user_words": 120,
+        "edited_ratio": 0,
+        "criteria": [
+          {
+            "key": "logic",
+            "name": "Logical reasoning",
+            "weight": 20,
+            "skill": "logic",
+            "level": 3,
+            "placement": "mid",
+            "score": 50,
+            "level_name": "Adequate",
+            "absence": false,
+            "reason": "One reason supports the claim.",
+            "quotes": [
+              {
+                "segment_id": "U1.1",
+                "text": "students need a person who notices them",
+                "turn_id": "U1",
+                "start_ms": null,
+                "end_ms": null
+              }
+            ],
+            "improvement": "Say when the claim would not hold."
+          }
+        ],
+        "report": {
+          "verdict": "A clear position with one real reason.",
+          "next_step": {
+            "criterion": "evidence",
+            "instruction": "Add one example."
+          },
+          "strongest": {
+            "unit_id": "a1",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "students need a person who notices them",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "why_it_worked": "It gives a reason."
+          },
+          "weakest": [],
+          "missing_perspectives": [],
+          "missed_counterarguments": [],
+          "needs_support": [],
+          "reasoning_slips": [],
+          "wording": "template"
+        },
+        "turn_tags": [
+          {
+            "turn_id": "U1",
+            "tag": "solid",
+            "note": "You answered the question."
+          }
+        ],
+        "turns": [
+          {
+            "label": "U1",
+            "turn_id": "trn_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "round": 1
+          }
+        ],
+        "previous": {
+          "debate_id": "dbt_ffffffffffffffffffffffffffffffff",
+          "attempt_number": 1,
+          "user_position": "for",
+          "overall": 50,
+          "level_name": "Adequate",
+          "criteria": [
+            {
+              "key": "logic",
+              "score": 50
+            }
+          ],
+          "comparable": true,
+          "change": "same"
+        },
+        "retries_left": 3,
+        "next_retry_at": null,
+        "feedback": {
+          "fair": true,
+          "reason": null,
+          "shared": false
+        },
+        "created_at": "2026-12-29T10:00:00.000Z",
+        "completed_at": "2026-12-29T10:00:00.000Z"
+      }
+    },
+    {
+      "name": "what it cost",
+      "payload": {
+        "id": "evl_dddddddddddddddddddddddddddddddd",
+        "debate_id": "dbt_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "status": "running",
+        "stage": "reading",
+        "reason": null,
+        "evaluator_version": null,
+        "noise_band": 4,
+        "overall": null,
+        "level_name": null,
+        "labels": [],
+        "counts_in_trends": false,
+        "user_words": 0,
+        "edited_ratio": 0,
+        "criteria": [],
+        "report": null,
+        "turn_tags": [],
+        "turns": [
+          {
+            "label": "U1",
+            "turn_id": "trn_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "round": 1
+          }
+        ],
+        "previous": null,
+        "retries_left": 3,
+        "next_retry_at": null,
+        "feedback": null,
+        "created_at": "2026-12-29T10:00:00.000Z",
+        "completed_at": null,
+        "usage": {}
+      }
+    },
+    {
+      "name": "no state",
+      "payload": {
+        "id": "evl_dddddddddddddddddddddddddddddddd",
+        "debate_id": "dbt_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "stage": "reading",
+        "reason": null,
+        "evaluator_version": null,
+        "noise_band": 4,
+        "overall": null,
+        "level_name": null,
+        "labels": [],
+        "counts_in_trends": false,
+        "user_words": 0,
+        "edited_ratio": 0,
+        "criteria": [],
+        "report": null,
+        "turn_tags": [],
+        "turns": [
+          {
+            "label": "U1",
+            "turn_id": "trn_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "round": 1
+          }
+        ],
+        "previous": null,
+        "retries_left": 3,
+        "next_retry_at": null,
+        "feedback": null,
+        "created_at": "2026-12-29T10:00:00.000Z",
+        "completed_at": null
+      }
+    }
+  ]
+}

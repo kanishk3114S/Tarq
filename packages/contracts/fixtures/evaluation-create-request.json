@@ -1,0 +1,24 @@
+{
+  "schema": "evaluation-create-request",
+  "valid": [
+    {
+      "name": "checked",
+      "payload": {
+        "transcript_checked": true
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "empty",
+      "payload": {}
+    },
+    {
+      "name": "a wish for a score",
+      "payload": {
+        "transcript_checked": true,
+        "score": 96
+      }
+    }
+  ]
+}

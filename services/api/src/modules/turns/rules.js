@@ -1,0 +1,33 @@
+import { AppError } from '../../platform/errors.js';
+
+const MB = 1024 * 1024;
+/** A recorder stops a little late, and a container adds a little time. */
+const SLACK_SECONDS = 5;
+
+/** What one turn may hold (PRD 8.2, 8.3). @param {any} debate @param {any} limits @param {boolean} closing */
+export function turnLimits(debate, limits, closing = false) {
+  if (debate.mode === 'solo') {
+    const seconds = debate.config.length_minutes * 60 + limits.solo.grace_seconds + SLACK_SECONDS;
+    return { characters: limits.solo.text_characters, bytes: limits.solo.upload_mb * MB, seconds };
+  }
+  const seconds = (closing ? limits.duo.closing_seconds : limits.duo.voice_turn_seconds_max) + SLACK_SECONDS;
+  return { characters: limits.duo.text_characters, bytes: limits.duo.upload_mb * MB, seconds };
+}
+
+/** @param {any} body A turn that already matches its contract. @param {ReturnType<typeof turnLimits>} allowed */
+export function assertFits(body, allowed) {
+  if (body.input_type === 'text') {
+    if (!body.content.trim() || body.content.length > allowed.characters) {
+      throw new AppError('VALIDATION_ERROR', `Write up to ${allowed.characters} characters.`, {
+        details: [{ field: 'content', issue: 'length' }],
+      });
+    }
+    return;
+  }
+  if (body.size_bytes > allowed.bytes) throw new AppError('FILE_TOO_LARGE', 'That recording is too large.');
+  if (body.duration_ms > allowed.seconds * 1000) {
+    throw new AppError('VALIDATION_ERROR', 'That recording is longer than this debate allows.', {
+      details: [{ field: 'duration_ms', issue: 'maximum' }],
+    });
+  }
+}

@@ -1,0 +1,100 @@
+import { Router } from 'express';
+import { requireUser } from '../../middleware/auth.js';
+import { validateBody } from '../../middleware/validate.js';
+import { decodeCursor, toPage } from '../../platform/cursor.js';
+import { sendData } from '../../platform/envelope.js';
+import { presentDebate } from '../debates/present.js';
+
+const TURNS_PER_PAGE = 50;
+const ENDS = new Set(['evaluation.ready']);
+
+/**
+ * What happens inside a debate. Everything is looked up with its owner, so a stranger gets 404 (PRD 27).
+ * @param {{services: any, sse: any, modes: string[]}} dependencies
+ */
+export function roomRoutes({ services, sse, modes }) {
+  const { turns, room, replyAudio, transcripts, evaluations, recordings, debates, easier } = services;
+  const router = Router();
+  const idOf = (res) => res.locals.user._id;
+
+  // Before the session check: an <audio> element cannot send a header, so the address itself is signed (FLOW-02).
+  router.get('/:id/turns/:turnId/audio/:index', async (req, res) => {
+    const { body, mime } = await replyAudio.open(req.params.turnId, req.params.index, req.query.token);
+    res.set({ 'Cache-Control': 'private, max-age=300', 'Cross-Origin-Resource-Policy': 'cross-origin' });
+    res.type(mime).send(body);
+  });
+  router.use(requireUser(services.auth.sessions));
+
+  router.get('/:id/room', async (req, res) => sendData(res, (await room.snapshot(idOf(res), req.params.id)).data));
+  router.get('/:id/events', async (req, res) => {
+    const { id } = req.params;
+    const snapshot = () => room.snapshot(idOf(res), id);
+    await snapshot(); // Somebody else's debate answers 404 before anything is opened.
+    await sse.serve(req, res, { topic: id, snapshot, endsOn: ENDS, onBeat: () => void room.beat(id).catch(() => {}) });
+  });
+
+  router.get('/:id/turns', async (req, res) => {
+    const [after] = decodeCursor(req.query.cursor, ['number']) ?? [0];
+    const rows = await turns.page(idOf(res), req.params.id, after, TURNS_PER_PAGE + 1);
+    const { items, nextCursor } = toPage(rows, TURNS_PER_PAGE, (turn) => [turn.sequence_number]);
+    sendData(res, { turns: items.map(room.presentTurn) }, { nextCursor });
+  });
+  router.post('/:id/turns', validateBody('turn-create-request'), async (req, res) => {
+    const key = req.get('idempotency-key');
+    const { turn, upload } = await turns.create(idOf(res), req.params.id, req.body, key, res.locals.requestId);
+    sendData(res, { turn: room.presentTurn(turn), upload }, { status: 201 });
+  });
+  for (const action of ['submit', 'retry']) {
+    router.post(`/:id/turns/:turnId/${action}`, async (req, res) => {
+      const { id, turnId } = req.params;
+      sendData(res, room.presentTurn(await turns[action](idOf(res), id, turnId, res.locals.requestId)));
+    });
+  }
+  /** Playback finished. The next turn never waits for it (FLOW-04), so there is nothing to change. */
+  router.post('/:id/turns/:turnId/ack', async (req, res) => {
+    const { turn } = await turns.ownTurn(idOf(res), req.params.id, req.params.turnId);
+    await room.beat(req.params.id);
+    sendData(res, room.presentTurn(turn));
+  });
+  router.post('/:id/easier', async (req, res) => {
+    sendData(res, presentDebate(await easier(idOf(res), req.params.id), modes));
+  });
+
+  router.get('/:id/transcript', async (req, res) => sendData(res, await transcripts.get(idOf(res), req.params.id)));
+  router.patch('/:id/transcript', validateBody('transcript-update-request'), async (req, res) => {
+    sendData(res, await transcripts.correct(idOf(res), req.params.id, req.body));
+  });
+
+  router.get('/:id/evaluation', async (req, res) => sendData(res, await evaluations.get(idOf(res), req.params.id)));
+  router.post('/:id/evaluation', validateBody('evaluation-create-request'), async (req, res) => {
+    const key = req.get('idempotency-key');
+    sendData(res, await evaluations.request(idOf(res), req.params.id, req.body, key, res.locals.requestId), {
+      status: 202,
+    });
+  });
+  router.post('/:id/evaluation/retry', async (req, res) => {
+    sendData(res, await evaluations.retry(idOf(res), req.params.id, res.locals.requestId), { status: 202 });
+  });
+  router.post('/:id/evaluation/feedback', validateBody('evaluation-feedback-request'), async (req, res) => {
+    sendData(res, await evaluations.feedback(idOf(res), req.params.id, req.body));
+  });
+
+  router.get('/:id/recordings', async (req, res) => {
+    await debates.get(idOf(res), req.params.id);
+    sendData(res, { recordings: await recordings.list(idOf(res), req.params.id) });
+  });
+  return router;
+}
+
+/** @param {any} services */
+export function recordingRoutes({ auth, recordings }) {
+  const router = Router();
+  router.use(requireUser(auth.sessions));
+  router.get('/:id/access', async (req, res) => {
+    sendData(res, await recordings.access(res.locals.user._id, req.params.id));
+  });
+  router.delete('/:id', async (req, res) => {
+    sendData(res, await recordings.remove(res.locals.user._id, req.params.id));
+  });
+  return router;
+}

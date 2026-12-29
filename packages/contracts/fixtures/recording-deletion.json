@@ -1,0 +1,21 @@
+{
+  "schema": "recording-deletion",
+  "valid": [
+    {
+      "name": "one",
+      "payload": {
+        "id": "rec_cccccccccccccccccccccccccccccccc",
+        "status": "deleted"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "not yet",
+      "payload": {
+        "id": "rec_cccccccccccccccccccccccccccccccc",
+        "status": "ready"
+      }
+    }
+  ]
+}

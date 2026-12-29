@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/duo-ledger.schema.json",
+  "title": "What a live debate remembers (PRD 44.1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "user_claims",
+    "agent_claims",
+    "open_questions",
+    "obligations",
+    "moves_used",
+    "summary"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "user_claims": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "text", "turn", "status"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^c[0-9]{1,3}$"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "turn": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 40
+          },
+          "status": {
+            "enum": ["open", "answered", "conceded", "defended"]
+          }
+        }
+      }
+    },
+    "agent_claims": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "by", "text", "turn", "status"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^o[0-9]{1,3}$"
+          },
+          "by": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "turn": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 40
+          },
+          "status": {
+            "enum": ["open", "answered", "conceded"]
+          }
+        }
+      }
+    },
+    "open_questions": {
+      "type": "array",
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "asked_by", "text", "turn"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^q[0-9]{1,3}$"
+          },
+          "asked_by": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "turn": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 40
+          }
+        }
+      }
+    },
+    "obligations": {
+      "type": "array",
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "owner", "about", "due_by_message"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8
+          },
+          "owner": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "about": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8
+          },
+          "due_by_message": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "moves_used": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "enum": [
+          "attack_premise",
+          "counterexample",
+          "ask_evidence",
+          "expose_contradiction",
+          "press_unanswered",
+          "concede_and_pivot",
+          "clarify_prompt"
+        ]
+      }
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 900
+    }
+  }
+}

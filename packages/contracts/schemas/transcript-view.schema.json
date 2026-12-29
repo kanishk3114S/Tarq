@@ -1,0 +1,220 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/transcript-view.schema.json",
+  "title": "What was heard and what the person corrected. The original never changes (SOLO-05)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "turn_id",
+    "language",
+    "confidence",
+    "is_verbatim",
+    "original_text",
+    "original_segments",
+    "corrected_text",
+    "corrected_segments",
+    "words",
+    "change_ratio",
+    "change_limit",
+    "counts_in_progress",
+    "needs_check",
+    "editable",
+    "recording_id",
+    "duration_ms"
+  ],
+  "properties": {
+    "turn_id": {
+      "type": "string",
+      "pattern": "^trn_[0-9a-f]{32}$"
+    },
+    "language": {
+      "enum": ["en", "hi", "hi-Latn"]
+    },
+    "confidence": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "is_verbatim": {
+      "type": "boolean"
+    },
+    "original_text": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 20000
+    },
+    "original_segments": {
+      "type": "array",
+      "maxItems": 400,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "start_ms", "end_ms", "text", "confidence"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "start_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "end_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "text": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 12000
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "corrected_text": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 20000
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "corrected_segments": {
+      "anyOf": [
+        {
+          "type": "array",
+          "maxItems": 400,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "start_ms", "end_ms", "text", "confidence"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20
+              },
+              "start_ms": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "end_ms": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "text": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 12000
+              },
+              "confidence": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "words": {
+      "anyOf": [
+        {
+          "type": "array",
+          "maxItems": 6000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["text", "start_ms", "end_ms"],
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "start_ms": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "end_ms": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "change_ratio": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "change_limit": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "counts_in_progress": {
+      "type": "boolean"
+    },
+    "needs_check": {
+      "type": "boolean"
+    },
+    "editable": {
+      "type": "boolean"
+    },
+    "recording_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^rec_[0-9a-f]{32}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "duration_ms": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

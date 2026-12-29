@@ -8,6 +8,8 @@ import { requestContext } from './middleware/request-context.js';
 import { adminRoutes } from './modules/admin/routes.js';
 import { authRoutes } from './modules/auth/routes.js';
 import { debateRoutes } from './modules/debates/routes.js';
+import { analyticsRoutes, notificationRoutes } from './modules/progress/routes.js';
+import { recordingRoutes, roomRoutes } from './modules/rooms/routes.js';
 import { healthRoutes } from './modules/health/routes.js';
 import { createSkeletonController } from './modules/skeleton/controller.js';
 import { skeletonRoutes } from './modules/skeleton/routes.js';
@@ -55,6 +57,7 @@ export function createApp({ config, product, logger, checks, cache, services, ss
       avatars,
       account,
       quotas,
+      recordings: services.recordings,
       presentUser: present,
       avatarMb: accountLimits.avatar_mb,
     }),
@@ -62,6 +65,10 @@ export function createApp({ config, product, logger, checks, cache, services, ss
 
   api.use('/topics', topicRoutes({ sessions: auth.sessions, topics }));
   const { available_modes: modes } = product.limits.lifecycle;
+  api.use('/debates', roomRoutes({ services, sse, modes }));
+  api.use('/recordings', recordingRoutes(services));
+  api.use('/analytics', analyticsRoutes(services));
+  api.use('/notifications', notificationRoutes(services));
   api.use('/debates', debateRoutes({ sessions: auth.sessions, debates, history, modes }));
 
   api.get('/dashboard', requireUser(auth.sessions), async (_req, res) => {

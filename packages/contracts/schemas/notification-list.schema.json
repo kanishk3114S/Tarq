@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/notification-list.schema.json",
+  "title": "What happened while somebody was away",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["notifications", "unread"],
+  "properties": {
+    "notifications": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "type", "debate_id", "title", "read", "created_at"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^ntf_[0-9a-f]{32}$"
+          },
+          "type": {
+            "enum": ["report_ready", "report_not_scored", "report_failed"]
+          },
+          "debate_id": {
+            "type": "string",
+            "pattern": "^dbt_[0-9a-f]{32}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "read": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "unread": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

@@ -1,6 +1,6 @@
 import { ConfigError, loadConfig } from './platform/config.js';
 import { createLogger } from './platform/logger.js';
-import { loadProductConfig } from './platform/product-config.js';
+import { loadProductConfig, withOpenModes } from './platform/product-config.js';
 
 const SHUTDOWN_LIMIT_MS = 60_000;
 
@@ -14,7 +14,7 @@ export async function runProcess(service, start) {
   let product;
   try {
     config = loadConfig(process.env);
-    product = loadProductConfig();
+    product = withOpenModes(loadProductConfig(), config.openModes);
   } catch (error) {
     if (!(error instanceof ConfigError)) throw error;
     process.stderr.write(`${service} did not start. ${error.message}\n`);

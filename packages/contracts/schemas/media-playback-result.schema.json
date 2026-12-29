@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/media-playback-result.schema.json",
+  "title": "The copy, or that this computer cannot make one",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "mime_type", "size_bytes", "duration_ms"],
+  "properties": {
+    "status": {
+      "enum": ["ok", "unavailable", "failed"]
+    },
+    "mime_type": {
+      "anyOf": [
+        {
+          "const": "audio/mp4"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "size_bytes": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "duration_ms": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

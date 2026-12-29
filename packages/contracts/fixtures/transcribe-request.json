@@ -1,0 +1,71 @@
+{
+  "schema": "transcribe-request",
+  "valid": [
+    {
+      "name": "one",
+      "payload": {
+        "turn_id": "trn_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "user_ref": "usr_abababababababababababababababababababababababababababababababab",
+        "audio_url": "https://storage.example/x",
+        "mime_type": "audio/webm",
+        "checksum": "abababababababababababababababababababababababababababababababab",
+        "max_seconds": 610,
+        "max_bytes": 26214400,
+        "language": "en",
+        "roman": true,
+        "keywords": ["homework"],
+        "live": false
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "a user id",
+      "payload": {
+        "turn_id": "trn_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "user_ref": "usr_abababababababababababababababababababababababababababababababab",
+        "audio_url": "https://storage.example/x",
+        "mime_type": "audio/webm",
+        "checksum": "abababababababababababababababababababababababababababababababab",
+        "max_seconds": 610,
+        "max_bytes": 26214400,
+        "language": "en",
+        "roman": true,
+        "keywords": ["homework"],
+        "live": false,
+        "user_id": "x"
+      }
+    },
+    {
+      "name": "a file on the disk",
+      "payload": {
+        "turn_id": "trn_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "user_ref": "usr_abababababababababababababababababababababababababababababababab",
+        "audio_url": "file:///etc/passwd",
+        "mime_type": "audio/webm",
+        "checksum": "abababababababababababababababababababababababababababababababab",
+        "max_seconds": 610,
+        "max_bytes": 26214400,
+        "language": "en",
+        "roman": true,
+        "keywords": ["homework"],
+        "live": false
+      }
+    },
+    {
+      "name": "no checksum",
+      "payload": {
+        "turn_id": "trn_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "user_ref": "usr_abababababababababababababababababababababababababababababababab",
+        "audio_url": "https://storage.example/x",
+        "mime_type": "audio/webm",
+        "max_seconds": 610,
+        "max_bytes": 26214400,
+        "language": "en",
+        "roman": true,
+        "keywords": ["homework"],
+        "live": false
+      }
+    }
+  ]
+}

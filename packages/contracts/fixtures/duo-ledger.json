@@ -1,0 +1,156 @@
+{
+  "schema": "duo-ledger",
+  "valid": [
+    {
+      "name": "empty",
+      "payload": {
+        "schema_version": 1,
+        "user_claims": [],
+        "agent_claims": [],
+        "open_questions": [],
+        "obligations": [],
+        "moves_used": [],
+        "summary": ""
+      }
+    },
+    {
+      "name": "some",
+      "payload": {
+        "schema_version": 1,
+        "user_claims": [
+          {
+            "id": "c1",
+            "text": "Practice builds memory",
+            "turn": 1,
+            "status": "open"
+          }
+        ],
+        "agent_claims": [
+          {
+            "id": "o1",
+            "by": "opponent",
+            "text": "Rest builds memory too",
+            "turn": 1,
+            "status": "open"
+          }
+        ],
+        "open_questions": [
+          {
+            "id": "q1",
+            "asked_by": "opponent",
+            "text": "How much practice?",
+            "turn": 1
+          }
+        ],
+        "obligations": [],
+        "moves_used": ["ask_evidence"],
+        "summary": "Homework and memory."
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "thirteen claims",
+      "payload": {
+        "schema_version": 1,
+        "user_claims": [
+          {
+            "id": "c0",
+            "text": "x",
+            "turn": 1,
+            "status": "open"
+          },
+          {
+            "id": "c1",
+            "text": "x",
+            "turn": 1,
+            "status": "open"
+          },
+          {
+            "id": "c2",
+            "text": "x",
+            "turn": 1,
+            "status": "open"
+          },
+          {
+            "id": "c3",
+            "text": "x",
+            "turn": 1,
+            "status": "open"
+          },
+          {
+            "id": "c4",
+            "text": "x",
+            "turn": 1,
+            "status": "open"
+          },
+          {
+            "id": "c5",
+            "text": "x",
+            "turn": 1,
+            "status": "open"
+          },
+          {
+            "id": "c6",
+            "text": "x",
+            "turn": 1,
+            "status": "open"
+          },
+          {
+            "id": "c7",
+            "text": "x",
+            "turn": 1,
+            "status": "open"
+          },
+          {
+            "id": "c8",
+            "text": "x",
+            "turn": 1,
+            "status": "open"
+          },
+          {
+            "id": "c9",
+            "text": "x",
+            "turn": 1,
+            "status": "open"
+          },
+          {
+            "id": "c10",
+            "text": "x",
+            "turn": 1,
+            "status": "open"
+          },
+          {
+            "id": "c11",
+            "text": "x",
+            "turn": 1,
+            "status": "open"
+          },
+          {
+            "id": "c12",
+            "text": "x",
+            "turn": 1,
+            "status": "open"
+          }
+        ],
+        "agent_claims": [],
+        "open_questions": [],
+        "obligations": [],
+        "moves_used": [],
+        "summary": ""
+      }
+    },
+    {
+      "name": "an unknown move",
+      "payload": {
+        "schema_version": 1,
+        "user_claims": [],
+        "agent_claims": [],
+        "open_questions": [],
+        "obligations": [],
+        "moves_used": ["insult"],
+        "summary": ""
+      }
+    }
+  ]
+}

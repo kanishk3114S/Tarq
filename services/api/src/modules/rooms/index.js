@@ -1,0 +1,165 @@
+import { AppError } from '../../platform/errors.js';
+import { userRef } from '../../platform/user-ref.js';
+import { createEvaluationRepository } from '../evaluations/repository.js';
+import { createEvaluations } from '../evaluations/service.js';
+import { createNotifications } from '../notifications/service.js';
+import { createProgress } from '../progress/service.js';
+import { createTranscriptRepository } from '../transcripts/repository.js';
+import { createTranscripts } from '../transcripts/service.js';
+import { createListener } from '../turns/listen.js';
+import { createTurnRepository } from '../turns/repository.js';
+import { createTurns } from '../turns/service.js';
+import { createUsage } from '../usage/repository.js';
+import { createReplyAudio } from './audio.js';
+import { createClosing } from './closing.js';
+import { createDuo } from './duo.js';
+import { createReplies } from './reply.js';
+import { createRoom } from './service.js';
+import { createSolo } from './solo.js';
+
+const MINUTE_MS = 60_000;
+const BATCH = 100;
+/** Every try of the transcription queue, waits included. */
+const LONGEST_LISTEN_MS = 17 * MINUTE_MS;
+const LONGEST_ANSWER_MS = 3 * MINUTE_MS;
+
+/**
+ * Everything that happens inside a debate, wired together (PRD 8, 14, 15, 37).
+ * @param {any} dependencies
+ */
+export function createRooms(dependencies) {
+  const { db, redis, ai, events, outbox, idempotency, config, product, logger, addEraser } = dependencies;
+  const { debates, lifecycle, own, recordings } = dependencies;
+  const { limits } = product;
+  const turns = createTurnRepository(db);
+  const transcripts = createTranscriptRepository(db);
+  const evaluationRepository = createEvaluationRepository(db);
+  const usage = createUsage(db);
+  const notifications = createNotifications(db);
+  const refOf = (userId) => userRef(String(userId), config.userRefSecret);
+  const shared = {
+    db,
+    debates,
+    turns,
+    transcripts,
+    recordings,
+    usage,
+    events,
+    ai,
+    own,
+    refOf,
+    lifecycle,
+    outbox,
+    limits,
+    logger,
+  };
+
+  const evaluations = createEvaluations({
+    ...shared,
+    evaluations: evaluationRepository,
+    notifications,
+    idempotency,
+    product,
+  });
+  const closing = createClosing({ ...shared, evaluations });
+  const { conclude } = closing;
+  const solo = createSolo({ ...shared, conclude });
+  const duo = createDuo({ ...shared, conclude });
+  const modes = { solo, duo };
+  const { hurry } = evaluations;
+  const audio = createReplyAudio({
+    redis,
+    turns,
+    recordings,
+    secret: config.mediaSecret,
+    origin: config.apiOrigin,
+    rules: limits.audio,
+  });
+  const listener = createListener({ ...shared, modes, hurry });
+  const replies = createReplies({ ...shared, duo, audio });
+  const room = createRoom({ ...shared, evaluations, audio, available: limits.lifecycle.available_modes });
+
+  const forgetThread = (id) =>
+    ai.ask({
+      path: `/internal/v1/threads/${id}`,
+      method: 'DELETE',
+      contract: 'thread-deletion',
+      requestId: `req_${crypto.randomUUID()}`,
+      signal: AbortSignal.timeout(10_000),
+    });
+
+  addEraser({ name: 'notifications', erase: (userId) => notifications.erase({ user_id: userId }) });
+  addEraser({ name: 'evaluations', erase: (userId) => evaluationRepository.erase({ user_id: userId }) });
+  addEraser({ name: 'transcripts', erase: (userId) => transcripts.erase({ user_id: userId }) });
+  addEraser({ name: 'usage_events', erase: (userId) => usage.forget(refOf(userId)) });
+  addEraser({
+    name: 'debate_threads',
+    erase: async (userId) => {
+      for (const id of await debates.threads(userId)) await forgetThread(id);
+    },
+  });
+
+  /** TURN-06: nobody waits for a worker that died. */
+  async function sweepTurns() {
+    const before = (ms) => new Date(Date.now() - ms);
+    const listening = await turns.stuck({ states: ['transcribing'], before: before(LONGEST_LISTEN_MS), limit: BATCH });
+    for (const { _id: id } of listening) await listener.fail(id, 'STT_FAILED');
+    const states = ['generating_response'];
+    for (const turn of await turns.stuck({ states, before: before(LONGEST_ANSWER_MS), limit: BATCH })) {
+      if (turn.participant !== 'user') await replies.fail(turn._id, 'PROVIDER_TIMEOUT');
+    }
+    const upload = before(limits.audio.unsubmitted_hours * 60 * MINUTE_MS);
+    for (const { _id: id } of await turns.stuck({ states: ['uploading'], before: upload, limit: BATCH })) {
+      await turns.advance(id, ['uploading'], { state: 'cancelled', is_open: false });
+    }
+  }
+
+  return {
+    models: [transcripts.model, ...evaluationRepository.models, usage.model, notifications.model],
+    hooks: {
+      started: async (debate, requestId, session) => {
+        if (debate.mode === 'duo') await duo.started(debate, requestId, session);
+      },
+      resumed: (debate) => (debate.mode === 'duo' ? duo.resumed(debate) : {}),
+      afterResume: async (debate, requestId, session) => {
+        if (debate.mode === 'duo') await duo.catchUp(debate, requestId, session);
+      },
+    },
+    end: closing.end,
+    /** One debate with everything that hangs on it. Each step may run twice. @param {any} debate */
+    async remove(debate) {
+      const where = { debate_id: debate._id };
+      if (debate.mode === 'duo' && debate.started_at) await forgetThread(debate._id);
+      await recordings.erase(where);
+      await transcripts.erase(where);
+      await evaluationRepository.erase(where);
+      await notifications.erase(where);
+      await usage.unlink(debate._id);
+      await debates.remove(debate._id);
+    },
+    services: {
+      turns: createTurns({ ...shared, idempotency, modes, hurry }),
+      listener,
+      replies,
+      room,
+      replyAudio: audio,
+      transcripts: createTranscripts({ ...shared, transcripts }),
+      evaluations,
+      notifications,
+      progress: createProgress({ evaluations: evaluationRepository, debates, rules: limits.scoring }),
+      /** @param {any} userId @param {string} id */
+      async easier(userId, id) {
+        const debate = await own(userId, id);
+        if (debate.mode !== 'duo') throw new AppError('BAD_REQUEST', 'Only DUO has a level to lower.');
+        return duo.easier(debate);
+      },
+      /** @param {string} requestId */
+      async sweepRooms(requestId) {
+        await sweepTurns();
+        await closing.sweep(requestId);
+        await evaluations.sweep(requestId);
+        await recordings.sweep();
+      },
+    },
+  };
+}

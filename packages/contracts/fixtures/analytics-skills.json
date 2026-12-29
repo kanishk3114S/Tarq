@@ -1,0 +1,118 @@
+{
+  "schema": "analytics-skills",
+  "valid": [
+    {
+      "name": "one known",
+      "payload": {
+        "skills": [
+          {
+            "skill": "logic",
+            "value": 62,
+            "level_name": "Strong",
+            "eligible_scores": 3,
+            "needed": 0
+          },
+          {
+            "skill": "critical_thinking",
+            "value": null,
+            "level_name": null,
+            "eligible_scores": 0,
+            "needed": 3
+          },
+          {
+            "skill": "clarity",
+            "value": null,
+            "level_name": null,
+            "eligible_scores": 0,
+            "needed": 3
+          },
+          {
+            "skill": "evidence",
+            "value": null,
+            "level_name": null,
+            "eligible_scores": 0,
+            "needed": 3
+          },
+          {
+            "skill": "counterargument",
+            "value": null,
+            "level_name": null,
+            "eligible_scores": 0,
+            "needed": 3
+          },
+          {
+            "skill": "coherence",
+            "value": null,
+            "level_name": null,
+            "eligible_scores": 0,
+            "needed": 3
+          },
+          {
+            "skill": "relevance",
+            "value": null,
+            "level_name": null,
+            "eligible_scores": 0,
+            "needed": 3
+          }
+        ],
+        "strongest": null,
+        "weakest": null,
+        "noise_band": 4
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "six skills",
+      "payload": {
+        "skills": [
+          {
+            "skill": "critical_thinking",
+            "value": null,
+            "level_name": null,
+            "eligible_scores": 0,
+            "needed": 3
+          },
+          {
+            "skill": "clarity",
+            "value": null,
+            "level_name": null,
+            "eligible_scores": 0,
+            "needed": 3
+          },
+          {
+            "skill": "evidence",
+            "value": null,
+            "level_name": null,
+            "eligible_scores": 0,
+            "needed": 3
+          },
+          {
+            "skill": "counterargument",
+            "value": null,
+            "level_name": null,
+            "eligible_scores": 0,
+            "needed": 3
+          },
+          {
+            "skill": "coherence",
+            "value": null,
+            "level_name": null,
+            "eligible_scores": 0,
+            "needed": 3
+          },
+          {
+            "skill": "relevance",
+            "value": null,
+            "level_name": null,
+            "eligible_scores": 0,
+            "needed": 3
+          }
+        ],
+        "strongest": null,
+        "weakest": null,
+        "noise_band": 4
+      }
+    }
+  ]
+}

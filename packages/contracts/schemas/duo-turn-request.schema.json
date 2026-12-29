@@ -1,0 +1,302 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/duo-turn-request.schema.json",
+  "title": "What the person said, and what came before",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "debate_id",
+    "user_ref",
+    "turn_id",
+    "language",
+    "roman",
+    "title",
+    "proposition",
+    "user_side",
+    "careful",
+    "difficulty",
+    "personality",
+    "rounds",
+    "evidence_pack",
+    "voice",
+    "round",
+    "user_text",
+    "recent_turns",
+    "ledger",
+    "off_topic_streak"
+  ],
+  "properties": {
+    "debate_id": {
+      "type": "string",
+      "pattern": "^dbt_[0-9a-f]{32}$"
+    },
+    "user_ref": {
+      "type": "string",
+      "pattern": "^usr_[0-9a-f]{64}$"
+    },
+    "turn_id": {
+      "type": "string",
+      "pattern": "^trn_[0-9a-f]{32}$"
+    },
+    "language": {
+      "enum": ["en", "hi", "hi-Latn"]
+    },
+    "roman": {
+      "type": "boolean"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "proposition": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "user_side": {
+      "enum": ["for", "against"]
+    },
+    "careful": {
+      "type": "boolean"
+    },
+    "difficulty": {
+      "enum": ["beginner", "intermediate", "advanced"]
+    },
+    "personality": {
+      "enum": ["friendly", "challenging", "aggressive", "socratic"]
+    },
+    "rounds": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8
+    },
+    "evidence_pack": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object"
+      }
+    },
+    "voice": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "speed"],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "speed": {
+              "type": "number",
+              "minimum": 0.8,
+              "maximum": 1.2
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "round": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8
+    },
+    "user_text": {
+      "type": "string",
+      "maxLength": 20000
+    },
+    "recent_turns": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["participant", "round", "text"],
+        "properties": {
+          "participant": {
+            "enum": ["user", "opponent"]
+          },
+          "round": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 8
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 20000
+          }
+        }
+      }
+    },
+    "ledger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "user_claims",
+        "agent_claims",
+        "open_questions",
+        "obligations",
+        "moves_used",
+        "summary"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "user_claims": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "text", "turn", "status"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^c[0-9]{1,3}$"
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              "turn": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 40
+              },
+              "status": {
+                "enum": ["open", "answered", "conceded", "defended"]
+              }
+            }
+          }
+        },
+        "agent_claims": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "by", "text", "turn", "status"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^o[0-9]{1,3}$"
+              },
+              "by": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              "turn": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 40
+              },
+              "status": {
+                "enum": ["open", "answered", "conceded"]
+              }
+            }
+          }
+        },
+        "open_questions": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "asked_by", "text", "turn"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^q[0-9]{1,3}$"
+              },
+              "asked_by": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              "turn": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 40
+              }
+            }
+          }
+        },
+        "obligations": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "owner", "about", "due_by_message"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8
+              },
+              "owner": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20
+              },
+              "about": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8
+              },
+              "due_by_message": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "moves_used": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "enum": [
+              "attack_premise",
+              "counterexample",
+              "ask_evidence",
+              "expose_contradiction",
+              "press_unanswered",
+              "concede_and_pivot",
+              "clarify_prompt"
+            ]
+          }
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 900
+        }
+      }
+    },
+    "off_topic_streak": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 20
+    }
+  }
+}

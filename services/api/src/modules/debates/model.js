@@ -11,6 +11,11 @@ export const END_REASONS = [
   'user_cancelled',
   'inactive',
   'draft_expired',
+  'too_short',
+  'too_few_turns',
+  'unsupported_language',
+  'check_transcript',
+  'safety_stop',
 ];
 const MAX_LIVE_STATE_BYTES = 32 * 1024;
 const nested = (fields) => new Schema(fields, { _id: false, strict: 'throw' });
@@ -62,6 +67,11 @@ const debate = new Schema(
     last_activity_at: { type: Date, required: true },
     end_reason: { type: String, enum: [...END_REASONS, null], default: null },
     evaluation_id: { type: String, default: null },
+    /** At least 40 words were said, so a report is possible (PRD 12.1). */
+    enough_words: { type: Boolean, default: false },
+    /** Copied from the evaluation, so the progress page asks one collection. */
+    evaluator_version: { type: String, default: null },
+    counts_in_trends: { type: Boolean, default: false },
     score_summary: { type: nested({ total: Number, label: String }), default: null },
     /** Hidden from now on and removed a few seconds later (HIST-04). */
     deleted_at: { type: Date, default: null },
@@ -110,6 +120,17 @@ const turn = new Schema(
       ],
       required: true,
     },
+    error_code: { type: String, default: null },
+    retryable: { type: Boolean, default: false },
+    /** How often a stage was started. Part of every job id, so a retry is a new job. */
+    attempt: { type: Number, default: 1, min: 1 },
+    is_closing: { type: Boolean, default: false },
+    /** Spoken sentences that wait in the playback buffer (FLOW-02). */
+    audio: {
+      type: [nested({ index: Number, mime: String, duration_ms: Number })],
+      default: [],
+    },
+    audio_until: { type: Date, default: null },
     failed_stage: { type: String, enum: ['upload', 'stt', 'llm', 'tts', null], default: null },
     is_open: { type: Boolean, required: true },
     idempotency_key: { type: String },
@@ -132,6 +153,7 @@ turn.index(
   { unique: true, partialFilterExpression: { idempotency_key: { $type: 'string' } }, name: 'idempotency' },
 );
 turn.index({ user_id: 1 }, { name: 'by_user' });
+turn.index({ state: 1, updated_at: 1 }, { name: 'stuck' });
 
 const EVENT_DAYS = 180;
 const event = new Schema(

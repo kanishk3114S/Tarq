@@ -1,0 +1,87 @@
+{
+  "schema": "duo-open-request",
+  "valid": [
+    {
+      "name": "one",
+      "payload": {
+        "debate_id": "dbt_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "user_ref": "usr_abababababababababababababababababababababababababababababababab",
+        "turn_id": "trn_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "language": "en",
+        "roman": true,
+        "title": "Homework",
+        "proposition": "Homework should stay.",
+        "user_side": "for",
+        "careful": false,
+        "difficulty": "intermediate",
+        "personality": "challenging",
+        "rounds": 5,
+        "evidence_pack": [],
+        "voice": null
+      }
+    },
+    {
+      "name": "with a voice",
+      "payload": {
+        "debate_id": "dbt_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "user_ref": "usr_abababababababababababababababababababababababababababababababab",
+        "turn_id": "trn_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "language": "en",
+        "roman": true,
+        "title": "Homework",
+        "proposition": "Homework should stay.",
+        "user_side": "for",
+        "careful": false,
+        "difficulty": "intermediate",
+        "personality": "challenging",
+        "rounds": 5,
+        "evidence_pack": [],
+        "voice": {
+          "id": "fake-voice",
+          "speed": 1
+        }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "a user id",
+      "payload": {
+        "debate_id": "dbt_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "user_ref": "usr_abababababababababababababababababababababababababababababababab",
+        "turn_id": "trn_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "language": "en",
+        "roman": true,
+        "title": "Homework",
+        "proposition": "Homework should stay.",
+        "user_side": "for",
+        "careful": false,
+        "difficulty": "intermediate",
+        "personality": "challenging",
+        "rounds": 5,
+        "evidence_pack": [],
+        "voice": null,
+        "user_id": "x"
+      }
+    },
+    {
+      "name": "no side",
+      "payload": {
+        "debate_id": "dbt_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "user_ref": "usr_abababababababababababababababababababababababababababababababab",
+        "turn_id": "trn_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "language": "en",
+        "roman": true,
+        "title": "Homework",
+        "proposition": "Homework should stay.",
+        "user_side": "explore",
+        "careful": false,
+        "difficulty": "intermediate",
+        "personality": "challenging",
+        "rounds": 5,
+        "evidence_pack": [],
+        "voice": null
+      }
+    }
+  ]
+}

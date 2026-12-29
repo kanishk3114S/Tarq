@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/duo-opponent-output.schema.json",
+  "title": "What the opponent model answers. The order is fixed, so the reply comes before the bookkeeping (GRAPH-01)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "plan", "move", "responds_to", "reply", "evidence_ids", "off_topic", "ledger_update"],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "plan": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 600
+    },
+    "move": {
+      "enum": [
+        "attack_premise",
+        "counterexample",
+        "ask_evidence",
+        "expose_contradiction",
+        "press_unanswered",
+        "concede_and_pivot",
+        "clarify_prompt"
+      ]
+    },
+    "responds_to": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 400
+    },
+    "reply": {
+      "type": "array",
+      "maxItems": 14,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 600
+      },
+      "minItems": 1
+    },
+    "evidence_ids": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40
+      }
+    },
+    "off_topic": {
+      "type": "boolean"
+    },
+    "ledger_update": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["user_claims", "settled", "agent_claim", "question", "summary"],
+      "properties": {
+        "user_claims": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["text"],
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              }
+            }
+          }
+        },
+        "settled": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "status"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[co][0-9]{1,3}$"
+              },
+              "status": {
+                "enum": ["answered", "conceded", "defended"]
+              }
+            }
+          }
+        },
+        "agent_claim": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "question": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 900
+        }
+      }
+    }
+  }
+}

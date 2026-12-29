@@ -1,0 +1,24 @@
+{
+  "schema": "recording-access",
+  "valid": [
+    {
+      "name": "one",
+      "payload": {
+        "url": "https://storage.example/x",
+        "expires_at": "2026-12-29T10:00:00.000Z",
+        "mime_type": "audio/webm",
+        "duration_ms": 10
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "no end",
+      "payload": {
+        "url": "https://storage.example/x",
+        "mime_type": "audio/webm",
+        "duration_ms": 10
+      }
+    }
+  ]
+}

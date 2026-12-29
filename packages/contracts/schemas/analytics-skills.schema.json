@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/analytics-skills.schema.json",
+  "title": "Where each skill stands (SKILL-01 to SKILL-03)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["skills", "strongest", "weakest", "noise_band"],
+  "properties": {
+    "skills": {
+      "type": "array",
+      "maxItems": 7,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["skill", "value", "level_name", "eligible_scores", "needed"],
+        "properties": {
+          "skill": {
+            "enum": ["logic", "critical_thinking", "clarity", "evidence", "counterargument", "coherence", "relevance"]
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 96
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "level_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "eligible_scores": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "needed": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "minItems": 7
+    },
+    "strongest": {
+      "anyOf": [
+        {
+          "enum": ["logic", "critical_thinking", "clarity", "evidence", "counterargument", "coherence", "relevance"]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "weakest": {
+      "anyOf": [
+        {
+          "enum": ["logic", "critical_thinking", "clarity", "evidence", "counterargument", "coherence", "relevance"]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "noise_band": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    }
+  }
+}

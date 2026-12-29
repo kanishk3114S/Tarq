@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/recording-access.schema.json",
+  "title": "An address that opens one recording for five minutes",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["url", "expires_at", "mime_type", "duration_ms"],
+  "properties": {
+    "url": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "mime_type": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "duration_ms": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

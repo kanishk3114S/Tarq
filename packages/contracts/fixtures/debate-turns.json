@@ -2,24 +2,54 @@
   "schema": "debate-turns",
   "valid": [
     {
-      "name": "empty",
+      "name": "none",
       "payload": {
         "turns": []
       }
     },
     {
-      "name": "one",
+      "name": "two",
       "payload": {
         "turns": [
           {
-            "id": "trn_0123456789abcdef0123456789abcdef",
+            "id": "trn_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
             "sequence_number": 1,
             "round": 1,
             "participant": "user",
-            "input_type": "text",
-            "content": "Because.",
+            "input_type": "voice",
+            "content": "Homework helps because practice builds memory.",
             "state": "completed",
-            "created_at": "2026-12-28T10:00:00.000Z"
+            "failed_stage": null,
+            "error_code": null,
+            "retryable": false,
+            "audio_status": "none",
+            "audio": [],
+            "move": null,
+            "is_closing": false,
+            "created_at": "2026-12-29T10:00:00.000Z"
+          },
+          {
+            "id": "trn_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "sequence_number": 2,
+            "round": 1,
+            "participant": "opponent",
+            "input_type": "generated",
+            "content": "Homework helps because practice builds memory.",
+            "state": "completed",
+            "failed_stage": null,
+            "error_code": null,
+            "retryable": false,
+            "audio_status": "ready",
+            "audio": [
+              {
+                "index": 0,
+                "url": "/debates/x/turns/y/audio/0?token=z",
+                "duration_ms": 900
+              }
+            ],
+            "move": "ask_evidence",
+            "is_closing": false,
+            "created_at": "2026-12-29T10:00:00.000Z"
           }
         ]
       }
@@ -27,18 +57,15 @@
   ],
   "invalid": [
     {
-      "name": "a client state",
+      "name": "no list",
+      "payload": {}
+    },
+    {
+      "name": "a half turn",
       "payload": {
         "turns": [
           {
-            "id": "trn_0123456789abcdef0123456789abcdef",
-            "sequence_number": 1,
-            "round": 1,
-            "participant": "user",
-            "input_type": "text",
-            "content": "Because.",
-            "state": "recording",
-            "created_at": "2026-12-28T10:00:00.000Z"
+            "id": "trn_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
           }
         ]
       }

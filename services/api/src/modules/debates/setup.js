@@ -44,11 +44,12 @@ export const setupFor = (user, lastByMode, limits) =>
     }),
   );
 
-/** What a contract cannot say: rules between two fields. @param {{mode: string, user_position: string, config: any, topic: {sensitivity: string}}} debate */
-export function assertPossible({ mode, user_position: position, config, topic }) {
+/** What a contract cannot say: rules between two fields. @param {{mode: string, user_position: string, config: any, topic: {sensitivity: string}}} debate @param {string[]} voices The ones that were reviewed (TTS-04). */
+export function assertPossible({ mode, user_position: position, config, topic }, voices) {
   if (mode !== 'duo') return;
   if (position === 'explore') throw invalid('user_position', 'enum', 'Pick a side. DUO needs one.');
-  if (config.voice !== null) throw invalid('config.voice', 'unknown', 'That voice is not available.');
+  if (config.voice !== null && !voices.includes(config.voice))
+    throw invalid('config.voice', 'unknown', 'That voice is not available.');
   if (topic.sensitivity === 'careful' && config.personality === 'aggressive') {
     throw invalid('config.personality', 'careful_topic', 'This topic needs a calmer opponent. Pick another style.');
   }

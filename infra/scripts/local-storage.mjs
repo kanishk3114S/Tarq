@@ -10,10 +10,29 @@ const xml = (res, body) =>
 const unescape = (text) =>
   text.replace(/&(amp|lt|gt|quot|apos);/g, (_, name) => ({ amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" })[name]);
 
+/** The rules a real bucket needs too: docs/runbooks/object-storage.md. */
+const CORS = {
+  'access-control-allow-origin': '*',
+  'access-control-allow-methods': 'GET, PUT, HEAD',
+  'access-control-allow-headers': '*',
+  'access-control-expose-headers': 'etag, content-length, content-range',
+};
+
+/** @param {string | undefined} header @param {number} size */
+function rangeOf(header, size) {
+  const found = /^bytes=(\d*)-(\d*)$/.exec(header ?? '');
+  if (!found || (!found[1] && !found[2])) return null;
+  const start = found[1] ? Number(found[1]) : Math.max(0, size - Number(found[2]));
+  const end = found[1] && found[2] ? Math.min(size - 1, Number(found[2])) : size - 1;
+  return start <= end ? { start, end } : null;
+}
+
 /** @param {{port?: number}} [options] Port 0 picks a free one. */
 export async function startStorage({ port = 0 } = {}) {
   const objects = new Map();
   const server = createServer(async (req, res) => {
+    Object.entries(CORS).forEach(([name, value]) => res.setHeader(name, value));
+    if (req.method === 'OPTIONS') return res.writeHead(204).end();
     const { pathname, searchParams } = new URL(req.url, 'http://local');
     const [, , ...rest] = decodeURIComponent(pathname).split('/');
     const key = rest.join('/');
@@ -44,7 +63,15 @@ export async function startStorage({ port = 0 } = {}) {
     const object = objects.get(key);
     if (!object)
       return res.writeHead(404, { 'content-type': 'application/xml' }).end('<Error><Code>NoSuchKey</Code></Error>');
-    return res.writeHead(200, { 'content-type': object.type, 'content-length': object.body.length }).end(object.body);
+    const headers = { 'content-type': object.type, 'accept-ranges': 'bytes' };
+    // A player asks for parts. Without them it cannot jump.
+    const part = rangeOf(req.headers.range, object.body.length);
+    if (part) {
+      const { start, end } = part;
+      headers['content-range'] = `bytes ${start}-${end}/${object.body.length}`;
+      return res.writeHead(206, headers).end(object.body.subarray(start, end + 1));
+    }
+    return res.writeHead(200, { ...headers, 'content-length': object.body.length }).end(object.body);
   });
   await new Promise((resolve, reject) => server.once('error', reject).listen(port, '127.0.0.1', resolve));
   return {

@@ -74,7 +74,7 @@
           "maximum": 40
         },
         "mime": {
-          "enum": ["audio/mpeg", "audio/mp4", "audio/ogg"]
+          "enum": ["audio/mpeg", "audio/mp4", "audio/ogg", "audio/wav"]
         },
         "duration_ms": {
           "type": "integer",
@@ -91,7 +91,7 @@
     {
       "type": "object",
       "additionalProperties": false,
-      "required": ["type", "text", "move", "evidence_ids", "ledger"],
+      "required": ["type", "text", "move", "evidence_ids", "ledger", "off_topic", "safety"],
       "properties": {
         "type": {
           "const": "reply.done"
@@ -100,7 +100,15 @@
           "type": "string"
         },
         "move": {
-          "enum": ["attack_premise", "counterexample", "ask_evidence", "expose_contradiction", "press_unanswered"]
+          "enum": [
+            "attack_premise",
+            "counterexample",
+            "ask_evidence",
+            "expose_contradiction",
+            "press_unanswered",
+            "concede_and_pivot",
+            "clarify_prompt"
+          ]
         },
         "evidence_ids": {
           "type": "array",
@@ -111,6 +119,19 @@
         },
         "ledger": {
           "type": "object"
+        },
+        "off_topic": {
+          "type": "boolean"
+        },
+        "safety": {
+          "anyOf": [
+            {
+              "enum": ["needs_help"]
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       }
     },
@@ -139,6 +160,32 @@
               },
               "unit": {
                 "enum": ["seconds", "input_tokens", "output_tokens", "characters"]
+              },
+              "provider": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "model": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "cost_usd": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "calls": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 60
               }
             }
           }
@@ -207,6 +254,31 @@
       "properties": {
         "type": {
           "const": "done"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "text"],
+      "properties": {
+        "type": {
+          "const": "reply.replace"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "const": "audio.unavailable"
         }
       }
     }

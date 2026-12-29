@@ -8,8 +8,8 @@ export const TRANSITIONS = Object.freeze({
   evaluation_failed: ['evaluating'],
   completed: [],
   cancelled: [],
-  /** LIFE-04: "Get my report anyway", once there is an evaluator to ask (Phase 4). */
-  abandoned: [],
+  /** LIFE-04: "Get my report anyway". */
+  abandoned: ['evaluating'],
   expired: [],
 });
 export const STATES = Object.freeze(Object.keys(TRANSITIONS));

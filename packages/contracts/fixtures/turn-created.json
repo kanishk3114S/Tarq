@@ -1,0 +1,90 @@
+{
+  "schema": "turn-created",
+  "valid": [
+    {
+      "name": "words",
+      "payload": {
+        "turn": {
+          "id": "trn_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "sequence_number": 1,
+          "round": 1,
+          "participant": "user",
+          "input_type": "text",
+          "content": "Homework helps because practice builds memory.",
+          "state": "completed",
+          "failed_stage": null,
+          "error_code": null,
+          "retryable": false,
+          "audio_status": "none",
+          "audio": [],
+          "move": null,
+          "is_closing": false,
+          "created_at": "2026-12-29T10:00:00.000Z"
+        },
+        "upload": null
+      }
+    },
+    {
+      "name": "recording",
+      "payload": {
+        "turn": {
+          "id": "trn_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "sequence_number": 1,
+          "round": 1,
+          "participant": "user",
+          "input_type": "voice",
+          "content": "Homework helps because practice builds memory.",
+          "state": "uploading",
+          "failed_stage": null,
+          "error_code": null,
+          "retryable": false,
+          "audio_status": "none",
+          "audio": [],
+          "move": null,
+          "is_closing": false,
+          "created_at": "2026-12-29T10:00:00.000Z"
+        },
+        "upload": {
+          "url": "https://storage.example/x?signature=y",
+          "headers": {
+            "content-type": "audio/webm"
+          },
+          "expires_at": "2026-12-29T10:00:00.000Z",
+          "max_bytes": 26214400
+        }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "the storage key",
+      "payload": {
+        "turn": {
+          "id": "trn_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "sequence_number": 1,
+          "round": 1,
+          "participant": "user",
+          "input_type": "voice",
+          "content": "Homework helps because practice builds memory.",
+          "state": "completed",
+          "failed_stage": null,
+          "error_code": null,
+          "retryable": false,
+          "audio_status": "none",
+          "audio": [],
+          "move": null,
+          "is_closing": false,
+          "created_at": "2026-12-29T10:00:00.000Z"
+        },
+        "upload": null,
+        "object_key": "x"
+      }
+    },
+    {
+      "name": "no turn",
+      "payload": {
+        "upload": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/duo-open-request.schema.json",
+  "title": "The opponent starts (PRD 15.1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "debate_id",
+    "user_ref",
+    "turn_id",
+    "language",
+    "roman",
+    "title",
+    "proposition",
+    "user_side",
+    "careful",
+    "difficulty",
+    "personality",
+    "rounds",
+    "evidence_pack",
+    "voice"
+  ],
+  "properties": {
+    "debate_id": {
+      "type": "string",
+      "pattern": "^dbt_[0-9a-f]{32}$"
+    },
+    "user_ref": {
+      "type": "string",
+      "pattern": "^usr_[0-9a-f]{64}$"
+    },
+    "turn_id": {
+      "type": "string",
+      "pattern": "^trn_[0-9a-f]{32}$"
+    },
+    "language": {
+      "enum": ["en", "hi", "hi-Latn"]
+    },
+    "roman": {
+      "type": "boolean"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "proposition": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "user_side": {
+      "enum": ["for", "against"]
+    },
+    "careful": {
+      "type": "boolean"
+    },
+    "difficulty": {
+      "enum": ["beginner", "intermediate", "advanced"]
+    },
+    "personality": {
+      "enum": ["friendly", "challenging", "aggressive", "socratic"]
+    },
+    "rounds": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8
+    },
+    "evidence_pack": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object"
+      }
+    },
+    "voice": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "speed"],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "speed": {
+              "type": "number",
+              "minimum": 0.8,
+              "maximum": 1.2
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

@@ -515,6 +515,30 @@
           "minimum": 0
         }
       }
+    },
+    "turn_tags": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["turn_id", "tag", "note"],
+        "properties": {
+          "turn_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8
+          },
+          "tag": {
+            "enum": ["strong", "solid", "missed", "off_topic"]
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        }
+      }
     }
   }
 }

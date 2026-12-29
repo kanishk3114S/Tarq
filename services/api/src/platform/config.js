@@ -24,6 +24,11 @@ const origins = (value) => {
   return null;
 };
 
+const modes = (value) =>
+  value.split(',').every((mode) => ['solo', 'duo', 'group'].includes(mode.trim()))
+    ? null
+    : 'must name solo, duo or group';
+
 /** Every variable from PRD 58.2. `optional` ones may be empty. */
 const VARIABLES = {
   NODE_ENV: { check: oneOf(['development', 'test', 'production']) },
@@ -55,6 +60,7 @@ const VARIABLES = {
   OBJECT_STORAGE_BUCKET: { check: any },
   OBJECT_STORAGE_ACCESS_KEY: { check: any },
   OBJECT_STORAGE_SECRET_KEY: { check: any },
+  OPEN_MODES: { check: modes, optional: true },
   ERROR_TRACKER_DSN: { check: url(['https:']), optional: true },
   OTEL_EXPORTER_OTLP_ENDPOINT: { check: url(['http:', 'https:']), optional: true },
 };
@@ -94,6 +100,9 @@ export function loadConfig(env) {
   if (deployed && /http:/.test(`${env.WEB_ORIGIN} ${env.API_ORIGIN}`)) {
     problems.push('WEB_ORIGIN and API_ORIGIN must use https in staging and production');
   }
+  if (deployed && env.OPEN_MODES?.trim()) {
+    problems.push('OPEN_MODES is for local use only. Open a mode in config/limits.json instead');
+  }
   if (problems.length > 0) throw new ConfigError(problems);
 
   return Object.freeze({
@@ -111,6 +120,9 @@ export function loadConfig(env) {
     accessSecret: env.JWT_ACCESS_SECRET,
     otpPepper: env.OTP_PEPPER,
     payloadSecret: env.JOB_PAYLOAD_KEY,
+    mediaSecret: env.MEDIA_TOKEN_SECRET,
+    /** Modes opened on this computer or in tests, next to what config/limits.json opens for everybody. */
+    openModes: Object.freeze((env.OPEN_MODES ?? '').split(',').flatMap((mode) => mode.trim() || [])),
     /** Off only for plain http on this computer. Staging and production refuse an http address above. */
     secureCookies: env.API_ORIGIN.startsWith('https:'),
     ai: Object.freeze({ url: env.AI_SERVICE_URL.replace(/\/$/, ''), hmacKey: env.AI_SERVICE_HMAC_KEY }),

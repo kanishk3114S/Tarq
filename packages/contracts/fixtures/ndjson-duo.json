@@ -42,7 +42,9 @@
         "text": "…",
         "move": "attack_premise",
         "evidence_ids": [],
-        "ledger": {}
+        "ledger": {},
+        "off_topic": false,
+        "safety": null
       }
     },
     {
@@ -63,6 +65,19 @@
       "payload": {
         "type": "done"
       }
+    },
+    {
+      "name": "a text that takes back another",
+      "payload": {
+        "type": "reply.replace",
+        "text": "What makes you say so?"
+      }
+    },
+    {
+      "name": "no voice for the rest",
+      "payload": {
+        "type": "audio.unavailable"
+      }
     }
   ],
   "invalid": [
@@ -73,7 +88,9 @@
         "text": "x",
         "move": "insult",
         "evidence_ids": [],
-        "ledger": {}
+        "ledger": {},
+        "off_topic": false,
+        "safety": null
       }
     },
     {

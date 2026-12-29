@@ -1,0 +1,46 @@
+{
+  "schema": "analytics-progress",
+  "valid": [
+    {
+      "name": "one",
+      "payload": {
+        "modes": {
+          "solo": [
+            {
+              "debate_id": "dbt_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "mode": "solo",
+              "overall": 61,
+              "scored_at": "2026-12-29T10:00:00.000Z",
+              "evaluator_version": "r1",
+              "counts": true
+            }
+          ],
+          "duo": [],
+          "group": []
+        },
+        "skill_points": [
+          {
+            "skill": "logic",
+            "points": [
+              {
+                "debate_id": "dbt_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                "score": 50,
+                "scored_at": "2026-12-29T10:00:00.000Z",
+                "evaluator_version": "r1"
+              }
+            ]
+          }
+        ],
+        "noise_band": 4
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "one average",
+      "payload": {
+        "average": 50
+      }
+    }
+  ]
+}

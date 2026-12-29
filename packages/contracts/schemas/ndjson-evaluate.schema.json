@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/ndjson-evaluate.schema.json",
+  "title": "One line of an evaluation that is under way (PRD 41.3)",
+  "type": "object",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "stage"],
+      "properties": {
+        "type": {
+          "const": "stage"
+        },
+        "stage": {
+          "enum": ["reading", "checking_evidence", "scoring", "writing_feedback"]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "result"],
+      "properties": {
+        "type": {
+          "const": "result"
+        },
+        "result": {
+          "type": "object"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "code", "retryable"],
+      "properties": {
+        "type": {
+          "const": "error"
+        },
+        "code": {
+          "enum": ["EVALUATION_FAILED", "PROVIDER_TIMEOUT", "SERVICE_UNAVAILABLE"]
+        },
+        "retryable": {
+          "type": "boolean"
+        }
+      }
+    }
+  ]
+}

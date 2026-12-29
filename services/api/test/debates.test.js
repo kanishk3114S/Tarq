@@ -413,10 +413,12 @@ describe('turns, at the level of the database (TURN-01, TURN-02, TURN-05)', () =
     expect(await add(other, debate.id)).toBeNull();
     await add(person, debate.id);
     const { data } = await steps.act(person, 'end', debate);
-    expect(data.end_reason).toBe('not_evaluated');
+    expect(data.status).toBe('evaluating');
     expect(await add(person, debate.id)).toBeNull();
   });
 });
+
+const TURN = `trn_${'0'.repeat(32)}`;
 
 describe('Journey 11: another person meets a wall that looks like nothing', () => {
   test('every address of a debate answers 404, never 403, and says the same as for one that does not exist', async () => {
@@ -435,6 +437,20 @@ describe('Journey 11: another person meets a wall that looks like nothing', () =
       ['POST', '/cancel', { version: 2 }],
       ['POST', '/repeat', { switch_side: false }],
       ['GET', '/turns'],
+      ['GET', '/room'],
+      ['GET', '/events'],
+      ['POST', '/turns', { input_type: 'text', content: 'Mine.' }],
+      ['POST', `/turns/${TURN}/submit`],
+      ['POST', `/turns/${TURN}/retry`],
+      ['POST', `/turns/${TURN}/ack`],
+      ['POST', '/easier'],
+      ['GET', '/transcript'],
+      ['PATCH', '/transcript', { reset: true }],
+      ['GET', '/evaluation'],
+      ['POST', '/evaluation', { transcript_checked: true }],
+      ['POST', '/evaluation/retry'],
+      ['POST', '/evaluation/feedback', { fair: true }],
+      ['GET', '/recordings'],
     ];
     const nothing = `dbt_${'0'.repeat(32)}`;
     for (const [method, path, body] of calls) {
@@ -452,8 +468,10 @@ describe('Journey 11: another person meets a wall that looks like nothing', () =
 
   test('every debate route in the app is on that list', async () => {
     const { debateRoutes } = await import('../src/modules/debates/routes.js');
+    const { roomRoutes } = await import('../src/modules/rooms/routes.js');
     const router = debateRoutes({ sessions: {}, debates: {}, history: {}, modes: [] });
-    const routes = router.stack
+    const rooms = roomRoutes({ services: { auth: { sessions: {} } }, sse: {}, modes: [] });
+    const routes = [...router.stack, ...rooms.stack]
       .filter((layer) => layer.route)
       .flatMap(({ route }) => Object.keys(route.methods).map((method) => `${method} ${route.path}`));
     expect(routes.sort()).toEqual(
@@ -472,6 +490,22 @@ describe('Journey 11: another person meets a wall that looks like nothing', () =
         'post /:id/end',
         'post /:id/cancel',
         'get /:id/turns',
+        'get /:id/room',
+        'get /:id/events',
+        'post /:id/turns',
+        'post /:id/turns/:turnId/submit',
+        'post /:id/turns/:turnId/retry',
+        'post /:id/turns/:turnId/ack',
+        // Signed address instead of a session. Its own test is in duo.test.js.
+        'get /:id/turns/:turnId/audio/:index',
+        'post /:id/easier',
+        'get /:id/transcript',
+        'patch /:id/transcript',
+        'get /:id/evaluation',
+        'post /:id/evaluation',
+        'post /:id/evaluation/retry',
+        'post /:id/evaluation/feedback',
+        'get /:id/recordings',
       ].sort(),
     );
   });
@@ -503,6 +537,14 @@ test('every index of PRD 40.2 is there', async () => {
   );
   expect(await names('debate_events')).toEqual(expect.arrayContaining(['created_at ttl']));
   expect(await names('topics')).toEqual(expect.arrayContaining(['status+category+difficulty', 'slug unique']));
+  expect(await names('transcripts')).toEqual(expect.arrayContaining(['turn_id unique', 'debate_id']));
+  expect(await names('recordings')).toEqual(expect.arrayContaining(['status+delete_after', 'debate_id+created_at']));
+  expect(await names('debate_evaluations')).toEqual(
+    expect.arrayContaining(['debate_id+evaluator_version+input_hash unique', 'user_id+created_at']),
+  );
+  expect(await names('skill_scores')).toEqual(expect.arrayContaining(['user_id+skill+scored_at']));
+  expect(await names('usage_events')).toEqual(expect.arrayContaining(['user_ref+created_at', 'created_at ttl']));
+  expect(await names('notifications')).toEqual(expect.arrayContaining(['user_id+created_at', 'created_at ttl']));
   expect(await names('quota_counters')).toEqual(expect.arrayContaining(['user_id+day unique']));
 });
 

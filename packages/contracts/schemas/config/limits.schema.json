@@ -4,7 +4,20 @@
   "title": "Limits (PRD 8.2, 8.3, 12, 39, 41.1)",
   "type": "object",
   "additionalProperties": false,
-  "required": ["version", "solo", "duo", "group", "lifecycle", "scoring", "api", "events", "auth", "account"],
+  "required": [
+    "version",
+    "solo",
+    "duo",
+    "group",
+    "lifecycle",
+    "scoring",
+    "api",
+    "events",
+    "auth",
+    "account",
+    "audio",
+    "evaluation"
+  ],
   "properties": {
     "version": {
       "type": "integer",
@@ -13,7 +26,7 @@
     "solo": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["length_minutes", "default_minutes", "text_characters", "upload_mb"],
+      "required": ["length_minutes", "default_minutes", "text_characters", "upload_mb", "grace_seconds", "takes"],
       "properties": {
         "length_minutes": {
           "type": "array",
@@ -34,6 +47,14 @@
         "upload_mb": {
           "type": "integer",
           "minimum": 1
+        },
+        "grace_seconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "takes": {
+          "type": "integer",
+          "minimum": 1
         }
       }
     },
@@ -48,7 +69,8 @@
         "voice_turn_seconds_max",
         "text_characters",
         "upload_mb",
-        "reply_words"
+        "reply_words",
+        "closing_seconds"
       ],
       "properties": {
         "rounds": {
@@ -101,6 +123,10 @@
               "minimum": 1
             }
           }
+        },
+        "closing_seconds": {
+          "type": "integer",
+          "minimum": 1
         }
       }
     },
@@ -420,6 +446,68 @@
         "privacy_version": {
           "type": "string",
           "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      }
+    },
+    "audio": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "upload_minutes",
+        "access_seconds",
+        "unsubmitted_hours",
+        "after_end_hours",
+        "buffer_seconds",
+        "token_seconds"
+      ],
+      "properties": {
+        "upload_minutes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "access_seconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "unsubmitted_hours": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "after_end_hours": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "buffer_seconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "token_seconds": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["retries_per_day", "auto_retry_minutes", "stt_confidence_min"],
+      "properties": {
+        "retries_per_day": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "auto_retry_minutes": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "stt_confidence_min": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
         }
       }
     }

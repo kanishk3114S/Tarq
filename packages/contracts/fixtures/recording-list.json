@@ -1,0 +1,48 @@
+{
+  "schema": "recording-list",
+  "valid": [
+    {
+      "name": "none",
+      "payload": {
+        "recordings": []
+      }
+    },
+    {
+      "name": "one",
+      "payload": {
+        "recordings": [
+          {
+            "id": "rec_cccccccccccccccccccccccccccccccc",
+            "turn_id": "trn_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "kind": "user_original",
+            "mime_type": "audio/webm",
+            "size_bytes": 1200,
+            "duration_ms": 4200,
+            "created_at": "2026-12-29T10:00:00.000Z",
+            "delete_after": null
+          }
+        ]
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "where it lies",
+      "payload": {
+        "recordings": [
+          {
+            "id": "rec_cccccccccccccccccccccccccccccccc",
+            "turn_id": "trn_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "kind": "user_original",
+            "mime_type": "audio/webm",
+            "size_bytes": 1200,
+            "duration_ms": 4200,
+            "created_at": "2026-12-29T10:00:00.000Z",
+            "delete_after": null,
+            "object_key": "x"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -29,6 +29,13 @@ export function rubricProblems(rubrics) {
   });
 }
 
+/** Add modes that are open on this computer only. @param {any} product @param {readonly string[]} modes */
+export const withOpenModes = (product, modes) => {
+  const { lifecycle } = product.limits;
+  const available = [...new Set([...lifecycle.available_modes, ...modes])];
+  return { ...product, limits: { ...product.limits, lifecycle: { ...lifecycle, available_modes: available } } };
+};
+
 /**
  * Load every product configuration file, or refuse to start (PRD 58.3).
  * @param {URL} [directory]

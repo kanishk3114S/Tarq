@@ -4,7 +4,9 @@
     "length_minutes": [1, 2, 3, 5, 10],
     "default_minutes": 3,
     "text_characters": 6000,
-    "upload_mb": 25
+    "upload_mb": 25,
+    "grace_seconds": 10,
+    "takes": 3
   },
   "duo": {
     "rounds": [3, 5, 8],
@@ -18,7 +20,8 @@
       "beginner": 60,
       "intermediate": 80,
       "advanced": 110
-    }
+    },
+    "closing_seconds": 45
   },
   "group": {
     "rounds": [3, 4, 6],
@@ -87,5 +90,18 @@
     "deletion_grace_days": 7,
     "terms_version": "2026-12-28",
     "privacy_version": "2026-12-28"
+  },
+  "audio": {
+    "upload_minutes": 10,
+    "access_seconds": 300,
+    "unsubmitted_hours": 24,
+    "after_end_hours": 24,
+    "buffer_seconds": 600,
+    "token_seconds": 300
+  },
+  "evaluation": {
+    "retries_per_day": 3,
+    "auto_retry_minutes": [10, 60],
+    "stt_confidence_min": 0.6
   }
 }

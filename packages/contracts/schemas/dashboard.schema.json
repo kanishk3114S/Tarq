@@ -42,7 +42,8 @@
                     "ended_at",
                     "last_activity_at",
                     "end_reason",
-                    "score"
+                    "score",
+                    "report_possible"
                   ],
                   "properties": {
                     "id": {
@@ -244,7 +245,12 @@
                             "not_evaluated",
                             "user_cancelled",
                             "inactive",
-                            "draft_expired"
+                            "draft_expired",
+                            "too_short",
+                            "too_few_turns",
+                            "unsupported_language",
+                            "check_transcript",
+                            "safety_stop"
                           ]
                         },
                         {
@@ -275,6 +281,9 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "report_possible": {
+                      "type": "boolean"
                     }
                   }
                 },
@@ -874,7 +883,8 @@
                   "ended_at",
                   "last_activity_at",
                   "end_reason",
-                  "score"
+                  "score",
+                  "report_possible"
                 ],
                 "properties": {
                   "id": {
@@ -1076,7 +1086,12 @@
                           "not_evaluated",
                           "user_cancelled",
                           "inactive",
-                          "draft_expired"
+                          "draft_expired",
+                          "too_short",
+                          "too_few_turns",
+                          "unsupported_language",
+                          "check_transcript",
+                          "safety_stop"
                         ]
                       },
                       {
@@ -1107,6 +1122,9 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "report_possible": {
+                    "type": "boolean"
                   }
                 }
               }

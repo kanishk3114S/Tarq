@@ -8,11 +8,13 @@ import { createTopicEditor } from '../topics/editor.js';
 import { createHistory } from './history.js';
 import { createLifecycle } from './lifecycle.js';
 import { createDebateRepository } from './repository.js';
+import { createRooms } from '../rooms/index.js';
 import { createDebateService } from './service.js';
 import { createSweeper } from './sweeper.js';
 
 /** Topics, quotas and debates, wired together (PRD 8, 13, 17). */
-export function createDebates({ db, ai, idempotency, config, product, logger, addEraser }) {
+export function createDebates(dependencies) {
+  const { db, ai, idempotency, config, product, logger, addEraser } = dependencies;
   const { limits, quotas: quotaConfig } = product;
   const debates = createDebateRepository(db);
   const topicRepository = createTopicRepository(db);
@@ -31,17 +33,24 @@ export function createDebates({ db, ai, idempotency, config, product, logger, ad
     logger,
   });
   const audit = createAuditRepository(db);
-  const service = createDebateService({ db, debates, lifecycle, topics, quotas, idempotency, limits });
+  const hooks = {};
+  const voices = product.voices.voices.map(({ key }) => key);
+  const parts = { db, debates, lifecycle, topics, quotas, idempotency, limits, voices, hooks };
+  const service = createDebateService(parts);
   addEraser({ name: 'quota_counters', erase: quotas.erase });
   addEraser({ name: 'idempotency_keys', erase: (userId) => idempotency.erase(`${userId}:`) });
   addEraser({ name: 'debates', erase: debates.erase });
+  // After `debates`, so what hangs on a debate is erased before the debate itself.
+  const rooms = createRooms({ ...dependencies, debates, lifecycle, own: service.own });
+  Object.assign(hooks, rooms.hooks);
   return {
-    models: [...debates.models, topicRepository.model, quotaRepository.model, audit.model],
+    models: [...rooms.models, ...debates.models, topicRepository.model, quotaRepository.model, audit.model],
     services: {
       topics,
       topicEditor: createTopicEditor({ db, topics: topicRepository, audit, limits: limits.api }),
       quotas,
-      debates: service,
+      ...rooms.services,
+      debates: { ...service, end: rooms.end },
       dashboard: createDashboard({
         debates,
         setup: service.setup,
@@ -50,7 +59,7 @@ export function createDebates({ db, ai, idempotency, config, product, logger, ad
         logger,
       }),
       history: createHistory({ debates, limits: limits.api }),
-      sweepDebates: createSweeper({ debates, lifecycle, rules: limits.lifecycle, logger }),
+      sweepDebates: createSweeper({ debates, lifecycle, rules: limits.lifecycle, remove: rooms.remove, logger }),
     },
   };
 }

@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/transcribe-request.schema.json",
+  "title": "One recording to turn into words (PRD 41.3)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "turn_id",
+    "user_ref",
+    "audio_url",
+    "mime_type",
+    "checksum",
+    "max_seconds",
+    "max_bytes",
+    "language",
+    "roman",
+    "keywords",
+    "live"
+  ],
+  "properties": {
+    "turn_id": {
+      "type": "string",
+      "pattern": "^trn_[0-9a-f]{32}$"
+    },
+    "user_ref": {
+      "type": "string",
+      "pattern": "^usr_[0-9a-f]{64}$"
+    },
+    "audio_url": {
+      "type": "string",
+      "pattern": "^https?://",
+      "minLength": 10,
+      "maxLength": 4000
+    },
+    "mime_type": {
+      "enum": ["audio/webm", "audio/mp4", "audio/ogg", "audio/wav"]
+    },
+    "checksum": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "max_seconds": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 700
+    },
+    "max_bytes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 26214400
+    },
+    "language": {
+      "enum": ["en", "hi", "hi-Latn"]
+    },
+    "roman": {
+      "type": "boolean"
+    },
+    "keywords": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60
+      }
+    },
+    "live": {
+      "type": "boolean"
+    }
+  }
+}

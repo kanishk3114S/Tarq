@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/evaluation-create-request.schema.json",
+  "title": "Ask for the report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["transcript_checked"],
+  "properties": {
+    "transcript_checked": {
+      "type": "boolean"
+    }
+  }
+}

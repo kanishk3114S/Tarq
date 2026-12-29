@@ -8,9 +8,9 @@ const DEFAULT_AVATAR_SIZE = 256;
 
 /**
  * Everything under `/users/me`. There is no route that takes another person's id.
- * @param {{sessions: any, users: any, avatars: any, account: any, quotas: any, presentUser: (user: any) => object, avatarMb: number}} dependencies
+ * @param {{sessions: any, users: any, avatars: any, account: any, quotas: any, recordings: any, presentUser: (user: any) => object, avatarMb: number}} dependencies
  */
-export function userRoutes({ sessions, users, avatars, account, quotas, presentUser, avatarMb }) {
+export function userRoutes({ sessions, users, avatars, account, quotas, recordings, presentUser, avatarMb }) {
   const router = Router();
   const recent = requireRecent(sessions);
   const picture = express.raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: avatarMb * 1024 * 1024 });
@@ -49,6 +49,10 @@ export function userRoutes({ sessions, users, avatars, account, quotas, presentU
     sendUser(res, await account.changeEmail(res.locals, req.body, visitOf(req, res)));
   });
 
+  /** Every recording, at once. What was said stays as text (PRD 53.3). */
+  router.delete('/recordings', async (_req, res) => {
+    sendData(res, { deleted: await recordings.removeAll(res.locals.user._id) });
+  });
   router.get('/sessions', async (_req, res) => {
     sendData(res, await sessions.list(res.locals.user._id, res.locals.session._id));
   });

@@ -21,6 +21,38 @@ export function createDebateRepository(connection) {
     create: async (debate, session) => (await Debate.create([debate], { session }))[0].toObject(),
     /** @param {any} userId @param {string} id */
     find: (userId, id) => Debate.findOne({ _id: id, user_id: userId, ...alive }).lean(),
+    /** For workers, which act for the system. @param {string} id */
+    get: (id) => Debate.findOne({ _id: id, ...alive }).lean(),
+    /** Everything but the state. @param {string} id @param {object} changes @param {import('mongoose').ClientSession} [session] */
+    touch: (id, changes, session) =>
+      Debate.findOneAndUpdate(
+        { _id: id, ...alive },
+        { $set: { last_activity_at: new Date(), ...changes } },
+        { ...after, session },
+      ).lean(),
+    /** Somebody is still in the room (LIFE-02). @param {string} id */
+    beat: (id) => Debate.updateOne({ _id: id, status: 'active' }, { $set: { last_activity_at: new Date() } }),
+    /** @param {any} userId @param {string} groupId */
+    attemptsOf: (userId, groupId) =>
+      Debate.find({ user_id: userId, attempt_group_id: groupId, status: 'completed', ...alive })
+        .limit(50)
+        .lean(),
+    /** Newest first. @param {any} userId @param {number} limit */
+    scoredWithVersion: (userId, limit) =>
+      Debate.find({
+        user_id: userId,
+        status: 'completed',
+        'score_summary.total': trusted({ $gte: 0 }),
+        evaluator_version: trusted({ $ne: null }),
+        ...alive,
+      })
+        .select('mode score_summary completed_at evaluator_version counts_in_trends')
+        .sort({ completed_at: -1 })
+        .limit(limit)
+        .lean(),
+    /** Debates whose memory Python keeps. @param {any} userId */
+    threads: (userId) => Debate.distinct('_id', { user_id: userId, mode: 'duo', started_at: trusted({ $ne: null }) }),
+
     /** LIFE-01. Null when somebody else moved it first. @param {{id: string, userId: any, from: string, version: number, to: string, changes: object}} move @param {import('mongoose').ClientSession} session */
     move: ({ id, userId, from, version, to, changes }, session) =>
       Debate.findOneAndUpdate(
@@ -112,7 +144,7 @@ export function createDebateRepository(connection) {
         { session, returnDocument: 'before' },
       ).lean();
       if (!debate) return null;
-      const row = { ...fields, _id: newResourceId('trn'), debate_id: debateId, user_id: userId };
+      const row = { _id: newResourceId('trn'), ...fields, debate_id: debateId, user_id: userId };
       return (await Turn.create([{ ...row, sequence_number: debate.next_sequence }], { session }))[0].toObject();
     },
     /** @param {any} userId @param {string} debateId @param {number} afterNumber @param {number} limit */
@@ -121,10 +153,6 @@ export function createDebateRepository(connection) {
         .sort({ sequence_number: 1 })
         .limit(limit)
         .lean(),
-    /** @param {string} debateId @param {import('mongoose').ClientSession} session */
-    saidAnything: async (debateId, session) =>
-      (await Turn.exists({ debate_id: debateId, participant: 'user', state: 'completed' }).session(session)) !== null,
-
     /** @param {any} userId @param {string} id @param {string[]} not @param {Date} at */
     hide: (userId, id, not, at) =>
       Debate.findOneAndUpdate(
@@ -148,7 +176,7 @@ export function createDebateRepository(connection) {
     /** @param {Date} before @param {number} limit */
     hidden: (before, limit) =>
       Debate.find({ deleted_at: trusted({ $lt: before }) })
-        .select('_id')
+        .select('_id mode started_at')
         .limit(limit)
         .lean(),
     /** The debate goes last, so a crash in between is picked up again. @param {string} id */

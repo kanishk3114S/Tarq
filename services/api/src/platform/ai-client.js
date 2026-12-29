@@ -18,26 +18,34 @@ const unavailable = (cause) =>
  */
 export function createAiClient({ url, hmacKey, breaker = new CircuitBreaker(), fetchImpl = fetch, now = Date.now }) {
   /**
-   * @param {{path: string, body: object, contract: string, requestId: string, signal: AbortSignal}} call
+   * @param {{path: string, body?: object, contract: string, requestId: string, signal: AbortSignal, method?: string, firstByteMs?: number}} call `firstByteMs` for answers that come only when all the work is done.
    * @returns {AsyncGenerator<any>} Lines that passed `contract`.
    */
-  async function* stream({ path, body, contract, requestId, signal }) {
+  async function* stream({
+    path,
+    body = {},
+    contract,
+    requestId,
+    signal,
+    method = 'POST',
+    firstByteMs = FIRST_BYTE_TIMEOUT_MS,
+  }) {
     if (!breaker.tryAcquire()) throw unavailable(new Error('Circuit breaker is open for the ai service'));
     const text = JSON.stringify(body);
     const timestamp = String(now());
     const firstByte = new AbortController();
-    const timer = setTimeout(() => firstByte.abort(new Error('ai service sent no first byte')), FIRST_BYTE_TIMEOUT_MS);
+    const timer = setTimeout(() => firstByte.abort(new Error('ai service sent no first byte')), firstByteMs);
     let healthy = false;
     try {
       const response = await fetchImpl(`${url}${path}`, {
-        method: 'POST',
+        method,
         redirect: 'error',
         signal: AbortSignal.any([signal, firstByte.signal]),
         headers: {
           'content-type': 'application/json',
           'x-request-id': requestId,
           'x-tarq-timestamp': timestamp,
-          'x-tarq-signature': signRequest({ key: hmacKey, method: 'POST', path, timestamp, body: text }),
+          'x-tarq-signature': signRequest({ key: hmacKey, method, path, timestamp, body: text }),
         },
         body: text,
       });

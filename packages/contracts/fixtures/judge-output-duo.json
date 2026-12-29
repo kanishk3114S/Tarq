@@ -1,0 +1,162 @@
+{
+  "schema": "judge-output-duo",
+  "valid": [
+    {
+      "name": "PRD example",
+      "payload": {
+        "schema_version": 1,
+        "argument_units": [
+          {
+            "id": "a1",
+            "type": "claim",
+            "role": "main",
+            "text": "AI tutors should not replace teachers",
+            "segment_ids": ["U1.1"],
+            "strength": 3,
+            "reasons": [],
+            "evidence": [],
+            "assumptions": []
+          }
+        ],
+        "criteria": [
+          {
+            "key": "evidence",
+            "level": 2,
+            "placement": "high",
+            "reason": "One personal example.",
+            "quotes": [
+              {
+                "segment_id": "U1.4",
+                "text": "nobody listened"
+              }
+            ]
+          },
+          {
+            "key": "counterargument",
+            "level": 1,
+            "placement": "mid",
+            "reason": "No opposing view.",
+            "quotes": [],
+            "absence": true
+          }
+        ],
+        "weak_units": [],
+        "missing_perspectives": [],
+        "missed_counterarguments": [],
+        "fallacies": [],
+        "injection_suspected": false,
+        "position_flipped": false,
+        "turn_tags": [
+          {
+            "turn_id": "U1",
+            "tag": "solid",
+            "note": "You answered it."
+          }
+        ]
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "a tag that does not exist",
+      "payload": {
+        "schema_version": 1,
+        "argument_units": [
+          {
+            "id": "a1",
+            "type": "claim",
+            "role": "main",
+            "text": "AI tutors should not replace teachers",
+            "segment_ids": ["U1.1"],
+            "strength": 3,
+            "reasons": [],
+            "evidence": [],
+            "assumptions": []
+          }
+        ],
+        "criteria": [
+          {
+            "key": "evidence",
+            "level": 2,
+            "placement": "high",
+            "reason": "One personal example.",
+            "quotes": [
+              {
+                "segment_id": "U1.4",
+                "text": "nobody listened"
+              }
+            ]
+          },
+          {
+            "key": "counterargument",
+            "level": 1,
+            "placement": "mid",
+            "reason": "No opposing view.",
+            "quotes": [],
+            "absence": true
+          }
+        ],
+        "weak_units": [],
+        "missing_perspectives": [],
+        "missed_counterarguments": [],
+        "fallacies": [],
+        "injection_suspected": false,
+        "position_flipped": false,
+        "turn_tags": [
+          {
+            "turn_id": "U1",
+            "tag": "great",
+            "note": "x"
+          }
+        ]
+      }
+    },
+    {
+      "name": "without tags",
+      "payload": {
+        "schema_version": 1,
+        "argument_units": [
+          {
+            "id": "a1",
+            "type": "claim",
+            "role": "main",
+            "text": "AI tutors should not replace teachers",
+            "segment_ids": ["U1.1"],
+            "strength": 3,
+            "reasons": [],
+            "evidence": [],
+            "assumptions": []
+          }
+        ],
+        "criteria": [
+          {
+            "key": "evidence",
+            "level": 2,
+            "placement": "high",
+            "reason": "One personal example.",
+            "quotes": [
+              {
+                "segment_id": "U1.4",
+                "text": "nobody listened"
+              }
+            ]
+          },
+          {
+            "key": "counterargument",
+            "level": 1,
+            "placement": "mid",
+            "reason": "No opposing view.",
+            "quotes": [],
+            "absence": true
+          }
+        ],
+        "weak_units": [],
+        "missing_perspectives": [],
+        "missed_counterarguments": [],
+        "fallacies": [],
+        "injection_suspected": false,
+        "position_flipped": false
+      }
+    }
+  ]
+}

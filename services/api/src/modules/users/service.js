@@ -14,10 +14,10 @@ const isCountry = (code) => new Intl.DisplayNames('en', { type: 'region', fallba
 
 /**
  * Profile, onboarding and settings (PRD 19).
- * @param {{db: any, users: any, consents: any, limits: any, logger: import('pino').Logger, countExpiring?: (userId: any, days: number) => Promise<number>}} dependencies
- * `countExpiring` says how many recordings a shorter retention would delete. There are none before Phase 4.
+ * @param {{db: any, users: any, consents: any, limits: any, logger: import('pino').Logger, recordings: {countExpiring: (userId: any, days: number) => Promise<number>, retime: (userId: any, setting: string) => Promise<void>}}} dependencies
+ * `recordings.countExpiring` says how many recordings a shorter retention would delete. `retime` applies the new time to those that exist.
  */
-export function createUserService({ db, users, consents, limits, logger, countExpiring = async () => 0 }) {
+export function createUserService({ db, users, consents, limits, logger, recordings }) {
   function usernameChange(user, wanted) {
     const username = wanted.toLowerCase();
     if (username === user.username) return {};
@@ -69,7 +69,7 @@ export function createUserService({ db, users, consents, limits, logger, countEx
       if (changes.debate?.voice) throw invalid('debate.voice', 'unknown', 'That voice is not available.');
       const wanted = changes.privacy?.audio_retention;
       if (wanted && RETENTION_DAYS[wanted] < RETENTION_DAYS[user.settings.privacy.audio_retention]) {
-        const count = await countExpiring(user._id, RETENTION_DAYS[wanted]);
+        const count = await recordings.countExpiring(user._id, RETENTION_DAYS[wanted]);
         if (count > 0 && confirmed !== count) {
           throw new AppError('CONSENT_REQUIRED', 'This deletes recordings. Confirm it first.', {
             details: [{ field: 'privacy.audio_retention', issue: `deletes:${count}` }],
@@ -79,7 +79,7 @@ export function createUserService({ db, users, consents, limits, logger, countEx
       const given = Object.entries(changes.privacy ?? {}).filter(
         ([field, value]) => field in CONSENT_OF && value !== user.settings.privacy[field],
       );
-      return inTransaction(db, async (session) => {
+      const saved = await inTransaction(db, async (session) => {
         if (given.length) {
           await consents.add(
             given.map(([field, granted]) => ({
@@ -99,6 +99,8 @@ export function createUserService({ db, users, consents, limits, logger, countEx
         }
         return users.updateSettings(user._id, changes, session);
       });
+      if (wanted && wanted !== user.settings.privacy.audio_retention) await recordings.retime(user._id, wanted);
+      return saved;
     },
   };
 }

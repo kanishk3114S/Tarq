@@ -1,0 +1,43 @@
+{
+  "schema": "ndjson-evaluate",
+  "valid": [
+    {
+      "name": "stage",
+      "payload": {
+        "type": "stage",
+        "stage": "reading"
+      }
+    },
+    {
+      "name": "result",
+      "payload": {
+        "type": "result",
+        "result": {}
+      }
+    },
+    {
+      "name": "error",
+      "payload": {
+        "type": "error",
+        "code": "EVALUATION_FAILED",
+        "retryable": true
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "a share done",
+      "payload": {
+        "type": "stage",
+        "stage": "reading",
+        "percent": 40
+      }
+    },
+    {
+      "name": "an unknown line",
+      "payload": {
+        "type": "thinking"
+      }
+    }
+  ]
+}

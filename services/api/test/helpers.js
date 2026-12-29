@@ -93,10 +93,17 @@ export async function startAiStub(script) {
       timestamp: req.headers['x-tarq-timestamp'],
       body: text,
     });
-    const body = JSON.parse(text.toString());
-    calls.push({ body, headers: req.headers, signed: expected === req.headers['x-tarq-signature'] });
+    const body = JSON.parse(text.toString() || '{}');
+    calls.push({
+      path: req.url,
+      method: req.method,
+      body,
+      headers: req.headers,
+      signed: expected === req.headers['x-tarq-signature'],
+    });
     res.writeHead(200, { 'content-type': 'application/x-ndjson' });
     await (script ?? defaultScript)({
+      path: req.url,
       body,
       res,
       attempt: calls.length,

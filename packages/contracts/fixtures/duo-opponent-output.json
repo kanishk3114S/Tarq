@@ -1,0 +1,120 @@
+{
+  "schema": "duo-opponent-output",
+  "valid": [
+    {
+      "name": "one",
+      "payload": {
+        "schema_version": 1,
+        "plan": "Ask how much.",
+        "move": "ask_evidence",
+        "responds_to": "Practice builds memory",
+        "reply": ["How much practice?", "An hour or three?"],
+        "evidence_ids": [],
+        "off_topic": false,
+        "ledger_update": {
+          "user_claims": [
+            {
+              "text": "Practice builds memory"
+            }
+          ],
+          "settled": [
+            {
+              "id": "c1",
+              "status": "answered"
+            }
+          ],
+          "agent_claim": "Rest builds memory too",
+          "question": "How much practice?",
+          "summary": "Homework and memory."
+        }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "two moves",
+      "payload": {
+        "schema_version": 1,
+        "plan": "Ask how much.",
+        "move": ["ask_evidence", "counterexample"],
+        "responds_to": "Practice builds memory",
+        "reply": ["How much practice?", "An hour or three?"],
+        "evidence_ids": [],
+        "off_topic": false,
+        "ledger_update": {
+          "user_claims": [
+            {
+              "text": "Practice builds memory"
+            }
+          ],
+          "settled": [
+            {
+              "id": "c1",
+              "status": "answered"
+            }
+          ],
+          "agent_claim": "Rest builds memory too",
+          "question": "How much practice?",
+          "summary": "Homework and memory."
+        }
+      }
+    },
+    {
+      "name": "a score",
+      "payload": {
+        "schema_version": 1,
+        "plan": "Ask how much.",
+        "move": "ask_evidence",
+        "responds_to": "Practice builds memory",
+        "reply": ["How much practice?", "An hour or three?"],
+        "evidence_ids": [],
+        "off_topic": false,
+        "ledger_update": {
+          "user_claims": [
+            {
+              "text": "Practice builds memory"
+            }
+          ],
+          "settled": [
+            {
+              "id": "c1",
+              "status": "answered"
+            }
+          ],
+          "agent_claim": "Rest builds memory too",
+          "question": "How much practice?",
+          "summary": "Homework and memory."
+        },
+        "score": 50
+      }
+    },
+    {
+      "name": "nothing said",
+      "payload": {
+        "schema_version": 1,
+        "plan": "Ask how much.",
+        "move": "ask_evidence",
+        "responds_to": "Practice builds memory",
+        "reply": [],
+        "evidence_ids": [],
+        "off_topic": false,
+        "ledger_update": {
+          "user_claims": [
+            {
+              "text": "Practice builds memory"
+            }
+          ],
+          "settled": [
+            {
+              "id": "c1",
+              "status": "answered"
+            }
+          ],
+          "agent_claim": "Rest builds memory too",
+          "question": "How much practice?",
+          "summary": "Homework and memory."
+        }
+      }
+    }
+  ]
+}

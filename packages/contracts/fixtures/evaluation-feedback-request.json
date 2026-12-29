@@ -1,0 +1,31 @@
+{
+  "schema": "evaluation-feedback-request",
+  "valid": [
+    {
+      "name": "yes",
+      "payload": {
+        "fair": true
+      }
+    },
+    {
+      "name": "no",
+      "payload": {
+        "fair": false,
+        "reason": "It missed my example.",
+        "share": true
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "empty",
+      "payload": {}
+    },
+    {
+      "name": "a number",
+      "payload": {
+        "fair": 1
+      }
+    }
+  ]
+}

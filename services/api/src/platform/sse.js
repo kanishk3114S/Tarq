@@ -1,6 +1,7 @@
 import { once } from 'node:events';
 import { AppError } from './errors.js';
 
+/** Where one stream is one piece of work, these end it. A debate goes on. */
 const TERMINAL = new Set(['done', 'turn.failed']);
 
 const format = ({ id, event, data }) => `${id ? `id: ${id}\n` : ''}event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
@@ -21,9 +22,9 @@ export function createSse({ events, wakeups, limits, logger }) {
   /**
    * @param {import('express').Request} req
    * @param {import('express').Response} res
-   * @param {{topic: string, snapshot: () => Promise<{data: object, terminal: boolean}>}} source
+   * @param {{topic: string, snapshot: () => Promise<{data: object, terminal: boolean}>, endsOn?: Set<string>, onBeat?: () => void}} source `onBeat` runs while the client is there.
    */
-  async function serve(req, res, { topic, snapshot }) {
+  async function serve(req, res, { topic, snapshot, endsOn = TERMINAL, onBeat }) {
     if (open.size >= limits.max_connections) {
       throw new AppError('CAPACITY_REACHED', 'TARQ is full right now. Try again in a minute.', { retryable: true });
     }
@@ -55,6 +56,7 @@ export function createSse({ events, wakeups, limits, logger }) {
     const closing = new AbortController();
     const heartbeat = setInterval(() => {
       res.write(format({ event: 'heartbeat', data: {} }));
+      onBeat?.();
       wake();
     }, limits.heartbeat_seconds * 1000);
     res.on('close', () => {
@@ -94,7 +96,7 @@ export function createSse({ events, wakeups, limits, logger }) {
             if (closed) return;
             await send(event);
             cursor = event.id;
-            if (TERMINAL.has(event.event)) {
+            if (endsOn.has(event.event)) {
               res.end();
               return;
             }

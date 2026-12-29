@@ -1,12 +1,10 @@
 import { Router } from 'express';
 import { requireUser } from '../../middleware/auth.js';
 import { validateBody, validateQuery } from '../../middleware/validate.js';
-import { decodeCursor, toPage } from '../../platform/cursor.js';
 import { sendData } from '../../platform/envelope.js';
-import { presentDebate, presentTurn } from './present.js';
+import { presentDebate } from './present.js';
 
 const ACTIONS = ['pause', 'resume', 'end', 'cancel'];
-const TURNS_PER_PAGE = 50;
 
 /**
  * Somebody else's debate answers 404 everywhere, exactly like one that does not exist (PRD 27).
@@ -50,11 +48,5 @@ export function debateRoutes({ sessions, debates, history, modes }) {
       send(res, await debates[action](res.locals.user._id, req.params.id, req.body, res.locals.requestId));
     });
   }
-  router.get('/:id/turns', async (req, res) => {
-    const [after] = decodeCursor(req.query.cursor, ['number']) ?? [0];
-    const rows = await debates.turns(res.locals.user._id, req.params.id, after, TURNS_PER_PAGE + 1);
-    const { items, nextCursor } = toPage(rows, TURNS_PER_PAGE, (turn) => [turn.sequence_number]);
-    sendData(res, { turns: items.map(presentTurn) }, { nextCursor });
-  });
   return router;
 }

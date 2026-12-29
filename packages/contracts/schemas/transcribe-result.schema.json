@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/transcribe-result.schema.json",
+  "title": "The words, or why there are none",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "code", "retryable", "transcript", "usage"],
+  "properties": {
+    "status": {
+      "enum": ["ok", "failed"]
+    },
+    "code": {
+      "anyOf": [
+        {
+          "enum": ["NO_SPEECH_DETECTED", "UNSUPPORTED_AUDIO", "FILE_TOO_LARGE", "STT_FAILED", "PROVIDER_TIMEOUT"]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "retryable": {
+      "type": "boolean"
+    },
+    "transcript": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "text",
+            "language",
+            "language_confidence",
+            "segments",
+            "words",
+            "audio_duration_ms",
+            "provider",
+            "model",
+            "mode",
+            "is_verbatim"
+          ],
+          "properties": {
+            "text": {
+              "type": "string",
+              "minLength": 0
+            },
+            "language": {
+              "enum": ["en", "hi", "hi-Latn"]
+            },
+            "language_confidence": {
+              "type": ["number", "null"],
+              "minimum": 0,
+              "maximum": 1
+            },
+            "segments": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "start_ms", "end_ms", "text", "confidence"],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 20
+                  },
+                  "start_ms": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "end_ms": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "confidence": {
+                    "type": ["number", "null"],
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                }
+              }
+            },
+            "words": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["text", "start_ms", "end_ms"],
+                    "properties": {
+                      "text": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "start_ms": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "end_ms": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "audio_duration_ms": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "provider": {
+              "type": "string",
+              "minLength": 1
+            },
+            "model": {
+              "type": "string",
+              "minLength": 1
+            },
+            "mode": {
+              "type": "string",
+              "minLength": 1
+            },
+            "is_verbatim": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "usage": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["provider", "model", "seconds", "calls", "cost_usd", "latency_ms"],
+          "properties": {
+            "provider": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "model": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "seconds": {
+              "type": "number",
+              "minimum": 0
+            },
+            "calls": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 60
+            },
+            "cost_usd": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "latency_ms": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

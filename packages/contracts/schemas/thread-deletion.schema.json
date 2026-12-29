@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/thread-deletion.schema.json",
+  "title": "The memory of one live debate is gone",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["deleted"],
+  "properties": {
+    "deleted": {
+      "type": "boolean"
+    }
+  }
+}

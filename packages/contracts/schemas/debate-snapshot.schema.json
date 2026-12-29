@@ -1,0 +1,560 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/debate-snapshot.schema.json",
+  "title": "Everything a room needs, sent first on every connection (PRD 38)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["debate", "turns", "evaluation", "live", "server_time"],
+  "properties": {
+    "debate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "mode",
+        "status",
+        "version",
+        "available",
+        "topic",
+        "user_position",
+        "difficulty",
+        "language",
+        "input_mode",
+        "keep_audio",
+        "config",
+        "attempt_number",
+        "rounds_completed",
+        "user_speaking_ms",
+        "created_at",
+        "started_at",
+        "ended_at",
+        "last_activity_at",
+        "end_reason",
+        "score",
+        "report_possible"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^dbt_[0-9a-f]{32}$"
+        },
+        "mode": {
+          "enum": ["solo", "duo", "group"]
+        },
+        "status": {
+          "enum": [
+            "draft",
+            "active",
+            "paused",
+            "ending",
+            "evaluating",
+            "evaluation_failed",
+            "completed",
+            "cancelled",
+            "abandoned",
+            "expired"
+          ]
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "available": {
+          "type": "boolean"
+        },
+        "topic": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["topic_id", "title", "proposition", "category", "sensitivity", "is_custom"],
+          "properties": {
+            "topic_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^top_[0-9a-f]{32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 200
+            },
+            "proposition": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 200
+            },
+            "category": {
+              "enum": [
+                "technology",
+                "education",
+                "society",
+                "science",
+                "business",
+                "ethics",
+                "environment",
+                "public_policy",
+                "sports",
+                "philosophy"
+              ]
+            },
+            "sensitivity": {
+              "enum": ["standard", "careful"]
+            },
+            "is_custom": {
+              "type": "boolean"
+            }
+          }
+        },
+        "user_position": {
+          "enum": ["for", "against", "explore"]
+        },
+        "difficulty": {
+          "enum": ["beginner", "intermediate", "advanced"]
+        },
+        "language": {
+          "enum": ["en", "hi", "hi-Latn"]
+        },
+        "input_mode": {
+          "enum": ["voice", "text"]
+        },
+        "keep_audio": {
+          "type": "boolean"
+        },
+        "config": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["length_minutes"],
+              "properties": {
+                "length_minutes": {
+                  "enum": [1, 2, 3, 5, 10]
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["rounds", "personality", "voice", "speed"],
+              "properties": {
+                "rounds": {
+                  "enum": [3, 5, 8]
+                },
+                "personality": {
+                  "enum": ["friendly", "challenging", "aggressive", "socratic"]
+                },
+                "voice": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 60
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "speed": {
+                  "type": "number",
+                  "minimum": 0.8,
+                  "maximum": 1.2
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["rounds", "agent_voice"],
+              "properties": {
+                "rounds": {
+                  "enum": [3, 4, 6]
+                },
+                "agent_voice": {
+                  "type": "boolean"
+                }
+              }
+            }
+          ]
+        },
+        "attempt_number": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rounds_completed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "user_speaking_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "started_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ended_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "last_activity_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "end_reason": {
+          "anyOf": [
+            {
+              "enum": [
+                "user_ended",
+                "nothing_said",
+                "not_evaluated",
+                "user_cancelled",
+                "inactive",
+                "draft_expired",
+                "too_short",
+                "too_few_turns",
+                "unsupported_language",
+                "check_transcript",
+                "safety_stop"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "score": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["total", "label"],
+              "properties": {
+                "total": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "report_possible": {
+          "type": "boolean"
+        }
+      }
+    },
+    "turns": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "sequence_number",
+          "round",
+          "participant",
+          "input_type",
+          "content",
+          "state",
+          "failed_stage",
+          "error_code",
+          "retryable",
+          "audio_status",
+          "audio",
+          "move",
+          "is_closing",
+          "created_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^trn_[0-9a-f]{32}$"
+          },
+          "sequence_number": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "round": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "participant": {
+            "enum": ["user", "opponent", "agent_a", "agent_b", "moderator"]
+          },
+          "input_type": {
+            "enum": ["voice", "text", "generated"]
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "state": {
+            "enum": [
+              "waiting_for_user",
+              "uploading",
+              "transcribing",
+              "analyzing",
+              "generating_response",
+              "generating_audio",
+              "ready",
+              "completed",
+              "failed",
+              "cancelled"
+            ]
+          },
+          "failed_stage": {
+            "anyOf": [
+              {
+                "enum": ["upload", "stt", "llm", "tts"]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "enum": [
+                  "BAD_REQUEST",
+                  "VALIDATION_ERROR",
+                  "UNAUTHENTICATED",
+                  "SESSION_EXPIRED",
+                  "INVALID_CREDENTIALS",
+                  "OTP_INVALID",
+                  "OTP_EXPIRED",
+                  "RECENT_AUTH_REQUIRED",
+                  "FORBIDDEN",
+                  "ACCOUNT_SUSPENDED",
+                  "STEP_UP_REQUIRED",
+                  "ORIGIN_NOT_ALLOWED",
+                  "NOT_FOUND",
+                  "DEBATE_STATE_CONFLICT",
+                  "ACTIVE_DEBATE_EXISTS",
+                  "TURN_IN_PROGRESS",
+                  "NOT_YOUR_TURN",
+                  "USERNAME_TAKEN",
+                  "FILE_TOO_LARGE",
+                  "UNSUPPORTED_AUDIO",
+                  "IDEMPOTENCY_MISMATCH",
+                  "NO_SPEECH_DETECTED",
+                  "TOO_SHORT_TO_EVALUATE",
+                  "UNSUPPORTED_LANGUAGE",
+                  "TOPIC_NOT_ALLOWED",
+                  "CONSENT_REQUIRED",
+                  "RATE_LIMITED",
+                  "QUOTA_EXCEEDED",
+                  "OTP_COOLDOWN",
+                  "INTERNAL_ERROR",
+                  "STT_FAILED",
+                  "LLM_FAILED",
+                  "TTS_FAILED",
+                  "EVALUATION_FAILED",
+                  "PROVIDER_TIMEOUT",
+                  "SERVICE_UNAVAILABLE",
+                  "MODE_DISABLED",
+                  "CAPACITY_REACHED"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "audio_status": {
+            "enum": ["none", "pending", "ready", "unavailable"]
+          },
+          "audio": {
+            "type": "array",
+            "maxItems": 41,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["index", "url", "duration_ms"],
+              "properties": {
+                "index": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 40
+                },
+                "url": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 600
+                },
+                "duration_ms": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "move": {
+            "anyOf": [
+              {
+                "enum": [
+                  "attack_premise",
+                  "counterexample",
+                  "ask_evidence",
+                  "expose_contradiction",
+                  "press_unanswered",
+                  "concede_and_pivot",
+                  "clarify_prompt"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "is_closing": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "evaluation": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "status", "stage", "reason"],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^evl_[0-9a-f]{32}$"
+            },
+            "status": {
+              "enum": ["running", "ready", "not_scored", "failed"]
+            },
+            "stage": {
+              "anyOf": [
+                {
+                  "enum": ["reading", "checking_evidence", "scoring", "writing_feedback"]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "reason": {
+              "enum": [
+                null,
+                "too_short",
+                "too_few_turns",
+                "unsupported_language",
+                "check_transcript",
+                "safety_stop",
+                "judge_failed",
+                "provider_failed"
+              ]
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "live": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["phase", "round", "rounds", "ends_at", "offer", "voice_available"],
+          "properties": {
+            "phase": {
+              "enum": ["opening", "rounds", "closing", "over"]
+            },
+            "round": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "rounds": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "ends_at": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "offer": {
+              "anyOf": [
+                {
+                  "enum": ["end_or_easier"]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "voice_available": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "server_time": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

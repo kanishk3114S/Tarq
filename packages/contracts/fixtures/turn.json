@@ -1,0 +1,133 @@
+{
+  "schema": "turn",
+  "valid": [
+    {
+      "name": "a finished voice turn",
+      "payload": {
+        "id": "trn_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence_number": 1,
+        "round": 1,
+        "participant": "user",
+        "input_type": "voice",
+        "content": "Homework helps because practice builds memory.",
+        "state": "completed",
+        "failed_stage": null,
+        "error_code": null,
+        "retryable": false,
+        "audio_status": "none",
+        "audio": [],
+        "move": null,
+        "is_closing": false,
+        "created_at": "2026-12-29T10:00:00.000Z"
+      }
+    },
+    {
+      "name": "an answer with sound",
+      "payload": {
+        "id": "trn_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "sequence_number": 2,
+        "round": 1,
+        "participant": "opponent",
+        "input_type": "generated",
+        "content": "Homework helps because practice builds memory.",
+        "state": "completed",
+        "failed_stage": null,
+        "error_code": null,
+        "retryable": false,
+        "audio_status": "ready",
+        "audio": [
+          {
+            "index": 0,
+            "url": "/debates/x/turns/y/audio/0?token=z",
+            "duration_ms": 900
+          }
+        ],
+        "move": "ask_evidence",
+        "is_closing": false,
+        "created_at": "2026-12-29T10:00:00.000Z"
+      }
+    },
+    {
+      "name": "a failed one",
+      "payload": {
+        "id": "trn_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence_number": 1,
+        "round": 1,
+        "participant": "user",
+        "input_type": "voice",
+        "content": "Homework helps because practice builds memory.",
+        "state": "failed",
+        "failed_stage": "stt",
+        "error_code": "STT_FAILED",
+        "retryable": true,
+        "audio_status": "none",
+        "audio": [],
+        "move": null,
+        "is_closing": false,
+        "created_at": "2026-12-29T10:00:00.000Z"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "an id that leaks the owner",
+      "payload": {
+        "id": "trn_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence_number": 1,
+        "round": 1,
+        "participant": "user",
+        "input_type": "voice",
+        "content": "Homework helps because practice builds memory.",
+        "state": "completed",
+        "failed_stage": null,
+        "error_code": null,
+        "retryable": false,
+        "audio_status": "none",
+        "audio": [],
+        "move": null,
+        "is_closing": false,
+        "created_at": "2026-12-29T10:00:00.000Z",
+        "user_id": "x"
+      }
+    },
+    {
+      "name": "a state only the browser knows",
+      "payload": {
+        "id": "trn_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence_number": 1,
+        "round": 1,
+        "participant": "user",
+        "input_type": "voice",
+        "content": "Homework helps because practice builds memory.",
+        "state": "recording",
+        "failed_stage": null,
+        "error_code": null,
+        "retryable": false,
+        "audio_status": "none",
+        "audio": [],
+        "move": null,
+        "is_closing": false,
+        "created_at": "2026-12-29T10:00:00.000Z"
+      }
+    },
+    {
+      "name": "no state",
+      "payload": {
+        "id": "trn_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence_number": 1,
+        "round": 1,
+        "participant": "user",
+        "input_type": "voice",
+        "content": "Homework helps because practice builds memory.",
+        "failed_stage": null,
+        "error_code": null,
+        "retryable": false,
+        "audio_status": "none",
+        "audio": [],
+        "move": null,
+        "is_closing": false,
+        "created_at": "2026-12-29T10:00:00.000Z"
+      }
+    }
+  ]
+}

@@ -11,10 +11,12 @@ export const bearer = (req) => /^Bearer ([\w.-]+)$/.exec(req.get('authorization'
  * @returns {import('express').RequestHandler}
  */
 export const requireUser = (sessions) => async (req, res, next) => {
+  // Two routers may share a path. Who asks is looked up once per request.
+  if (res.locals.user) return next();
   const token = bearer(req);
   if (!token) throw new AppError('UNAUTHENTICATED', 'Sign in to see this.');
   Object.assign(res.locals, await sessions.authenticate(token));
-  next();
+  return next();
 };
 
 /** AUTH-15. After {@link requireUser}. @param {ReturnType<typeof import('../modules/auth/sessions.js').createSessions>} sessions @returns {import('express').RequestHandler} */

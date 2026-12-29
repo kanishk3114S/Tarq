@@ -14,9 +14,9 @@ const invalid = (field, issue, message) => new AppError('VALIDATION_ERROR', mess
 
 /**
  * Debates from setup to the end (PRD 8, 13). Every method takes the person first and finds only what is theirs.
- * @param {{db: any, debates: ReturnType<typeof import('./repository.js').createDebateRepository>, lifecycle: ReturnType<typeof import('./lifecycle.js').createLifecycle>, topics: any, quotas: any, idempotency: any, limits: any}} dependencies
+ * @param {{db: any, debates: ReturnType<typeof import('./repository.js').createDebateRepository>, lifecycle: ReturnType<typeof import('./lifecycle.js').createLifecycle>, topics: any, quotas: any, idempotency: any, limits: any, voices: string[], hooks: {started: (debate: any, requestId: string, session: any) => Promise<void>, resumed: (debate: any) => object, afterResume: (debate: any, requestId: string, session: any) => Promise<void>}}} dependencies `hooks` let a mode do its part in the same transaction.
  */
-export function createDebateService({ db, debates, lifecycle, topics, quotas, idempotency, limits }) {
+export function createDebateService({ db, debates, lifecycle, topics, quotas, idempotency, limits, voices, hooks }) {
   const { lifecycle: rules } = limits;
   const undoMs = rules.undo_seconds * 1000;
 
@@ -70,6 +70,7 @@ export function createDebateService({ db, debates, lifecycle, topics, quotas, id
     };
 
   return {
+    own,
     /** @param {any} user @param {any} body @param {unknown} key @param {string} requestId */
     async create(user, body, key, requestId) {
       return addDraft(user, {
@@ -80,7 +81,7 @@ export function createDebateService({ db, debates, lifecycle, topics, quotas, id
         fields: async () => {
           await assertRoomForDraft(user._id);
           const debate = { ...body, topic: await topics.snapshot(user, body.topic, body.language) };
-          assertPossible(debate);
+          assertPossible(debate, voices);
           return debate;
         },
       });
@@ -96,7 +97,7 @@ export function createDebateService({ db, debates, lifecycle, topics, quotas, id
       const language = changes.language ?? debate.language;
       const again = topic ?? (changes.language && debate.topic.topic_id ? { topic_id: debate.topic.topic_id } : null);
       const next = { ...changes, ...(again ? { topic: await topics.snapshot(user, again, language) } : {}) };
-      assertPossible({ ...debate, ...next });
+      assertPossible({ ...debate, ...next }, voices);
       const saved = await debates.changeDraft(user._id, id, version, { ...next, last_activity_at: new Date() });
       if (!saved) throw lifecycle.conflict();
       return saved;
@@ -130,12 +131,13 @@ export function createDebateService({ db, debates, lifecycle, topics, quotas, id
                 { details: [{ field: 'debate_id', issue: paused._id }] },
               );
             }
-            await lifecycle.transition(
+            const started = await lifecycle.transition(
               current,
               { to: 'active', actor: 'user', reason: 'started', requestId, changes: { quota_day: day } },
               session,
             );
             await quotas.reserve(user._id, current.mode, { day, session });
+            await hooks.started(started, requestId, session);
           },
         }),
       );
@@ -149,21 +151,14 @@ export function createDebateService({ db, debates, lifecycle, topics, quotas, id
     async resume(userId, id, { version }, requestId) {
       const debate = await own(userId, id, version);
       if (debate.status !== 'paused') throw lifecycle.conflict();
+      const move = { to: 'active', actor: 'user', reason: 'resumed', requestId, changes: hooks.resumed(debate) };
       return lifecycle.onlyOneActive(userId, () =>
-        lifecycle.transition(debate, { to: 'active', actor: 'user', reason: 'resumed', requestId }),
+        inTransaction(db, async (session) => {
+          const active = await lifecycle.transition(debate, move, session);
+          await hooks.afterResume(active, requestId, session);
+          return active;
+        }),
       );
-    },
-
-    /** There is no evaluator behind this yet (Phase 4), so it finishes without a score and says why. @param {any} userId @param {string} id @param {{version: number}} body @param {string} requestId */
-    async end(userId, id, { version }, requestId) {
-      const debate = await own(userId, id, version);
-      return inTransaction(db, async (session) => {
-        const move = { actor: 'user', requestId };
-        const ending = await lifecycle.transition(debate, { ...move, to: 'ending', reason: 'user_ended' }, session);
-        const reason = (await debates.saidAnything(id, session)) ? 'not_evaluated' : 'nothing_said';
-        const changes = { end_reason: reason };
-        return lifecycle.transition(ending, { ...move, to: 'completed', actor: 'system', reason, changes }, session);
-      });
     },
 
     /** The same debate once more, or from the other side. @param {any} user @param {string} id @param {{switch_side: boolean}} body @param {unknown} key @param {string} requestId */
@@ -211,12 +206,6 @@ export function createDebateService({ db, debates, lifecycle, topics, quotas, id
       const debate = ID.test(id) ? await debates.unhide(userId, id, since) : null;
       if (!debate) throw missing();
       return debate;
-    },
-
-    /** @param {any} userId @param {string} id @param {number} after @param {number} limit */
-    async turns(userId, id, after, limit) {
-      await own(userId, id);
-      return debates.turns(userId, id, after, limit);
     },
 
     /** SETUP-01. @param {any} user */

@@ -6,9 +6,9 @@ const UNDO_SLACK_MS = 10_000;
 
 /**
  * LIFE-02: what nobody touches moves on by itself. Runs every minute in the worker.
- * @param {{debates: ReturnType<typeof import('./repository.js').createDebateRepository>, lifecycle: ReturnType<typeof import('./lifecycle.js').createLifecycle>, rules: any, logger: import('pino').Logger, now?: () => number}} dependencies
+ * @param {{debates: ReturnType<typeof import('./repository.js').createDebateRepository>, lifecycle: ReturnType<typeof import('./lifecycle.js').createLifecycle>, rules: any, logger: import('pino').Logger, now?: () => number, remove: (debate: any) => Promise<void>}} dependencies `remove` deletes one debate with everything that hangs on it.
  */
-export function createSweeper({ debates, lifecycle, rules, logger, now = Date.now }) {
+export function createSweeper({ debates, lifecycle, rules, logger, remove, now = Date.now }) {
   const RULES = [
     { from: 'draft', to: 'expired', after: rules.draft_expiry_hours * 60 * MINUTE_MS, end: 'draft_expired' },
     { from: 'paused', to: 'abandoned', after: rules.abandon_after_hours * 60 * MINUTE_MS, end: 'inactive' },
@@ -31,7 +31,7 @@ export function createSweeper({ debates, lifecycle, rules, logger, now = Date.no
       }
     }
     const hidden = await debates.hidden(new Date(now() - rules.undo_seconds * 1000 - UNDO_SLACK_MS), BATCH);
-    for (const { _id: id } of hidden) await debates.remove(id);
+    for (const debate of hidden) await remove(debate);
     if (hidden.length) moved.removed = hidden.length;
     if (Object.keys(moved).length) logger.info({ event: 'debate.swept', ...moved, request_id: requestId });
     return moved;

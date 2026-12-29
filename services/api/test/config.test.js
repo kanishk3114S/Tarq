@@ -29,6 +29,7 @@ describe('environment', () => {
       'EMAIL_PROVIDER_API_KEY',
       'ERROR_TRACKER_DSN',
       'OTEL_EXPORTER_OTLP_ENDPOINT',
+      'OPEN_MODES',
     ];
     expect(problems).toHaveLength(variableNames.length - optional.length);
   });

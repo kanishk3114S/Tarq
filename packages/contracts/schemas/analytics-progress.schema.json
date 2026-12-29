@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/analytics-progress.schema.json",
+  "title": "Scores over time, one line per mode and never an average of modes (D-07)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["modes", "skill_points", "noise_band"],
+  "properties": {
+    "modes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["solo", "duo", "group"],
+      "properties": {
+        "solo": {
+          "type": "array",
+          "maxItems": 60,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["debate_id", "mode", "overall", "scored_at", "evaluator_version", "counts"],
+            "properties": {
+              "debate_id": {
+                "type": "string",
+                "pattern": "^dbt_[0-9a-f]{32}$"
+              },
+              "mode": {
+                "enum": ["solo", "duo", "group"]
+              },
+              "overall": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 96
+              },
+              "scored_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "evaluator_version": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "counts": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "duo": {
+          "type": "array",
+          "maxItems": 60,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["debate_id", "mode", "overall", "scored_at", "evaluator_version", "counts"],
+            "properties": {
+              "debate_id": {
+                "type": "string",
+                "pattern": "^dbt_[0-9a-f]{32}$"
+              },
+              "mode": {
+                "enum": ["solo", "duo", "group"]
+              },
+              "overall": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 96
+              },
+              "scored_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "evaluator_version": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "counts": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "group": {
+          "type": "array",
+          "maxItems": 60,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["debate_id", "mode", "overall", "scored_at", "evaluator_version", "counts"],
+            "properties": {
+              "debate_id": {
+                "type": "string",
+                "pattern": "^dbt_[0-9a-f]{32}$"
+              },
+              "mode": {
+                "enum": ["solo", "duo", "group"]
+              },
+              "overall": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 96
+              },
+              "scored_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "evaluator_version": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "counts": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "skill_points": {
+      "type": "array",
+      "maxItems": 7,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["skill", "points"],
+        "properties": {
+          "skill": {
+            "enum": ["logic", "critical_thinking", "clarity", "evidence", "counterargument", "coherence", "relevance"]
+          },
+          "points": {
+            "type": "array",
+            "maxItems": 30,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["debate_id", "score", "scored_at", "evaluator_version"],
+              "properties": {
+                "debate_id": {
+                  "type": "string",
+                  "pattern": "^dbt_[0-9a-f]{32}$"
+                },
+                "score": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 96
+                },
+                "scored_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "evaluator_version": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "noise_band": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    }
+  }
+}

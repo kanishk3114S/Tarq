@@ -1,0 +1,63 @@
+{
+  "schema": "transcript-update-request",
+  "valid": [
+    {
+      "name": "one piece",
+      "payload": {
+        "segments": [
+          {
+            "id": "s1",
+            "text": "Homework helps."
+          }
+        ]
+      }
+    },
+    {
+      "name": "an emptied piece",
+      "payload": {
+        "segments": [
+          {
+            "id": "s1",
+            "text": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "reset",
+      "payload": {
+        "reset": true
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "nothing",
+      "payload": {}
+    },
+    {
+      "name": "both",
+      "payload": {
+        "reset": true,
+        "segments": [
+          {
+            "id": "s1",
+            "text": "x"
+          }
+        ]
+      }
+    },
+    {
+      "name": "times of their own",
+      "payload": {
+        "segments": [
+          {
+            "id": "s1",
+            "text": "x",
+            "start_ms": 1
+          }
+        ]
+      }
+    }
+  ]
+}

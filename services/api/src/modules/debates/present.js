@@ -29,11 +29,12 @@ export const presentDebate = (debate, availableModes) => ({
   ended_at: iso(debate.ended_at),
   last_activity_at: iso(debate.last_activity_at),
   end_reason: debate.end_reason,
+  report_possible: debate.status === 'abandoned' && debate.enough_words,
   score: debate.score_summary ? { total: debate.score_summary.total, label: debate.score_summary.label } : null,
 });
 
-/** @param {any} turn */
-export const presentTurn = (turn) => ({
+/** @param {any} turn @param {((turn: any, index: number) => string) | null} [audioUrl] Makes a fresh address for one sentence. */
+export const presentTurn = (turn, audioUrl = null) => ({
   id: turn._id,
   sequence_number: turn.sequence_number,
   round: turn.round,
@@ -41,5 +42,15 @@ export const presentTurn = (turn) => ({
   input_type: turn.input_type,
   content: turn.content,
   state: turn.state,
+  failed_stage: turn.failed_stage,
+  error_code: turn.error_code,
+  retryable: turn.retryable,
+  audio_status: turn.audio_status,
+  audio:
+    audioUrl && turn.audio_until > new Date()
+      ? turn.audio.map(({ index, duration_ms }) => ({ index, url: audioUrl(turn, index), duration_ms }))
+      : [],
+  move: turn.move,
+  is_closing: turn.is_closing,
   created_at: iso(turn.created_at),
 });

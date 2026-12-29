@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/turn-created.schema.json",
+  "title": "The turn, and where its recording goes (UPLOAD-01)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["turn", "upload"],
+  "properties": {
+    "turn": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "sequence_number",
+        "round",
+        "participant",
+        "input_type",
+        "content",
+        "state",
+        "failed_stage",
+        "error_code",
+        "retryable",
+        "audio_status",
+        "audio",
+        "move",
+        "is_closing",
+        "created_at"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^trn_[0-9a-f]{32}$"
+        },
+        "sequence_number": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "round": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "participant": {
+          "enum": ["user", "opponent", "agent_a", "agent_b", "moderator"]
+        },
+        "input_type": {
+          "enum": ["voice", "text", "generated"]
+        },
+        "content": {
+          "type": "string",
+          "maxLength": 20000
+        },
+        "state": {
+          "enum": [
+            "waiting_for_user",
+            "uploading",
+            "transcribing",
+            "analyzing",
+            "generating_response",
+            "generating_audio",
+            "ready",
+            "completed",
+            "failed",
+            "cancelled"
+          ]
+        },
+        "failed_stage": {
+          "anyOf": [
+            {
+              "enum": ["upload", "stt", "llm", "tts"]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "error_code": {
+          "anyOf": [
+            {
+              "enum": [
+                "BAD_REQUEST",
+                "VALIDATION_ERROR",
+                "UNAUTHENTICATED",
+                "SESSION_EXPIRED",
+                "INVALID_CREDENTIALS",
+                "OTP_INVALID",
+                "OTP_EXPIRED",
+                "RECENT_AUTH_REQUIRED",
+                "FORBIDDEN",
+                "ACCOUNT_SUSPENDED",
+                "STEP_UP_REQUIRED",
+                "ORIGIN_NOT_ALLOWED",
+                "NOT_FOUND",
+                "DEBATE_STATE_CONFLICT",
+                "ACTIVE_DEBATE_EXISTS",
+                "TURN_IN_PROGRESS",
+                "NOT_YOUR_TURN",
+                "USERNAME_TAKEN",
+                "FILE_TOO_LARGE",
+                "UNSUPPORTED_AUDIO",
+                "IDEMPOTENCY_MISMATCH",
+                "NO_SPEECH_DETECTED",
+                "TOO_SHORT_TO_EVALUATE",
+                "UNSUPPORTED_LANGUAGE",
+                "TOPIC_NOT_ALLOWED",
+                "CONSENT_REQUIRED",
+                "RATE_LIMITED",
+                "QUOTA_EXCEEDED",
+                "OTP_COOLDOWN",
+                "INTERNAL_ERROR",
+                "STT_FAILED",
+                "LLM_FAILED",
+                "TTS_FAILED",
+                "EVALUATION_FAILED",
+                "PROVIDER_TIMEOUT",
+                "SERVICE_UNAVAILABLE",
+                "MODE_DISABLED",
+                "CAPACITY_REACHED"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "audio_status": {
+          "enum": ["none", "pending", "ready", "unavailable"]
+        },
+        "audio": {
+          "type": "array",
+          "maxItems": 41,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["index", "url", "duration_ms"],
+            "properties": {
+              "index": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 40
+              },
+              "url": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 600
+              },
+              "duration_ms": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "move": {
+          "anyOf": [
+            {
+              "enum": [
+                "attack_premise",
+                "counterexample",
+                "ask_evidence",
+                "expose_contradiction",
+                "press_unanswered",
+                "concede_and_pivot",
+                "clarify_prompt"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "is_closing": {
+          "type": "boolean"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "upload": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["url", "headers", "expires_at", "max_bytes"],
+          "properties": {
+            "url": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "headers": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["content-type"],
+              "properties": {
+                "content-type": {
+                  "enum": ["audio/webm", "audio/mp4", "audio/ogg", "audio/wav"]
+                }
+              }
+            },
+            "expires_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "max_bytes": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

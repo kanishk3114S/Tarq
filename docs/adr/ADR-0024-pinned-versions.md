@@ -48,7 +48,7 @@ fastapi 0.169.0, pydantic 2.14.4, pydantic-settings 2.16.4, uvicorn 0.58.0 (BSD-
 
 langgraph brings about 27 packages, among them langsmith. It sends traces only when `LANGSMITH_TRACING` is set. We never set it with real speech, because a trace holds what the person said.
 
-The providers have no SDK here: four small HTTP adapters share one timeout, retry and circuit breaker. langgraph-checkpoint-mongodb 0.5.1 is chosen in `requirements-graphs.txt` and installed from Phase 5, when a live debate needs checkpoints.
+The providers have no SDK here: four small HTTP adapters share one timeout, retry and circuit breaker. langgraph-checkpoint-mongodb 0.5.1 (MIT) keeps the state of a live debate in its own MongoDB database for seven days (PRD 43.4). It brings pymongo (Apache-2.0).
 
 ## Tools for the whole repository
 

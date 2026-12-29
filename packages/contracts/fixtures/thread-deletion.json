@@ -1,0 +1,17 @@
+{
+  "schema": "thread-deletion",
+  "valid": [
+    {
+      "name": "gone",
+      "payload": {
+        "deleted": true
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "empty",
+      "payload": {}
+    }
+  ]
+}

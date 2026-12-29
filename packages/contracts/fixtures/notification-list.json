@@ -1,0 +1,47 @@
+{
+  "schema": "notification-list",
+  "valid": [
+    {
+      "name": "none",
+      "payload": {
+        "notifications": [],
+        "unread": 0
+      }
+    },
+    {
+      "name": "one",
+      "payload": {
+        "notifications": [
+          {
+            "id": "ntf_11111111111111111111111111111111",
+            "type": "report_ready",
+            "debate_id": "dbt_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "title": "Homework should be banned",
+            "read": false,
+            "created_at": "2026-12-29T10:00:00.000Z"
+          }
+        ],
+        "unread": 1
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "a link of its own",
+      "payload": {
+        "notifications": [
+          {
+            "id": "ntf_11111111111111111111111111111111",
+            "type": "report_ready",
+            "debate_id": "dbt_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "title": "Homework should be banned",
+            "read": false,
+            "created_at": "2026-12-29T10:00:00.000Z",
+            "link": "https://x"
+          }
+        ],
+        "unread": 1
+      }
+    }
+  ]
+}

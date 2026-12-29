@@ -1,0 +1,88 @@
+{
+  "schema": "transcribe-result",
+  "valid": [
+    {
+      "name": "words",
+      "payload": {
+        "status": "ok",
+        "code": null,
+        "retryable": false,
+        "transcript": {
+          "text": "Main online classes ke against hoon",
+          "language": "hi-Latn",
+          "language_confidence": 0.94,
+          "segments": [
+            {
+              "id": "s1",
+              "start_ms": 0,
+              "end_ms": 4200,
+              "text": "Main online classes ke against hoon",
+              "confidence": null
+            }
+          ],
+          "words": null,
+          "audio_duration_ms": 61200,
+          "provider": "fake",
+          "model": "fake-stt-1",
+          "mode": "codemix",
+          "is_verbatim": false
+        },
+        "usage": {
+          "provider": "fake",
+          "model": "fake-stt-1",
+          "seconds": 31.2,
+          "calls": 1,
+          "cost_usd": 0,
+          "latency_ms": 40
+        }
+      }
+    },
+    {
+      "name": "silence",
+      "payload": {
+        "status": "failed",
+        "code": "NO_SPEECH_DETECTED",
+        "retryable": false,
+        "transcript": null,
+        "usage": null
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "no state",
+      "payload": {
+        "code": null,
+        "retryable": false,
+        "transcript": {
+          "text": "Main online classes ke against hoon",
+          "language": "hi-Latn",
+          "language_confidence": 0.94,
+          "segments": [
+            {
+              "id": "s1",
+              "start_ms": 0,
+              "end_ms": 4200,
+              "text": "Main online classes ke against hoon",
+              "confidence": null
+            }
+          ],
+          "words": null,
+          "audio_duration_ms": 61200,
+          "provider": "fake",
+          "model": "fake-stt-1",
+          "mode": "codemix",
+          "is_verbatim": false
+        },
+        "usage": {
+          "provider": "fake",
+          "model": "fake-stt-1",
+          "seconds": 31.2,
+          "calls": 1,
+          "cost_usd": 0,
+          "latency_ms": 40
+        }
+      }
+    }
+  ]
+}

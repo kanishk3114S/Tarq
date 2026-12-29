@@ -11,9 +11,11 @@ import { createSignIn } from '../auth/sign-in.js';
 import { createTokens } from '../auth/tokens.js';
 import { createDataRequestRepository } from './repository.js';
 import { createAccount } from './service.js';
+import { createRecordingRepository } from '../recordings/repository.js';
+import { createRecordings } from '../recordings/service.js';
 
 /** Everything about who somebody is, wired together (PRD 18, 19). */
-export function createAccounts({ db, redis, queues, outbox, email, storage, config, product, logger }) {
+export function createAccounts({ ai, db, redis, queues, outbox, email, storage, config, product, logger }) {
   const { auth: limits, account: accountLimits } = product.limits;
   const secret = config.payloadSecret;
   const userRepository = createUserRepository(db);
@@ -31,19 +33,32 @@ export function createAccounts({ db, redis, queues, outbox, email, storage, conf
   const sessions = createSessions({ ...shared, sessions: sessionRepository, requests, tokens });
   const avatars = createAvatars({ users: userRepository, storage, logger });
 
+  const recordingRepository = createRecordingRepository(db);
+  const recordings = createRecordings({
+    recordings: recordingRepository,
+    storage,
+    consents,
+    users: userRepository,
+    ai,
+    rules: product.limits.audio,
+    logger,
+  });
+
   /** Other modules add theirs. The user goes last, so a crash in between can still be resumed. */
   const erasers = [
     { name: 'avatars', erase: avatars.erase },
+    { name: 'recordings', erase: (userId) => recordings.erase({ user_id: userId }) },
     { name: 'sessions', erase: sessionRepository.erase },
     { name: 'consents', erase: consents.erase },
     { name: 'data_requests', erase: requests.forget },
     { name: 'user', erase: userRepository.erase },
   ];
   return {
-    models: [userRepository.model, sessionRepository.model, consents.model, requests.model],
+    models: [userRepository.model, sessionRepository.model, consents.model, requests.model, recordingRepository.model],
     services: {
       mailer,
       avatars,
+      recordings,
       auth: {
         sessions,
         registration: createRegistration({
@@ -56,7 +71,7 @@ export function createAccounts({ db, redis, queues, outbox, email, storage, conf
         }),
         signIn: createSignIn({ ...shared, sessions, sessionRepository, pepper: config.otpPepper }),
       },
-      users: createUserService({ db, users: userRepository, consents, limits: accountLimits, logger }),
+      users: createUserService({ db, users: userRepository, consents, limits: accountLimits, logger, recordings }),
       account: createAccount({
         ...shared,
         sessionRepository,

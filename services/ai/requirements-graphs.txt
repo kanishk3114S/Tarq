@@ -1,2 +1,0 @@
-# Pinned now, installed from Phase 5 when a live debate needs checkpoints (PRD 43.4). The evaluation graph needs none.
-langgraph-checkpoint-mongodb==0.5.1

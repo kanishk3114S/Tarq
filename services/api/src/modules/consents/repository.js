@@ -32,6 +32,8 @@ export function createConsentRepository(connection) {
     add: (rows, session) => Consent.create(rows, { session, ordered: true }),
     /** @param {any} userId */
     list: (userId) => Consent.find({ user_id: userId }).sort({ created_at: 1 }).lean(),
+    /** @param {any} userId @param {string} purpose */
+    newest: (userId, purpose) => Consent.findOne({ user_id: userId, purpose }).sort({ created_at: -1, _id: -1 }).lean(),
     /** Only when the whole account goes. @param {any} userId */
     erase: (userId) => Consent.deleteMany({ user_id: userId }),
   };

@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/recording-list.schema.json",
+  "title": "Sound that is kept for one debate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["recordings"],
+  "properties": {
+    "recordings": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "turn_id", "kind", "mime_type", "size_bytes", "duration_ms", "created_at", "delete_after"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^rec_[0-9a-f]{32}$"
+          },
+          "turn_id": {
+            "type": "string",
+            "pattern": "^trn_[0-9a-f]{32}$"
+          },
+          "kind": {
+            "enum": ["user_original", "user_playback", "ai_reply"]
+          },
+          "mime_type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "duration_ms": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "delete_after": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}
