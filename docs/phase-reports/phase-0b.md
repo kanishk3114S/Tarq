@@ -57,12 +57,18 @@
 
 **Why the run stopped at 11 of 12:** not known for certain. The log line was lost with its window. The request was well inside the limits (about 2,900 tokens, room for 5,100), and the same request was answered on the next run, so nothing about the argument caused it. Since then a failed call logs its kind, Groq's short code, the finish reason and the sizes, never the text, and the tool waits a minute and asks once more before it stops. The 11 saved results were kept and are unchanged.
 
+## Bookkeeping added on 29 December 2026, without calling a model
+
+- **Every saved run now says how often the judge misquoted** (`quotes_rejected_count`) and which level each criterion got (`levels`). The 12 saved Groq results are older, have neither field, and were not touched.
+- **The judge's rules are the same for both sides.** Read line by line: no anchor or example names a side, and the instructions say that both can reach any level. A test proves that For, Against and Explore get the same rules word for word and that only `user_side` differs. The prompt was not changed, so the evaluator version stays and old scores remain comparable.
+- **A second pair for the side gap:** `en-balanced-for` and `en-balanced-against`, 124 words each, the same eight steps, sentence by sentence the same length. If the gap of 6 points stays here, the judge prefers a side. If it goes away, the first pair measured length (147 against 124 words). **NOT DONE, BLOCKED ON a Groq run by the owner:** `npm run evals:free` keeps the 12 finished results and asks only for these two.
+
 ## Done
 
 - **Evaluation** (EVAL-01 to 08, SCORE-01 to 06, REP-01 to 03): [ADR-0027](../adr/ADR-0027-evaluator.md). At most four model calls. The worked example of PRD A.2 gives 43.
 - **Providers** (FAIL-01, D-21): stand-ins by default, live adapters only with a switch and a key. Groq for free, everything that costs money locked: [ADR-0030](../adr/ADR-0030-free-models.md).
 - **Tools**: `npm run evals -- --help`.
-- **Starter set**: 12 arguments written by an AI, marked as such.
+- **Starter set**: 14 arguments written by an AI, marked as such.
 
 ## Checks
 

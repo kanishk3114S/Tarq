@@ -35,7 +35,7 @@ Now your voice goes to Groq, is written down, and a real model argues back and s
 
 - **Only for yourself.** Do not let others record on your key before the privacy work is done.
 - **The free plan is slow and small.** When it says that something was not possible, wait a minute. The limit of a day ends after some debates.
-- **The opponent is read aloud by a voice of your computer.** Switch on "Read answers aloud". TARQ has no voice of its own yet.
+- **The opponent is read aloud by a voice of your computer.** Switch on "Read aloud". TARQ has no voice of its own yet.
 - **Scores are not proven.** One check of fairness between the two sides failed. Look at the feedback, not at the number.
 
 To go back to stand-ins, change the line back to `PROVIDER_CONFIG_PATH=config/providers.json` and restart.

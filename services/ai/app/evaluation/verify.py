@@ -26,6 +26,8 @@ class Checked:
     position_flipped: bool = False
     injection_suspected: bool = False
     turn_tags: list[dict[str, Any]] = field(default_factory=list)
+    # Quotes the judge gave that the user did not say there. A number for calibration, never part of a report.
+    quotes_rejected: int = 0
 
 
 def verified_quote(prepared: Prepared, segment_id: str, text: str) -> dict[str, Any] | None:
@@ -69,6 +71,9 @@ def check_judgement(output: Mapping[str, Any], prepared: Prepared, keys: Sequenc
             checked.problems[key] = "it must appear exactly once"
             continue
         criterion, problem = _criterion(by_key[key], prepared)
+        given = by_key[key]["quotes"]
+        found = [verified_quote(prepared, item["segment_id"], item["text"]) for item in given]
+        checked.quotes_rejected += found.count(None)
         if criterion is None:
             checked.problems[key] = problem
         else:
@@ -86,6 +91,7 @@ def check_judgement(output: Mapping[str, Any], prepared: Prepared, keys: Sequenc
     ]
     for item in output["fallacies"]:
         quote = verified_quote(prepared, item["segment_id"], item["quote"])
+        checked.quotes_rejected += quote is None
         if quote is not None and item["confidence"] != "low":
             checked.fallacies.append(
                 {"type": item["type"], "quote": quote, "explanation": item["explanation"]}
@@ -106,4 +112,5 @@ def merge_repair(first: Checked, second: Checked) -> Checked:
     """Take repaired criteria only where the first answer failed, so a repair cannot rejudge the rest."""
     first.criteria.update({key: second.criteria[key] for key in first.problems if key in second.criteria})
     first.problems = {key: text for key, text in first.problems.items() if key not in second.criteria}
+    first.quotes_rejected += second.quotes_rejected
     return first

@@ -34,6 +34,18 @@ def _finished(saved: Path | None, version: str) -> dict[str, list[dict[str, Any]
     return found
 
 
+def _line(name: str, result: dict[str, Any], audit: dict[str, Any]) -> dict[str, Any]:
+    """One saved run. Older lines have no extra fields and stay readable: only ``result`` is needed."""
+    return {
+        "id": name,
+        "quotes_rejected_count": audit["quotes_rejected_count"],
+        "levels": {
+            row["key"]: {"level": row["level"], "placement": row["placement"]} for row in result["criteria"]
+        },
+        "result": result,
+    }
+
+
 async def score_all(
     evaluator: Evaluator,
     items: list[dict[str, Any]],
@@ -53,7 +65,8 @@ async def score_all(
         # Every log line of this item then carries its name.
         request_id_var.set(item["id"])
         while len(rows) < times:
-            result = await evaluator.run(item["request"])
+            audit: dict[str, Any] = {}
+            result = await evaluator.run(item["request"], audit=audit)
             if saved is not None:
                 if result["reason"] == "provider_failed":
                     log_event(
@@ -64,7 +77,7 @@ async def score_all(
                         outcome="error",
                     )
                     await sleep(PAUSE_S)
-                    result = await evaluator.run(item["request"])
+                    result = await evaluator.run(item["request"], audit=audit)
                 if result["reason"] == "provider_failed":
                     done = sum(len(found) for found in runs.values())
                     raise Paused(
@@ -73,7 +86,7 @@ async def score_all(
                     )
                 saved.parent.mkdir(parents=True, exist_ok=True)
                 with saved.open("a", encoding="utf-8", newline="\n") as file:
-                    file.write(json.dumps({"id": item["id"], "result": result}, ensure_ascii=False) + "\n")
+                    file.write(json.dumps(_line(item["id"], result, audit), ensure_ascii=False) + "\n")
             rows.append(result)
     return runs
 

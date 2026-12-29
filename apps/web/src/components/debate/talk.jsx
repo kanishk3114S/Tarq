@@ -144,14 +144,17 @@ export function QuoteBlock({ id, quote, seconds, lang, kind, number, heading, sl
   );
 }
 
-/** Who is in the room, which side they hold, and what they are doing right now, in words. */
-export function ParticipantCard({ name, about, side, sideLabel, status, active = false }) {
+/**
+ * Who is in the room, which side they hold, and what they are doing right now, in words. The person has the warm white
+ * ring in every mode, and the badge next to it says the side (ROOM-06).
+ */
+export function ParticipantCard({ name, about, side, sideLabel, status, own = false, active = false }) {
   return (
     <div
       aria-current={active || undefined}
       className={cx('flex items-center gap-3 border-l-2 py-2 pl-3', active ? 'border-text' : 'border-transparent')}
     >
-      <Avatar name={name} kind={side ?? 'person'} />
+      <Avatar name={name} kind={own ? 'person' : (side ?? 'person')} />
       <div className="min-w-0 grow">
         <p className="truncate text-16 font-medium">{name}</p>
         <p className="truncate text-14 text-muted">{about}</p>

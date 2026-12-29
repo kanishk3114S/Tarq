@@ -19,6 +19,7 @@ export function Sides({ debate, sides, floor, status }) {
   return (
     <div className="grid w-full gap-1 sm:grid-cols-2 sm:gap-6">
       <ParticipantCard
+        own
         name={duo.you}
         about={app.onboarding.difficulties[debate.difficulty]}
         side={sides.user}
@@ -121,21 +122,21 @@ export function VoiceControls({ voice }) {
       </p>
     );
   return (
-    <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
-      <Switch
-        label={duo.readAloud}
-        description={voice.device ? duo.readAloudText : undefined}
-        checked={voice.aloud}
-        onChange={voice.setAloud}
-      />
-      {voice.aloud && (
-        <SegmentedControl
-          label={duo.speed}
-          value={String(voice.speed)}
-          onChange={(value) => voice.setSpeed(Number(value))}
-          options={SPEEDS.map((speed) => ({ value: String(speed), label: `${speed}×` }))}
-        />
-      )}
+    <div className="flex max-w-full flex-col gap-1">
+      <div role="group" aria-label={duo.voiceControls} className="flex items-center gap-3 sm:gap-5">
+        <Switch compact label={duo.readAloud} checked={voice.aloud} onChange={voice.setAloud} />
+        {voice.aloud && (
+          <SegmentedControl
+            compact
+            hideLabel
+            label={duo.speed}
+            value={String(voice.speed)}
+            onChange={(value) => voice.setSpeed(Number(value))}
+            options={SPEEDS.map((speed) => ({ value: String(speed), label: `${speed}×` }))}
+          />
+        )}
+      </div>
+      {voice.device && <p className="text-12 text-muted">{duo.readAloudText}</p>}
     </div>
   );
 }

@@ -178,6 +178,19 @@ async def test_an_invented_quote_is_judged_again_once():
     assert "REPAIR" in judge.requests[1].system
 
 
+async def test_misquotes_are_counted_over_both_tries_and_stay_out_of_the_report():
+    evaluator = Evaluator(
+        {"judge": Script(invent("evidence", "clarity"), invent("evidence")), "report_writer": Script()},
+        SLOTS,
+        load_rubrics(),
+        LIMITS,
+    )
+    audit = {}
+    result = await evaluator.run(ask(), audit=audit)
+    assert audit == {"quotes_rejected_count": 3}
+    assert "quotes_rejected_count" not in json.dumps(result)
+
+
 async def test_a_repair_cannot_change_what_was_already_proven():
     def raise_clarity(value):
         for row in value["criteria"]:

@@ -74,8 +74,13 @@ class Evaluator:
         self.version = evaluator_version(rubrics["version"], slots)
         self._graph = self._build()
 
-    async def run(self, request: dict[str, Any], notify: Notify | None = None) -> dict[str, Any]:
-        """Return a document that matches the evaluation-result contract. Never raises for a bad model."""
+    async def run(
+        self, request: dict[str, Any], notify: Notify | None = None, audit: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
+        """Return a document that matches the evaluation-result contract. Never raises for a bad model.
+
+        ``audit`` is filled with what calibration needs and nobody else sees: how often the judge misquoted.
+        """
         if issues := contract_issues("evaluation-request", request):
             raise ValueError(f"evaluation-request: {issues[0]['field'] or '(root)'} {issues[0]['issue']}")
         start: State = {
@@ -90,8 +95,13 @@ class Evaluator:
         result: dict[str, Any] = final["result"]
         if issues := contract_issues("evaluation-result", result):
             raise RuntimeError(f"evaluation-result: {issues[0]['field'] or '(root)'} {issues[0]['issue']}")
+        found = final.get("checked")
+        rejected = 0 if found is None else found.quotes_rejected
+        if audit is not None:
+            audit["quotes_rejected_count"] = rejected
         log_event(
             "evaluation.finished",
+            quotes_rejected_count=rejected,
             outcome=result["status"],
             reason=result["reason"],
             evaluator_version=self.version,
