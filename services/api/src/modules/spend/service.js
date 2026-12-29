@@ -19,10 +19,14 @@ export function createSpend({ usage, switches, product, now = Date.now }) {
   const { alert_ratio: alertAt, degrade_ratio: degradeAt } = product.budgets;
   const inr = (micros) => Math.round((micros / MICROS) * rate * 100) / 100;
   let last = { until: 0, micros: 0 };
+  let inflight = null;
 
   async function today() {
     if (now() >= last.until) {
-      const { micros } = await usage.total(dayStart(now()));
+      inflight ??= usage.total(dayStart(now())).finally(() => {
+        inflight = null;
+      });
+      const { micros } = await inflight;
       last = { until: now() + CACHE_MS, micros };
     }
     await switches.fresh();

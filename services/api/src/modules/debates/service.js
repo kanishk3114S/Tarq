@@ -32,14 +32,15 @@ export function createDebateService(dependencies) {
   /** Save a new draft once per key. */
   async function addDraft(user, { scope, key, body, fields, requestId }) {
     const id = newResourceId('dbt');
-    const { resourceId } = await idempotency.once({
+    let created = null;
+    const { resourceId, replayed } = await idempotency.once({
       scope: `${user._id}:${scope}`,
       key,
       body,
       resourceId: id,
       create: async (session) => {
         const row = await fields(id);
-        await debates.create(
+        created = await debates.create(
           {
             ...row,
             _id: id,
@@ -55,7 +56,7 @@ export function createDebateService(dependencies) {
         );
       },
     });
-    return own(user._id, resourceId);
+    return replayed || !created ? own(user._id, resourceId) : created;
   }
 
   async function assertRoomForDraft(userId) {
@@ -116,7 +117,8 @@ export function createDebateService(dependencies) {
       // Asked twice with the same key, it has started already and is not new.
       if (debate.status === 'draft') await spend.assertRoom();
       const day = await quotas.prepare(user._id);
-      await lifecycle.onlyOneActive(user._id, () =>
+      let started = null;
+      const { replayed } = await lifecycle.onlyOneActive(user._id, () =>
         idempotency.once({
           scope: `${user._id}:start`,
           key,
@@ -134,7 +136,7 @@ export function createDebateService(dependencies) {
                 { details: [{ field: 'debate_id', issue: paused._id }] },
               );
             }
-            const started = await lifecycle.transition(
+            started = await lifecycle.transition(
               current,
               {
                 to: 'active',
@@ -150,7 +152,7 @@ export function createDebateService(dependencies) {
           },
         }),
       );
-      return own(user._id, id);
+      return replayed || !started ? own(user._id, id) : started;
     },
 
     pause: simple('paused', 'user_paused'),

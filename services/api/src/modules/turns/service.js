@@ -62,8 +62,10 @@ export function createTurns({
       const mode = modeOf(await own(userId, id));
       const turnId = newResourceId('trn');
       let resourceId;
+      let replayed = false;
+      let createdTurn = null;
       try {
-        ({ resourceId } = await idempotency.once({
+        ({ resourceId, replayed } = await idempotency.once({
           scope: `${userId}:turn`,
           key,
           body: { ...body, debate_id: id },
@@ -80,7 +82,7 @@ export function createTurns({
             assertFits(body, turnLimits(debate, limits, place.is_closing));
             const spoken = body.input_type === 'voice';
             const recording = spoken ? await recordings.prepare({ debate, turnId, sound: body }, session) : null;
-            const turn = await debates.addTurn(
+            createdTurn = await debates.addTurn(
               userId,
               id,
               {
@@ -95,8 +97,8 @@ export function createTurns({
               },
               session,
             );
-            if (!turn) throw lifecycle.conflict();
-            if (!spoken) await mode.words(debate, turn, requestId, session);
+            if (!createdTurn) throw lifecycle.conflict();
+            if (!spoken) await mode.words(debate, createdTurn, requestId, session);
           },
         }));
       } catch (error) {
@@ -104,7 +106,7 @@ export function createTurns({
         throw error;
       }
       if (body.input_type === 'text') hurry(requestId);
-      const { turn } = await ownTurn(userId, id, resourceId);
+      const turn = replayed || !createdTurn ? (await ownTurn(userId, id, resourceId)).turn : createdTurn;
       return { turn, upload: await uploadOf(turn) };
     },
 
