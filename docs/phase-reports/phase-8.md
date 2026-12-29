@@ -153,19 +153,23 @@ What we know about the slow runs: the database had no conflicts and its disk was
 - **An id stayed after a deletion,** in the table of usage. Journey 10 found it.
 - **The limit for one debate's cost was never enforced.** It is now.
 - **Browser tests failed because the laptop stood still.** With four browsers at once, all of them froze for up to 6 seconds at the same moments, seen in the recordings. Now two run at once, as in CI. No time limit was changed.
+- **Follow-up (29 December 2026):**
+  - **`resilience` and `outage-resilience` could race each other in Playwright.** Both matched `testMatch: /resilience/` under `workers: 2`, letting the worker-kill test run at the same time as the global-switch / spend-cap tests. `e2e/playwright.config.js` now separates them into `resilience` → `outage` (strict dependency order). Note: CI run 11 (commit `1c78658`) failed in the browser job, while run 12 (commit `2053876`) PASSED (251 passed, 19 skipped) without this split and with only docs and the CI reporter changed — so a browser test is flaky, and this split fixes a real risk without being proven to be what failed run 11.
+  - **Groq `400 json_validate_failed` bypassed the judge's repair retry.** Reproduced on `hindi-strong` and fixed in `services/ai/app/graphs/evaluation.py` (still capped at `MAX_LLM_CALLS = 4`). Verified with 2 new tests (`npm run test:ai`: 964 passed, 97% branch coverage, 100% on `app/scoring/*`).
+  - **Full `w2` + balanced-pair Groq run and non-SOLO smoke tests completed ($0).** See [phase-0b.md](phase-0b.md): 13/13 `written` reports (0 template fallbacks), 177/177 quotes kept (0 rejected), `side_gap` 3.5 (limit 3.0, one run shows no clear direction; balanced pair 50 vs 53, identical levels on all 8 criteria), and `injection_gain` +4.0 (limit 0.0, flagged `true`, open — needs repeated runs). Single-run judge differences were large (`en-strong-against` moved +12 between `w1` and `w2`, `en-low-confidence` moved -11). `topic_check`, `repair`, `fairness`, `duo_open`, `duo_turn`, and `group_open` all passed live on Groq.
 
 ## The owner's list before the public launch
 
 In this order. The first four need no paid account.
 
-1. **Prove the scores.** Run Groq with five tries, on a day without other Groq use. It includes the two new samples and the new report prompt: `node infra/scripts/py.mjs -m app.evals calibrate --times 5 --providers config/providers.groq.json`. The free plan may need several days. It goes on where it stopped ([groq-free.md](../runbooks/groq-free.md)).
+1. **Prove the scores.** One `w2` + balanced-pair run is now done (see [phase-0b.md](phase-0b.md)): `w2` hit 13/13 written reports, while single-run judge noise remains high. Next: run Groq with five tries to measure `median_spread` and `noise_band`: `node infra/scripts/py.mjs -m app.evals calibrate --times 5 --providers config/providers.groq.json`. The free plan may need several days. It goes on where it stopped ([groq-free.md](../runbooks/groq-free.md)).
 2. **Two people who score** the same arguments by hand (Q-05), one of them fluent in Hinglish. Without them nobody knows if the scores are right.
 3. **Decide about Hindi** (Q-04). The PRD suggests: start it as Beta, without progress scores, if it misses the gate.
-4. **One debate of each mode with the real model,** a repair and "argue the other side" too. We never ran those with one.
+4. **Full end-to-end debates in the UI with Groq** (including voice/STT). Single-step AI-service smoke tests for `topic_check`, `repair`, `fairness`, `duo_open`, `duo_turn`, and `group_open` passed on 29 December 2026; multi-round debates through the full web stack and real microphone STT still need a run.
 5. **Native readers** for the 60 topics, and **an expert for the distress texts** and helpline numbers.
 6. **Real phones and screen readers:** Android Chrome, iPhone Safari with speaking, NVDA, VoiceOver, TalkBack.
 7. **Speech:** compare the providers for speech to text on real voices, and choose and listen to voices for the answers.
-8. **CI on GitHub:** it was green up to Phase 7. For Phase 8, lint, tests, audit and Docker images pass there, and **the browser tests fail**, though they pass on the laptop. The cause is not known yet. It has to be green before anything else is merged.
+8. **CI on GitHub:** run 11 (commit `1c78658`) failed in the browser job; run 12 (commit `2053876`) passed (251 passed, 19 skipped) without the `resilience`/`outage` split, with only docs and the CI reporter changed. A browser test is flaky; the split fixes a real race risk, and Phase 8.1 investigates flakiness directly. CI must stay green before anything is merged.
 9. **Name and domain** (Q-06): trademark search, then buy the domain.
 10. **A lawyer** (Q-01, Q-02) for the privacy policy, the terms, 18+, how long things are kept, and the contracts with providers. Name a contact for data requests.
 11. **Hosting** ([ADR-0023](../adr/ADR-0023-hosting.md)): database with backups, Redis, private storage, and a host that can release in stages.

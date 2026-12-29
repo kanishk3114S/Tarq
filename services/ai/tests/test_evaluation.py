@@ -526,3 +526,19 @@ async def test_an_earlier_writer_prompt_can_be_gone_back_to():
 async def test_a_writer_prompt_nobody_kept_is_refused():
     with pytest.raises(ValueError, match="writer_prompt"):
         await run({**ask(), "writer_prompt": 9})
+
+
+async def test_a_provider_that_rejects_broken_json_gets_one_repair_attempt():
+    broken = ProviderError("malformed", "groq", code="json_validate_failed")
+    result, judge, _ = await run(ask(), judge=Script(broken))
+    assert result["status"] == "scored"
+    assert len(judge.requests) == 2
+    assert "did not match the schema" in judge.requests[1].user
+
+
+async def test_two_rejected_json_responses_stop_cleanly_as_provider_failed():
+    broken = ProviderError("malformed", "groq", code="json_validate_failed")
+    result, judge, writer = await run(ask(), judge=Script(broken, broken))
+    assert (result["status"], result["reason"]) == ("failed", "provider_failed")
+    assert len(judge.requests) == 2
+    assert writer.requests == []
