@@ -38,7 +38,7 @@ Updated: **30 December 2026** (Phase 9).
 - **Options:**
   1. Ship English with progress scores; ship Hindi/Hinglish as **Beta without progress scores** (requires building the missing `"Beta: scores not shown in progress"` label noted as `EVALS-03` in [phase-8-1.md](phase-reports/phase-8-1.md)).
   2. Hold Hindi/Hinglish closed until it passes every gate.
-- **Recommendation:** Wait for the remaining 47/70 `--times 5` runs and the two human raters (Q-05), then ship as **Beta without progress scores** if it only misses narrowly.
+- **Recommendation:** Wait for the remaining 46/70 `--times 5` runs and the two human raters (Q-05), then ship as **Beta without progress scores** if it only misses narrowly.
 - **Blocked until decided:** Language launch scope and the `EVALS-03` UI label.
 
 ## Q-05 — Two human raters for calibration
@@ -70,10 +70,10 @@ Updated: **30 December 2026** (Phase 9).
 
 ## Phase 8.1 score variance proposal (from `openai/gpt-oss-120b` runs)
 
-- **Question:** Whole rubric levels jumped (e.g. `3 → 5`) even at `temperature: 0` across repeated runs (`en-strong` 50–58, `hinglish-strong` 50–72; `23/70` runs saved so far — see [phase-8-1.md](phase-reports/phase-8-1.md) and [phase-9.md](phase-reports/phase-9.md)). Which fix should we test after finishing `--times 5`?
+- **Question:** Whole rubric levels jumped (e.g. `3 → 5`) even at `temperature: 0` across repeated runs (`en-strong` 50–58, `hinglish-strong` 50–72; `24/70` runs saved so far — see [phase-8-1.md](phase-reports/phase-8-1.md) and [phase-9.md](phase-reports/phase-9.md)). Which fix should we test after finishing `--times 5`?
 - **Options:**
   1. **Option A — Median of 3 judge calls:** run the judge 3 times and take the median level per criterion (+2 judge calls/report; no prompt change; cuts outliers like `72`).
   2. **Option B — 3-level rubric (PRD 59):** reduce levels from 0–5 to 0–2 (Weak / Adequate / Strong; 0 extra calls; lower score granularity).
   3. **Option C — Different pinned judge model:** test another model once Q-03 budget allows (0 extra calls; may cost money and needs ZDR contract).
-- **Recommendation:** Finish the remaining 47/70 free runs first, compare with the two human raters (Q-05), then test **Option A** (or Option C if budget allows); only drop to **Option B** if variance still misses the gates.
+- **Recommendation:** Finish the remaining 46/70 free runs first, compare with the two human raters (Q-05), then test **Option A** (or Option C if budget allows); only drop to **Option B** if variance still misses the gates.
 - **Blocked until decided:** Enabling an active calibrated evaluator version and opening `available_modes`.

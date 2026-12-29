@@ -117,8 +117,7 @@ export function createDebateService(dependencies) {
       // Asked twice with the same key, it has started already and is not new.
       if (debate.status === 'draft') await spend.assertRoom();
       const day = await quotas.prepare(user._id);
-      let started = null;
-      const { replayed } = await lifecycle.onlyOneActive(user._id, () =>
+      await lifecycle.onlyOneActive(user._id, () =>
         idempotency.once({
           scope: `${user._id}:start`,
           key,
@@ -136,7 +135,7 @@ export function createDebateService(dependencies) {
                 { details: [{ field: 'debate_id', issue: paused._id }] },
               );
             }
-            started = await lifecycle.transition(
+            const started = await lifecycle.transition(
               current,
               {
                 to: 'active',
@@ -152,7 +151,7 @@ export function createDebateService(dependencies) {
           },
         }),
       );
-      return replayed || !started ? own(user._id, id) : started;
+      return own(user._id, id);
     },
 
     pause: simple('paused', 'user_paused'),
