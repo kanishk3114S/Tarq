@@ -183,6 +183,8 @@ test('a report and its repair, before and after', async ({ page }) => {
   const person = await signUp(page);
   const { id } = await practise(page, person);
   await open(page, `/app/debate/${id}/report`);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+  await expect(page.locator('[aria-busy=true]')).toHaveCount(0);
   await check(page, 'report');
   await page.getByRole('link', { name: 'Repair an argument' }).click();
   await expect(page.getByLabel('Your argument, again')).toBeVisible();
