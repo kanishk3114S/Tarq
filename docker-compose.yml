@@ -47,7 +47,7 @@ services:
 
   redis:
     image: redis:8.12.2
-    command: [redis-server, --maxmemory-policy, noeviction, --appendonly, 'yes']
+    command: [redis-server, --maxmemory-policy, noeviction, --appendonly, 'yes', --databases, '32']
     ports: ['127.0.0.1:6379:6379']
     volumes: [redis-data:/data]
     healthcheck:

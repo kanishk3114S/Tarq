@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/admin-job-discard-request.schema.json",
+  "title": "Take one failed job away. The reason is kept",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["queue", "id", "reason"],
+  "properties": {
+    "queue": {
+      "enum": ["turn", "transcription", "evaluation", "media", "email", "account", "maintenance"]
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 300
+    }
+  }
+}

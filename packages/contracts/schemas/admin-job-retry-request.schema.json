@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/admin-job-retry-request.schema.json",
+  "title": "Run one failed job again",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["queue", "id"],
+  "properties": {
+    "queue": {
+      "enum": ["turn", "transcription", "evaluation", "media", "email", "account", "maintenance"]
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    }
+  }
+}

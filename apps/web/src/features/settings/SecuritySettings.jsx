@@ -8,6 +8,7 @@ import { useToast } from '../../components/ui/Toast.jsx';
 import { errorText } from '../../lib/errors.js';
 import { checks, useForm } from '../../lib/form.js';
 import { dayAndTime, fill } from '../../lib/format.js';
+import { countryName } from '../../lib/places.js';
 import messages from '../../messages/app.en.json';
 import { useConfirmed } from '../account/ConfirmIdentity.jsx';
 import { FormError, NewPassword, UsernameHint } from '../account/fields.jsx';
@@ -63,13 +64,14 @@ function Devices() {
     <Loaded query={query}>
       {(sessions) => (
         <ul className="flex flex-col gap-3">
-          {sessions.map(({ id, device, current, last_used_at: used }) => (
+          {sessions.map(({ id, device, country, current, last_used_at: used }) => (
             <li
               key={id}
               className="well lift flex min-h-touch flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3"
             >
               <div className="min-w-0">
                 <p className="text-16">{device}</p>
+                <p className="text-14 text-muted">{country ? countryName(country) : copy.nowhere}</p>
                 <p className="text-14 text-muted">{fill(copy.lastUsed, { time: dayAndTime(used) })}</p>
               </div>
               {current ? (

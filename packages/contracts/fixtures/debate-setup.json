@@ -17,7 +17,8 @@
               "config": {
                 "length_minutes": 3
               }
-            }
+            },
+            "reason": "soon"
           },
           "duo": {
             "available": false,
@@ -34,7 +35,8 @@
                 "voice": null,
                 "speed": 1
               }
-            }
+            },
+            "reason": "soon"
           },
           "group": {
             "available": false,
@@ -49,9 +51,12 @@
                 "rounds": 4,
                 "agent_voice": false
               }
-            }
+            },
+            "reason": "soon"
           }
-        }
+        },
+        "voices": true,
+        "custom_topics": true
       }
     }
   ],
@@ -72,9 +77,12 @@
               "config": {
                 "length_minutes": 3
               }
-            }
+            },
+            "reason": "soon"
           }
-        }
+        },
+        "voices": true,
+        "custom_topics": true
       }
     }
   ]

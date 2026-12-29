@@ -18,6 +18,7 @@ import { useWork } from '../room/useWork.js';
 import { Loaded } from '../settings/parts.jsx';
 import { Fold } from './Fold.jsx';
 import { Points } from './Points.jsx';
+import { IN_ROOM } from './statuses.js';
 import { useDebateActions, useDeleteDebate } from './useDebateActions.js';
 import { lengthOf, quotaText, resultOf } from './words.js';
 
@@ -25,7 +26,6 @@ const { debate: copy, common, debates, modes, onboarding, sides, home, errors } 
 /** Its own chunk: nobody downloads the room before a debate runs. */
 const RoomPage = lazy(() => import('../room/RoomPage.jsx'));
 const DAY_MS = 24 * 60 * 60 * 1000;
-const IN_ROOM = ['active', 'paused', 'ending', 'evaluating'];
 const OVER = ['completed', 'cancelled', 'abandoned', 'expired'];
 
 function Facts({ debate }) {

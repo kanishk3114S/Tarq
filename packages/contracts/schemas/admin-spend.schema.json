@@ -1,0 +1,297 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/admin-spend.schema.json",
+  "title": "What was spent, by provider, mode and share of people (PRD 26, 56.3)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["today", "month", "caps", "stage", "used_ratio", "rules", "inr_per_usd", "prices_checked_on"],
+  "properties": {
+    "today": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total", "providers", "modes", "people"],
+      "properties": {
+        "total": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["cost_inr", "calls", "unpriced"],
+          "properties": {
+            "cost_inr": {
+              "type": "number",
+              "minimum": 0
+            },
+            "calls": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unpriced": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "providers": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["provider", "cost_inr", "calls", "unpriced"],
+            "properties": {
+              "provider": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "cost_inr": {
+                "type": "number",
+                "minimum": 0
+              },
+              "calls": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "unpriced": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "modes": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["mode", "cost_inr", "calls", "unpriced"],
+            "properties": {
+              "mode": {
+                "enum": ["solo", "duo", "group", "other"]
+              },
+              "cost_inr": {
+                "type": "number",
+                "minimum": 0
+              },
+              "calls": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "unpriced": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "people": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["count", "percentiles", "highest_inr"],
+          "properties": {
+            "count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "percentiles": {
+              "type": "array",
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["share", "cost_inr"],
+                "properties": {
+                  "share": {
+                    "enum": [50, 90, 99]
+                  },
+                  "cost_inr": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              }
+            },
+            "highest_inr": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "month": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total", "providers", "modes", "people"],
+      "properties": {
+        "total": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["cost_inr", "calls", "unpriced"],
+          "properties": {
+            "cost_inr": {
+              "type": "number",
+              "minimum": 0
+            },
+            "calls": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unpriced": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "providers": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["provider", "cost_inr", "calls", "unpriced"],
+            "properties": {
+              "provider": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "cost_inr": {
+                "type": "number",
+                "minimum": 0
+              },
+              "calls": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "unpriced": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "modes": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["mode", "cost_inr", "calls", "unpriced"],
+            "properties": {
+              "mode": {
+                "enum": ["solo", "duo", "group", "other"]
+              },
+              "cost_inr": {
+                "type": "number",
+                "minimum": 0
+              },
+              "calls": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "unpriced": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "people": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["count", "percentiles", "highest_inr"],
+          "properties": {
+            "count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "percentiles": {
+              "type": "array",
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["share", "cost_inr"],
+                "properties": {
+                  "share": {
+                    "enum": [50, 90, 99]
+                  },
+                  "cost_inr": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              }
+            },
+            "highest_inr": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "caps": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["per_debate_ceiling_inr", "global_daily_cap_inr"],
+      "properties": {
+        "per_debate_ceiling_inr": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "global_daily_cap_inr": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "stage": {
+      "enum": ["normal", "alert", "saving", "full"]
+    },
+    "used_ratio": {
+      "type": "number",
+      "minimum": 0
+    },
+    "rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["alert_ratio", "degrade_ratio"],
+      "properties": {
+        "alert_ratio": {
+          "type": "number",
+          "minimum": 0
+        },
+        "degrade_ratio": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "inr_per_usd": {
+      "type": "number",
+      "minimum": 0
+    },
+    "prices_checked_on": {
+      "type": "string",
+      "format": "date"
+    }
+  }
+}

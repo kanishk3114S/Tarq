@@ -7,11 +7,12 @@ import { Button } from '../../components/ui/Button.jsx';
 import { OtpInput } from '../../components/ui/Field.jsx';
 import { errorText } from '../../lib/errors.js';
 import { checks, useForm } from '../../lib/form.js';
-import messages from '../../messages/app.en.json';
+import admin from '../../messages/admin.en.json';
 import { FormError, ResendCode } from '../account/fields.jsx';
 import { Loaded } from '../settings/parts.jsx';
+import { areasFor } from './areas.js';
 
-const { stepUp: copy } = messages.admin;
+const { stepUp: copy } = admin;
 
 function Code({ wait, send }) {
   const { session } = useSession();
@@ -93,9 +94,9 @@ function StepUp() {
  * PRD 26: the editor opens for some hours after a code. The server decides about every request; this only shows the
  * right screen. For people without the role there is nothing here.
  */
-export function AdminGate({ children }) {
+export function AdminGate({ area = 'topics', children }) {
   const { user } = useSession();
-  const editor = ['content_editor', 'admin'].includes(user.role);
+  const editor = areasFor(user.role).includes(area);
   const access = useRead(['admin', 'access'], '/admin/access', { enabled: editor });
   if (!editor || access.error?.code === 'NOT_FOUND') return <Navigate to="/app" replace />;
   if (access.error?.code === 'STEP_UP_REQUIRED') return <StepUp />;

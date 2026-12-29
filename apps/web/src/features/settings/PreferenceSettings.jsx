@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import voiceList from '../../../../../config/voices.json';
 import { useSession } from '../../app/session-context.js';
 import { Button } from '../../components/ui/Button.jsx';
 import { SegmentedControl, Slider, Switch } from '../../components/ui/choices.jsx';
@@ -9,11 +10,34 @@ import { useToast } from '../../components/ui/Toast.jsx';
 import { errorText } from '../../lib/errors.js';
 import { fill } from '../../lib/format.js';
 import messages from '../../messages/app.en.json';
+import { ExportData } from './ExportData.jsx';
 import { Group, Loaded } from './parts.jsx';
 import { useChangeSettings, useSettings } from './useSettings.js';
 
 const { settings: copy, onboarding, common } = messages;
+/** PRD 19.3. Faster or slower than this and a voice is hard to follow. */
+const SPEED = { min: 0.8, max: 1.2 };
+const voices = /** @type {{key: string, name: string}[]} */ (voiceList.voices);
 const options = (labels) => Object.entries(labels).map(([value, label]) => ({ value, label }));
+
+/** VOICE-08: only voices that a person has listened to and approved. Until there is one, that is what it says. */
+const Voice = ({ value, onChange }) =>
+  voices.length ? (
+    <Select
+      label={copy.debate.voice}
+      value={value ?? ''}
+      onChange={(event) => onChange(event.target.value || null)}
+      options={[
+        { value: '', label: copy.debate.noVoice },
+        ...voices.map(({ key, name }) => ({ value: key, label: name })),
+      ]}
+    />
+  ) : (
+    <div>
+      <p className="text-14 font-medium">{copy.debate.voice}</p>
+      <p className="mt-1 max-w-measure text-14 text-muted">{copy.debate.voiceNone}</p>
+    </div>
+  );
 
 export function DebateSettings() {
   const { user, session } = useSession();
@@ -38,7 +62,7 @@ export function DebateSettings() {
   };
   return (
     <Loaded query={query}>
-      {({ debate, audio }) => (
+      {({ debate }) => (
         <Group
           title={copy.sections.debate}
           text={copy.debate.text}
@@ -67,23 +91,16 @@ export function DebateSettings() {
               {copy.debate.personalityTexts[debate.personality]}
             </p>
           </div>
-          <Switch
-            label={copy.debate.autoplay}
-            description={copy.debate.autoplayText}
-            checked={audio.autoplay}
-            onChange={(autoplay) => change.mutate({ audio: { autoplay } })}
+          <Voice value={debate.voice} onChange={(voice) => change.mutate({ debate: { voice } })} />
+          <Slider
+            label={copy.debate.speed}
+            min={SPEED.min}
+            max={SPEED.max}
+            step={0.05}
+            value={debate.speed}
+            format={(value) => `${value.toFixed(2)}x`}
+            onChange={(speed) => change.mutate({ debate: { speed } })}
           />
-          {audio.autoplay && (
-            <Slider
-              label={copy.debate.volume}
-              min={0}
-              max={1}
-              step={0.1}
-              value={audio.volume}
-              format={(value) => `${Math.round(value * 100)}%`}
-              onChange={(volume) => change.mutate({ audio: { volume } })}
-            />
-          )}
         </Group>
       )}
     </Loaded>
@@ -190,6 +207,7 @@ export function PrivacySettings() {
               onConfirm={() => question && setRetention(question.retention, question.count)}
             />
           </Group>
+          <ExportData />
           <DeleteRecordings />
         </div>
       )}
@@ -231,6 +249,10 @@ export function AccessibilitySettings() {
             checked={accessibility.more_time}
             onChange={(value) => change.mutate({ accessibility: { more_time: value } })}
           />
+          <div>
+            <p className="text-14 font-medium">{copy.accessibility.captions}</p>
+            <p className="mt-1 max-w-measure text-14 text-muted">{copy.accessibility.captionsText}</p>
+          </div>
         </Group>
       )}
     </Loaded>

@@ -32,7 +32,7 @@ export function SoloRoom({ room, onLeave }) {
   const { debate, turns } = room.data;
   const online = useOnline();
   const work = useWork();
-  const [rules] = useState(() => limitsFor(debate.config.length_minutes));
+  const [rules] = useState(() => limitsFor(debate.config.length_minutes * debate.time_factor));
   const [writing, setWriting] = useState(debate.input_mode === 'text');
   const [checked, setChecked] = useState(micChecked);
   const [again, setAgain] = useState(false);
@@ -169,7 +169,7 @@ export function SoloRoom({ room, onLeave }) {
       <Recording
         take={take}
         side={debate.user_position}
-        seconds={debate.config.length_minutes * 60}
+        seconds={debate.config.length_minutes * debate.time_factor * 60}
         offline={!online}
       />
     );

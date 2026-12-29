@@ -202,6 +202,34 @@ test('settings show at once, stay after a reload, and go back when saving fails 
   await expect(page.locator('html')).toHaveAttribute('data-text', 'large');
 });
 
+test('sound: the microphone is chosen and tried here, and volume and speed are kept (PRD 19.3)', async ({ page }) => {
+  await signUp(page);
+  await open(page, '/app/settings/audio');
+  await page.getByRole('button', { name: 'Turn on the microphone' }).click();
+  await expect(page.getByText('Say something. We record three seconds and play them back to you.')).toBeVisible();
+  const microphone = page.getByLabel('Microphone', { exact: true });
+  await expect(microphone).toBeEnabled();
+  const names = await microphone.locator('option').allTextContents();
+  expect(names[0]).toBe('The usual one');
+  if (names.length > 1) {
+    await microphone.selectOption({ index: 1 });
+    await page.reload();
+    await expect(microphone).not.toHaveValue('');
+  }
+  const saved = page.waitForResponse((response) => response.request().method() === 'PATCH');
+  await page.getByRole('slider', { name: 'How loud' }).press('ArrowLeft');
+  expect((await saved).status()).toBe(200);
+
+  await open(page, '/app/settings/debate');
+  const speed = page.getByRole('slider', { name: 'How fast answers are spoken' });
+  await speed.press('End');
+  await expect(speed).toHaveValue('1.2');
+  await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+  await expect(page.getByText(/No voice has been listened to and approved yet/)).toBeVisible();
+  await open(page, '/app/settings/security');
+  await expect(page.getByText('Unknown location')).toBeVisible();
+});
+
 test('the way around is a bar under the thumb on a phone and a rail on a wide screen', async ({ page }) => {
   await signUp(page);
   await open(page, '/app/settings/account');

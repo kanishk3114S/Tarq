@@ -51,6 +51,7 @@ describe('choices in the contract and in config/limits.json are the same', () =>
 });
 
 describe('setup starts with (SETUP-01)', () => {
+  const now = { reasonFor: () => 'soon', isSaving: false };
   const { limits } = loadProductConfig();
   const user = {
     debate_language: 'hi',
@@ -61,7 +62,7 @@ describe('setup starts with (SETUP-01)', () => {
     },
   };
   test('what the person told us', () => {
-    const setup = setupFor(user, {}, limits);
+    const setup = setupFor(user, {}, limits, now);
     expect(setup.solo).toMatchObject({ available: false, from: 'profile' });
     expect(setup.solo.defaults).toMatchObject({
       language: 'hi',
@@ -69,14 +70,25 @@ describe('setup starts with (SETUP-01)', () => {
       config: { length_minutes: 2 },
     });
     expect(setup.duo.defaults.config).toEqual({ rounds: 5, personality: 'socratic', voice: null, speed: 1.2 });
-    expect(checkContract('debate-setup', { modes: setup })).toEqual({ valid: true, issues: [] });
+    expect(checkContract('debate-setup', { modes: setup, voices: true, custom_topics: true })).toEqual({
+      valid: true,
+      issues: [],
+    });
   });
   test('the last debate in that mode, except that recording follows the saved preference (REC-02)', () => {
     const last = { ...SOLO, keep_audio: true, config: { length_minutes: 10 } };
-    const setup = setupFor(user, { solo: last }, limits);
+    const setup = setupFor(user, { solo: last }, limits, now);
     expect(setup.solo.from).toBe('last_debate');
     expect(setup.solo.defaults).toMatchObject({ language: 'en', config: { length_minutes: 10 }, keep_audio: false });
     expect(setup.duo.from).toBe('profile');
+  });
+  test('only DUO starts in writing when money is short (PRD 56.3)', () => {
+    const last = { ...DUO, input_mode: 'voice', config: { ...DUO.config, voice: 'a-voice' } };
+    const short = { reasonFor: () => null, isSaving: true };
+    const { solo, duo, group } = setupFor(user, { duo: last }, limits, short);
+    expect(duo.defaults).toMatchObject({ input_mode: 'text', config: { ...DUO.config, voice: null } });
+    expect([solo.defaults.input_mode, group.defaults.input_mode]).toEqual(['voice', 'voice']);
+    expect([duo.available, duo.reason]).toEqual([true, null]);
   });
 });
 

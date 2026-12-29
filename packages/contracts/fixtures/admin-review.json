@@ -1,0 +1,103 @@
+{
+  "schema": "admin-review",
+  "valid": [
+    {
+      "name": "usual",
+      "payload": {
+        "id": "evl_00000000000000000000000000000000",
+        "debate_id": "dbt_00000000000000000000000000000000",
+        "mode": "solo",
+        "language": "en",
+        "evaluator_version": "r1.j1.w2.s1.fake",
+        "reason": "It missed my example.",
+        "shared": true,
+        "at": "2026-12-29T10:00:00.000Z",
+        "title": "Museums should be free",
+        "user_position": "for",
+        "overall": 61,
+        "verdict": "Clear, but thin on proof.",
+        "criteria": [
+          {
+            "key": "logic",
+            "name": "Logical reasoning",
+            "level": 3,
+            "reason": "Follows."
+          }
+        ],
+        "turns": [
+          {
+            "id": "trn_1",
+            "participant": "user",
+            "content": "They should."
+          }
+        ]
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "unknown field",
+      "payload": {
+        "id": "evl_00000000000000000000000000000000",
+        "debate_id": "dbt_00000000000000000000000000000000",
+        "mode": "solo",
+        "language": "en",
+        "evaluator_version": "r1.j1.w2.s1.fake",
+        "reason": "It missed my example.",
+        "shared": true,
+        "at": "2026-12-29T10:00:00.000Z",
+        "title": "Museums should be free",
+        "user_position": "for",
+        "overall": 61,
+        "verdict": "Clear, but thin on proof.",
+        "criteria": [
+          {
+            "key": "logic",
+            "name": "Logical reasoning",
+            "level": 3,
+            "reason": "Follows."
+          }
+        ],
+        "turns": [
+          {
+            "id": "trn_1",
+            "participant": "user",
+            "content": "They should."
+          }
+        ],
+        "transcript": "what they said"
+      }
+    },
+    {
+      "name": "no id",
+      "payload": {
+        "debate_id": "dbt_00000000000000000000000000000000",
+        "mode": "solo",
+        "language": "en",
+        "evaluator_version": "r1.j1.w2.s1.fake",
+        "reason": "It missed my example.",
+        "shared": true,
+        "at": "2026-12-29T10:00:00.000Z",
+        "title": "Museums should be free",
+        "user_position": "for",
+        "overall": 61,
+        "verdict": "Clear, but thin on proof.",
+        "criteria": [
+          {
+            "key": "logic",
+            "name": "Logical reasoning",
+            "level": 3,
+            "reason": "Follows."
+          }
+        ],
+        "turns": [
+          {
+            "id": "trn_1",
+            "participant": "user",
+            "content": "They should."
+          }
+        ]
+      }
+    }
+  ]
+}

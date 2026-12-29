@@ -51,6 +51,13 @@ export const MIGRATIONS = [
         ]);
     },
   },
+  {
+    id: '2026-12-29-costs-without-a-trace',
+    async run(db) {
+      // The key of a cost names the turn it paid for. Where the debate is gone, the name has to go as well.
+      await db.collection('usage_events').updateMany({ debate_id: null }, [{ $set: { key: '$_id' } }]);
+    },
+  },
 ];
 
 const schema = new Schema(

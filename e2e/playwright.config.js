@@ -15,7 +15,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: 0,
-  workers: process.env.CI ? 2 : 4,
+  // With 4, a laptop with 16 GB stood still for seconds and pages failed that were fine.
+  workers: 2,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: { baseURL: WEB_ORIGIN, actionTimeout: 15_000, trace: 'retain-on-failure', screenshot: 'only-on-failure' },
   projects: [
@@ -23,10 +24,10 @@ export default defineConfig({
     ...(process.env.SHOTS ? [{ name: 'shots', use: desktop, testMatch: /shots/ }] : []),
     // One timing, alone: `LATENCY=1 npx playwright test --project=latency`.
     ...(process.env.LATENCY ? [{ name: 'latency', use: desktop, testMatch: /latency/ }] : []),
-    { name: 'desktop', use: desktop, testIgnore: /resilience|shots|latency/ },
-    { name: 'phone', use: phone, testIgnore: /headers|resilience|shots|latency/ },
+    { name: 'desktop', use: desktop, testIgnore: /resilience|shots|latency|signed-in/ },
+    { name: 'phone', use: phone, testIgnore: /headers|resilience|shots|latency|signed-in/ },
     // Safari's engine. Set E2E_WEBKIT=0 where it is not installed.
-    ...(!safari ? [] : [{ name: 'safari', use: { ...devices['iPhone 14'] }, testMatch: /landing|skeleton/ }]),
+    ...(!safari ? [] : [{ name: 'safari', use: { ...devices['iPhone 14'] }, testMatch: /landing|skeleton|signed-in/ }]),
     // Kills the one worker everybody shares, so it runs alone, last.
     {
       name: 'resilience',

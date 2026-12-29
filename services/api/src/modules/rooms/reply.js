@@ -3,14 +3,27 @@ import { AppError } from '../../platform/errors.js';
 import { EMPTY_LEDGER } from './duo.js';
 
 const RECENT = 6;
-/** Whole reply, one repeat of a short one, and the last sentences of sound (PRD 39). */
-const FIRST_BYTE_MS = 20_000;
+/** After this the ai service has given up by itself and said why. */
+const MARGIN_MS = 3000;
+/** The `turn` job ends after 60 seconds. */
+const LONGEST_WAIT_MS = 55_000;
+
+/**
+ * How long the first words may take. Longer than the model's own limit, or a full free plan would look like a broken
+ * service: the breaker would open for everybody and the person would never hear that trying again helps.
+ * @param {{timeout_ms: number, retries: number}} slot
+ */
+export const firstWordsMs = ({ timeout_ms: each, retries }) =>
+  Math.min(LONGEST_WAIT_MS, each * (1 + retries) + MARGIN_MS);
 
 /**
  * The opponent's answer (PRD 37, 43.3): one model call, saved before it is shown, and never paid for twice.
  * @param {any} dependencies
  */
-export function createReplies({ db, debates, turns, duo, usage, spending, ai, events, audio, refOf, logger }) {
+export function createReplies(dependencies) {
+  const { db, debates, turns, duo, usage, spending, ai, events, audio, refOf, logger, slot } = dependencies;
+  const { switches, spend, metrics } = dependencies;
+  const firstByteMs = firstWordsMs(slot);
   const publish = (turn, key, event, data) =>
     events.publishOnce(turn.debate_id, `${turn._id}:${turn.attempt}:${key}`, event, data);
   const ready = (turn, part = 'text') => publish(turn, `ready:${part}`, 'turn.ready', { turn_id: turn._id });
@@ -31,7 +44,7 @@ export function createReplies({ db, debates, turns, duo, usage, spending, ai, ev
       personality,
       rounds,
       evidence_pack: debate.topic.evidence_pack.slice(0, 10),
-      voice: voice ? { id: voice, speed } : null,
+      voice: voice && switches.voicesAreOn() ? { id: voice, speed } : null,
     };
     if (turn.round === 0) return { path: '/internal/v1/duo/open', body: shared };
     const spoken = await turns.spoken(debate._id);
@@ -55,8 +68,9 @@ export function createReplies({ db, debates, turns, duo, usage, spending, ai, ev
   }
 
   /** The words are final. @returns {Promise<any>} */
-  const finish = (turn, line) =>
-    inTransaction(db, async (session) => {
+  async function finish(turn, line) {
+    const isFull = await spend.debateIsFull(turn.debate_id);
+    return inTransaction(db, async (session) => {
       const debate = await debates.get(turn.debate_id);
       const changes = {
         content: line.text,
@@ -65,20 +79,24 @@ export function createReplies({ db, debates, turns, duo, usage, spending, ai, ev
         safety_flags: line.safety ? [line.safety] : [],
       };
       const saved = await turns.advance(turn._id, ['generating_response'], changes, session);
-      if (saved && debate) await duo.answered(debate, saved, line, session);
+      if (saved && debate) await duo.answered(debate, saved, { ...line, is_full: isFull }, session);
       return saved;
     });
+  }
 
   async function answer(debate, turn, requestId, signal) {
     const key = `${turn._id}:llm:${turn.attempt}`;
     const base = { user_ref: refOf(turn.user_id), debate_id: debate._id, turn_id: turn._id };
+    await switches.fresh();
     const { path, body } = await bodyFor(debate, turn);
     const startedAt = performance.now();
     await usage.start({ key, ...base, service: 'llm', purpose: 'opponent' });
+    const timings = { waited_ms: Math.max(0, Date.now() - turn.created_at.getTime()) };
+    const lap = (stage) => (timings[`${stage}_ms`] ??= Math.round(performance.now() - startedAt));
     let text = '';
     let done = null;
     try {
-      const lines = ai.stream({ path, body, contract: 'ndjson-duo', requestId, signal, firstByteMs: FIRST_BYTE_MS });
+      const lines = ai.stream({ path, body, contract: 'ndjson-duo', requestId, signal, firstByteMs });
       for await (const line of lines) {
         if (line.type === 'error')
           throw new AppError(line.code, 'The answer stopped early.', { retryable: line.retryable });
@@ -86,6 +104,7 @@ export function createReplies({ db, debates, turns, duo, usage, spending, ai, ev
           await spending.words(key, line.items, startedAt);
           await spending.voice(`${turn._id}:tts:${turn.attempt}`, line.items, base);
         } else if (line.type === 'reply.sentence') {
+          lap('first_words');
           text = text ? `${text} ${line.text}` : line.text;
           await turns.update(turn._id, { content: text }); // FLOW-01: saved first,
           //                                                   published second.
@@ -100,10 +119,12 @@ export function createReplies({ db, debates, turns, duo, usage, spending, ai, ev
           await publish(turn, `replace:${text.length}`, 'reply.replace', { turn_id: turn._id, text });
         } else if (line.type === 'reply.done') {
           done = await finish(turn, line);
+          lap('words');
           if (!done) return; // Ended or deleted while the answer was on its way.
           await ready(turn);
         } else if (line.type === 'audio') {
           await audio.keep(turn, line);
+          lap('first_sound');
           const { index, duration_ms } = line;
           await publish(turn, `audio:${index}`, 'audio.ready', {
             turn_id: turn._id,
@@ -121,6 +142,8 @@ export function createReplies({ db, debates, turns, duo, usage, spending, ai, ev
       // TURN-04: the words are there. Sound that is missing is no reason to lose them.
       logger.warn({ event: 'turn.voice_lost', turn_id: turn._id, request_id: requestId, err: error });
     }
+    await turns.update(turn._id, { stage_timings: timings });
+    for (const [stage, ms] of Object.entries(timings)) metrics.time('turn_stage', { stage: stage.slice(0, -3) }, ms);
     if (!done) throw new AppError('LLM_FAILED', 'The answer stopped early.', { retryable: true });
     if (!debate.config.voice) return;
     await audio.finish(debate, turn._id);

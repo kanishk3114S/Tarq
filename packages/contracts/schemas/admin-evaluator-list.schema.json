@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/admin-evaluator-list.schema.json",
+  "title": "Versions of the evaluator (TRUST-01, TRUST-03)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["in_use", "in_use_is_active", "versions"],
+  "properties": {
+    "in_use": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "in_use_is_active": {
+      "type": "boolean"
+    },
+    "versions": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "status",
+          "provider",
+          "model",
+          "noise_band",
+          "in_use",
+          "can_run",
+          "activated_at",
+          "created_at",
+          "calibration"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "status": {
+            "enum": ["draft", "active", "retired"]
+          },
+          "provider": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "noise_band": {
+            "type": "number",
+            "minimum": 0
+          },
+          "in_use": {
+            "type": "boolean"
+          },
+          "can_run": {
+            "type": "boolean"
+          },
+          "activated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "calibration": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["dataset", "items", "runs_per_item", "gates"],
+                "properties": {
+                  "dataset": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "runs_per_item": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "gates": {
+                    "type": "array",
+                    "maxItems": 20,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["key", "value", "limit", "passed"],
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_-]{1,60}$"
+                        },
+                        "value": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "limit": {
+                          "type": "number"
+                        },
+                        "passed": {
+                          "anyOf": [
+                            {
+                              "type": "boolean"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

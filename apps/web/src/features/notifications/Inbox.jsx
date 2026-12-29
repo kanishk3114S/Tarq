@@ -25,6 +25,7 @@ const PLACES = {
   report_failed: ({ debate_id: id }) => `/app/debate/${id}/report`,
   streak_reminder: () => '/app/daily',
   weekly_progress: () => '/app/progress',
+  export_ready: () => '/app/settings/privacy',
 };
 const placeOf = (row) => (PLACES[row.type] ?? (() => '/app/settings/security'))(row);
 

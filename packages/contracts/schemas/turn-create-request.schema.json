@@ -24,7 +24,7 @@
         "duration_ms": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 660000
+          "maximum": 960000
         },
         "checksum": {
           "type": "string",

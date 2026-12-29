@@ -1,6 +1,8 @@
 import { Worker } from 'bullmq';
 import { createContainer } from './container.js';
 import { createBlockingRedis } from './platform/redis.js';
+import { SIGNALS } from './modules/alerts/signals.js';
+import { startMetricsServer } from './platform/metrics-server.js';
 import { workers } from './workers/index.js';
 
 const RELAY_INTERVAL_MS = 1000;
@@ -12,8 +14,17 @@ const MAX_STALLS = 3;
 /** The nightly check runs when India sleeps and nobody is about to have a new day. */
 const SCHEDULES = {
   sweep: { every: 60_000 },
+  watch: { every: 60_000 },
   remind: { every: 15 * 60_000 },
   'check-numbers': { pattern: '30 21 * * *', tz: 'UTC' },
+  'check-orphans': { pattern: '0 22 * * 0', tz: 'UTC' },
+};
+
+/** What a finished or given up job says to the alerts (PRD 55). Repeats of a job that worked in the end say nothing. */
+const OUTCOMES = {
+  turn: [SIGNALS.turnsDone, SIGNALS.turnsFailed],
+  transcription: [SIGNALS.turnsDone, SIGNALS.turnsFailed],
+  evaluation: [SIGNALS.reportsDone, SIGNALS.reportsFailed],
 };
 
 /** Start the queue consumers and the outbox relay. @param {{config: any, product: any, logger: import('pino').Logger}} context */
@@ -22,6 +33,12 @@ export async function startWorker({ config, product, logger }) {
   const connection = createBlockingRedis(config.redisUrl, logger);
   container.onClose(() => connection.disconnect());
   const giveUp = new AbortController();
+  const { metrics, signals, gauges } = container;
+  const count = (queue, outcome) => {
+    metrics.count('jobs', { queue, outcome });
+    const signal = OUTCOMES[queue]?.[['done', 'given_up'].indexOf(outcome)];
+    if (signal) signals.note(signal);
+  };
 
   const running = Object.entries(workers).map(([queue, definition]) => {
     const { concurrency, timeout_ms: timeoutMs } = product.queues.queues[queue];
@@ -38,6 +55,8 @@ export async function startWorker({ config, product, logger }) {
           duration_ms: Math.round(performance.now() - startedAt),
           outcome: 'ok',
         });
+        metrics.time('job', { queue }, performance.now() - startedAt);
+        count(queue, 'done');
       } catch (error) {
         logger.error({
           event: 'job.finished',
@@ -46,6 +65,9 @@ export async function startWorker({ config, product, logger }) {
           outcome: 'error',
           err: error,
         });
+        count(queue, 'failed');
+        // The list of failed jobs shows this code and never the message (JOB-05).
+        await job.updateProgress({ code: error?.code ?? 'INTERNAL_ERROR' }).catch(() => {});
         throw error;
       }
     };
@@ -61,6 +83,7 @@ export async function startWorker({ config, product, logger }) {
       if (!job) return;
       const finish = async () => {
         if ((await job.getState()) !== 'failed') return;
+        count(queue, 'given_up');
         logger.error({ event: 'job.exhausted', queue, job_id: job.id, request_id: job.data.request_id, err: error });
         await definition.exhausted?.({ job, error, container });
       };
@@ -85,8 +108,15 @@ export async function startWorker({ config, product, logger }) {
   };
   const relaying = relay();
 
+  const numbers = await startMetricsServer({
+    ...config.metrics,
+    logger,
+    render: async () => metrics.render(await gauges()),
+  });
+
   return {
     container,
+    metricsPort: numbers.port,
     /** Stop taking jobs, let current ones finish, and hand back any that do not (PRD 54.3). */
     async stop() {
       stopped = true;
@@ -94,6 +124,7 @@ export async function startWorker({ config, product, logger }) {
       const timer = setTimeout(() => giveUp.abort(new Error('Worker is shutting down')), FINISH_LIMIT_MS);
       await Promise.all([relaying, ...running.map((worker) => worker.close())]);
       clearTimeout(timer);
+      await numbers.stop();
       await container.close();
     },
   };

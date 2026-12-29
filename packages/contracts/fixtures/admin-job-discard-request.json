@@ -1,0 +1,39 @@
+{
+  "schema": "admin-job-discard-request",
+  "valid": [
+    {
+      "name": "usual",
+      "payload": {
+        "queue": "evaluation",
+        "id": "eval.dbt_1.1.r1",
+        "reason": "The debate is gone"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "unknown field",
+      "payload": {
+        "queue": "evaluation",
+        "id": "eval.dbt_1.1.r1",
+        "reason": "The debate is gone",
+        "transcript": "what they said"
+      }
+    },
+    {
+      "name": "no queue",
+      "payload": {
+        "id": "eval.dbt_1.1.r1",
+        "reason": "The debate is gone"
+      }
+    },
+    {
+      "name": "no real reason",
+      "payload": {
+        "queue": "evaluation",
+        "id": "eval.dbt_1.1.r1",
+        "reason": "x"
+      }
+    }
+  ]
+}

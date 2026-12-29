@@ -1,0 +1,106 @@
+{
+  "schema": "admin-evaluator-list",
+  "valid": [
+    {
+      "name": "usual",
+      "payload": {
+        "in_use": "r1.j1.w2.s1.fake",
+        "in_use_is_active": false,
+        "versions": [
+          {
+            "id": "r1.j1.w2.s1.fake",
+            "status": "draft",
+            "provider": "fake",
+            "model": "fake",
+            "noise_band": 4,
+            "in_use": true,
+            "can_run": true,
+            "activated_at": null,
+            "created_at": "2026-12-29T10:00:00.000Z",
+            "calibration": {
+              "dataset": "starter.v1.jsonl",
+              "items": 12,
+              "runs_per_item": 5,
+              "gates": [
+                {
+                  "key": "side_gap",
+                  "value": 6.0,
+                  "limit": 3.0,
+                  "passed": false
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "unknown field",
+      "payload": {
+        "in_use": "r1.j1.w2.s1.fake",
+        "in_use_is_active": false,
+        "versions": [
+          {
+            "id": "r1.j1.w2.s1.fake",
+            "status": "draft",
+            "provider": "fake",
+            "model": "fake",
+            "noise_band": 4,
+            "in_use": true,
+            "can_run": true,
+            "activated_at": null,
+            "created_at": "2026-12-29T10:00:00.000Z",
+            "calibration": {
+              "dataset": "starter.v1.jsonl",
+              "items": 12,
+              "runs_per_item": 5,
+              "gates": [
+                {
+                  "key": "side_gap",
+                  "value": 6.0,
+                  "limit": 3.0,
+                  "passed": false
+                }
+              ]
+            }
+          }
+        ],
+        "transcript": "what they said"
+      }
+    },
+    {
+      "name": "no in_use",
+      "payload": {
+        "in_use_is_active": false,
+        "versions": [
+          {
+            "id": "r1.j1.w2.s1.fake",
+            "status": "draft",
+            "provider": "fake",
+            "model": "fake",
+            "noise_band": 4,
+            "in_use": true,
+            "can_run": true,
+            "activated_at": null,
+            "created_at": "2026-12-29T10:00:00.000Z",
+            "calibration": {
+              "dataset": "starter.v1.jsonl",
+              "items": 12,
+              "runs_per_item": 5,
+              "gates": [
+                {
+                  "key": "side_gap",
+                  "value": 6.0,
+                  "limit": 3.0,
+                  "passed": false
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

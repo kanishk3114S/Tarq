@@ -12,6 +12,7 @@ export const RULES = {
   password_changed: { app: true, email: null },
   email_changed: { app: true, email: null },
   token_reuse: { app: true, email: null },
+  export_ready: { app: true, email: null },
   deletion_cancelled: { app: true, email: null },
 };
 export const TYPES = Object.keys(RULES);

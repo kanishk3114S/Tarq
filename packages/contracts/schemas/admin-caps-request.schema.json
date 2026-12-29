@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/admin-caps-request.schema.json",
+  "title": "New limits in rupees. Null means none",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["per_debate_ceiling_inr", "global_daily_cap_inr", "reason"],
+  "properties": {
+    "per_debate_ceiling_inr": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "global_daily_cap_inr": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 300
+    }
+  }
+}

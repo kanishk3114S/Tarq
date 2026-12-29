@@ -51,6 +51,8 @@ const debate = new Schema(
     keep_audio: { type: Boolean, required: true },
     attempt_group_id: { type: String, required: true },
     attempt_number: { type: Number, default: 1, min: 1 },
+    /** A11Y-08: 1.5 when "More time" was on at the start. Fixed from then on, like every rule of the debate. */
+    time_factor: { type: Number, enum: [1, 1.5], default: 1 },
     /** The daily challenge this was for. */
     daily_date: { type: String, default: null },
     /** STREAK-01: when the person stopped speaking or typing, and which day that was where they are. */

@@ -1,0 +1,35 @@
+{
+  "schema": "admin-user-action-request",
+  "valid": [
+    {
+      "name": "usual",
+      "payload": {
+        "action": "suspend",
+        "reason": "Sends spam to others"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "unknown field",
+      "payload": {
+        "action": "suspend",
+        "reason": "Sends spam to others",
+        "transcript": "what they said"
+      }
+    },
+    {
+      "name": "no action",
+      "payload": {
+        "reason": "Sends spam to others"
+      }
+    },
+    {
+      "name": "no real reason",
+      "payload": {
+        "action": "suspend",
+        "reason": "x"
+      }
+    }
+  ]
+}

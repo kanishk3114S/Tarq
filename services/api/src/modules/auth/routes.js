@@ -3,19 +3,30 @@ import { requireOurPage, requireUser } from '../../middleware/auth.js';
 import { validateBody } from '../../middleware/validate.js';
 import { sendData } from '../../platform/envelope.js';
 
-const COOKIE = 'tarq_refresh';
+/** Over https the browser itself refuses this name from a page that is not secure. */
+const nameOf = (isSecure) => `${isSecure ? '__Secure-' : ''}tarq_refresh`;
 const COOKIE_PATH = '/api/v1/auth';
 
-const readCookie = (req) =>
-  (req.get('cookie') ?? '')
+const readCookie = (req) => {
+  const name = nameOf(req.app.get('secure cookies'));
+  return (req.get('cookie') ?? '')
     .split(';')
     .map((item) => item.trim())
-    .find((item) => item.startsWith(`${COOKIE}=`))
-    ?.slice(COOKIE.length + 1);
+    .find((item) => item.startsWith(`${name}=`))
+    ?.slice(name.length + 1);
+};
+
+/** Cloudflare says XX for unknown and T1 for Tor. @param {import('express').Request} req */
+const countryOf = (req) => {
+  const name = req.app.get('country header');
+  const code = name ? (req.get(name) ?? '').toUpperCase() : '';
+  return /^[A-Z]{2}$/.test(code) && code !== 'XX' ? code : null;
+};
 
 /** @param {import('express').Request} req @param {import('express').Response} res @returns {import('./sessions.js').Visit} */
 export const visitOf = (req, res) => ({
   ip: req.ip ?? '',
+  country: countryOf(req),
   userAgent: req.get('user-agent'),
   requestId: res.locals.requestId,
   refreshToken: readCookie(req),
@@ -26,6 +37,7 @@ export const visitOf = (req, res) => ({
  */
 export function authRoutes({ auth, config, presentUser, accessSeconds }) {
   const { sessions, registration, signIn } = auth;
+  const COOKIE = nameOf(config.secureCookies);
   const cookie = {
     httpOnly: true,
     secure: config.secureCookies,

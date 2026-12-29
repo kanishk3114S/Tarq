@@ -67,6 +67,14 @@ const TEMPLATES = {
     subject: 'Your TARQ account stays',
     lines: [`You signed in on ${when(at)}, so nothing will be deleted.`, NOT_YOU],
   }),
+  export_ready: ({ url, hours }) => ({
+    subject: 'Your TARQ data is ready',
+    lines: [
+      'The copy of your data that you asked for is ready.',
+      `Sign in and download it here: ${url}`,
+      `It is deleted after ${hours} hours. If you did not ask for it, sign in, end every session in Settings, Security, and choose a new password.`,
+    ],
+  }),
   report_ready: ({ url, debate_id: id, stop }) => ({
     subject: 'Your TARQ report is ready',
     lines: ['Your debate was read, and the report is waiting for you.', `Open it here: ${url}/debate/${id}/report`],
@@ -89,6 +97,17 @@ const TEMPLATES = {
       `See how it went: ${url}/progress`,
     ],
     stop,
+  }),
+  /** To whoever looks after TARQ (PRD 55). Numbers only. */
+  alert: ({ alert, state, value, over, unit, urgency }) => ({
+    subject: `TARQ alert ${state === 'open' ? 'open' : 'over'}: ${alert}`,
+    lines: [
+      state === 'open'
+        ? `${alert} is at ${value} (${unit}). The limit is ${over}.`
+        : `${alert} is back within its limit of ${over} (${unit}).`,
+      ...(state === 'open' ? [urgency === 'now' ? 'Look at it now.' : 'Look at it today.'] : []),
+      `What to do: docs/runbooks/alerts.md, "${alert}".`,
+    ],
   }),
   deletion_done: () => ({
     subject: 'Your TARQ account is deleted',

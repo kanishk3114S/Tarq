@@ -32,9 +32,10 @@ export function DuoRoom({ room, onLeave, onEnd }) {
   const [kept, setKept] = useState(false);
   const [again, setAgain] = useState(false);
   const last_word = live?.phase === 'closing' || closing;
+  const { time_factor: factor } = debate;
   const rules = useMemo(
-    () => rulesFor(last_word ? limits.duo.closing_seconds : limits.duo.voice_turn_seconds_max),
-    [last_word],
+    () => rulesFor((last_word ? limits.duo.closing_seconds : limits.duo.voice_turn_seconds_max) * factor),
+    [last_word, factor],
   );
   const send = useMemo(() => ({ closing: last_word }), [last_word]);
   const sides = { user: debate.user_position, opponent: OTHER[debate.user_position] };
@@ -165,7 +166,7 @@ export function DuoRoom({ room, onLeave, onEnd }) {
         {closeIsNext && (
           <div className="well w-full max-w-measure p-4">
             <h2 className="display text-20">{duo.closingTitle}</h2>
-            <p className="mt-1 text-16 text-muted">{fill(duo.closingText, { seconds: limits.duo.closing_seconds })}</p>
+            <p className="mt-1 text-16 text-muted">{fill(duo.closingText, { seconds: rules.seconds })}</p>
             <div className="-ml-5 mt-1 flex flex-wrap">
               <Button variant="ghost" loading={work.busy === 'evaluate'} onClick={() => void report()}>
                 {duo.closingSkip}

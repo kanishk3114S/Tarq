@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/admin-evaluator-request.schema.json",
+  "title": "Activate a version, or go back to it",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "reason"],
+  "properties": {
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 300
+    }
+  }
+}

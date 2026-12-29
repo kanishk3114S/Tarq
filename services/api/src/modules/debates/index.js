@@ -2,7 +2,6 @@ import { createQuotaRepository } from '../quotas/repository.js';
 import { createQuotas } from '../quotas/service.js';
 import { createTopicRepository } from '../topics/repository.js';
 import { createTopicService } from '../topics/service.js';
-import { createAuditRepository } from '../audit/repository.js';
 import { createDashboard } from '../dashboard/service.js';
 import { createTopicEditor } from '../topics/editor.js';
 import { createHistory } from './history.js';
@@ -20,7 +19,7 @@ import { createSweeper } from './sweeper.js';
 
 /** Topics, quotas and debates, wired together (PRD 8, 13, 17). */
 export function createDebates(dependencies) {
-  const { db, ai, idempotency, config, product, logger, addEraser } = dependencies;
+  const { db, ai, idempotency, config, product, logger, addEraser, audit, switches, spend } = dependencies;
   const { limits, quotas: quotaConfig } = product;
   const debates = createDebateRepository(db);
   const topicRepository = createTopicRepository(db);
@@ -36,9 +35,10 @@ export function createDebates(dependencies) {
     limits,
     recentTopicIds: debates.recentTopicIds,
     isProduction: config.isProduction,
+    switches,
+    spend,
     logger,
   });
-  const audit = createAuditRepository(db);
   const evaluationRepository = createEvaluationRepository(db);
   const repairRepository = createRepairRepository(db);
   const numbers = { db, debates, evaluations: evaluationRepository, repairs: repairRepository, logger };
@@ -48,7 +48,7 @@ export function createDebates(dependencies) {
   const remind = createReminders({ users, debates, notifications, practice, rules: limits.notifications });
   const hooks = {};
   const voices = product.voices.voices.map(({ key }) => key);
-  const parts = { db, debates, lifecycle, topics, quotas, idempotency, limits, voices, hooks };
+  const parts = { db, debates, lifecycle, topics, quotas, idempotency, limits, voices, hooks, switches, spend };
   const service = createDebateService(parts);
   addEraser({ name: 'quota_counters', erase: quotas.erase });
   addEraser({ name: 'idempotency_keys', erase: (userId) => idempotency.erase(`${userId}:`) });
@@ -69,7 +69,13 @@ export function createDebates(dependencies) {
     quotas,
   });
   Object.assign(hooks, rooms.hooks, { scoresChanged: (userId) => statistics.refresh(userId) });
+  /** Written down first: a crash in between only means that it is written down twice. */
+  const removeDebate = async (debate) => {
+    await dependencies.ledger.noteDebate(debate._id);
+    await rooms.remove(debate);
+  };
   return {
+    support: { debates, evaluations: evaluationRepository, turns: rooms.said.turns },
     models: [
       ...rooms.models,
       ...debates.models,
@@ -79,7 +85,6 @@ export function createDebates(dependencies) {
       statistics.model,
       topicRepository.model,
       quotaRepository.model,
-      audit.model,
     ],
     services: {
       topics,
@@ -99,11 +104,17 @@ export function createDebates(dependencies) {
         practice,
         setup: service.setup,
         needed: limits.scoring.skill_min_scores,
-        modes: limits.lifecycle.available_modes,
+        modes: switches.modes,
         logger,
       }),
       history: createHistory({ debates, limits: limits.api }),
-      sweepDebates: createSweeper({ debates, lifecycle, rules: limits.lifecycle, remove: rooms.remove, logger }),
+      sweepDebates: createSweeper({ debates, lifecycle, rules: limits.lifecycle, remove: removeDebate, logger }),
+      /** For a restored backup. @param {string} id @returns {Promise<boolean>} False when it is not there. */
+      async removeDebateAgain(id) {
+        const debate = await debates.get(id);
+        if (debate) await rooms.remove(debate);
+        return Boolean(debate);
+      },
     },
   };
 }

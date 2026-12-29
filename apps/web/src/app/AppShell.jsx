@@ -30,8 +30,8 @@ const PLACES = [
   { to: '/app/progress', label: nav.progress, Icon: ProgressIcon },
   { to: '/app/settings', label: nav.profile, Icon: PersonIcon },
 ];
-/** Only editors see this one. The server decides what they may do there. */
-const TOPICS = { to: '/admin/topics', label: nav.admin, Icon: TopicsIcon };
+/** Only editors and admins see this one. The server decides what they may do there. */
+const ADMIN = { to: '/admin/topics', within: '/admin', label: nav.admin, Icon: TopicsIcon };
 const EDITORS = ['content_editor', 'admin'];
 
 const subscribe = (notify) => {
@@ -46,11 +46,11 @@ export const useOnline = () => useSyncExternalStore(subscribe, () => navigator.o
 
 /** The place a page belongs to, or -1 for a page that has none, such as one debate. */
 const placeOf = (places, pathname) =>
-  places.findIndex(({ to, end }) => pathname === to || (!end && pathname.startsWith(`${to}/`)));
+  places.findIndex(({ to, end, within = to }) => pathname === to || (!end && pathname.startsWith(`${within}/`)));
 
 /** The way around: glass that floats beside the page, or above its bottom edge where a thumb reaches it (PRD 29). */
 function Places({ role, pathname }) {
-  const places = EDITORS.includes(role) ? [...PLACES, TOPICS] : PLACES;
+  const places = EDITORS.includes(role) ? [...PLACES, ADMIN] : PLACES;
   const index = placeOf(places, pathname);
   return (
     <nav

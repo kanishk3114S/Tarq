@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "remind_after_minutes": { "now": 60, "same_day": 1440 },
+  "rules": [
+    { "key": "core_api_failing", "over": 0.02, "unit": "share", "window_minutes": 5, "at_least": 20, "urgency": "now" },
+    { "key": "turns_failing", "over": 0.05, "unit": "share", "window_minutes": 10, "at_least": 5, "urgency": "now" },
+    { "key": "turn_queue_is_late", "over": 15, "unit": "seconds", "urgency": "now" },
+    {
+      "key": "evaluations_failing",
+      "over": 0.05,
+      "unit": "share",
+      "window_minutes": 30,
+      "at_least": 3,
+      "urgency": "now"
+    },
+    {
+      "key": "codes_not_delivered",
+      "over": 0.05,
+      "unit": "share",
+      "window_minutes": 10,
+      "at_least": 3,
+      "urgency": "now"
+    },
+    { "key": "spend_is_high", "over": 0.7, "unit": "share", "urgency": "same_day" },
+    { "key": "spend_is_nearly_used_up", "over": 0.9, "unit": "share", "urgency": "now" },
+    { "key": "token_reuse", "over": 4, "unit": "count", "window_minutes": 10, "urgency": "now" },
+    { "key": "calibration_drift", "over": 3, "unit": "points", "urgency": "same_day" },
+    { "key": "deletion_stuck", "over": 48, "unit": "hours", "urgency": "same_day" }
+  ]
+}

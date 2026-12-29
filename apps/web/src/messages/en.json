@@ -91,8 +91,8 @@
       "description": "How your skills change over time."
     },
     "/admin": {
-      "title": "Topic editor | TARQ",
-      "description": "For people who write and review topics."
+      "title": "Admin | TARQ",
+      "description": "For the people who look after TARQ."
     },
     "404": {
       "title": "Page not found | TARQ",
@@ -695,11 +695,11 @@
     },
     "status": {
       "title": "Where things stand",
-      "text": "This site and the systems behind it are being built in stages. Accounts work. SOLO comes next, then DUO and GROUP. You can't debate yet."
+      "text": "SOLO, DUO, GROUP, reports, second tries and progress are built and tested with stand-ins for the AI. They open to the public after real models, people who judge arguments well, a lawyer and real phones have checked them. Until then you can make an account, but not debate."
     }
   },
   "legal": {
-    "draft": "Draft, before legal review",
+    "draft": "Draft, pending legal review",
     "draftText": "This page describes how TARQ is designed to work. A lawyer has not reviewed it yet, and it will change before TARQ opens to the public. It is not a legal agreement.",
     "privacy": {
       "title": "Privacy",
@@ -712,15 +712,29 @@
           ]
         },
         {
-          "title": "When debates open",
+          "title": "What a debate needs",
           "paragraphs": [
-            "We will collect what a debate needs: what you say or type in a debate, and the reports made from it. AI providers will process your speech and text to transcribe it, reply to it and judge it. We will name them here before they process anything of yours."
+            "For a debate we keep the topic, your side, your settings, what you said or wrote, the corrected transcript, the answers of the AI speakers and your report. In GROUP we also keep the points each speaker made, so the discussion can remember them.",
+            "From that we work out your scores, the ways to say an argument better that you try, your speaking pace, pauses and filler words, your progress over time, your daily challenge, streak, achievements and the map of an argument. None of it is shown to anybody else."
+          ]
+        },
+        {
+          "title": "Who else sees your words",
+          "paragraphs": [
+            "AI providers turn your speech into text, answer you and judge your argument. They get the words or the sound of that one debate and a code in place of your name, never your email address. We will name each of them here before TARQ opens to the public.",
+            "People who work on TARQ cannot open your debates or your recordings. There is one exception: when you say a report was not fair and tick the box to share that debate, the team may read it."
           ]
         },
         {
           "title": "Your choices",
           "paragraphs": [
             "Three things are off until you turn them on: keeping your audio, using your debates to improve TARQ, and product email. You can use everything without them, and change your mind at any time."
+          ]
+        },
+        {
+          "title": "Messages",
+          "paragraphs": [
+            "We send codes to sign in and notices about your account. A note about a finished report, a streak or your week comes only if it is switched on, never contains your words or scores, and waits until morning when it is late."
           ]
         }
       ],
@@ -736,6 +750,7 @@
           ["Transcripts and reports", "Until you delete the debate or your account"],
           ["Working state of a live debate", "7 days"],
           ["Technical traces of AI calls, with private text removed", "14 days"],
+          ["The copy of your data that you asked for", "72 hours"],
           ["App logs", "30 days"],
           ["Security logs", "400 days"],
           ["Usage and cost records, without your name", "400 days"],
@@ -745,9 +760,16 @@
       },
       "after": [
         {
-          "title": "Export and deletion",
+          "title": "Your copy, and deletion",
           "paragraphs": [
-            "You can delete your whole account in your settings. Downloading your data comes with the debates. After you confirm account deletion there are 7 days to cancel. Then the data goes, and backups follow within 30 days."
+            "You can ask for a copy of everything once a day in your settings: a file for computers, a page to read, and any recordings you kept. The link works for 72 hours, and you sign in once more to ask for it.",
+            "You can delete one debate, all recordings or your whole account. After you confirm account deletion there are 7 days to change your mind by signing in. Then the data goes, and backups follow within 30 days. A record without your name stays, so that a restored backup cannot bring you back."
+          ]
+        },
+        {
+          "title": "Your rights",
+          "paragraphs": [
+            "TARQ is built for India first and prepared for the Digital Personal Data Protection Rules, 2025. You can see your data, correct it, take back each consent as easily as you gave it, delete everything, and complain to us and to the Data Protection Board. A lawyer still has to check how this is worded."
           ]
         },
         {
@@ -766,7 +788,7 @@
         {
           "title": "What TARQ is",
           "paragraphs": [
-            "TARQ is a place to practise arguing. You debate a topic by voice or text, and software gives you feedback."
+            "TARQ is a place to practise arguing, in one of three ways: SOLO is one speech against the clock, DUO is a debate with one AI opponent, GROUP is a discussion with two AI speakers. Afterwards software gives you feedback, and you can say your weakest arguments again."
           ]
         },
         {
@@ -776,7 +798,8 @@
         {
           "title": "Scores are for practice",
           "paragraphs": [
-            "Feedback and scores are written by AI models and can be wrong. Don't use them to decide about hiring, grading or admission, for yourself or for anyone else."
+            "Feedback and scores are written by AI models and can be wrong. Don't use them to decide about hiring, grading or admission, for yourself or for anyone else.",
+            "Scores, streaks and achievements have no value outside TARQ and may be recalculated when we change how we judge."
           ]
         },
         {
@@ -788,13 +811,20 @@
         {
           "title": "Your words stay yours",
           "paragraphs": [
-            "You own what you say and write. We use it to run your debates and make your reports. We use it to improve TARQ only if you turn that on."
+            "You own what you say and write. We use it to run your debates and make your reports. We use it to improve TARQ only if you turn that on.",
+            "If you choose to keep recordings, you can listen to them, download them and delete them at any time."
           ]
         },
         {
           "title": "Fair use",
           "paragraphs": [
             "Don't attack the service, try to reach other people's debates, get around the limits, or use TARQ to threaten or harass anyone. We may pause an account that does."
+          ]
+        },
+        {
+          "title": "Limits",
+          "paragraphs": [
+            "TARQ is free. There is a daily number of debates, second tries and own topics. If the service is overloaded or costs too much on a day, new debates may be closed until the next one. A debate that has begun can be finished."
           ]
         },
         {

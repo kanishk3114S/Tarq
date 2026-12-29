@@ -77,7 +77,7 @@ test('the first questions', async ({ page }) => {
 
 test('settings', async ({ page }) => {
   await signUp(page);
-  for (const name of ['account', 'security', 'debate', 'privacy', 'accessibility']) {
+  for (const name of ['account', 'security', 'debate', 'audio', 'privacy', 'accessibility']) {
     await open(page, `/app/settings/${name}`);
     await take(page, `settings-${name}`);
   }
@@ -148,10 +148,10 @@ test('a screen that failed and the topic editor', async ({ page }) => {
   await take(page, 'admin-step-up');
   await page.getByRole('button', { name: 'Send code' }).click();
   await page.getByLabel('Six-digit code').fill(await codeFor(person.email, 2));
-  await page.getByRole('button', { name: 'Open the editor' }).click();
+  await page.getByRole('button', { name: 'Open', exact: true }).click();
   await expect(page.getByRole('main').getByRole('listitem').first()).toBeVisible();
   await take(page, 'admin-topics');
-  await page.getByRole('main').getByRole('listitem').getByRole('link').first().click();
+  await page.getByRole('main').locator('a[href*="/admin/topics/top_"]').first().click();
   await expect(page.getByLabel('Address')).toBeVisible();
   await take(page, 'admin-topic');
 });

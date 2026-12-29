@@ -42,7 +42,7 @@
     "max_seconds": {
       "type": "integer",
       "minimum": 1,
-      "maximum": 700
+      "maximum": 1000
     },
     "max_bytes": {
       "type": "integer",

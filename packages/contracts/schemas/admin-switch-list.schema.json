@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/admin-switch-list.schema.json",
+  "title": "What can be turned off without a deploy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["switches", "open_modes"],
+  "properties": {
+    "switches": {
+      "type": "array",
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "on", "uses", "updated_at"],
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{1,60}$"
+          },
+          "on": {
+            "type": "boolean"
+          },
+          "uses": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "open_modes": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "enum": ["solo", "duo", "group"]
+      }
+    }
+  }
+}

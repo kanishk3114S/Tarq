@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
 import { useSession } from '../../app/session-context.js';
 import { readWebConfig } from '../../lib/config.js';
 import { followEvents } from '../../lib/sse-client.js';
+import { IN_ROOM } from '../debates/statuses.js';
 import { EMPTY, LOOK_AGAIN, isLast, reduceRoom } from './room-state.js';
 
 const LOOK_WAIT_MS = 1000;
@@ -56,7 +57,9 @@ export function useRoom(id) {
       onEvent(event) {
         send({ type: 'event', event });
         if (LOOK_AGAIN.has(event.event)) void lookAgain();
-        if (['debate.status', 'evaluation.ready'].includes(event.event)) {
+        // It can be over before the line opens. Then its first look is the only thing that ever says so.
+        const isOver = event.event === 'state' && !IN_ROOM.includes(event.data.debate.status);
+        if (isOver || ['debate.status', 'evaluation.ready'].includes(event.event)) {
           for (const key of [['debates'], ['dashboard'], ['notifications'], ['analytics']])
             void queries.invalidateQueries({ queryKey: key });
         }

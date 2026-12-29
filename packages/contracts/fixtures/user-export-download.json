@@ -1,0 +1,27 @@
+{
+  "schema": "user-export-download",
+  "valid": [
+    {
+      "name": "a link",
+      "payload": {
+        "url": "https://storage.example.com/exports/a?signature=b",
+        "expires_at": "2026-12-29T10:05:00.000Z"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "a script",
+      "payload": {
+        "url": "javascript:alert(1)",
+        "expires_at": "2026-12-29T10:05:00.000Z"
+      }
+    },
+    {
+      "name": "no end",
+      "payload": {
+        "url": "https://storage.example.com/a"
+      }
+    }
+  ]
+}

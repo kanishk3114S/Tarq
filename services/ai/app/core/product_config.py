@@ -14,6 +14,9 @@ WEIGHT_TOTAL = 100
 def rubric_problems(rubrics: dict[str, Any]) -> list[str]:
     """Weights must total exactly 100 in every mode, and no criterion may repeat."""
     problems = []
+    evaluator = rubrics["evaluator"]
+    if evaluator["writer_prompt"] not in evaluator["writer_prompts"]:
+        problems.append("config/rubrics.json: writer_prompt is not one of writer_prompts")
     for mode, criteria in rubrics["modes"].items():
         total = sum(criterion["weight"] for criterion in criteria)
         if total != WEIGHT_TOTAL:

@@ -1,0 +1,24 @@
+{
+  "schema": "admin-resend-request",
+  "valid": [
+    {
+      "name": "usual",
+      "payload": {
+        "email": "asha@example.com"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "unknown field",
+      "payload": {
+        "email": "asha@example.com",
+        "transcript": "what they said"
+      }
+    },
+    {
+      "name": "no email",
+      "payload": {}
+    }
+  ]
+}

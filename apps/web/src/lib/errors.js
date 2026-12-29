@@ -9,9 +9,9 @@ export const waitText = (seconds) =>
     ? fill(errors.seconds, { count: Math.max(1, seconds) })
     : fill(errors.minutes, { count: Math.ceil(seconds / 60) });
 
-/** What to tell somebody, by error code, so our words never depend on the server's. @param {any} error */
+/** What to tell somebody, by the exact reason or by error code, so our words never depend on the server's. @param {any} error */
 export const errorText = (error) =>
-  fill(errors[error?.code] ?? errors.fallback, {
+  fill(errors.because[error?.details?.[0]?.issue] ?? errors[error?.code] ?? errors.fallback, {
     seconds: error?.retryAfter ?? 0,
     wait: waitText(error?.retryAfter || 60),
   });

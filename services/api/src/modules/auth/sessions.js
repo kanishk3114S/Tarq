@@ -1,3 +1,4 @@
+import { SIGNALS } from '../alerts/signals.js';
 import mongoose from 'mongoose';
 import { inTransaction } from '../../platform/db.js';
 import { AppError } from '../../platform/errors.js';
@@ -8,12 +9,23 @@ const expired = () => new AppError('SESSION_EXPIRED', 'Sign in again to go on.')
 const missing = () => new AppError('NOT_FOUND', "We couldn't find that.");
 
 /**
- * @typedef {{ip: string, userAgent: string | undefined, requestId: string, refreshToken?: string}} Visit
+ * @typedef {{ip: string, userAgent: string | undefined, requestId: string, refreshToken?: string, country?: string | null}} Visit
  * What a request says about where it came from.
  */
 
 /** Sign-ins: start, refresh, list and end (PRD 18.4). */
-export function createSessions({ db, sessions, users, requests, tokens, mailer, notifications, limits, logger }) {
+export function createSessions({
+  db,
+  sessions,
+  users,
+  requests,
+  tokens,
+  mailer,
+  notifications,
+  signals,
+  limits,
+  logger,
+}) {
   const lifetime = (now, endsAt) => new Date(Math.min(now.getTime() + limits.refresh_days * DAY_MS, endsAt.getTime()));
   const access = (user, session) =>
     tokens.signAccess({ userId: String(user._id), sessionId: String(session._id), role: user.role });
@@ -68,6 +80,7 @@ export function createSessions({ db, sessions, users, requests, tokens, mailer, 
             authenticated_at: now,
             device,
             ip_prefix: ipPrefix(visit.ip),
+            country: visit.country ?? null,
             last_used_at: now,
             expires_at: lifetime(now, endsAt),
             ends_at: endsAt,
@@ -112,6 +125,7 @@ export function createSessions({ db, sessions, users, requests, tokens, mailer, 
             await mailer.notify({ to: user.email, template: 'token_reuse', data }, requestId, transaction);
             await notifications.security(user, 'token_reuse', session.device, transaction);
           });
+          signals.note(SIGNALS.tokenReuse);
           logger.warn({ event: 'auth.refresh_reused', user_id: String(user._id), session_id: String(session._id) });
           throw expired();
         }
@@ -130,6 +144,15 @@ export function createSessions({ db, sessions, users, requests, tokens, mailer, 
       if (user?.status === 'suspended') throw new AppError('ACCOUNT_SUSPENDED', 'This account is suspended.');
       if (!session || user?.status !== 'active') throw expired();
       return { user, session };
+    },
+
+    /** Is this sign-in still good? For what stays open longer than one request. @param {any} session */
+    async isLive(session) {
+      const [live, user] = await Promise.all([
+        sessions.findLive(session._id, session.user_id),
+        users.find(session.user_id),
+      ]);
+      return Boolean(live) && user?.status === 'active';
     },
 
     /** Whose token this is, or null. Only reads it, so it says nothing about what they may do. @param {string} accessToken */
@@ -158,6 +181,7 @@ export function createSessions({ db, sessions, users, requests, tokens, mailer, 
       (await sessions.listLive(userId)).map((session) => ({
         id: String(session._id),
         device: session.device,
+        country: session.country ?? null,
         current: String(session._id) === String(currentId),
         created_at: session.created_at.toISOString(),
         last_used_at: session.last_used_at.toISOString(),

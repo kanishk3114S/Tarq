@@ -43,7 +43,8 @@
             "end_reason": null,
             "score": null,
             "report_possible": false,
-            "switched_from": null
+            "switched_from": null,
+            "time_factor": 1
           }
         ]
       }

@@ -8,10 +8,12 @@ const OVER = ['completed', 'cancelled', 'expired'];
  * One look at everything a room shows: the `state` event, and what a client asks for when it cannot listen (PRD 38).
  * @param {any} dependencies
  */
-export function createRoom({ debates, turns, evaluations, audio, own, available, hasVoices }) {
+export function createRoom({ debates, turns, evaluations, audio, own, available, hasVoices, voicesAreOn }) {
   const present = (turn) => presentTurn(turn, audio.url);
   return {
     presentTurn: present,
+    /** @param {any} userId @param {string} id */
+    assertOwn: (userId, id) => own(userId, id),
     /** @param {any} userId @param {string} id */
     async snapshot(userId, id) {
       const debate = await own(userId, id);
@@ -30,7 +32,8 @@ export function createRoom({ debates, turns, evaluations, audio, own, available,
             ends_at: live.ends_at,
             offer: live.offer,
             voice_available:
-              debate.mode === 'group' ? hasVoices && debate.config.agent_voice : debate.config.voice !== null,
+              voicesAreOn() &&
+              (debate.mode === 'group' ? hasVoices && debate.config.agent_voice : debate.config.voice !== null),
             group: debate.mode === 'group' ? presentDiscussion(live) : null,
           },
           server_time: new Date().toISOString(),

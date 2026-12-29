@@ -34,7 +34,10 @@
     "contracts:js": "npm test -w @tarq/api -- test/contracts.test.js",
     "contracts:py": "node infra/scripts/py.mjs -m pytest tests/test_contracts.py",
     "role": "node infra/scripts/command.mjs set-role",
+    "calibration:import": "node infra/scripts/command.mjs import-calibration",
     "migrate": "node infra/scripts/command.mjs migrate",
+    "deletions:reapply": "node infra/scripts/command.mjs reapply-deletions",
+    "restore:drill": "node infra/scripts/backup-restore-drill.mjs",
     "rebuild:statistics": "node infra/scripts/command.mjs rebuild-statistics",
     "e2e": "npm test -w @tarq/e2e",
     "check:classes": "node infra/scripts/class-check.mjs",
@@ -46,7 +49,9 @@
     "audit:js": "npm audit --audit-level=high",
     "audit:py": "node infra/scripts/py.mjs -m pip_audit -r requirements.lock --disable-pip",
     "audit:secrets": "node infra/scripts/secret-scan.mjs",
-    "ci:local": "node infra/scripts/run.mjs --stages \"lint audit:all\" \"test:web\" \"test:ai\" \"test:api\" \"check:budgets\" \"check:speed\" \"e2e\""
+    "ci:local": "node infra/scripts/run.mjs --stages \"lint audit:all\" \"test:web\" \"test:ai\" \"test:api\" \"check:budgets\" \"check:speed\" \"e2e\"",
+    "alerts:drill": "node infra/scripts/alert-drill.mjs",
+    "load:test": "node infra/load/debate-load.mjs"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",

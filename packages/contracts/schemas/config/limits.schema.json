@@ -351,7 +351,7 @@
     "events": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["retention_seconds", "heartbeat_seconds", "max_events", "max_connections"],
+      "required": ["retention_seconds", "heartbeat_seconds", "max_events", "max_connections", "connections_per_person"],
       "properties": {
         "retention_seconds": {
           "type": "integer",
@@ -364,6 +364,11 @@
         "max_events": {
           "type": "integer",
           "minimum": 1
+        },
+        "connections_per_person": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 50
         },
         "max_connections": {
           "type": "integer",
@@ -463,7 +468,15 @@
     "account": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["avatar_mb", "username_change_days", "deletion_grace_days", "terms_version", "privacy_version"],
+      "required": [
+        "avatar_mb",
+        "username_change_days",
+        "deletion_grace_days",
+        "export_hours",
+        "export_audio_mb",
+        "terms_version",
+        "privacy_version"
+      ],
       "properties": {
         "avatar_mb": {
           "type": "integer",
@@ -476,6 +489,16 @@
         "deletion_grace_days": {
           "type": "integer",
           "minimum": 1
+        },
+        "export_hours": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 72
+        },
+        "export_audio_mb": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
         },
         "terms_version": {
           "type": "string",

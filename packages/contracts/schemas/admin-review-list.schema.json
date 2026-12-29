@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/admin-review-list.schema.json",
+  "title": "Reports somebody called unfair (REP-04)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["total", "reviews"],
+  "properties": {
+    "total": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "reviews": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "debate_id", "mode", "language", "evaluator_version", "reason", "shared", "at"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^evl_[0-9a-f]{32}$"
+          },
+          "debate_id": {
+            "type": "string",
+            "pattern": "^dbt_[0-9a-f]{32}$"
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "enum": ["solo", "duo", "group"]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "language": {
+            "anyOf": [
+              {
+                "enum": ["en", "hi", "hi-Latn"]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evaluator_version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "shared": {
+            "type": "boolean"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  }
+}

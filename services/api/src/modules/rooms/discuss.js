@@ -15,7 +15,7 @@ const AGENTS_IN_A_ROW = 2;
  */
 export function createDiscussions(dependencies) {
   const { db, debates, turns, group, usage, spending, ai, events, audio, refOf, conclude } = dependencies;
-  const { announce, hurry, voices, limits, logger } = dependencies;
+  const { announce, hurry, voices, limits, logger, switches, spend } = dependencies;
   const publish = (id, key, event, data) => events.publishOnce(id, key, event, data);
   const tellNext = (debate) => {
     const { next, window_ends_at } = presentDiscussion(debate.live_state);
@@ -23,7 +23,7 @@ export function createDiscussions(dependencies) {
     return publish(debate._id, key, 'speaker.next', { participant: next ?? 'nobody', window_ends_at });
   };
 
-  async function bodyFor(debate) {
+  async function bodyFor(debate, hasVoice) {
     const { live_state: live, topic } = debate;
     const spoken = (await turns.spoken(debate._id)).filter(({ message_number: at }) => at !== null);
     const { type, turn_id: turnId } = live.step.event;
@@ -44,9 +44,9 @@ export function createDiscussions(dependencies) {
       careful: topic.sensitivity === 'careful',
       difficulty: debate.difficulty,
       evidence_pack: topic.evidence_pack.slice(0, 10),
-      voices: debate.config.agent_voice ? voices : null,
+      voices: hasVoice ? voices : null,
       event,
-      state: stateToSend(live, limits.group.budget_tokens, Date.now()),
+      state: stateToSend(live, limits.group.budget_tokens, Date.now(), await spend.debateIsFull(debate._id)),
       recent_messages: spoken.slice(-RECENT).map((turn) => ({
         turn_id: turn._id,
         number: turn.message_number,
@@ -66,7 +66,7 @@ export function createDiscussions(dependencies) {
   }
 
   /** One message: the turn, the rules' new state and the step that is left, or nothing (DATA-03). */
-  async function save(debate, before, line) {
+  async function save(debate, before, line, hasVoice) {
     return inTransaction(db, async (session) => {
       const now = await current(debate, before, session);
       if (!now) return null;
@@ -92,7 +92,8 @@ export function createDiscussions(dependencies) {
               obligation_ids: line.obligation_ids,
               is_closing: line.closing,
               safety_flags: line.safety ? [line.safety] : [],
-              audio_status: debate.config.agent_voice && voices && isAgent ? 'pending' : 'none',
+              audio_status:
+                hasVoice && isAgent ? 'pending' : debate.config.agent_voice && isAgent ? 'unavailable' : 'none',
             },
             session,
           )
@@ -135,7 +136,11 @@ export function createDiscussions(dependencies) {
   }
 
   async function runStep(debate, requestId, signal) {
-    const body = await bodyFor(debate);
+    await switches.fresh();
+    // GROUP is the first to go quiet when money gets short (PRD 56.3).
+    const hasVoice =
+      debate.config.agent_voice && voices !== null && switches.voicesAreOn() && !(await spend.isSaving());
+    const body = await bodyFor(debate, hasVoice);
     const base = { user_ref: refOf(debate.user_id), debate_id: debate._id };
     let number = debate.live_state.group.message_number;
     let call = null;
@@ -168,7 +173,7 @@ export function createDiscussions(dependencies) {
             call = null;
           } else if (turn) await spending.voice(`${turn._id}:tts:1`, line.items, { ...base, turn_id: turn._id });
         } else if (line.type === 'reply.done' || line.type === 'reply.skipped') {
-          const saved = await save(debate, number, line.text ? line : { ...line, text: '' });
+          const saved = await save(debate, number, line.text ? line : { ...line, text: '' }, hasVoice);
           if (!saved) return; // Ended, paused or deleted while the message was on its way.
           number = line.state.message_number;
           ({ turn, cuts: cut } = saved);

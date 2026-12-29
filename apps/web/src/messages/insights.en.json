@@ -120,55 +120,55 @@
     "notYet": "Not yet",
     "codes": {
       "first_word": {
-        "name": "First word",
+        "name": "First Word",
         "text": "Finish one debate with a score."
       },
       "all_formats": {
-        "name": "All three",
+        "name": "All-Rounder",
         "text": "Finish a SOLO, a DUO and a GROUP debate."
       },
       "repair_1": {
-        "name": "Said it better",
+        "name": "Fixed It",
         "text": "Repair one argument so that it reaches a higher level."
       },
       "repair_10": {
-        "name": "Ten better",
+        "name": "Craftsman",
         "text": "Repair ten arguments."
       },
       "both_sides": {
-        "name": "Both sides",
+        "name": "Both Sides",
         "text": "Argue for and against the same topic."
       },
       "steelman": {
-        "name": "Fair to the other side",
+        "name": "Fair Fight",
         "text": "Answer the other side strongly in three debates."
       },
       "receipts": {
-        "name": "Shows the proof",
+        "name": "Receipts",
         "text": "Back your claims strongly in three debates."
       },
       "second_wind": {
-        "name": "Second try",
+        "name": "Second Wind",
         "text": "Do a debate again and improve by more than chance."
       },
       "weak_no_more": {
-        "name": "Not the weakest any more",
+        "name": "Weak No More",
         "text": "Lift your weakest skill above another one, over five debates."
       },
       "streak_7": {
-        "name": "Seven days",
+        "name": "One Week",
         "text": "Practise seven days in a row."
       },
       "streak_30": {
-        "name": "Thirty days",
+        "name": "One Month",
         "text": "Practise thirty days in a row."
       },
       "range_5": {
-        "name": "Five fields",
+        "name": "Wide Range",
         "text": "Debate topics from five categories."
       },
       "bridge": {
-        "name": "Bridge",
+        "name": "Bridge Builder",
         "text": "Be fully constructive in a GROUP discussion."
       }
     }
@@ -179,7 +179,7 @@
     "yours": "What you said",
     "matters": "Why it matters",
     "how": "Only this one thing is looked at: {criterion}. Your score stays as it is.",
-    "speakText": "You have 60 seconds. Say the whole argument again, as if for the first time.",
+    "speakText": "You have {seconds} seconds. Say the whole argument again, as if for the first time.",
     "write": "Write instead",
     "speak": "Speak instead",
     "label": "Your argument, again",

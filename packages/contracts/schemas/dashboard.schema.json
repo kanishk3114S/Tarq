@@ -44,7 +44,8 @@
                     "end_reason",
                     "score",
                     "report_possible",
-                    "switched_from"
+                    "switched_from",
+                    "time_factor"
                   ],
                   "properties": {
                     "id": {
@@ -296,6 +297,10 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "time_factor": {
+                      "description": "1.5 when \"More time\" was on when the debate started (A11Y-08)",
+                      "enum": [1, 1.5]
                     }
                   }
                 },
@@ -425,10 +430,13 @@
                 "solo": {
                   "type": "object",
                   "additionalProperties": false,
-                  "required": ["available", "from", "defaults"],
+                  "required": ["available", "reason", "from", "defaults"],
                   "properties": {
                     "available": {
                       "type": "boolean"
+                    },
+                    "reason": {
+                      "enum": ["soon", "paused", "full", null]
                     },
                     "from": {
                       "enum": ["last_debate", "profile"]
@@ -517,10 +525,13 @@
                 "duo": {
                   "type": "object",
                   "additionalProperties": false,
-                  "required": ["available", "from", "defaults"],
+                  "required": ["available", "reason", "from", "defaults"],
                   "properties": {
                     "available": {
                       "type": "boolean"
+                    },
+                    "reason": {
+                      "enum": ["soon", "paused", "full", null]
                     },
                     "from": {
                       "enum": ["last_debate", "profile"]
@@ -609,10 +620,13 @@
                 "group": {
                   "type": "object",
                   "additionalProperties": false,
-                  "required": ["available", "from", "defaults"],
+                  "required": ["available", "reason", "from", "defaults"],
                   "properties": {
                     "available": {
                       "type": "boolean"
+                    },
+                    "reason": {
+                      "enum": ["soon", "paused", "full", null]
                     },
                     "from": {
                       "enum": ["last_debate", "profile"]
@@ -961,7 +975,8 @@
                   "end_reason",
                   "score",
                   "report_possible",
-                  "switched_from"
+                  "switched_from",
+                  "time_factor"
                 ],
                 "properties": {
                   "id": {
@@ -1213,6 +1228,10 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "time_factor": {
+                    "description": "1.5 when \"More time\" was on when the debate started (A11Y-08)",
+                    "enum": [1, 1.5]
                   }
                 }
               }

@@ -82,6 +82,11 @@
       },
       "maxItems": 100,
       "minItems": 1
+    },
+    "writer_prompt": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The version of the writer's prompt that is active. Without it, the one from the configuration."
     }
   }
 }

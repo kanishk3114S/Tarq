@@ -30,6 +30,8 @@ const schema = new Schema(
     /** How often a job was started, so another try is another job. */
     run: { type: Number, default: 1, min: 1 },
     quota_day: { type: String, required: true },
+    /** A11Y-08, as it was when this try began. */
+    time_factor: { type: Number, enum: [1, 1.5], default: 1 },
     practice_day: { type: String, default: null },
     practiced_at: { type: Date, default: null },
   },

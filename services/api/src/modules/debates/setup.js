@@ -19,25 +19,29 @@ const profileConfig = {
 
 /**
  * SETUP-01: the last debate in this mode, then what the person told us, then our own defaults.
- * @param {any} user @param {Record<string, any>} lastByMode @param {any} limits
+ * @param {any} user @param {Record<string, any>} lastByMode @param {any} limits @param {{reasonFor: (mode: string) => string | null, isSaving: boolean}} now What is switched off, and whether money is short (PRD 56.3).
  */
-export const setupFor = (user, lastByMode, limits) =>
+export const setupFor = (user, lastByMode, limits, now) =>
   Object.fromEntries(
     MODES.map((mode) => {
       const last = lastByMode[mode];
+      const reason = now.reasonFor(mode);
+      const inText = now.isSaving && mode === 'duo';
+      const config = last?.config ?? profileConfig[mode](user, limits);
       return [
         mode,
         {
-          available: limits.lifecycle.available_modes.includes(mode),
+          available: reason === null,
+          reason,
           from: last ? 'last_debate' : 'profile',
           defaults: {
             user_position: last?.user_position ?? 'for',
             difficulty: last?.difficulty ?? user.settings.debate.difficulty,
             language: last?.language ?? user.debate_language,
-            input_mode: last?.input_mode ?? 'voice',
+            input_mode: inText ? 'text' : (last?.input_mode ?? 'voice'),
             // Always the saved preference, so an old choice cannot switch recording on again (REC-02).
             keep_audio: user.settings.privacy.keep_audio,
-            config: last?.config ?? profileConfig[mode](user, limits),
+            config: inText ? { ...config, voice: null } : config,
           },
         },
       ];

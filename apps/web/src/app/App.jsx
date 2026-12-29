@@ -18,6 +18,11 @@ class CrashGuard extends Component {
   static getDerivedStateFromError() {
     return { failed: true };
   }
+  /** @param {unknown} error */
+  componentDidCatch(error) {
+    // Whoever listens gets it, and without an error tracker nobody does.
+    window.dispatchEvent(new CustomEvent('tarq:crash', { detail: error }));
+  }
   render() {
     if (!this.state.failed) return this.props.children;
     return (

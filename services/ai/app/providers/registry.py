@@ -98,7 +98,7 @@ def build_providers(settings: Settings, *, transport: httpx.AsyncBaseTransport |
     def llm(slot: str) -> LLMProvider:
         options = config["slots"][slot]
         if options["provider"] == "fake":
-            return FakeLLMProvider(settings.app_env)
+            return FakeLLMProvider(settings.app_env, delay_s=settings.llm_fake_delay_ms / 1000)
         key = live_key(options["provider"], LLM, f"slot '{slot}'", settings.llm_primary_api_key, settings)
         shared = {"api_key": key, "model": options["model"], "effort": options.get("effort", "low")}
         if options["provider"] == "groq":

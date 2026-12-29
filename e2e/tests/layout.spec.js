@@ -1,5 +1,5 @@
 import { AUTH_PATHS, PUBLIC_PATHS } from '../ports.mjs';
-import { signUp } from './people.js';
+import { ADMIN_PATHS, signUp, signUpAdmin } from './people.js';
 import { expect, open, test } from './test.js';
 
 const pages = [...PUBLIC_PATHS, ...AUTH_PATHS, '/nothing-here', '/dev/components', '/dev/skeleton'];
@@ -54,11 +54,30 @@ test('every screen behind the sign-in fits at 320, 360, 768 and 1280', async ({ 
     '/app/daily',
     '/app/debate/new',
     '/app/debate/new?mode=duo',
-    ...['account', 'security', 'debate', 'notifications', 'privacy', 'accessibility'].map(
+    ...['account', 'security', 'debate', 'audio', 'notifications', 'privacy', 'accessibility'].map(
       (name) => `/app/settings/${name}`,
     ),
   ]) {
     for (const width of [320, 360, 768, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      await open(page, path);
+      await expect(page.locator('[aria-busy=true]')).toHaveCount(0);
+      expect(await page.evaluate(tooWide), `${path} at ${width} px`).toEqual([]);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+        `${path} at ${width}`,
+      ).toBe(true);
+    }
+  }
+});
+
+test('every admin screen fits at 320, 360, 640 and 1280', async ({ page }, { project }) => {
+  test.skip(project.name === 'phone', 'Widths are set here');
+  test.slow();
+  await signUpAdmin(page);
+  for (const path of ADMIN_PATHS) {
+    // 640 wide is also a 1280 screen at 200% zoom.
+    for (const width of [320, 360, 640, 1280]) {
       await page.setViewportSize({ width, height: 800 });
       await open(page, path);
       await expect(page.locator('[aria-busy=true]')).toHaveCount(0);

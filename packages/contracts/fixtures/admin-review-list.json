@@ -1,0 +1,61 @@
+{
+  "schema": "admin-review-list",
+  "valid": [
+    {
+      "name": "usual",
+      "payload": {
+        "total": 1,
+        "reviews": [
+          {
+            "id": "evl_00000000000000000000000000000000",
+            "debate_id": "dbt_00000000000000000000000000000000",
+            "mode": "solo",
+            "language": "en",
+            "evaluator_version": "r1.j1.w2.s1.fake",
+            "reason": "It missed my example.",
+            "shared": false,
+            "at": "2026-12-29T10:00:00.000Z"
+          }
+        ]
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "unknown field",
+      "payload": {
+        "total": 1,
+        "reviews": [
+          {
+            "id": "evl_00000000000000000000000000000000",
+            "debate_id": "dbt_00000000000000000000000000000000",
+            "mode": "solo",
+            "language": "en",
+            "evaluator_version": "r1.j1.w2.s1.fake",
+            "reason": "It missed my example.",
+            "shared": false,
+            "at": "2026-12-29T10:00:00.000Z"
+          }
+        ],
+        "transcript": "what they said"
+      }
+    },
+    {
+      "name": "no total",
+      "payload": {
+        "reviews": [
+          {
+            "id": "evl_00000000000000000000000000000000",
+            "debate_id": "dbt_00000000000000000000000000000000",
+            "mode": "solo",
+            "language": "en",
+            "evaluator_version": "r1.j1.w2.s1.fake",
+            "reason": "It missed my example.",
+            "shared": false,
+            "at": "2026-12-29T10:00:00.000Z"
+          }
+        ]
+      }
+    }
+  ]
+}

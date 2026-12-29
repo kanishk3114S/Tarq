@@ -1,0 +1,35 @@
+{
+  "schema": "admin-switch-request",
+  "valid": [
+    {
+      "name": "usual",
+      "payload": {
+        "on": false,
+        "reason": "The voices are broken"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "unknown field",
+      "payload": {
+        "on": false,
+        "reason": "The voices are broken",
+        "transcript": "what they said"
+      }
+    },
+    {
+      "name": "no on",
+      "payload": {
+        "reason": "The voices are broken"
+      }
+    },
+    {
+      "name": "no real reason",
+      "payload": {
+        "on": false,
+        "reason": "x"
+      }
+    }
+  ]
+}

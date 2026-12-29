@@ -36,6 +36,7 @@ export function createEvaluations(dependencies) {
     events,
     own,
     refOf,
+    versions,
     product,
     logger,
   } = dependencies;
@@ -138,7 +139,8 @@ export function createEvaluations(dependencies) {
   async function ask(row, requestId, signal) {
     const debate = await debates.get(row.debate_id);
     const { rows, heard } = await said(debate);
-    const { body } = evaluationInput(debate, rows, heard, row.transcript_checked);
+    const { body: words } = evaluationInput(debate, rows, heard, row.transcript_checked);
+    const body = { ...words, writer_prompt: (await versions.running()).prompt };
     const key = `${row._id}:${row.attempt}`;
     const event = { user_ref: refOf(row.user_id), debate_id: row.debate_id, service: 'llm', purpose: 'evaluation' };
     await usage.start({ key, ...event });

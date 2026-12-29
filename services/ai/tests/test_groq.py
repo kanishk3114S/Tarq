@@ -173,6 +173,14 @@ async def test_the_limit_per_minute_is_waited_for():
     assert network.waits == [4]
 
 
+async def test_a_wait_longer_than_the_whole_answer_may_take_is_said_at_once():
+    """8,000 tokens a minute are soon gone. Nobody waits for something that cannot end well (LLM-05)."""
+    network = Network(httpx.Response(429, headers={"retry-after": "3600"}), answer("too late"))
+    with pytest.raises(ProviderError) as caught:
+        await llm(network).generate(ASK)
+    assert (caught.value.kind, caught.value.retry_after_s, network.waits) == ("rate_limited", 3600, [])
+
+
 def row(text, start, end, sure=-0.1, silent=0.01):
     return {"text": text, "start": start, "end": end, "avg_logprob": sure, "no_speech_prob": silent}
 

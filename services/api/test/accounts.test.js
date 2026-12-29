@@ -5,6 +5,7 @@ import { PASSWORD, PHONE, startAccounts } from './people.js';
 let app;
 beforeAll(async () => {
   app = await startAccounts(9, {
+    env: { COUNTRY_HEADER: 'cf-ipcountry' },
     limits: {
       otp_cooldown_seconds: 1,
       otp_per_ip_hour: 10_000,
@@ -125,6 +126,8 @@ describe('registration', () => {
       'aaaaaaaaaaaa',
       'abcdefghijkl',
       'qwertyuiop12',
+      'monkeymonkey',
+      'P@ssw0rdP@ssw0rd!',
     ]) {
       const answer = await browser.post('/auth/register', { ...app.form(app.newEmail()), password });
       expect(answer.error.details).toEqual([{ field: 'password', issue: 'too_common' }]);
@@ -180,6 +183,15 @@ describe('signing in', () => {
     expect((await app.browser().post('/auth/otp/verify', { email, code })).status).toBe(200);
     await pause(1100);
     expect((await guess(PASSWORD)).status).toBe(200);
+  });
+
+  test('many guesses at the same moment are slowed down as well', async () => {
+    const { email } = await app.person();
+    const guess = () => app.browser().post('/auth/login', { email, password: 'not the password' });
+    const answers = await Promise.all(Array.from({ length: 20 }, guess));
+    // Five, and the one that is let through each second.
+    expect(answers.filter(({ status }) => status === 401).length).toBeLessThanOrEqual(8);
+    expect(answers.filter(({ status }) => status === 429).length).toBeGreaterThanOrEqual(12);
   });
 
   test('a code works only for what it was sent for (AUTH-04)', async () => {
@@ -241,6 +253,20 @@ describe('signing in', () => {
 });
 
 describe('sessions', () => {
+  test('where a session is: what our own CDN says, and otherwise nothing at all (PRD 19.3)', async () => {
+    const list = async (headers) => {
+      const { email } = await app.person();
+      const device = app.browser();
+      await device.post('/auth/login', { email, password: PASSWORD }, { headers });
+      return (await device.get('/users/me/sessions')).data.find(({ current }) => current);
+    };
+    expect((await list({ 'cf-ipcountry': 'in' })).country).toBe('IN');
+    for (const odd of ['XX', 'T1', '<b>', 'IND']) expect((await list({ 'cf-ipcountry': odd })).country).toBeNull();
+    const plain = await list({});
+    expect(plain.country).toBeNull();
+    expect(JSON.stringify(plain)).not.toMatch(/127\.0|ip_prefix/);
+  });
+
   test('two tabs refreshing together stay signed in with one session (AUTH-12)', async () => {
     const person = await app.person();
     const { cookie } = person.state;

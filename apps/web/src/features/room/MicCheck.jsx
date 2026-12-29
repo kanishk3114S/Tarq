@@ -27,10 +27,11 @@ const remember = () => {
 };
 
 /**
- * May we listen, does something arrive, and can you hear it (SETUP-02).
- * @param {{onDone: () => void, onWrite: () => void, side: 'for' | 'against' | 'explore'}} props
+ * May we listen, does something arrive, and can you hear it (SETUP-02). Without `onDone` it is only a test, as in the
+ * settings. `onOpen` is told when the browser lets us listen.
+ * @param {{onDone?: () => void, onWrite?: () => void, onOpen?: () => void, side: 'for' | 'against' | 'explore'}} props
  */
-export function MicCheck({ onDone, onWrite, side }) {
+export function MicCheck({ onDone, onWrite, onOpen, side }) {
   const open = useRef(/** @type {{stream: MediaStream, meter: ReturnType<typeof createMeter>} | null} */ (null));
   const [url, setUrl] = useState('');
   const [step, setStep] = useState(/** @type {'start' | 'opening' | 'live' | 'recording' | 'done'} */ ('start'));
@@ -49,6 +50,7 @@ export function MicCheck({ onDone, onWrite, side }) {
       const stream = await openMicrophone();
       open.current = { stream, meter: createMeter(stream) };
       setStep('live');
+      onOpen?.();
     } catch (error) {
       setStep('start');
       setProblem(problemOf(error));
@@ -71,7 +73,7 @@ export function MicCheck({ onDone, onWrite, side }) {
   };
   const finish = () => {
     remember();
-    onDone();
+    onDone?.();
   };
   if (problem) return <MicrophoneProblem problem={problem} onRetry={() => void listen()} onWrite={onWrite} />;
   const listening = step === 'live' || step === 'recording';
@@ -107,13 +109,13 @@ export function MicCheck({ onDone, onWrite, side }) {
         )}
         {step === 'done' && (
           <>
-            <Button onClick={finish}>{check.good}</Button>
+            {onDone && <Button onClick={finish}>{check.good}</Button>}
             <Button variant="secondary" onClick={() => void listen()}>
               {check.again}
             </Button>
           </>
         )}
-        {step !== 'done' && (
+        {step !== 'done' && onDone && (
           <Button variant="ghost" onClick={finish}>
             {check.skip}
           </Button>

@@ -46,9 +46,19 @@ schema.index({ key: 1 }, { unique: true, name: 'key' });
 schema.index({ debate_id: 1 }, { name: 'by_debate' });
 schema.index({ created_at: 1 }, { expireAfterSeconds: KEEP_DAYS * 24 * 60 * 60, name: 'retention' });
 
+/** The key is made of the id of a turn or a report, so it goes too. */
+const unlinked = (more = {}) => [{ $set: { ...more, debate_id: null, turn_id: null, key: '$_id' } }];
+
 /** @param {import('mongoose').Connection} connection */
 export function createUsage(connection) {
   const Usage = connection.model('UsageEvent', schema);
+  const sums = {
+    micros: { $sum: '$cost_micros' },
+    calls: { $sum: { $max: ['$calls', 1] } },
+    /** Paid for, but nobody told us how much (COST-02). */
+    unpriced: { $sum: { $cond: [{ $eq: [{ $ifNull: ['$cost_micros', null] }, null] }, 1, 0] } },
+  };
+  const from = (since) => ({ $match: { created_at: { $gte: since } } });
   const finish = (key, status, changes = {}) =>
     Usage.updateOne({ key }, { $set: { ...changes, status } }, { runValidators: true });
   return {
@@ -68,10 +78,59 @@ export function createUsage(connection) {
       }),
     /** @param {string} key */
     fail: (key) => finish(key, 'failed'),
+    /** @param {Date} since */
+    total: async (since) =>
+      (await Usage.aggregate([from(since), { $group: { _id: null, ...sums } }]))[0] ?? {
+        micros: 0,
+        calls: 0,
+        unpriced: 0,
+      },
+    /** @param {Date} since */
+    byProvider: (since) =>
+      Usage.aggregate([from(since), { $group: { _id: '$provider', ...sums } }, { $sort: { micros: -1, _id: 1 } }]),
+    /** What belongs to no debate any more is `null`. @param {Date} since */
+    byMode: (since) =>
+      Usage.aggregate([
+        from(since),
+        {
+          $lookup: {
+            from: 'debates',
+            localField: 'debate_id',
+            foreignField: '_id',
+            as: 'debate',
+            pipeline: [{ $project: { mode: 1 } }],
+          },
+        },
+        { $group: { _id: { $first: '$debate.mode' }, ...sums } },
+        { $sort: { micros: -1, _id: 1 } },
+      ]),
+    /** What each person cost, smallest first, and nobody's name. @param {Date} since @returns {Promise<number[]>} */
+    perPerson: async (since) =>
+      (
+        await Usage.aggregate([
+          { $match: { created_at: { $gte: since }, user_ref: { $ne: 'erased' } } },
+          { $group: { _id: '$user_ref', micros: { $sum: '$cost_micros' } } },
+          { $sort: { micros: 1 } },
+        ])
+      ).map(({ micros }) => micros),
+    /** @param {string} debateId */
+    ofDebate: async (debateId) =>
+      (
+        await Usage.aggregate([
+          { $match: { debate_id: debateId } },
+          { $group: { _id: null, micros: { $sum: '$cost_micros' } } },
+        ])
+      )[0]?.micros ?? 0,
+    /** One person, by what the calls were for. @param {string} ref @param {Date} since */
+    ofPerson: (ref, since) =>
+      Usage.aggregate([
+        { $match: { user_ref: ref, created_at: { $gte: since } } },
+        { $group: { _id: '$purpose', ...sums } },
+        { $sort: { _id: 1 } },
+      ]),
     /** The record of money stays, the link to what was said goes. @param {string} debateId */
-    unlink: (debateId) => Usage.updateMany({ debate_id: debateId }, { $set: { debate_id: null, turn_id: null } }),
+    unlink: (debateId) => Usage.updateMany({ debate_id: debateId }, unlinked(), { updatePipeline: true }),
     /** @param {string} ref */
-    forget: (ref) =>
-      Usage.updateMany({ user_ref: ref }, { $set: { user_ref: 'erased', debate_id: null, turn_id: null } }),
+    forget: (ref) => Usage.updateMany({ user_ref: ref }, unlinked({ user_ref: 'erased' }), { updatePipeline: true }),
   };
 }

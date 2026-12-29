@@ -1,0 +1,36 @@
+{
+  "target": {
+    "recovery_point_hours": 24,
+    "recovery_time_hours": 4
+  },
+  "rows": 2503,
+  "megabytes": 1.5,
+  "backup_seconds": 0.4,
+  "restore_seconds": 0.5,
+  "reapply_seconds": 5.7,
+  "lost_to_ready_seconds": 7.4,
+  "reapplied": {
+    "accounts_deleted": 1,
+    "deletions_scheduled": 1,
+    "deletions_cancelled": 1,
+    "debates": 1,
+    "recordings": 1
+  },
+  "checks": {
+    "the ledger has four entries (3 accounts, 1 debate)": true,
+    "the ledger names nobody": true,
+    "every row is back, byte for byte": true,
+    "the backup had brought the deleted person back": true,
+    "who had been deleted is gone again, everywhere": true,
+    "whose deletion was waiting still waits, with the same date": true,
+    "who changed their mind keeps the account": true,
+    "and no deletion is left for them": true,
+    "the deleted debate is gone again": true,
+    "their other debate is there": true,
+    "the deleted sound is not offered": true,
+    "everybody else has everything": true,
+    "and can play their sound": true,
+    "doing it twice changes nothing": true,
+    "nothing hangs in the air": true
+  }
+}

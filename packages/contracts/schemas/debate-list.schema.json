@@ -35,7 +35,8 @@
           "end_reason",
           "score",
           "report_possible",
-          "switched_from"
+          "switched_from",
+          "time_factor"
         ],
         "properties": {
           "id": {
@@ -287,6 +288,10 @@
                 "type": "null"
               }
             ]
+          },
+          "time_factor": {
+            "description": "1.5 when \"More time\" was on when the debate started (A11Y-08)",
+            "enum": [1, 1.5]
           }
         }
       }

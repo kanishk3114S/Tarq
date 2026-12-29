@@ -29,6 +29,7 @@
               "password_changed",
               "email_changed",
               "token_reuse",
+              "export_ready",
               "deletion_cancelled"
             ]
           },

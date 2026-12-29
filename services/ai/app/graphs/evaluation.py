@@ -71,7 +71,7 @@ class Evaluator:
         self._slots = slots
         self._rubrics = rubrics
         self._limits = limits["scoring"]
-        self.version = evaluator_version(rubrics["version"], slots)
+        self.version = evaluator_version(rubrics, slots)
         self._graph = self._build()
 
     async def run(
@@ -83,6 +83,8 @@ class Evaluator:
         """
         if issues := contract_issues("evaluation-request", request):
             raise ValueError(f"evaluation-request: {issues[0]['field'] or '(root)'} {issues[0]['issue']}")
+        if self._writer_prompt(request) not in self._rubrics["evaluator"]["writer_prompts"]:
+            raise ValueError("evaluation-request: writer_prompt unknown")
         start: State = {
             "request": request,
             "notify": notify,
@@ -104,12 +106,16 @@ class Evaluator:
             quotes_rejected_count=rejected,
             outcome=result["status"],
             reason=result["reason"],
-            evaluator_version=self.version,
+            evaluator_version=result["evaluator_version"],
             llm_calls=result["usage"]["llm_calls"],
             latency_ms=result["usage"]["latency_ms"],
             cost_usd=result["usage"]["cost_usd"],
         )
         return result
+
+    def _writer_prompt(self, request: Mapping[str, Any]) -> int:
+        """The one an admin activated, or the one from the configuration (PRD 26)."""
+        return int(request.get("writer_prompt") or self._rubrics["evaluator"]["writer_prompt"])
 
     def _build(self) -> Any:  # noqa: ANN401
         graph = StateGraph(State)
@@ -260,7 +266,10 @@ class Evaluator:
             raise RuntimeError("the report needs a checked judgement")
         problems = state.get("wording_problems", [])
         keys = list(checked.criteria)
-        messages = writer_messages(state["request"], checked, state["findings"], keys, problems)
+        prompt = self._writer_prompt(state["request"])
+        messages = writer_messages(
+            state["request"], checked, state["findings"], keys, problems, prompt=prompt
+        )
         rewritten = bool(problems)
         try:
             value, changes = await self._ask("report_writer", "report-writer-output", messages, state)
@@ -294,7 +303,7 @@ class Evaluator:
 
     async def _finish(self, state: State) -> dict[str, Any]:
         common = {
-            "version": self.version,
+            "version": evaluator_version(self._rubrics, self._slots, self._writer_prompt(state["request"])),
             "request": state["request"],
             "prepared": state["prepared"],
             "calls": state["calls"],

@@ -40,6 +40,7 @@ export function createAccount({
 
   /** Null when the key was changed since: a missing last email must never stop a deletion. */
   function addressOf(request) {
+    if (!request.sealed_address) return null;
     try {
       return open(request.sealed_address, secret).email;
     } catch (error) {
@@ -106,6 +107,10 @@ export function createAccount({
     /** Ends every session now and deletes after the waiting time, unless the person signs in again. */
     async scheduleDeletion(user, code, visit) {
       await otp.verify({ purpose: 'delete_account', email: user.email, code });
+      return this.startDeletion(user, visit);
+    },
+    /** @param {any} user @param {import('../auth/sessions.js').Visit} visit @param {(session: import('mongoose').ClientSession) => Promise<any>} [also] In the same transaction. */
+    async startDeletion(user, visit, also) {
       const runAfter = new Date(Date.now() + limits.deletion_grace_days * DAY_MS);
       await inTransaction(db, async (session) => {
         if (!(await users.setStatus(user._id, 'active', 'deleting', session))) {
@@ -123,9 +128,35 @@ export function createAccount({
         await sessionRepository.endAll(user._id, 'deleting', { session });
         const data = { at: runAfter.toISOString() };
         await mailer.notify({ to: user.email, template: 'deletion_scheduled', data }, visit.requestId, session);
+        await also?.(session);
       });
       logger.info({ event: 'account.deletion_scheduled', user_id: String(user._id) });
       return { status: 'scheduled', scheduled_for: runAfter.toISOString() };
+    },
+
+    /** For a restored backup: the deletion that it has forgotten. @param {any} user @param {{id: string, status: string, run_after: Date}} entry @returns {Promise<boolean>} False when the backup knew it. */
+    async redoDeletion(user, { id, status, run_after: runAfter }) {
+      return inTransaction(db, async (session) => {
+        await sessionRepository.endAll(user._id, 'deleting', { session });
+        await users.setStatus(user._id, 'active', 'deleting', session);
+        if (await requests.findOpen(user._id)) return false;
+        const request = {
+          ...{ _id: id, user_id: user._id, user_ref: userRef(String(user._id), refSecret) },
+          ...{ type: 'deletion', run_after: runAfter },
+          // Whoever was told that everything is gone is not told twice.
+          sealed_address: status === 'completed' ? null : seal({ email: user.email }, secret),
+        };
+        await requests.create(request, session);
+        return true;
+      });
+    },
+    /** For a restored backup: this person had changed their mind. @param {any} user @returns {Promise<boolean>} */
+    async undoDeletion(user) {
+      return inTransaction(db, async (session) => {
+        if (!(await requests.cancel(user._id, session))) return false;
+        await users.setStatus(user._id, 'deleting', 'active', session);
+        return true;
+      });
     },
 
     /** Queue every deletion whose waiting time is over. Asking twice is harmless: the job id is the request. */

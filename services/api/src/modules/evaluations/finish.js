@@ -1,5 +1,4 @@
 import { derivedOf } from '../statistics/compute.js';
-import { sha256 } from '../../platform/crypto.js';
 import { inTransaction } from '../../platform/db.js';
 
 const END_REASON = { too_short: 'too_short', too_few_turns: 'too_few_turns' };
@@ -42,7 +41,7 @@ export function createFinisher({
       await evaluations.rememberVersion({
         _id: result.evaluator_version,
         rubric_version: rubrics.version,
-        rubric_hash: sha256(JSON.stringify(rubrics.modes)),
+        rubric_hash: evaluations.hashOf(rubrics.modes),
         provider: judge.provider,
         model: judge.model,
         noise_band: limits.scoring.noise_band_min_points,

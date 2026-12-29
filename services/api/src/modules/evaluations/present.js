@@ -1,4 +1,5 @@
 import { changeOf } from './arithmetic.js';
+import { comparable as comparableVersion } from '../statistics/compute.js';
 
 const iso = (date) => date?.toISOString() ?? null;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -52,8 +53,9 @@ function presentFairness({ status, fairness }) {
 /** SOLO-10 and TRUST-02. Another evaluator or a rewritten transcript cannot be compared. */
 function compare(row, { debate: earlier, evaluation }, band, debate) {
   const [now, before] = [row.result, evaluation.result];
-  const comparable =
-    row.evaluator_version === evaluation.evaluator_version && now.counts_in_trends && before.counts_in_trends;
+  // Another way of wording a report changes no score.
+  const sameJudge = comparableVersion(row.evaluator_version) === comparableVersion(evaluation.evaluator_version);
+  const comparable = sameJudge && now.counts_in_trends && before.counts_in_trends;
   return {
     debate_id: earlier._id,
     attempt_number: earlier.attempt_number,

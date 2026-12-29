@@ -9,15 +9,18 @@ from app.evaluation.verify import Checked
 from app.providers.base import LLMResult
 from app.scoring.evaluation import Scored
 
-# Raise when prompts, anchors or the arithmetic change. Each one makes scores no longer comparable.
-JUDGE_PROMPT, WRITER_PROMPT, SCORING = 1, 1, 1
 FAILURES = ("judge_failed", "provider_failed")
 MAX_TEXT, MAX_PARTS, MAX_ID = 400, 6, 20
 
 
-def evaluator_version(rubric: int, slots: Mapping[str, Mapping[str, Any]]) -> str:
+def evaluator_version(
+    rubrics: Mapping[str, Any], slots: Mapping[str, Mapping[str, Any]], writer: int | None = None
+) -> str:
     """Names everything that can move a score, including the model (TRUST-03)."""
-    return f"r{rubric}.j{JUDGE_PROMPT}.w{WRITER_PROMPT}.s{SCORING}.{slots['judge']['model']}"
+    parts = rubrics["evaluator"]
+    written_by = writer or parts["writer_prompt"]
+    versions = f"r{rubrics['version']}.j{parts['judge_prompt']}.w{written_by}.s{parts['scoring']}"
+    return f"{versions}.{slots['judge']['model']}"
 
 
 def _base(

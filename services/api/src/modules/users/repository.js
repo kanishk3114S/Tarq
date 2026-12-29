@@ -16,10 +16,14 @@ export function createUserRepository(connection) {
     model: User,
     /** @param {object} user @param {import('mongoose').ClientSession} session */
     create: async (user, session) => (await User.create([user], { session }))[0].toObject(),
+    /** Everybody, one after the other. For work that is done once. */
+    each: () => User.find().lean().cursor(),
     /** @param {any} id */
     find: (id) => User.findById(id).lean(),
     /** @param {string} email */
     findByEmail: (email) => User.findOne({ email }).lean(),
+    /** @param {string} username */
+    findByUsername: (username) => User.findOne({ username }).lean(),
     /** The only query that reads a password hash. @param {string} email */
     findForSignIn: (email) => User.findOne({ email }).select('+password_hash').lean(),
     /** @param {any} id @param {object} changes @param {import('mongoose').ClientSession} [session] */

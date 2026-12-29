@@ -472,12 +472,15 @@ test('the migrations run once, can run twice, and fill in what old rows lack (DA
   });
   await table('debate_evaluations').insertOne({ _id: 'evl_old', status: 'ready', completed_at: new Date(0) });
   await table('debates').insertOne({ _id: 'dbt_old', status: 'completed', ended_at: new Date('2026-05-05T10:00:00Z') });
+  await table('usage_events').insertOne({ _id: 'use_old', key: 'stt.trn_old.1', user_ref: 'erased', debate_id: null });
   await rows.createIndex({ debate_id: 1, type: 1 }, { name: 'once' });
   for (const { run } of [...MIGRATIONS, ...MIGRATIONS]) await run(app.db);
   expect(await rows.findOne({ _id: 'ntf_old' })).toMatchObject({ entity_id: 'dbt_old', in_app: true });
   expect((await rows.indexes()).map(({ name }) => name)).not.toContain('once');
   expect((await table('debate_evaluations').findOne({ _id: 'evl_old' })).opened_at).toEqual(new Date(0));
   expect((await table('debates').findOne({ _id: 'dbt_old' })).practice_day).toBe('2026-05-05');
+  expect((await table('usage_events').findOne({ _id: 'use_old' })).key).toBe('use_old');
+  await table('usage_events').deleteOne({ _id: 'use_old' });
   await rows.deleteOne({ _id: 'ntf_old' });
   await table('debate_evaluations').deleteOne({ _id: 'evl_old' });
   await table('debates').deleteOne({ _id: 'dbt_old' });

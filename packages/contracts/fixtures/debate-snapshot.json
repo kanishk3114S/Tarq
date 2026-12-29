@@ -36,7 +36,8 @@
           "end_reason": null,
           "score": null,
           "report_possible": false,
-          "switched_from": null
+          "switched_from": null,
+          "time_factor": 1
         },
         "turns": [],
         "evaluation": null,
@@ -79,7 +80,8 @@
           "end_reason": null,
           "score": null,
           "report_possible": false,
-          "switched_from": null
+          "switched_from": null,
+          "time_factor": 1
         },
         "turns": [
           {
@@ -177,7 +179,8 @@
           "end_reason": null,
           "score": null,
           "report_possible": false,
-          "switched_from": null
+          "switched_from": null,
+          "time_factor": 1
         },
         "turns": [],
         "evaluation": {
@@ -225,7 +228,8 @@
           "end_reason": null,
           "score": null,
           "report_possible": false,
-          "switched_from": null
+          "switched_from": null,
+          "time_factor": 1
         },
         "turns": [
           {
@@ -330,7 +334,8 @@
           "end_reason": null,
           "score": null,
           "report_possible": false,
-          "switched_from": null
+          "switched_from": null,
+          "time_factor": 1
         },
         "turns": [],
         "evaluation": null,

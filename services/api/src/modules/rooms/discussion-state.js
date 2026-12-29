@@ -37,9 +37,9 @@ export const stepFor = (event, now) => ({
   event,
 });
 
-/** Out of time or nearly out of tokens: the round that runs is the last one (CTX-02). @param {any} live @param {number} budget @param {number} now */
-export function stateToSend(live, budget, now) {
-  const isShort = live.spent_tokens >= budget * BUDGET_USED_UP || now >= Date.parse(live.ends_at);
+/** Out of time, or nearly out of tokens or money: the round that runs is the last one (CTX-02, PRD 56.3). @param {any} live @param {number} budget @param {number} now @param {boolean} [isFull] */
+export function stateToSend(live, budget, now, isFull = false) {
+  const isShort = isFull || live.spent_tokens >= budget * BUDGET_USED_UP || now >= Date.parse(live.ends_at);
   return isShort ? { ...live.group, rounds: Math.max(1, live.group.round) } : live.group;
 }
 

@@ -62,12 +62,15 @@ def writer_messages(
     findings: Findings,
     keys: Sequence[str],
     problems: Sequence[str] = (),
+    *,
+    prompt: int,
 ) -> tuple[str, str]:
     system = render(
-        "report_writer/write.v1.md", language_name=data(TEMPLATE)["language_names"][request["language"]]
+        f"report_writer/write.v{prompt}.md",
+        language_name=data(TEMPLATE)["language_names"][request["language"]],
     )
     if problems:
-        system = render("report_writer/rewrite.v1.md", write=system, problems="; ".join(problems))
+        system = render(f"report_writer/rewrite.v{prompt}.md", write=system, problems="; ".join(problems))
     body = {
         "proposition": request["proposition"],
         "user_side": request["position"],

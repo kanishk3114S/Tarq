@@ -1,0 +1,24 @@
+{
+  "schema": "admin-user-query",
+  "valid": [
+    {
+      "name": "usual",
+      "payload": {
+        "q": "asha@example.com"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "unknown field",
+      "payload": {
+        "q": "asha@example.com",
+        "transcript": "what they said"
+      }
+    },
+    {
+      "name": "no q",
+      "payload": {}
+    }
+  ]
+}

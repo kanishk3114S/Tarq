@@ -3,6 +3,7 @@ import { createApp } from './app.js';
 import { createContainer } from './container.js';
 import { createWakeups } from './platform/event-stream.js';
 import { createBlockingRedis, createRedis } from './platform/redis.js';
+import { startMetricsServer } from './platform/metrics-server.js';
 import { createSse } from './platform/sse.js';
 
 /** Start the public API. @param {{config: any, product: any, logger: import('pino').Logger}} context */
@@ -32,8 +33,16 @@ export async function startApi({ config, product, logger }) {
   server.requestTimeout = 30_000;
   await new Promise((resolve, reject) => server.once('error', reject).listen(config.port, resolve));
 
+  const { metrics, gauges } = container;
+  const numbers = await startMetricsServer({
+    ...config.metrics,
+    logger,
+    render: async () => metrics.render([...(await gauges()), { name: 'sse_connections', value: sse.connections }]),
+  });
+
   return {
     server,
+    metricsPort: numbers.port,
     app,
     sse,
     container,
@@ -42,6 +51,7 @@ export async function startApi({ config, product, logger }) {
       sse.closeAll();
       server.closeIdleConnections();
       await closed;
+      await numbers.stop();
       await container.close();
     },
   };

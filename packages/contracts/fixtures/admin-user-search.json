@@ -1,0 +1,53 @@
+{
+  "schema": "admin-user-search",
+  "valid": [
+    {
+      "name": "usual",
+      "payload": {
+        "users": [
+          {
+            "id": "0123456789abcdef01234567",
+            "email": "asha@example.com",
+            "username": "calm-otter-12",
+            "role": "user",
+            "status": "active",
+            "created_at": "2026-12-29T10:00:00.000Z"
+          }
+        ],
+        "waiting_for_code": false
+      }
+    },
+    {
+      "name": "other 1",
+      "payload": {
+        "users": [],
+        "waiting_for_code": true
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "unknown field",
+      "payload": {
+        "users": [
+          {
+            "id": "0123456789abcdef01234567",
+            "email": "asha@example.com",
+            "username": "calm-otter-12",
+            "role": "user",
+            "status": "active",
+            "created_at": "2026-12-29T10:00:00.000Z"
+          }
+        ],
+        "waiting_for_code": false,
+        "transcript": "what they said"
+      }
+    },
+    {
+      "name": "no users",
+      "payload": {
+        "waiting_for_code": false
+      }
+    }
+  ]
+}

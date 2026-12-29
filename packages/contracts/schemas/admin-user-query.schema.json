@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/admin-user-query.schema.json",
+  "title": "A whole email address, id or username",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["q"],
+  "properties": {
+    "q": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 254
+    }
+  }
+}

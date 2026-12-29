@@ -9,5 +9,8 @@
 | TARQ should use real, free AI models         | [groq-free.md](groq-free.md)                       |
 | Trying SOLO or DUO on your own computer      | [first-debate.md](first-debate.md)                 |
 | Recordings need a storage bucket             | [object-storage.md](object-storage.md)             |
+| The database is lost or damaged              | [backup-restore.md](backup-restore.md)             |
+| A version goes to real people                | [staged-release.md](staged-release.md)             |
 
-No alert is connected yet, because nothing is deployed. The steps use the log events that exist today and say where a later phase has to add something.
+Nothing is deployed yet. The alerts work and are tried out with `npm run alerts:drill`; they need `ALERT_EMAIL` and a real email
+provider to reach anybody.

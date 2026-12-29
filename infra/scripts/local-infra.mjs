@@ -16,7 +16,7 @@ export const startMongo = (port) =>
 /** Real Redis (Memurai on Windows) with the eviction policy queues need (JOB-07). @param {number} [port] */
 export async function startRedis(port) {
   const server = new RedisMemoryServer({
-    instance: { port, args: ['--maxmemory-policy', 'noeviction'] },
+    instance: { port, args: ['--maxmemory-policy', 'noeviction', '--databases', '32'] },
     binary: { downloadDir: cache('redis') },
     autoStart: false,
   });

@@ -14,6 +14,7 @@ const FILES = [
   'personalities',
   'voices',
   'group',
+  'alerts',
 ];
 const WEIGHT_TOTAL = 100;
 
@@ -24,11 +25,13 @@ const deepFreeze = (value) => {
 
 /**
  * List what is wrong with a rubric set beyond its shape: weights that do not total 100, or repeated criteria.
- * @param {{modes: Record<string, {key: string, weight: number}[]>}} rubrics
+ * @param {{evaluator: {writer_prompt: number, writer_prompts: number[]}, modes: Record<string, {key: string, weight: number}[]>}} rubrics
  * @returns {string[]}
  */
 export function rubricProblems(rubrics) {
-  return Object.entries(rubrics.modes).flatMap(([mode, criteria]) => {
+  const { writer_prompt: writer, writer_prompts: writers } = rubrics.evaluator;
+  const unknown = writers.includes(writer) ? [] : ['config/rubrics.json: writer_prompt is not one of writer_prompts'];
+  const modes = Object.entries(rubrics.modes).flatMap(([mode, criteria]) => {
     const total = criteria.reduce((sum, criterion) => sum + criterion.weight, 0);
     const problems = [];
     if (total !== WEIGHT_TOTAL)
@@ -38,6 +41,7 @@ export function rubricProblems(rubrics) {
     }
     return problems;
   });
+  return [...unknown, ...modes];
 }
 
 /** Add modes that are open on this computer only. @param {any} product @param {readonly string[]} modes */

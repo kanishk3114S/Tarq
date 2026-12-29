@@ -17,7 +17,7 @@ const isCountry = (code) => new Intl.DisplayNames('en', { type: 'region', fallba
  * @param {{db: any, users: any, consents: any, limits: any, logger: import('pino').Logger, recordings: {countExpiring: (userId: any, days: number) => Promise<number>, retime: (userId: any, setting: string) => Promise<void>}}} dependencies
  * `recordings.countExpiring` says how many recordings a shorter retention would delete. `retime` applies the new time to those that exist.
  */
-export function createUserService({ db, users, consents, limits, logger, recordings }) {
+export function createUserService({ db, users, consents, limits, voices, logger, recordings }) {
   function usernameChange(user, wanted) {
     const username = wanted.toLowerCase();
     if (username === user.username) return {};
@@ -66,7 +66,8 @@ export function createUserService({ db, users, consents, limits, logger, recordi
 
     /** @param {any} user @param {any} body */
     async changeSettings(user, { confirm_deletes: confirmed, ...changes }) {
-      if (changes.debate?.voice) throw invalid('debate.voice', 'unknown', 'That voice is not available.');
+      if (changes.debate?.voice && !voices.includes(changes.debate.voice))
+        throw invalid('debate.voice', 'unknown', 'That voice is not available.');
       const wanted = changes.privacy?.audio_retention;
       if (wanted && RETENTION_DAYS[wanted] < RETENTION_DAYS[user.settings.privacy.audio_retention]) {
         const count = await recordings.countExpiring(user._id, RETENTION_DAYS[wanted]);

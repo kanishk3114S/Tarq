@@ -1,0 +1,47 @@
+{
+  "schema": "admin-caps-request",
+  "valid": [
+    {
+      "name": "usual",
+      "payload": {
+        "per_debate_ceiling_inr": 40,
+        "global_daily_cap_inr": 500,
+        "reason": "Private beta"
+      }
+    },
+    {
+      "name": "other 1",
+      "payload": {
+        "per_debate_ceiling_inr": null,
+        "global_daily_cap_inr": null,
+        "reason": "No limits for now"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "unknown field",
+      "payload": {
+        "per_debate_ceiling_inr": 40,
+        "global_daily_cap_inr": 500,
+        "reason": "Private beta",
+        "transcript": "what they said"
+      }
+    },
+    {
+      "name": "no per_debate_ceiling_inr",
+      "payload": {
+        "global_daily_cap_inr": 500,
+        "reason": "Private beta"
+      }
+    },
+    {
+      "name": "no real reason",
+      "payload": {
+        "per_debate_ceiling_inr": 40,
+        "global_daily_cap_inr": 500,
+        "reason": "x"
+      }
+    }
+  ]
+}

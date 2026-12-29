@@ -95,11 +95,16 @@ test('solo in writing, compared with the time before', async ({ page }) => {
       await take(page, 'solo-writing');
       // The stand-in is done at once. The page hears nothing after "evaluating" until the pictures are taken.
       let held = false;
+      const hold = (data) => {
+        held = data.debate.status !== 'active';
+        if (held) Object.assign(data.debate, { status: 'evaluating' });
+      };
       await page.route('**/debates/*/room', async (route) => {
         if (held) return;
         const response = await route.fetch();
-        held = (await response.json()).data.debate.status === 'evaluating';
-        await route.fulfill({ response });
+        const json = await response.json();
+        hold(json.data);
+        await route.fulfill({ response, json });
       });
       await page.route('**/debates/*/events', async (route) => {
         if (held) return;
@@ -110,7 +115,7 @@ test('solo in writing, compared with the time before', async ({ page }) => {
             .replace(/events$/, 'room'),
         });
         const { data } = await response.json();
-        held = data.debate.status === 'evaluating';
+        hold(data);
         const body = `event: state\ndata: ${JSON.stringify(data)}\n\n`;
         await route.fulfill({ headers: response.headers(), contentType: 'text/event-stream', body });
       });

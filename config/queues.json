@@ -3,21 +3,21 @@
   "failed_retention_days": 14,
   "queues": {
     "turn": {
-      "concurrency": 10,
+      "concurrency": 50,
       "attempts": 2,
       "backoff_type": "fixed",
       "backoff_ms": 1000,
       "timeout_ms": 60000
     },
     "transcription": {
-      "concurrency": 4,
+      "concurrency": 12,
       "attempts": 3,
       "backoff_type": "exponential",
       "backoff_ms": 5000,
       "timeout_ms": 300000
     },
     "evaluation": {
-      "concurrency": 4,
+      "concurrency": 20,
       "attempts": 3,
       "backoff_type": "exponential",
       "backoff_ms": 10000,

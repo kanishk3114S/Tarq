@@ -1,0 +1,35 @@
+{
+  "schema": "admin-evaluator-request",
+  "valid": [
+    {
+      "name": "usual",
+      "payload": {
+        "version": "r1.j1.w2.s1.fake",
+        "reason": "Passed every gate"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "unknown field",
+      "payload": {
+        "version": "r1.j1.w2.s1.fake",
+        "reason": "Passed every gate",
+        "transcript": "what they said"
+      }
+    },
+    {
+      "name": "no version",
+      "payload": {
+        "reason": "Passed every gate"
+      }
+    },
+    {
+      "name": "no real reason",
+      "payload": {
+        "version": "r1.j1.w2.s1.fake",
+        "reason": "x"
+      }
+    }
+  ]
+}

@@ -1,7 +1,10 @@
 """Environment checks. The service lists every problem at once and refuses to start (PRD 58.2)."""
 
+import os
+import re
 from pathlib import Path
 from typing import Literal, Self
+from urllib.parse import urlsplit
 
 from pydantic import Field, SecretStr, ValidationError, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -9,6 +12,22 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from app.core.paths import ROOT
 
 AppEnv = Literal["local", "ci", "staging", "production"]
+
+
+_PRIVATE = re.compile(
+    r"^[^.]+$|\.(internal|local|localhost)$|^(127|10)\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\."
+)
+
+
+def _is_encrypted_or_private(uri: str) -> bool:
+    """The same rule as in services/api/src/platform/config.js."""
+    parts = urlsplit(uri)
+    encrypted = parts.scheme == "mongodb+srv" or bool(re.search(r"(^|&)(tls|ssl)=true(&|$)", parts.query))
+    return encrypted or bool(_PRIVATE.search(parts.hostname or ""))
+
+
+# Each of these alone makes langgraph send whole traces, and a trace holds what the person said (ADR-0024).
+_TRACING = ("LANGSMITH_TRACING", "LANGSMITH_TRACING_V2", "LANGCHAIN_TRACING", "LANGCHAIN_TRACING_V2")
 
 
 class ConfigError(RuntimeError):
@@ -46,6 +65,7 @@ class Settings(BaseSettings):
     langsmith_api_key: SecretStr | None = None
     langsmith_project: str | None = None
     allow_live_providers: bool = False
+    llm_fake_delay_ms: int = Field(default=0, ge=0, le=1000)
     bind_host: str = "127.0.0.1"
 
     @field_validator("hmac_key", "hmac_key_previous")
@@ -61,6 +81,22 @@ class Settings(BaseSettings):
         if not value.get_secret_value().startswith(("mongodb://", "mongodb+srv://")):
             raise ValueError("must be a mongodb:// or mongodb+srv:// address")
         return value
+
+    @model_validator(mode="after")
+    def _memory_is_encrypted(self) -> Self:
+        """Once deployed, what was said in a debate never crosses the internet readable."""
+        uri = self.checkpoint_mongodb_uri.get_secret_value()
+        if self.app_env in ("staging", "production") and not _is_encrypted_or_private(uri):
+            raise ValueError("CHECKPOINT_MONGODB_URI must be encrypted (TLS) in staging and production")
+        return self
+
+    @model_validator(mode="after")
+    def _real_people_are_not_traced(self) -> Self:
+        """PRD 53.7: full text never leaves production, and nothing here can leave the text out."""
+        switched_on = any(os.environ.get(name, "").strip().lower() == "true" for name in _TRACING)
+        if self.app_env == "production" and (self.langsmith_tracing or switched_on):
+            raise ValueError("LANGSMITH_TRACING must be off in production: a trace holds what people said")
+        return self
 
     @model_validator(mode="after")
     def _tracing_is_complete(self) -> Self:

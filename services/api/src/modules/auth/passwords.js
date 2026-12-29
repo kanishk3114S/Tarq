@@ -26,7 +26,9 @@ export function assertGoodPassword(password, personal = []) {
   const typed = plain(password);
   // "P@ssword2024" is a common word with a year behind it.
   const stem = (text) => text.replace(/[\d\W_]+$/u, '');
-  const candidates = [typed, stem(typed), unswapped(typed), unswapped(stem(typed))];
+  const readings = [typed, stem(typed), unswapped(typed), unswapped(stem(typed))];
+  // "monkeymonkey" is one common word.
+  const candidates = [...readings, ...readings.map((text) => text.replace(/^(.{3,}?)\1+$/u, '$1'))];
   const known = personal.flatMap((item) => [plain(item), plain(item).split('@')[0]]).filter((item) => item.length > 3);
   const weak =
     candidates.some((item) => common.has(item)) ||

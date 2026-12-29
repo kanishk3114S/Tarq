@@ -1,0 +1,68 @@
+{
+  "schema": "user-export",
+  "valid": [
+    {
+      "name": "being made",
+      "payload": {
+        "id": "exp_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "status": "preparing",
+        "created_at": "2026-12-29T10:00:00.000Z",
+        "expires_at": null,
+        "size_bytes": null,
+        "recordings": null,
+        "recordings_left_out": null
+      }
+    },
+    {
+      "name": "ready",
+      "payload": {
+        "id": "exp_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "status": "ready",
+        "created_at": "2026-12-29T10:00:00.000Z",
+        "expires_at": "2027-01-01T10:02:00.000Z",
+        "size_bytes": 20480,
+        "recordings": 3,
+        "recordings_left_out": 0
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "a link in the open",
+      "payload": {
+        "id": "exp_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "status": "ready",
+        "created_at": "2026-12-29T10:00:00.000Z",
+        "expires_at": "2027-01-01T10:02:00.000Z",
+        "size_bytes": 20480,
+        "recordings": 3,
+        "recordings_left_out": 0,
+        "url": "https://example.com/x"
+      }
+    },
+    {
+      "name": "unknown status",
+      "payload": {
+        "id": "exp_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "status": "gone",
+        "created_at": "2026-12-29T10:00:00.000Z",
+        "expires_at": null,
+        "size_bytes": null,
+        "recordings": null,
+        "recordings_left_out": null
+      }
+    },
+    {
+      "name": "wrong id",
+      "payload": {
+        "id": "dbt_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "status": "preparing",
+        "created_at": "2026-12-29T10:00:00.000Z",
+        "expires_at": null,
+        "size_bytes": null,
+        "recordings": null,
+        "recordings_left_out": null
+      }
+    }
+  ]
+}

@@ -94,7 +94,8 @@ function Section({ title, children }) {
   );
 }
 
-function Setup({ setups, draft, params, setParams }) {
+function Setup({ setup, draft, params, setParams }) {
+  const { modes: setups } = setup;
   const navigate = useNavigate();
   const toast = useToast();
   const save = useSaveSetup();
@@ -116,7 +117,8 @@ function Setup({ setups, draft, params, setParams }) {
   const topic = useTopic({ params, setParams, difficulty: choices.difficulty, draft });
   const shown = topic.shown(choices.language);
   const careful = shown?.sensitivity === 'careful';
-  const { available } = setups[mode];
+  const { available, reason } = setups[mode];
+  const wantsVoice = mode === 'duo' ? choices.config.voice !== null : choices.config.agent_voice;
   const left = quota.data?.[mode].left;
   const { explore, ...sides } = copy.positions;
   const spoken = choices.input_mode === 'voice';
@@ -180,6 +182,7 @@ function Setup({ setups, draft, params, setParams }) {
             onAnother={topic.another}
             onPick={topic.pick}
             onOwn={topic.setOwn}
+            hasOwn={setup.custom_topics}
           />
         </Section>
         <div>
@@ -222,8 +225,9 @@ function Setup({ setups, draft, params, setParams }) {
               <p className="text-14 text-muted">{quotaText(quota.data[mode], mode, quota.data.resets_at)}</p>
             )
           ) : (
-            <p className="text-14">{fill(copy.soon, { mode: modes[mode] })}</p>
+            <p className="text-14">{fill(copy.closed[reason], { mode: modes[mode] })}</p>
           )}
+          {available && !setup.voices && wantsVoice && <p className="text-14 text-muted">{copy.noVoices}</p>}
           <FormError>
             {failure && (
               <>
@@ -314,18 +318,18 @@ export default function SetupPage() {
       <h1 className="display text-title">{draftId ? copy.editTitle : copy.title}</h1>
       <div className="mt-6 md:mt-8">
         <Loaded query={setup} skeleton={waiting}>
-          {({ modes: setups }) =>
+          {(now) =>
             draftId ? (
               <Loaded query={saved} skeleton={waiting}>
                 {(draft) => (
                   <>
                     <LastTime draft={draft} />
-                    <Setup key={draft.id} setups={setups} draft={draft} params={params} setParams={setParams} />
+                    <Setup key={draft.id} setup={now} draft={draft} params={params} setParams={setParams} />
                   </>
                 )}
               </Loaded>
             ) : (
-              <Setup setups={setups} draft={null} params={params} setParams={setParams} />
+              <Setup setup={now} draft={null} params={params} setParams={setParams} />
             )
           }
         </Loaded>
