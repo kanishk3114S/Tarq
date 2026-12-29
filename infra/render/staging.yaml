@@ -1,0 +1,299 @@
+# TARQ staging blueprint for Render (ADR-0023, PRD 57/58).
+# Kept under infra/render/ — NEVER copy to the repo root as render.yaml, so nothing can deploy by accident.
+# All secrets and environment-specific URLs use `sync: false` (enter by hand in the Render dashboard).
+# OPEN_MODES is intentionally absent: staging and production refuse to start if it is set.
+# Docs checked 30 December 2026: https://render.com/docs/blueprint-spec
+
+services:
+  # --- Managed Redis-compatible stores (Valkey 8). Separate instances for queues and cache (JOB-07).
+  - type: keyvalue
+    name: tarq-staging-redis-queue
+    region: singapore
+    plan: 256mb
+    maxmemoryPolicy: noeviction
+    persistenceMode: journal-snapshot
+    ipAllowList: []
+
+  - type: keyvalue
+    name: tarq-staging-redis-cache
+    region: singapore
+    plan: free
+    maxmemoryPolicy: allkeys-lru
+    ipAllowList: []
+
+  # --- Private AI service (no public URL, reachable only inside Render's Singapore private network; AI-02).
+  - type: pserv
+    name: tarq-staging-ai
+    region: singapore
+    runtime: docker
+    dockerfilePath: infra/docker/ai.Dockerfile
+    dockerContext: .
+    plan: starter
+    maxShutdownDelaySeconds: 70
+    autoDeploy: false
+    envVars:
+      - key: APP_ENV
+        value: staging
+      - key: PORT
+        value: '8000'
+      - key: BIND_HOST
+        value: 0.0.0.0
+      - key: LOG_LEVEL
+        value: info
+      - key: RELEASE
+        sync: false
+      # Must match AI_SERVICE_HMAC_KEY / AI_SERVICE_HMAC_KEY_PREVIOUS on api and worker (>= 32 chars).
+      - key: HMAC_KEY
+        sync: false
+      - key: HMAC_KEY_PREVIOUS
+        sync: false
+      # MongoDB Atlas Singapore (mongodb+srv://... with TLS).
+      - key: CHECKPOINT_MONGODB_URI
+        sync: false
+      - key: CHECKPOINT_TTL_SECONDS
+        value: '604800'
+      - key: PROVIDER_CONFIG_PATH
+        value: config/providers.json
+      - key: ALLOW_LIVE_PROVIDERS
+        value: 'false'
+      - key: LLM_FAKE_DELAY_MS
+        value: '0'
+      # Provider keys belong only on the ai service.
+      - key: LLM_PRIMARY_API_KEY
+        sync: false
+      - key: LLM_FALLBACK_API_KEY
+        sync: false
+      - key: STT_PRIMARY_API_KEY
+        sync: false
+      - key: STT_FALLBACK_API_KEY
+        sync: false
+      - key: TTS_PRIMARY_API_KEY
+        sync: false
+      - key: LANGSMITH_TRACING
+        value: 'false'
+      - key: LANGSMITH_API_KEY
+        sync: false
+      - key: LANGSMITH_PROJECT
+        sync: false
+
+  # --- Public API (Node Express + SSE).
+  - type: web
+    name: tarq-staging-api
+    region: singapore
+    runtime: docker
+    dockerfilePath: infra/docker/api.Dockerfile
+    dockerContext: .
+    dockerCommand: node src/server.js
+    plan: starter
+    healthCheckPath: /api/v1/health/ready
+    maxShutdownDelaySeconds: 70
+    autoDeploy: false
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: APP_ENV
+        value: staging
+      - key: PORT
+        value: '4000'
+      - key: LOG_LEVEL
+        value: info
+      - key: RELEASE
+        sync: false
+      # https://app.staging.<your-domain> (exact origin, no trailing slash).
+      - key: WEB_ORIGIN
+        sync: false
+      # https://api.staging.<your-domain> (exact origin, no trailing slash).
+      - key: API_ORIGIN
+        sync: false
+      # 1 for Render only; 2 if a CDN (e.g. Cloudflare proxy) sits in front.
+      - key: TRUST_PROXY_HOPS
+        value: '1'
+      - key: COUNTRY_HEADER
+        sync: false
+      # MongoDB Atlas Singapore (mongodb+srv://... with TLS).
+      - key: MONGODB_URI
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: tarq-staging-redis-queue
+          property: connectionString
+      - key: REDIS_CACHE_URL
+        fromService:
+          type: keyvalue
+          name: tarq-staging-redis-cache
+          property: connectionString
+      # Five distinct random secrets (>= 32 chars each). See docs/runbooks/secret-rotation.md.
+      - key: JWT_ACCESS_SECRET
+        sync: false
+      - key: OTP_PEPPER
+        sync: false
+      - key: USER_REF_SECRET
+        sync: false
+      - key: MEDIA_TOKEN_SECRET
+        sync: false
+      - key: JOB_PAYLOAD_KEY
+        sync: false
+      # Internal URL with http:// prefix, e.g. http://tarq-staging-ai:8000 (fromService hostport omits http://).
+      - key: AI_SERVICE_URL
+        sync: false
+      - key: AI_SERVICE_HMAC_KEY
+        sync: false
+      - key: AI_SERVICE_HMAC_KEY_PREVIOUS
+        sync: false
+      - key: EMAIL_PROVIDER
+        value: smtp
+      - key: EMAIL_PROVIDER_API_KEY
+        sync: false
+      - key: EMAIL_SMTP_URL
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      # Private S3-compatible bucket (https://..., versioning OFF). See docs/runbooks/object-storage.md.
+      - key: OBJECT_STORAGE_ENDPOINT
+        sync: false
+      - key: OBJECT_STORAGE_REGION
+        sync: false
+      - key: OBJECT_STORAGE_BUCKET
+        sync: false
+      - key: OBJECT_STORAGE_ACCESS_KEY
+        sync: false
+      - key: OBJECT_STORAGE_SECRET_KEY
+        sync: false
+      # Optional observability (never expose METRICS_PORT publicly).
+      - key: METRICS_PORT
+        sync: false
+      - key: METRICS_HOST
+        value: 127.0.0.1
+      - key: ALERT_EMAIL
+        sync: false
+      - key: ERROR_TRACKER_DSN
+        sync: false
+      - key: OTEL_EXPORTER_OTLP_ENDPOINT
+        sync: false
+
+  # --- Background worker (BullMQ queues, outbox relay, maintenance, alerts).
+  - type: worker
+    name: tarq-staging-worker
+    region: singapore
+    runtime: docker
+    dockerfilePath: infra/docker/api.Dockerfile
+    dockerContext: .
+    dockerCommand: node src/worker.js
+    plan: starter
+    maxShutdownDelaySeconds: 70
+    autoDeploy: false
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: APP_ENV
+        value: staging
+      - key: PORT
+        value: '4000'
+      - key: LOG_LEVEL
+        value: info
+      - key: RELEASE
+        sync: false
+      - key: WEB_ORIGIN
+        sync: false
+      - key: API_ORIGIN
+        sync: false
+      - key: TRUST_PROXY_HOPS
+        value: '1'
+      - key: COUNTRY_HEADER
+        sync: false
+      - key: MONGODB_URI
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: tarq-staging-redis-queue
+          property: connectionString
+      - key: REDIS_CACHE_URL
+        fromService:
+          type: keyvalue
+          name: tarq-staging-redis-cache
+          property: connectionString
+      - key: JWT_ACCESS_SECRET
+        sync: false
+      - key: OTP_PEPPER
+        sync: false
+      - key: USER_REF_SECRET
+        sync: false
+      - key: MEDIA_TOKEN_SECRET
+        sync: false
+      - key: JOB_PAYLOAD_KEY
+        sync: false
+      - key: AI_SERVICE_URL
+        sync: false
+      - key: AI_SERVICE_HMAC_KEY
+        sync: false
+      - key: AI_SERVICE_HMAC_KEY_PREVIOUS
+        sync: false
+      - key: EMAIL_PROVIDER
+        value: smtp
+      - key: EMAIL_PROVIDER_API_KEY
+        sync: false
+      - key: EMAIL_SMTP_URL
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: OBJECT_STORAGE_ENDPOINT
+        sync: false
+      - key: OBJECT_STORAGE_REGION
+        sync: false
+      - key: OBJECT_STORAGE_BUCKET
+        sync: false
+      - key: OBJECT_STORAGE_ACCESS_KEY
+        sync: false
+      - key: OBJECT_STORAGE_SECRET_KEY
+        sync: false
+      - key: METRICS_PORT
+        sync: false
+      - key: METRICS_HOST
+        value: 127.0.0.1
+      - key: ALERT_EMAIL
+        sync: false
+      - key: ERROR_TRACKER_DSN
+        sync: false
+      - key: OTEL_EXPORTER_OTLP_ENDPOINT
+        sync: false
+
+  # --- Built web app served with production CSP and security headers.
+  # Note: Render passes envVars to Docker builds as ARG values when names match.
+  - type: web
+    name: tarq-staging-web
+    region: singapore
+    runtime: docker
+    dockerfilePath: infra/docker/web.Dockerfile
+    dockerContext: .
+    plan: starter
+    healthCheckPath: /healthz
+    maxShutdownDelaySeconds: 70
+    autoDeploy: false
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: APP_ENV
+        value: staging
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: '5173'
+      # https://api.staging.<your-domain> (no trailing slash).
+      - key: API_ORIGIN
+        sync: false
+      # https://<bucket-endpoint> (for CSP connect-src/media-src).
+      - key: STORAGE_ORIGIN
+        sync: false
+      - key: ERROR_TRACKER_ORIGIN
+        sync: false
+      # Build-time Vite args (public values only, never secrets).
+      - key: VITE_API_BASE_URL
+        sync: false
+      - key: VITE_APP_ENV
+        value: staging
+      - key: VITE_ERROR_TRACKER_DSN
+        sync: false
+      - key: VITE_RELEASE
+        sync: false
