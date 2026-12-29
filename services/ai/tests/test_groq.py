@@ -248,7 +248,7 @@ async def test_one_key_opens_the_free_setup():
 
 @pytest.mark.parametrize(
     ("slot", "vendor", "message"),
-    [("judge", "anthropic", "costs money"), ("opponent", "groq", "live answers")],
+    [("judge", "anthropic", "costs money"), ("opponent", "anthropic", "costs money")],
 )
 def test_what_the_free_setup_refuses(tmp_path, slot, vendor, message):
     config = json.loads((PRODUCT_CONFIG_DIR / "providers.groq.json").read_text(encoding="utf-8"))
@@ -339,3 +339,11 @@ async def test_a_whole_debate_is_scored_through_the_free_setup():
     assert (result["status"], result["usage"]["cost_usd"]) == ("scored", 0)
     assert slots[0] == "judge"
     assert "report_writer" in slots
+
+
+async def test_groq_answers_a_live_turn_in_one_piece():
+    network = Network(answer("yes"))
+    chunks = [chunk async for chunk in llm(network).stream(ASK)]
+    assert [chunk.text for chunk in chunks] == ["yes"]
+    assert chunks[0].result is not None
+    assert len(network.requests) == 1

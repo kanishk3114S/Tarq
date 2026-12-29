@@ -23,6 +23,12 @@ def normalise(text: str) -> str:
     return " ".join("".join(kept).replace("\u200d", "").replace("\u200c", "").split())
 
 
+def estimate_tokens(text: str) -> int:
+    """Rather too many than too few: a request over a provider's limit is refused as a whole (CTX-03)."""
+    plain = sum(character.isascii() for character in text)
+    return plain // 3 + (len(text) - plain) + 1
+
+
 def distance(reference: Sequence[str], other: Sequence[str]) -> int:
     """Fewest insertions, deletions and replacements that turn one sequence into the other."""
     previous = list(range(len(other) + 1))

@@ -1,4 +1,7 @@
 import json
+import os
+import shutil
+import subprocess
 import time
 from collections.abc import Iterator
 from typing import Any
@@ -21,7 +24,8 @@ VALID_ENV = {
     "RELEASE": "test",
     "HMAC_KEY": KEY,
     "HMAC_KEY_PREVIOUS": PREVIOUS,
-    "CHECKPOINT_MONGODB_URI": "mongodb://127.0.0.1:27017/tarq_checkpoints",
+    # Nobody listens there, so a test can never touch a database of the person at this computer.
+    "CHECKPOINT_MONGODB_URI": "mongodb://127.0.0.1:1/tarq_checkpoints",
     "CHECKPOINT_TTL_SECONDS": "604800",
     "PROVIDER_CONFIG_PATH": "config/providers.json",
 }
@@ -37,6 +41,21 @@ def make_settings(**changes: Any) -> Settings:
 def paid(monkeypatch: pytest.MonkeyPatch) -> None:
     """The owner has allowed providers that cost money. The network is still scripted."""
     monkeypatch.setattr("app.providers.registry.paid_allowed", lambda: True)
+
+
+@pytest.fixture(scope="session")
+def mongo_uri() -> Iterator[str]:
+    """A real MongoDB. CI names one; anywhere else this starts one for the time of the tests."""
+    if uri := os.environ.get("TEST_MONGODB_URI"):
+        yield uri
+        return
+    script = CONTRACTS_DIR.parents[1] / "infra" / "scripts" / "test-mongo.mjs"
+    command = [shutil.which("node") or "node", str(script)]
+    with subprocess.Popen(  # noqa: S603
+        command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True
+    ) as process:
+        assert process.stdout is not None
+        yield process.stdout.readline().strip()
 
 
 @pytest.fixture

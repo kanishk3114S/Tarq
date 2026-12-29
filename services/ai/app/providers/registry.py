@@ -33,8 +33,6 @@ TTS: dict[str, Callable[..., TTSProvider]] = {"sarvam": SarvamTTSProvider}
 LLM = ("anthropic", "groq")
 # Vendors that refuse a request instead of charging for it, while no payment card is on file.
 FREE = ("groq",)
-# These slots answer live, sentence by sentence.
-STREAMING = ("opponent", "group_agent")
 
 
 @dataclass(frozen=True, slots=True)
@@ -104,8 +102,6 @@ def build_providers(settings: Settings, *, transport: httpx.AsyncBaseTransport |
         key = live_key(options["provider"], LLM, f"slot '{slot}'", settings.llm_primary_api_key, settings)
         shared = {"api_key": key, "model": options["model"], "effort": options.get("effort", "low")}
         if options["provider"] == "groq":
-            if slot in STREAMING:
-                raise ConfigError([f"slot '{slot}' needs live answers, which groq does not give yet"])
             return GroqProvider(
                 http("llm", options), tokens_per_minute=options.get("tokens_per_minute"), **shared
             )

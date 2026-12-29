@@ -25,6 +25,7 @@ class Checked:
     missed_counterarguments: list[str] = field(default_factory=list)
     position_flipped: bool = False
     injection_suspected: bool = False
+    turn_tags: list[dict[str, Any]] = field(default_factory=list)
 
 
 def verified_quote(prepared: Prepared, segment_id: str, text: str) -> dict[str, Any] | None:
@@ -89,6 +90,11 @@ def check_judgement(output: Mapping[str, Any], prepared: Prepared, keys: Sequenc
             checked.fallacies.append(
                 {"type": item["type"], "quote": quote, "explanation": item["explanation"]}
             )
+    turns = {segment.turn_id for segment in prepared.segments if segment.is_user}
+    for item in output.get("turn_tags", []):
+        if item["turn_id"] in turns:
+            turns.remove(item["turn_id"])
+            checked.turn_tags.append(dict(item))
     checked.missing_perspectives = [text for text in output["missing_perspectives"] if text.strip()]
     checked.missed_counterarguments = [text for text in output["missed_counterarguments"] if text.strip()]
     checked.position_flipped = bool(output["position_flipped"])

@@ -27,6 +27,8 @@ class State(TypedDict, total=False):
     """Everything one evaluation knows. Lives in memory only and is never checkpointed."""
 
     request: dict[str, Any]
+    notify: Callable[[str], None] | None
+    told: list[str]
     started: float
     calls: list[LLMResult]
     attempts: int
@@ -44,6 +46,14 @@ class State(TypedDict, total=False):
     result: dict[str, Any]
 
 
+# What the person is told while they wait (PRD 43.1). Each is said once, when that work really starts.
+STAGES = {
+    "prepare": "reading",
+    "verify": "checking_evidence",
+    "score": "scoring",
+    "write_report": "writing_feedback",
+}
+Notify = Callable[[str], None]
 Step = Callable[[State], Awaitable[dict[str, Any]]]
 
 
@@ -64,11 +74,18 @@ class Evaluator:
         self.version = evaluator_version(rubrics["version"], slots)
         self._graph = self._build()
 
-    async def run(self, request: dict[str, Any]) -> dict[str, Any]:
+    async def run(self, request: dict[str, Any], notify: Notify | None = None) -> dict[str, Any]:
         """Return a document that matches the evaluation-result contract. Never raises for a bad model."""
         if issues := contract_issues("evaluation-request", request):
             raise ValueError(f"evaluation-request: {issues[0]['field'] or '(root)'} {issues[0]['issue']}")
-        start: State = {"request": request, "started": time.perf_counter(), "calls": [], "attempts": 0}
+        start: State = {
+            "request": request,
+            "notify": notify,
+            "told": [],
+            "started": time.perf_counter(),
+            "calls": [],
+            "attempts": 0,
+        }
         final = await self._graph.ainvoke(start, {"recursion_limit": 20})
         result: dict[str, Any] = final["result"]
         if issues := contract_issues("evaluation-result", result):
@@ -96,7 +113,7 @@ class Evaluator:
             "finish": self._finish,
         }
         for name, step in steps.items():
-            graph.add_node(name, step)  # type: ignore[call-overload]
+            graph.add_node(name, self._announced(name, step))  # type: ignore[call-overload]
         graph.add_edge(START, "prepare")
         graph.add_conditional_edges(
             "prepare", lambda s: "finish" if s.get("reason") else "judge", ["finish", "judge"]
@@ -116,6 +133,19 @@ class Evaluator:
         )
         graph.add_edge("finish", END)
         return graph.compile()
+
+    @staticmethod
+    def _announced(name: str, step: Step) -> Step:
+        stage = STAGES.get(name)
+
+        async def run(state: State) -> dict[str, Any]:
+            notify = state.get("notify")
+            if stage is not None and notify is not None and stage not in state["told"]:
+                state["told"].append(stage)
+                notify(stage)
+            return await step(state)
+
+        return run
 
     async def _ask(
         self, slot: str, contract: str, messages: tuple[str, str], state: State
@@ -147,6 +177,10 @@ class Evaluator:
             )
         return (None if issues else value), changes
 
+    @staticmethod
+    def _judge_contract(state: State) -> str:
+        return "judge-output-duo" if state["request"]["mode"] == "duo" else "judge-output"
+
     def _criteria(self, state: State) -> list[dict[str, Any]]:
         criteria: list[dict[str, Any]] = self._rubrics["modes"][state["request"]["mode"]]
         return criteria
@@ -164,7 +198,7 @@ class Evaluator:
         messages = judge_messages(state["request"], state["prepared"], self._criteria(state), problems)
         repaired = None if problems is None else True
         try:
-            value, changes = await self._ask("judge", "judge-output", messages, state)
+            value, changes = await self._ask("judge", self._judge_contract(state), messages, state)
         except ProviderError as error:
             log_event("model.failed", level=logging.WARNING, slot="judge", kind=error.kind, outcome="error")
             if checked is not None:

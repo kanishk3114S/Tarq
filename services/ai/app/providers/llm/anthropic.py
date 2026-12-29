@@ -67,6 +67,7 @@ class AnthropicProvider:
         broken = ProviderError("unavailable", name, retryable=True)
         failure: ProviderError | None = broken
         finished = False
+        used: dict[str, int] = {}
         try:
             async with self._http.client.stream(
                 "POST", URL, **self._options(request, stream=True)
@@ -83,6 +84,10 @@ class AnthropicProvider:
                     if event["type"] == "message_delta" and event["delta"].get("stop_reason") == "refusal":
                         failure = ProviderError("refused", name)
                         raise failure
+                    if event["type"] == "message_start":
+                        used["input"] = int(event["message"]["usage"]["input_tokens"])
+                    if event["type"] == "message_delta" and "usage" in event:
+                        used["output"] = int(event["usage"]["output_tokens"])
                     if event["type"] == "message_stop":
                         finished = True
                     if event["type"] == "content_block_delta" and event["delta"]["type"] == "text_delta":
@@ -90,6 +95,9 @@ class AnthropicProvider:
             if not finished:
                 raise broken
             failure = None
+            if len(used) == 2:
+                cost = cost_usd({f"llm.{self._model}.{kind}": count for kind, count in used.items()})
+                yield LLMChunk("", LLMResult("", used["input"], used["output"], name, self._model, cost))
         except (httpx.TimeoutException, TimeoutError):
             failure = ProviderError("timeout", name, retryable=True)
             raise failure from None

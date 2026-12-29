@@ -126,4 +126,5 @@ def scored(
         "criteria": rows,
         "report": report,
         "injection_suspected": checked.injection_suspected,
+        **({"turn_tags": checked.turn_tags} if checked.turn_tags else {}),
     }

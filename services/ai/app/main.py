@@ -7,13 +7,21 @@ from contextlib import asynccontextmanager
 import uvicorn
 from fastapi import FastAPI
 
+from app.api.live_routes import Invalid, live, on_invalid
 from app.api.routes import health, internal
 from app.core.config import ConfigError, Settings, load_settings
 from app.core.errors import install_error_handlers
 from app.core.logging import configure_logging, log_event
 from app.core.middleware import InternalRequestMiddleware
-from app.core.product_config import load_rubrics
+from app.core.paths import PRODUCT_CONFIG_DIR
+from app.core.product_config import load_checked, load_rubrics
 from app.core.signature import SignatureVerifier
+from app.duo.memory import Memory
+from app.graphs.duo import Opponent
+from app.graphs.evaluation import Evaluator
+from app.media.ffmpeg import Ffmpeg
+from app.media.files import Files
+from app.media.service import Media
 from app.providers.registry import build_providers
 
 
@@ -22,18 +30,29 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or load_settings()
     rubrics = load_rubrics()
     providers = build_providers(settings)
+    config = load_checked(settings.provider_config_file, "config/providers")
+    limits = load_checked(PRODUCT_CONFIG_DIR / "limits.json", "config/limits")
+    memory, files = Memory(settings), Files()
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         yield
         await providers.close()
+        await files.close()
+        await memory.close()
 
     app = FastAPI(title="tarq-ai", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings = settings
     app.state.rubrics = rubrics
     app.state.providers = providers
+    app.state.memory = memory
+    app.state.media = Media(providers.stt, config["stt"], files, Ffmpeg())
+    app.state.evaluator = Evaluator(providers.llm, providers.slots, rubrics, limits)
+    app.state.opponent = Opponent(providers.llm["opponent"], providers.tts, config, limits, memory)
     install_error_handlers(app)
+    app.add_exception_handler(Invalid, on_invalid)
     app.include_router(health)
+    app.include_router(live)
     app.include_router(internal)
     app.add_middleware(InternalRequestMiddleware, verifier=SignatureVerifier(settings.hmac_keys))
     return app

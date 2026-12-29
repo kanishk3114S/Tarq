@@ -7,12 +7,16 @@ from app.core.config import AppEnv
 from app.providers.base import LLMChunk, LLMRequest, LLMResult
 from app.providers.guard import refuse_in_production
 from app.providers.llm.fake_answers import count, fake_answer
+from app.providers.llm.fake_opponent import fake_opponent
 
 SENTENCES = (
     "This is the first test sentence, sent by a stand-in and not by a real opponent.",
     "The second one was saved before it was shown, so losing the connection cannot lose it.",
     "The third one ends the run, and it should appear exactly once.",
 )
+
+# Small enough that most sentences arrive in several parts, like from a real model.
+PIECE = 24
 
 
 class FakeLLMProvider:
@@ -26,6 +30,13 @@ class FakeLLMProvider:
         return LLMResult(text=text, input_tokens=count(request.user), output_tokens=count(text), cost_usd=0.0)
 
     async def stream(self, request: LLMRequest) -> AsyncIterator[LLMChunk]:
+        if request.json_schema is not None:
+            text = fake_opponent(request.system, request.user)
+            for start in range(0, len(text), PIECE):
+                await asyncio.sleep(self._delay_s)
+                yield LLMChunk(text[start : start + PIECE])
+            yield LLMChunk("", LLMResult("", count(request.user), count(text), cost_usd=0.0))
+            return
         for sentence in SENTENCES:
             await asyncio.sleep(self._delay_s)
             yield LLMChunk(text=sentence)

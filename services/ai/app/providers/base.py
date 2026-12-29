@@ -54,7 +54,10 @@ class LLMResult:
 
 @dataclass(frozen=True, slots=True)
 class LLMChunk:
+    """``result`` comes with the last chunk and holds the counts. Its text is not repeated."""
+
     text: str = field(repr=False)
+    result: LLMResult | None = field(default=None, repr=False)
 
 
 @dataclass(frozen=True, slots=True)

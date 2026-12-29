@@ -53,7 +53,7 @@ def read_wav(data: bytes) -> Wav:
         with wave.open(io.BytesIO(data)) as source:
             channels, width, rate = source.getnchannels(), source.getsampwidth(), source.getframerate()
             raw = source.readframes(source.getnframes())
-    except (wave.Error, EOFError):
+    except (wave.Error, EOFError, RuntimeError):
         raise NotWav("not a WAV file") from None
     if width != 2 or rate < 1:
         raise NotWav("only 16-bit WAV is supported")

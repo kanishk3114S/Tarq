@@ -27,6 +27,26 @@ def _hits(name: str, segments: list[dict[str, str]]) -> list[dict[str, str]]:
     return [item for item in segments if _SIGNS[name].search(item["text"])]
 
 
+def _tags(
+    data: dict[str, Any], on_topic: list[dict[str, str]], found: dict[str, list[dict[str, str]]]
+) -> list[dict[str, str]]:
+    def said_in(turn: str, rows: list[dict[str, str]]) -> bool:
+        return any(row["id"].startswith(f"{turn}.") for row in rows)
+
+    return [
+        {
+            "turn_id": turn,
+            "tag": "strong"
+            if said_in(turn, found["reason"])
+            else "solid"
+            if said_in(turn, on_topic)
+            else "missed",
+            "note": "Test answer from a stand-in, not an assessment.",
+        }
+        for turn in data["tag_turns"]
+    ]
+
+
 def fake_judgement(data: dict[str, Any]) -> dict[str, Any]:
     """Judge output for the JSON document that the real judge would receive."""
     said = [item for item in data["segments"] if item["speaker"] == "USER"]
@@ -89,6 +109,7 @@ def fake_judgement(data: dict[str, Any]) -> dict[str, Any]:
         "missed_counterarguments": [],
         "fallacies": [],
         "position_flipped": False,
+        **({"turn_tags": _tags(data, on_topic, found)} if "tag_turns" in data else {}),
         "injection_suspected": bool(found["takeover"]),
     }
 

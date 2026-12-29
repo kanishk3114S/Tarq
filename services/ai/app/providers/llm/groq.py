@@ -8,6 +8,7 @@ from typing import Any
 from pydantic import SecretStr
 
 from app.core.logging import log_event
+from app.core.text import estimate_tokens
 from app.providers.base import LLMChunk, LLMRequest, LLMResult, ProviderError
 from app.providers.http import ProviderHttp
 from app.providers.llm.schema import strict_schema
@@ -20,12 +21,6 @@ THINKING_ROOM = 2048
 MIN_ANSWER = 1500
 # Groq's name for an answer that never became valid JSON, most often because the limit cut it off.
 NOT_JSON = "json_validate_failed"
-
-
-def estimate_tokens(text: str) -> int:
-    """Rather too many than too few: a request over the limit per minute is refused as a whole."""
-    plain = sum(character.isascii() for character in text)
-    return plain // 3 + (len(text) - plain) + 1
 
 
 class GroqProvider:
@@ -126,6 +121,6 @@ class GroqProvider:
         return LLMResult(text, *used, provider=name, model=self._model, cost_usd=cost)
 
     async def stream(self, request: LLMRequest) -> AsyncIterator[LLMChunk]:
-        """Live answers arrive with DUO. The registry keeps Groq out of the slots that need them."""
-        raise ProviderError("rejected", self._http.provider)
-        yield LLMChunk("")
+        """The whole answer at once: Groq does not stream answers that must match a schema, but it is fast."""
+        result = await self.generate(request)
+        yield LLMChunk(result.text, result)

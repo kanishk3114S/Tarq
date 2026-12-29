@@ -12,6 +12,7 @@ from app.evals.bakeoff import read_clips
 from app.evals.datasets import read_dataset, starter
 from app.evals.raters import compare, export_sheet, import_sheet
 from app.evals.statistics import mean_gap, noise_band, weighted_kappa
+from app.providers.stt.fake import TEXTS
 from tests.test_providers import wav
 
 SOLO = [item["key"] for item in load_rubrics()["modes"]["solo"]]
@@ -70,9 +71,8 @@ def test_audio_in_report_out(tmp_path):
     clip.write_bytes(wav((1000, True)))
     argv = ["evaluate", "--audio", str(clip), "--proposition", "Anything", "--out", str(tmp_path)]
     assert main(argv) == 0
-    # The stand-in hears six words, so the honest result is a refusal.
-    assert read(tmp_path / "report.json")["reason"] == "too_short"
-    assert "too short to judge" in (tmp_path / "report.md").read_text(encoding="utf-8")
+    assert read(tmp_path / "report.json")["status"] == "scored"
+    assert "fixed test transcript" in (tmp_path / "report.md").read_text(encoding="utf-8")
 
 
 def test_a_request_file_and_errors(tmp_path, capsys):
@@ -167,7 +167,7 @@ def test_nothing_in_common_is_not_agreement():
 def manifest(tmp_path, **changes):
     (tmp_path / "a.wav").write_bytes(wav((1000, True)))
     (tmp_path / "b.wav").write_bytes(wav((1000, False)))
-    clip = {"language": "en", "reference": "This is a fixed test recording.", "consent": True}
+    clip = {"language": "en", "reference": " ".join(TEXTS["en"]), "consent": True}
     rows = [{**clip, "file": "a.wav", **changes}, {**clip, "file": "b.wav", "language": "hi"}]
     path = tmp_path / "clips.jsonl"
     path.write_text("\n".join(json.dumps(row) for row in rows), encoding="utf-8")
@@ -179,7 +179,7 @@ def test_the_bakeoff_counts_failures(tmp_path):
     assert main(["bakeoff", "--manifest", str(path), "--provider", "fake", "--out", str(tmp_path)]) == 0
     result = read(tmp_path / "bakeoff.json")["fake"]
     assert (result["clips"], result["failures"], result["cost_usd"]) == (2, 1, None)
-    assert result["languages"]["en"]["word_error_rate"] == pytest.approx(1 / 6, abs=1e-4)
+    assert result["languages"]["en"]["word_error_rate"] == 0
     assert result["languages"]["hi"]["word_error_rate"] == 1
 
 

@@ -41,10 +41,19 @@ def judge_messages(
             for item in prepared.segments
         ],
     }
+    if request["mode"] == "duo":
+        # Another system prompt for DUO only, so scores of the other modes stay comparable.
+        system = render("judge/turn_tags.v1.md", assess=system)
+        body["tag_turns"] = user_turns(prepared)
     if problems is not None:
         system = render("judge/repair.v1.md", assess=system)
         body["repair"] = dict(problems)
     return system, json.dumps(body, ensure_ascii=False)
+
+
+def user_turns(prepared: Prepared) -> list[str]:
+    """Ids of the person's turns, in order."""
+    return list(dict.fromkeys(item.turn_id for item in prepared.segments if item.is_user))
 
 
 def writer_messages(
