@@ -6,9 +6,10 @@ import { CheckIcon } from '../icons.jsx';
  * Pick one of a few. Built on radio buttons, so arrow keys, forms and screen readers work without extra code. Segments
  * have equal widths, and with more than three they fold into two columns where there is no room.
  * @param {{label: string, options: {value: string, label: string, icon?: import('react').ReactNode, disabled?: boolean}[],
- *   value: string, onChange: (value: string) => void, hideLabel?: boolean}} props
+ *   value: string, onChange: (value: string) => void, hideLabel?: boolean, compact?: boolean}} props `compact` is for a
+ *   toolbar: segments as narrow as a finger allows.
  */
-export function SegmentedControl({ label, options, value, onChange, hideLabel = false }) {
+export function SegmentedControl({ label, options, value, onChange, hideLabel = false, compact = false }) {
   const name = useId();
   const index = Math.max(
     0,
@@ -36,7 +37,8 @@ export function SegmentedControl({ label, options, value, onChange, hideLabel = 
             <label
               key={option.value}
               className={cx(
-                'motion-press relative inline-flex min-h-touch items-center justify-center gap-2 rounded-full px-4 text-center text-14 font-medium',
+                'motion-press relative inline-flex min-h-touch items-center justify-center gap-2 rounded-full text-center text-14 font-medium',
+                compact ? 'min-w-touch px-1' : 'px-4',
                 'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-text',
                 option.disabled
                   ? 'cursor-not-allowed text-line-strong'
@@ -107,13 +109,16 @@ export function Checkbox({ checked, onChange, error, helper, children, name }) {
   );
 }
 
-/** On or off, effective at once. `description` explains what changes. */
-export function Switch({ label, description, checked, onChange, disabled }) {
+/** On or off, effective at once. `description` explains what changes. `compact` is for a toolbar. */
+export function Switch({ label, description, checked, onChange, disabled, compact = false }) {
   const id = useId();
   return (
-    <div className="flex items-start justify-between gap-6">
+    <div className={cx('flex items-start justify-between', compact ? 'gap-3' : 'gap-6')}>
       <div className="flex flex-col">
-        <label htmlFor={id} className="flex min-h-touch items-center text-16 font-medium">
+        <label
+          htmlFor={id}
+          className={cx('flex min-h-touch items-center font-medium', compact ? 'whitespace-nowrap text-14' : 'text-16')}
+        >
           {label}
         </label>
         {description && (

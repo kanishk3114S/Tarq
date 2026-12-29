@@ -1,0 +1,84 @@
+{
+  "schema": "repair-result",
+  "valid": [
+    {
+      "name": "judged",
+      "payload": {
+        "schema_version": 1,
+        "status": "judged",
+        "reason": null,
+        "level_before": 2,
+        "level_after": 3,
+        "comment": "You now give an example from your own class.",
+        "evaluator_version": "r1.j1.w1.s1.fake-llm-1",
+        "usage": {
+          "llm_calls": 1,
+          "input_tokens": 300,
+          "output_tokens": 60,
+          "cost_usd": 0,
+          "latency_ms": 900
+        }
+      }
+    },
+    {
+      "name": "refused",
+      "payload": {
+        "schema_version": 1,
+        "status": "refused",
+        "reason": "safety_stop",
+        "level_before": null,
+        "level_after": null,
+        "comment": null,
+        "evaluator_version": "r1.j1.w1.s1.fake-llm-1",
+        "usage": {
+          "llm_calls": 1,
+          "input_tokens": 300,
+          "output_tokens": 60,
+          "cost_usd": 0,
+          "latency_ms": 900
+        }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "unknown status",
+      "payload": {
+        "schema_version": 1,
+        "status": "good",
+        "reason": null,
+        "level_before": 2,
+        "level_after": 3,
+        "comment": "You now give an example from your own class.",
+        "evaluator_version": "r1.j1.w1.s1.fake-llm-1",
+        "usage": {
+          "llm_calls": 1,
+          "input_tokens": 300,
+          "output_tokens": 60,
+          "cost_usd": 0,
+          "latency_ms": 900
+        }
+      }
+    },
+    {
+      "name": "a total",
+      "payload": {
+        "schema_version": 1,
+        "status": "judged",
+        "reason": null,
+        "level_before": 2,
+        "level_after": 3,
+        "comment": "You now give an example from your own class.",
+        "evaluator_version": "r1.j1.w1.s1.fake-llm-1",
+        "usage": {
+          "llm_calls": 1,
+          "input_tokens": 300,
+          "output_tokens": 60,
+          "cost_usd": 0,
+          "latency_ms": 900
+        },
+        "overall": 60
+      }
+    }
+  ]
+}

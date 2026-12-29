@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/fairness-output.schema.json",
+  "title": "What the judge says about fairness to the other side",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "points"],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "points": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "treatment", "quote", "note"],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "treatment": {
+            "enum": ["fair", "partly", "missed"]
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["segment_id", "text"],
+                "properties": {
+                  "segment_id": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          }
+        }
+      }
+    }
+  }
+}

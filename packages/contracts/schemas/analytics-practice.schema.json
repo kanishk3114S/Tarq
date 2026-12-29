@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/analytics-practice.schema.json",
+  "title": "What somebody practises (PRD 22.1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["total", "modes", "categories", "languages", "sides", "repairs_landed"],
+  "properties": {
+    "total": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "modes": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "count"],
+        "properties": {
+          "key": {
+            "enum": ["solo", "duo", "group"]
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "categories": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "count"],
+        "properties": {
+          "key": {
+            "enum": [
+              "technology",
+              "education",
+              "society",
+              "science",
+              "business",
+              "ethics",
+              "environment",
+              "public_policy",
+              "sports",
+              "philosophy"
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "languages": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "count"],
+        "properties": {
+          "key": {
+            "enum": ["en", "hi", "hi-Latn"]
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "sides": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "count"],
+        "properties": {
+          "key": {
+            "enum": ["for", "against", "explore"]
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "repairs_landed": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

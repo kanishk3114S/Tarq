@@ -81,6 +81,18 @@ export function reduceRoom(state, action) {
           { index: data.index, url: data.url, duration_ms: data.duration_ms },
         ].toSorted((a, b) => a.index - b.index),
       }));
+    case 'speaker.next': {
+      const { live } = state.data;
+      if (!live?.group) return state;
+      const next = data.participant === 'nobody' ? null : data.participant;
+      const group = {
+        ...live.group,
+        next,
+        window_ends_at: data.window_ends_at,
+        hand_raised: next !== 'user' && live.group.hand_raised,
+      };
+      return { ...state, data: { ...state.data, live: { ...live, group } } };
+    }
     case 'debate.status':
       return { ...state, data: { ...state.data, debate: { ...state.data.debate, status: data.status } } };
     case 'evaluation.stage':
@@ -94,7 +106,15 @@ export function reduceRoom(state, action) {
 }
 
 /** After these the server knows more than the event says: a new turn, whose turn it is, which round, what is offered. */
-export const LOOK_AGAIN = new Set(['turn.stage', 'turn.ready', 'turn.failed', 'debate.status', 'evaluation.ready']);
+export const LOOK_AGAIN = new Set([
+  'turn.stage',
+  'turn.transcript',
+  'turn.ready',
+  'turn.failed',
+  'speaker.next',
+  'debate.status',
+  'evaluation.ready',
+]);
 
 /** @param {{event: string, data: any}} event */
 export const isLast = ({ event, data }) =>

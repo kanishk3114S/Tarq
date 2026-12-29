@@ -263,6 +263,32 @@ function Setup({ setups, draft, params, setParams }) {
   );
 }
 
+/** What this debate builds on: the one thing to work on from last time (PRD 23.1), or the side argued before. */
+function LastTime({ draft }) {
+  const query = useRead(['debates', draft.id, 'focus'], `/debates/${draft.id}/focus`, {
+    enabled: draft.attempt_number > 1,
+  });
+  const focus = query.data?.focus;
+  const earlier = focus?.debate_id ?? draft.switched_from;
+  if (!earlier) return null;
+  return (
+    <section aria-label={copy.focus.title} className="enter-fade mb-8 max-w-measure border-l-2 border-text pl-4">
+      <h2 className="text-14 text-muted">{copy.focus.title}</h2>
+      {focus ? (
+        <>
+          <p className="display mt-1 text-20">{focus.criterion_name}</p>
+          <p className="mt-1 text-16">{focus.instruction}</p>
+        </>
+      ) : (
+        <p className="mt-1 text-16">{fill(copy.focus.switched, { minutes: draft.config.length_minutes })}</p>
+      )}
+      <Link to={`/app/debate/${earlier}/report`} className="link inline-flex min-h-touch items-center text-14">
+        {copy.focus.earlier}
+      </Link>
+    </section>
+  );
+}
+
 const waiting = (
   <div className="grid gap-x-8 gap-y-8 md:grid-cols-[minmax(0,1fr)_21rem]">
     <div className="flex flex-col gap-8">
@@ -292,7 +318,10 @@ export default function SetupPage() {
             draftId ? (
               <Loaded query={saved} skeleton={waiting}>
                 {(draft) => (
-                  <Setup key={draft.id} setups={setups} draft={draft} params={params} setParams={setParams} />
+                  <>
+                    <LastTime draft={draft} />
+                    <Setup key={draft.id} setups={setups} draft={draft} params={params} setParams={setParams} />
+                  </>
                 )}
               </Loaded>
             ) : (

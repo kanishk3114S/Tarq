@@ -5,6 +5,9 @@ import { debateModels } from './model.js';
 const { trusted } = mongoose;
 const escaped = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const range = (from, to) => ({ ...(from === undefined ? {} : { $gte: from }), ...(to === undefined ? {} : to) });
+const HISTORY =
+  'mode score_summary completed_at evaluator_version counts_in_trends user_speaking_ms user_position language topic ' +
+  'attempt_group_id attempt_number practice_day practiced_at daily_date';
 
 /**
  * DATA-02: whatever a person asks for is looked up with their id. Only the sweeper works without one.
@@ -30,28 +33,62 @@ export function createDebateRepository(connection) {
         { $set: { last_activity_at: new Date(), ...changes } },
         { ...after, session },
       ).lean(),
+    /** First in a transaction that changes `live_state`: two at once then go one after the other. @param {string} id @param {import('mongoose').ClientSession} session */
+    lock(id, session) {
+      return this.touch(id, {}, session);
+    },
+    /** Tokens of a discussion, for its budget (CTX-02). @param {string} id @param {number} tokens */
+    spend: (id, tokens) => Debate.updateOne({ _id: id, ...alive }, { $inc: { 'live_state.spent_tokens': tokens } }),
     /** Somebody is still in the room (LIFE-02). @param {string} id */
     beat: (id) => Debate.updateOne({ _id: id, status: 'active' }, { $set: { last_activity_at: new Date() } }),
+    /** A debate that was argued from the other side is gone. @param {string} id */
+    forgetSwitch: (id) => Debate.updateMany({ switched_from: id }, { $set: { switched_from: null } }),
     /** @param {any} userId @param {string} groupId */
     attemptsOf: (userId, groupId) =>
       Debate.find({ user_id: userId, attempt_group_id: groupId, status: 'completed', ...alive })
         .limit(50)
         .lean(),
-    /** Newest first. @param {any} userId @param {number} limit */
-    scoredWithVersion: (userId, limit) =>
-      Debate.find({
+    /** Every debate with a score, newest first: all that statistics and progress are made of. @param {any} userId @param {import('mongoose').ClientSession} [session] */
+    history: (userId, session) =>
+      Debate.find({ user_id: userId, status: 'completed', 'score_summary.total': trusted({ $gte: 0 }), ...alive })
+        .select(HISTORY)
+        .sort({ completed_at: -1, _id: -1 })
+        .session(session ?? null)
+        .lean(),
+    /** @param {any} userId @param {string[]} ids */
+    finishedAmong: (userId, ids) =>
+      Debate.find({ _id: trusted({ $in: ids }), user_id: userId, ended_at: trusted({ $ne: null }), ...alive })
+        .select('topic.title mode language ended_at')
+        .sort({ ended_at: -1, _id: -1 })
+        .lean(),
+    /** Whoever got a score since then. @param {Date} since */
+    activeSince: (since) =>
+      Debate.distinct('user_id', {
+        completed_at: trusted({ $gte: since }),
+        'score_summary.total': trusted({ $gte: 0 }),
+        ...alive,
+      }),
+    /** ANA-03. @param {string} id @param {{score_summary: object, counts_in_trends: boolean, evaluator_version: string}} values @param {import('mongoose').ClientSession} session */
+    rescore: (id, values, session) =>
+      Debate.updateOne({ _id: id }, { $set: values }, { session, runValidators: true, timestamps: false }),
+    /** @param {any} userId @param {string} date */
+    dailyDone: (userId, date) =>
+      Debate.findOne({
         user_id: userId,
+        daily_date: date,
         status: 'completed',
         'score_summary.total': trusted({ $gte: 0 }),
-        evaluator_version: trusted({ $ne: null }),
         ...alive,
       })
-        .select('mode score_summary completed_at evaluator_version counts_in_trends')
-        .sort({ completed_at: -1 })
-        .limit(limit)
+        .select('_id')
         .lean(),
     /** Debates whose memory Python keeps. @param {any} userId */
-    threads: (userId) => Debate.distinct('_id', { user_id: userId, mode: 'duo', started_at: trusted({ $ne: null }) }),
+    threads: (userId) =>
+      Debate.distinct('_id', {
+        user_id: userId,
+        mode: trusted({ $in: ['duo', 'group'] }),
+        started_at: trusted({ $ne: null }),
+      }),
 
     /** LIFE-01. Null when somebody else moved it first. @param {{id: string, userId: any, from: string, version: number, to: string, changes: object}} move @param {import('mongoose').ClientSession} session */
     move: ({ id, userId, from, version, to, changes }, session) =>
@@ -124,13 +161,6 @@ export function createDebateRepository(connection) {
         .limit(limit)
         .lean(),
     /** @param {any} userId */
-    scored: (userId) =>
-      Debate.find({ user_id: userId, status: 'completed', 'score_summary.total': trusted({ $gte: 0 }), ...alive })
-        .select('mode score_summary completed_at')
-        .sort({ completed_at: -1 })
-        .limit(1000)
-        .lean(),
-    /** @param {any} userId */
     modesTried: (userId) => Debate.distinct('mode', { user_id: userId, started_at: trusted({ $ne: null }), ...alive }),
 
     /**
@@ -168,6 +198,11 @@ export function createDebateRepository(connection) {
         after,
       ).lean(),
 
+    /** Discussions that run right now. @param {number} limit */
+    discussions: (limit) =>
+      Debate.find({ status: 'active', mode: 'group', ...alive })
+        .limit(limit)
+        .lean(),
     /** For the sweeper. @param {string} status @param {Date} before @param {number} limit */
     idle: (status, before, limit) =>
       Debate.find({ status, last_activity_at: trusted({ $lt: before }), ...alive })

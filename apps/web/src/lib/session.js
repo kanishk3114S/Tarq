@@ -94,6 +94,8 @@ export function createSession({ api, channel = null, now = Date.now }) {
     },
     /** Ask for a code or reset a password: no session comes out of it. @param {string} path @param {object} body */
     ask: async (path, body) => (await auth(path, body)).data,
+    /** For what works without an account, such as a link in an email. @param {string} path @param {object} body */
+    anonymous: async (path, body) => (await api.request(path, { method: 'POST', body })).data,
     /** @param {{everywhere?: boolean}} [options] */
     async signOut({ everywhere = false } = {}) {
       if (everywhere) await this.request('/auth/logout-all', { method: 'POST', body: {}, cookies: true });

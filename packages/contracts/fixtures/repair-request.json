@@ -1,0 +1,78 @@
+{
+  "schema": "repair-request",
+  "valid": [
+    {
+      "name": "first try",
+      "payload": {
+        "schema_version": 1,
+        "mode": "solo",
+        "language": "en",
+        "proposition": "Homework should be banned",
+        "position": "against",
+        "criterion": "evidence",
+        "quote": "Homework helps because practice builds memory.",
+        "attempt": "Homework helps because practice builds memory. For example, in my class those who practised at home knew the words a week later.",
+        "before_level": null
+      }
+    },
+    {
+      "name": "the level is known",
+      "payload": {
+        "schema_version": 1,
+        "mode": "solo",
+        "language": "en",
+        "proposition": "Homework should be banned",
+        "position": "against",
+        "criterion": "evidence",
+        "quote": "Homework helps because practice builds memory.",
+        "attempt": "Homework helps because practice builds memory. For example, in my class those who practised at home knew the words a week later.",
+        "before_level": 2
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "a name is not needed",
+      "payload": {
+        "schema_version": 1,
+        "mode": "solo",
+        "language": "en",
+        "proposition": "Homework should be banned",
+        "position": "against",
+        "criterion": "evidence",
+        "quote": "Homework helps because practice builds memory.",
+        "attempt": "Homework helps because practice builds memory. For example, in my class those who practised at home knew the words a week later.",
+        "before_level": null,
+        "name": "Asha"
+      }
+    },
+    {
+      "name": "no attempt",
+      "payload": {
+        "schema_version": 1,
+        "mode": "solo",
+        "language": "en",
+        "proposition": "Homework should be banned",
+        "position": "against",
+        "criterion": "evidence",
+        "quote": "Homework helps because practice builds memory.",
+        "attempt": "",
+        "before_level": null
+      }
+    },
+    {
+      "name": "level out of range",
+      "payload": {
+        "schema_version": 1,
+        "mode": "solo",
+        "language": "en",
+        "proposition": "Homework should be banned",
+        "position": "against",
+        "criterion": "evidence",
+        "quote": "Homework helps because practice builds memory.",
+        "attempt": "Homework helps because practice builds memory. For example, in my class those who practised at home knew the words a week later.",
+        "before_level": 6
+      }
+    }
+  ]
+}

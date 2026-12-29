@@ -31,7 +31,8 @@
         "last_activity_at",
         "end_reason",
         "score",
-        "report_possible"
+        "report_possible",
+        "switched_from"
       ],
       "properties": {
         "id": {
@@ -272,6 +273,17 @@
         },
         "report_possible": {
           "type": "boolean"
+        },
+        "switched_from": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^dbt_[0-9a-f]{32}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       }
     },
@@ -296,6 +308,9 @@
           "audio",
           "move",
           "is_closing",
+          "mentions",
+          "reply_to_turn_id",
+          "quote",
           "created_at"
         ],
         "properties": {
@@ -453,6 +468,37 @@
           "is_closing": {
             "type": "boolean"
           },
+          "mentions": {
+            "type": "array",
+            "maxItems": 2,
+            "items": {
+              "enum": ["agent_a", "agent_b"]
+            },
+            "uniqueItems": true
+          },
+          "reply_to_turn_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^trn_[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "created_at": {
             "type": "string",
             "format": "date-time"
@@ -508,7 +554,7 @@
         {
           "type": "object",
           "additionalProperties": false,
-          "required": ["phase", "round", "rounds", "ends_at", "offer", "voice_available"],
+          "required": ["phase", "round", "rounds", "ends_at", "offer", "voice_available", "group"],
           "properties": {
             "phase": {
               "enum": ["opening", "rounds", "closing", "over"]
@@ -544,6 +590,48 @@
             },
             "voice_available": {
               "type": "boolean"
+            },
+            "group": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["next", "window_ends_at", "hand_raised", "passes"],
+                  "properties": {
+                    "next": {
+                      "anyOf": [
+                        {
+                          "enum": ["user", "agent_a", "agent_b"]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "window_ends_at": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "hand_raised": {
+                      "type": "boolean"
+                    },
+                    "passes": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           }
         },

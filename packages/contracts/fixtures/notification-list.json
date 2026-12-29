@@ -18,10 +18,28 @@
             "debate_id": "dbt_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
             "title": "Homework should be banned",
             "read": false,
-            "created_at": "2026-12-29T10:00:00.000Z"
+            "created_at": "2026-12-29T10:00:00.000Z",
+            "count": null
           }
         ],
         "unread": 1
+      }
+    },
+    {
+      "name": "without a debate",
+      "payload": {
+        "unread": 1,
+        "notifications": [
+          {
+            "id": "ntf_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "type": "weekly_progress",
+            "debate_id": null,
+            "title": null,
+            "count": 3,
+            "read": false,
+            "created_at": "2026-12-29T10:00:00.000Z"
+          }
+        ]
       }
     }
   ],
@@ -37,7 +55,8 @@
             "title": "Homework should be banned",
             "read": false,
             "created_at": "2026-12-29T10:00:00.000Z",
-            "link": "https://x"
+            "link": "https://x",
+            "count": null
           }
         ],
         "unread": 1

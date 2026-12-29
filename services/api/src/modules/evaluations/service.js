@@ -1,15 +1,15 @@
 import { inTransaction, isDuplicate } from '../../platform/db.js';
 import { AppError } from '../../platform/errors.js';
-import { sha256 } from '../../platform/crypto.js';
-import { scoreProblems, skillScores } from './arithmetic.js';
+import { scoreProblems } from './arithmetic.js';
+import { createFinisher } from './finish.js';
 import { evaluationInput } from './input.js';
-import { presentEvaluation, retriesLeft } from './present.js';
+import { retriesLeft } from './present.js';
+import { createView } from './view.js';
 
 const PATH = '/internal/v1/evaluate';
 const MINUTE_MS = 60_000;
 const BATCH = 50;
 const FROM = ['active', 'paused', 'abandoned'];
-const END_REASON = { too_short: 'too_short', too_few_turns: 'too_few_turns' };
 const failed = (cause) =>
   new AppError('EVALUATION_FAILED', 'The report could not be made.', { retryable: true, cause });
 
@@ -17,27 +17,33 @@ const failed = (cause) =>
  * From "I am done" to a report (PRD 9 to 12, 43.1). Node owns the state and checks every number again (D-05).
  * @param {any} dependencies
  */
-export function createEvaluations({
-  db,
-  evaluations,
-  debates,
-  turns,
-  transcripts,
-  recordings,
-  notifications,
-  usage,
-  lifecycle,
-  idempotency,
-  outbox,
-  ai,
-  events,
-  own,
-  refOf,
-  product,
-  logger,
-}) {
+export function createEvaluations(dependencies) {
+  const {
+    db,
+    evaluations,
+    debates,
+    turns,
+    transcripts,
+    recordings,
+    notifications,
+    users,
+    practice,
+    usage,
+    lifecycle,
+    idempotency,
+    outbox,
+    ai,
+    events,
+    own,
+    refOf,
+    product,
+    logger,
+  } = dependencies;
+  const { finish, tell } = createFinisher(dependencies);
   const { limits, rubrics, providers } = product;
   const rules = limits.evaluation;
+  const view = createView({ evaluations, debates, turns, limits });
+  const { present } = view;
   const judge = providers.slots.judge;
   /** Only for finding the same work again. The evaluator's own, longer name replaces it with the result. */
   const expected = `r${rubrics.version}.${judge.model}`;
@@ -82,31 +88,22 @@ export function createEvaluations({
       session,
     );
     await enqueue(row, requestId, session);
+    const user = await users.find(debate.user_id);
+    const lastWords = rows.findLast(({ participant }) => participant === 'user')?.created_at ?? new Date();
+    const stamp = await practice.stamp(user, lastWords, session);
+    const changes = {
+      evaluation_id: row._id,
+      ...stamp,
+      daily_date: await practice.challengeOf(user, debate, stamp.practice_day),
+    };
     await lifecycle.transition(
       debate,
-      { to: 'evaluating', actor, reason: 'report_requested', requestId, changes: { evaluation_id: row._id } },
+      { to: 'evaluating', actor, reason: 'report_requested', requestId, changes },
       session,
     );
     return row;
   }
 
-  async function bandOf(row) {
-    const known = await evaluations.version(row.evaluator_version);
-    return Math.max(limits.scoring.noise_band_min_points, known?.noise_band ?? 0);
-  }
-  async function previousOf(debate) {
-    if (debate.attempt_number < 2) return null;
-    const earlier = (await debates.attemptsOf(debate.user_id, debate.attempt_group_id))
-      .filter((item) => item.attempt_number < debate.attempt_number)
-      .sort((a, b) => b.attempt_number - a.attempt_number);
-    const ready = await evaluations.readyOf(earlier.map(({ _id: id }) => id));
-    const found = earlier.find(({ _id: id }) => ready.some((row) => row.debate_id === id));
-    return found ? { debate: found, evaluation: ready.find((row) => row.debate_id === found._id) } : null;
-  }
-  async function present(debate, row) {
-    const [band, previous] = await Promise.all([bandOf(row), previousOf(debate)]);
-    return presentEvaluation(row, { band, previous, debate, perDay: rules.retries_per_day });
-  }
   async function existing(userId, id) {
     const debate = await own(userId, id);
     const row = await evaluations.ofDebate(id);
@@ -126,64 +123,6 @@ export function createEvaluations({
       await lifecycle.transition(debate, { to: 'evaluating', actor, reason: 'report_retried', requestId }, session);
       await enqueue(next, requestId, session);
       return next;
-    });
-  }
-
-  /** Everything a finished evaluation changes, or nothing (DATA-03). */
-  async function finish(row, result, requestId) {
-    const status = result.status === 'scored' ? 'ready' : 'not_scored';
-    const now = new Date();
-    const debate = await debates.get(row.debate_id);
-    if (!debate) return;
-    await evaluations.rememberVersion({
-      _id: result.evaluator_version,
-      rubric_version: rubrics.version,
-      rubric_hash: sha256(JSON.stringify(rubrics.modes)),
-      provider: judge.provider,
-      model: judge.model,
-      noise_band: limits.scoring.noise_band_min_points,
-    });
-    await inTransaction(db, async (session) => {
-      const saved = await evaluations.update(
-        row._id,
-        'running',
-        { $set: { status, stage: null, result, evaluator_version: result.evaluator_version, completed_at: now } },
-        session,
-      );
-      if (!saved) return;
-      const scored = status === 'ready';
-      if (scored) {
-        const shared = {
-          user_id: row.user_id,
-          debate_id: row.debate_id,
-          evaluation_id: row._id,
-          mode: row.mode,
-          eligible: result.counts_in_trends,
-          evaluator_version: result.evaluator_version,
-          scored_at: now,
-        };
-        const rows = skillScores(result.criteria).map((item) => ({ ...shared, ...item }));
-        if (rows.length) await evaluations.addSkills(rows, session);
-      }
-      await lifecycle.transition(
-        debate,
-        {
-          to: 'completed',
-          actor: 'system',
-          reason: scored ? 'report_ready' : 'no_score',
-          requestId,
-          changes: {
-            end_reason: scored ? 'user_ended' : (END_REASON[result.reason] ?? result.reason),
-            score_summary: scored ? { total: result.overall, label: result.level_name } : null,
-            counts_in_trends: result.counts_in_trends,
-            evaluator_version: result.evaluator_version,
-          },
-        },
-        session,
-      );
-      const type = scored ? 'report_ready' : 'report_not_scored';
-      const title = debate.topic.title;
-      await notifications.add({ user_id: row.user_id, type, debate_id: row.debate_id, title }, session);
     });
   }
 
@@ -274,8 +213,13 @@ export function createEvaluations({
     /** @param {any} userId @param {string} id */
     async get(userId, id) {
       const { debate, row } = await existing(userId, id);
+      if (['ready', 'not_scored'].includes(row.status) && !row.opened_at) {
+        await Promise.all([evaluations.opened(row._id), notifications.settle(userId, id)]);
+      }
       return present(debate, row);
     },
+    /** @param {any} userId @param {string} id */
+    focus: async (userId, id) => ({ focus: await view.focusOf(await own(userId, id)) }),
     /** @param {any} userId @param {string} id @param {string} requestId */
     async retry(userId, id, requestId) {
       const { debate, row } = await existing(userId, id);
@@ -332,6 +276,8 @@ export function createEvaluations({
         if (!(await evaluations.update(id, 'running', update, session))) return;
         const move = { to: 'evaluation_failed', actor: 'system', reason: 'report_failed', requestId };
         await lifecycle.transition(debate, move, session);
+        // Only when nothing happens by itself any more is there something to do (PRD 25).
+        if (!next) await tell(row, debate, 'report_failed', session);
       });
       await announce(id);
     },

@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/argument-map.schema.json",
+  "title": "The points of a debate and how they hang together (PRD 23.4)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "reason", "nodes", "edges"],
+  "properties": {
+    "status": {
+      "enum": ["ready", "unavailable"]
+    },
+    "reason": {
+      "enum": ["no_report", "older_report", "too_little", null]
+    },
+    "nodes": {
+      "type": "array",
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "type", "text", "quote", "strength", "added"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "type": {
+            "enum": [
+              "position",
+              "claim",
+              "reason",
+              "evidence",
+              "assumption",
+              "counterargument",
+              "rebuttal",
+              "conclusion"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "quote": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["segment_id", "text", "turn_id", "start_ms", "end_ms"],
+            "properties": {
+              "segment_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              },
+              "turn_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8
+              },
+              "start_ms": {
+                "type": ["integer", "null"],
+                "minimum": 0
+              },
+              "end_ms": {
+                "type": ["integer", "null"],
+                "minimum": 0
+              }
+            }
+          },
+          "strength": {
+            "type": ["integer", "null"],
+            "minimum": 0,
+            "maximum": 5
+          },
+          "added": {
+            "enum": ["counterargument", "perspective", "assumption", null]
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["from", "to", "type"],
+        "properties": {
+          "from": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "to": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "type": {
+            "enum": ["supports", "attacks", "answers", "assumes"]
+          }
+        }
+      }
+    }
+  }
+}

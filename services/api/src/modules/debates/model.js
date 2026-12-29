@@ -51,7 +51,13 @@ const debate = new Schema(
     keep_audio: { type: Boolean, required: true },
     attempt_group_id: { type: String, required: true },
     attempt_number: { type: Number, default: 1, min: 1 },
+    /** The daily challenge this was for. */
     daily_date: { type: String, default: null },
+    /** STREAK-01: when the person stopped speaking or typing, and which day that was where they are. */
+    practice_day: { type: String, default: null },
+    practiced_at: { type: Date, default: null },
+    /** The debate whose other side this one argues (PRD 23.3). */
+    switched_from: { type: String, default: null },
     quota_day: { type: String, default: null },
     next_sequence: { type: Number, default: 1, min: 1 },
     rounds_completed: count,
@@ -82,7 +88,12 @@ debate.index({ user_id: 1, created_at: -1 }, { name: 'newest' });
 debate.index({ user_id: 1, mode: 1, created_at: -1 }, { name: 'newest_by_mode' });
 debate.index({ user_id: 1, status: 1 }, { name: 'by_status' });
 debate.index({ status: 1, last_activity_at: 1 }, { name: 'idle' });
+debate.index({ completed_at: 1 }, { partialFilterExpression: { completed_at: { $type: 'date' } }, name: 'finished' });
 debate.index({ user_id: 1, attempt_group_id: 1 }, { name: 'attempts' });
+debate.index(
+  { user_id: 1, daily_date: 1 },
+  { partialFilterExpression: { daily_date: { $type: 'string' } }, name: 'daily' },
+);
 // LIFE-03, so two requests at the same moment cannot both start one.
 debate.index({ user_id: 1 }, { unique: true, partialFilterExpression: { status: 'active' }, name: 'one_active' });
 debate.index({ deleted_at: 1 }, { partialFilterExpression: { deleted_at: { $type: 'date' } }, name: 'deleted' });
@@ -100,7 +111,11 @@ const turn = new Schema(
     content: { type: String, default: '', maxlength: 20_000 },
     transcript_id: { type: String, default: null },
     reply_to_turn_id: { type: String, default: null },
+    /** The words of that turn which are quoted, copied and checked by the server. */
+    quote: { type: String, default: null, maxlength: 300 },
     mentions: { type: [String], default: [] },
+    /** GROUP: its number in the discussion. A message that was skipped uses one up too. */
+    message_number: { type: Number, default: null },
     move: { type: String, default: null },
     obligation_ids: { type: [String], default: [] },
     /** PRD 8.2. `recording` and `playing_audio` exist only in the browser. */

@@ -20,7 +20,7 @@ class Findings:
     needs_support: tuple[dict[str, Any], ...]
 
 
-def _place(unit: dict[str, Any], prepared: Prepared) -> dict[str, Any]:
+def place_of(unit: dict[str, Any], prepared: Prepared) -> dict[str, Any]:
     segment = prepared.by_id[unit["segment_ids"][0]]
     return {
         "segment_id": segment.id,
@@ -50,10 +50,10 @@ def find(checked: Checked, scores: Sequence[CriterionScore], prepared: Prepared)
         work_on=min(valid, key=lambda item: (item.score or 0, -item.weight)),
         strongest=None
         if best is None or best["strength"] < 1
-        else {"unit_id": best["id"], "quote": _place(best, prepared)},
-        weakest=tuple({**item, "quote": _place(units[item["unit_id"]], prepared)} for item in weakest),
+        else {"unit_id": best["id"], "quote": place_of(best, prepared)},
+        weakest=tuple({**item, "quote": place_of(units[item["unit_id"]], prepared)} for item in weakest),
         needs_support=tuple(
-            {"unit_id": unit["id"], "quote": _place(unit, prepared)}
+            {"unit_id": unit["id"], "quote": place_of(unit, prepared)}
             for unit in sorted(unsupported, key=rank)[:MAX_UNSUPPORTED]
         ),
     )

@@ -1,0 +1,23 @@
+{
+  "en": {
+    "open": "Welcome. Today's topic: $proposition. $agent_a argues for it, $agent_b argues against it. Every round starts with you, then come at most two of their messages. Raise your hand whenever you like, and you are next.",
+    "question": "$name asked: \"$words\" What is your answer?",
+    "claim": "$name said: \"$words\" What would you say to that?",
+    "nothing": "Is there something about this topic that both of them have missed?",
+    "close": "That was the last round. The last word is yours, if you want it. After that, $agent_a and $agent_b close with one line each."
+  },
+  "hi": {
+    "open": "स्वागत है। आज का विषय: $proposition। $agent_a इसके पक्ष में है, $agent_b इसके विपक्ष में। हर दौर आपसे शुरू होता है, फिर उनके ज़्यादा से ज़्यादा दो संदेश आते हैं। जब चाहें हाथ उठाइए, अगली बारी आपकी होगी।",
+    "question": "$name ने पूछा: \"$words\" आपका जवाब क्या है?",
+    "claim": "$name ने कहा: \"$words\" इस पर आप क्या कहेंगे?",
+    "nothing": "क्या इस विषय में कोई ऐसी बात है जो दोनों से छूट गई?",
+    "close": "यह आखिरी दौर था। चाहें तो आखिरी बात आपकी है। उसके बाद $agent_a और $agent_b एक-एक पंक्ति में समाप्त करेंगे।"
+  },
+  "hi-Latn": {
+    "open": "Welcome. Aaj ka topic: $proposition. $agent_a iske paksh mein hai, $agent_b iske vipaksh mein. Har round aapse shuru hota hai, phir unke zyada se zyada do messages aate hain. Jab chahein haath uthaiye, agli baari aapki hogi.",
+    "question": "$name ne poocha: \"$words\" Aapka jawab kya hai?",
+    "claim": "$name ne kaha: \"$words\" Is par aap kya kahenge?",
+    "nothing": "Kya is topic mein koi aisi baat hai jo dono se chhoot gayi?",
+    "close": "Yeh aakhri round tha. Chahein toh aakhri baat aapki hai. Uske baad $agent_a aur $agent_b ek-ek line mein close karenge."
+  }
+}

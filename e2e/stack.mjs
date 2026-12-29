@@ -45,7 +45,7 @@ const env = {
   EMAIL_SMTP_URL: mail.smtpUrl,
   OBJECT_STORAGE_ENDPOINT: storage.url,
   // Closed for everybody in config/limits.json. Open here, because this is where they are tried.
-  OPEN_MODES: 'solo,duo',
+  OPEN_MODES: 'solo,duo,group',
   CHECKPOINT_MONGODB_URI: checkpoints.href,
 };
 
@@ -58,6 +58,7 @@ const control = await startControl({
   redisUrl: env.REDIS_URL,
   cacheUrl: env.REDIS_CACHE_URL,
   pepper: env.OTP_PEPPER,
+  secret: env.JOB_PAYLOAD_KEY,
   mongodbUri: env.MONGODB_URI,
   checkpointUri: env.CHECKPOINT_MONGODB_URI,
   storage,

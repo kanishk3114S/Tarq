@@ -18,6 +18,16 @@
         "input_type": "text",
         "content": "I think so."
       }
+    },
+    {
+      "name": "a reply in a discussion",
+      "payload": {
+        "input_type": "text",
+        "content": "Who pays?",
+        "reply_to_turn_id": "trn_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "quote": "Somebody pays",
+        "mentions": ["agent_b"]
+      }
     }
   ],
   "invalid": [
@@ -61,6 +71,22 @@
         "size_bytes": 120000,
         "duration_ms": 61000,
         "is_closing": false
+      }
+    },
+    {
+      "name": "a mention of a stranger",
+      "payload": {
+        "input_type": "text",
+        "content": "x",
+        "mentions": ["opponent"]
+      }
+    },
+    {
+      "name": "the same mention twice",
+      "payload": {
+        "input_type": "text",
+        "content": "x",
+        "mentions": ["agent_a", "agent_a"]
       }
     }
   ]

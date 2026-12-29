@@ -19,6 +19,7 @@ export function createAccount({
   requests,
   otp,
   mailer,
+  notifications,
   outbox,
   queues,
   erasers,
@@ -57,6 +58,7 @@ export function createAccount({
         await sessionRepository.endAll(user._id, 'password_changed', { except: session._id, session: transaction });
         const data = { at: new Date().toISOString() };
         await mailer.notify({ to: user.email, template: 'password_changed', data }, visit.requestId, transaction);
+        await notifications.security(user, 'password_changed', null, transaction);
       });
     },
 
@@ -78,6 +80,7 @@ export function createAccount({
           });
           const data = { at: new Date().toISOString() };
           await mailer.notify({ to: user.email, template: 'email_changed', data }, visit.requestId, transaction);
+          await notifications.security(user, 'email_changed', null, transaction);
           return saved;
         });
       } catch (error) {

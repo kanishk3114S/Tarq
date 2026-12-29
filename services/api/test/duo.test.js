@@ -187,6 +187,14 @@ describe('voice', () => {
 });
 
 describe('whose turn it is', () => {
+  test('there is nobody to choose from: names and quotes belong to GROUP', async () => {
+    const person = await app.person();
+    const id = await opened(person);
+    expect((await say(person, id, SPEECH, { mentions: ['agent_a'] })).error.code).toBe('VALIDATION_ERROR');
+    expect((await person.post(`/debates/${id}/pass`, { reason: 'pass' })).error.code).toBe('DEBATE_STATE_CONFLICT');
+    expect((await person.post(`/debates/${id}/hand`, { raised: true })).error.code).toBe('DEBATE_STATE_CONFLICT');
+  });
+
   test('nobody interrupts the opponent, and two turns at once become one (TURN-01)', async () => {
     const person = await app.person();
     const id = await opened(person);

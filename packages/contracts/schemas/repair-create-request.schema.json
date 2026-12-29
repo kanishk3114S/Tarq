@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/repair-create-request.schema.json",
+  "title": "One argument again, in 60 seconds or 600 characters (PRD 23.2)",
+  "type": "object",
+  "required": ["argument_unit_id", "input_type"],
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["argument_unit_id", "input_type", "mime_type", "size_bytes", "duration_ms", "checksum"],
+      "properties": {
+        "argument_unit_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "input_type": {
+          "const": "voice"
+        },
+        "mime_type": {
+          "enum": ["audio/webm", "audio/mp4", "audio/ogg", "audio/wav"]
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5242880
+        },
+        "duration_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65000
+        },
+        "checksum": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["argument_unit_id", "input_type", "content"],
+      "properties": {
+        "argument_unit_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "input_type": {
+          "const": "text"
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        }
+      }
+    }
+  ]
+}

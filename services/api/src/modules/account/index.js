@@ -13,6 +13,8 @@ import { createDataRequestRepository } from './repository.js';
 import { createAccount } from './service.js';
 import { createRecordingRepository } from '../recordings/repository.js';
 import { createRecordings } from '../recordings/service.js';
+import { createNotificationRepository } from '../notifications/repository.js';
+import { createNotifications } from '../notifications/service.js';
 
 /** Everything about who somebody is, wired together (PRD 18, 19). */
 export function createAccounts({ ai, db, redis, queues, outbox, email, storage, config, product, logger }) {
@@ -23,13 +25,26 @@ export function createAccounts({ ai, db, redis, queues, outbox, email, storage, 
   const consents = createConsentRepository(db);
   const requests = createDataRequestRepository(db);
   const mailer = createMailer({ queues, outbox, transport: email, secret, logger });
+  const notificationRepository = createNotificationRepository(db);
+  const { quiet_from: from, quiet_until: until } = product.limits.notifications;
+  const notifications = createNotifications({
+    db,
+    redis,
+    notifications: notificationRepository,
+    users: userRepository,
+    mailer,
+    secret,
+    origins: { api: config.apiOrigin, web: config.webOrigins[0] },
+    quiet: { from, until },
+    logger,
+  });
   const otp = createOtp({ redis, pepper: config.otpPepper, limits });
   const tokens = createTokens({
     secret: config.accessSecret,
     issuer: config.apiOrigin,
     minutes: limits.access_minutes,
   });
-  const shared = { db, redis, users: userRepository, otp, mailer, limits, logger };
+  const shared = { db, redis, users: userRepository, otp, mailer, notifications, limits, logger };
   const sessions = createSessions({ ...shared, sessions: sessionRepository, requests, tokens });
   const avatars = createAvatars({ users: userRepository, storage, logger });
 
@@ -51,11 +66,21 @@ export function createAccounts({ ai, db, redis, queues, outbox, email, storage, 
     { name: 'sessions', erase: sessionRepository.erase },
     { name: 'consents', erase: consents.erase },
     { name: 'data_requests', erase: requests.forget },
+    { name: 'notifications', erase: (userId) => notifications.erase({ user_id: userId }) },
     { name: 'user', erase: userRepository.erase },
   ];
   return {
-    models: [userRepository.model, sessionRepository.model, consents.model, requests.model, recordingRepository.model],
+    models: [
+      userRepository.model,
+      sessionRepository.model,
+      consents.model,
+      requests.model,
+      recordingRepository.model,
+      notificationRepository.model,
+    ],
+    userRepository,
     services: {
+      notifications,
       mailer,
       avatars,
       recordings,

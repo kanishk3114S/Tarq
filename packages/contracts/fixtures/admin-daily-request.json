@@ -1,0 +1,23 @@
+{
+  "schema": "admin-daily-request",
+  "valid": [
+    {
+      "name": "a topic",
+      "payload": {
+        "topic_id": "top_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "name": "none",
+      "payload": {
+        "topic_id": null
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "left out",
+      "payload": {}
+    }
+  ]
+}

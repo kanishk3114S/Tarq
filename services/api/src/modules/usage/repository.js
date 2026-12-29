@@ -14,7 +14,11 @@ const schema = new Schema(
     debate_id: { type: String, default: null },
     turn_id: { type: String, default: null },
     service: { type: String, enum: ['stt', 'llm', 'tts'], required: true },
-    purpose: { type: String, enum: ['transcript', 'evaluation', 'opponent', 'voice'], required: true },
+    purpose: {
+      type: String,
+      enum: ['transcript', 'evaluation', 'opponent', 'discussion', 'repair', 'voice'],
+      required: true,
+    },
     provider: { type: String, default: null },
     model: { type: String, default: null },
     units: {

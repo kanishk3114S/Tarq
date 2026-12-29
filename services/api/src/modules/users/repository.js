@@ -30,6 +30,11 @@ export function createUserRepository(connection) {
     /** @param {any} id @param {object} changes @param {import('mongoose').ClientSession} [session] */
     updateSettings: (id, changes, session) =>
       User.findByIdAndUpdate(id, { $set: paths('settings', changes) }, { ...after, session }).lean(),
+    /** People who asked for a reminder, by either way. @param {string[]} switches */
+    withSwitch: (switches) =>
+      User.find({ status: 'active', $or: switches.map((name) => ({ [`settings.notifications.${name}`]: true })) })
+        .lean()
+        .cursor(),
     /** @param {any} id */
     erase: (id) => User.deleteOne({ _id: id }),
   };

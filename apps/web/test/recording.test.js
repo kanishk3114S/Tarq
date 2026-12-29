@@ -235,6 +235,20 @@ describe('sending a take (UPLOAD-01 to UPLOAD-03)', () => {
     expect(request.mock.calls[0][1].body.checksum).toMatch(/^[0-9a-f]{64}$/);
     expect((await store.change(take.id, {})).turn_id).toBe('trn_1');
   });
+  it('sends a repair to its own place', async () => {
+    const { send, store, take } = await setup();
+    const request = vi.fn(async (path) =>
+      path.endsWith('/submit')
+        ? { data: { id: 'rep_1' } }
+        : { data: { repair: { id: 'rep_1' }, upload: { url: 'u', headers: {} } } },
+    );
+    await send({ request, path: '/debates/dbt_1/repairs', item: 'repair', put: vi.fn(async () => {}) });
+    expect(request.mock.calls.map(([path]) => path)).toEqual([
+      '/debates/dbt_1/repairs',
+      '/debates/dbt_1/repairs/rep_1/submit',
+    ]);
+    expect((await store.change(take.id, {})).turn_id).toBe('rep_1');
+  });
   it('tries again with the same turn after a lost connection', async () => {
     const { request, send } = await setup();
     const put = vi.fn().mockRejectedValueOnce(lost()).mockRejectedValueOnce(lost()).mockResolvedValue(undefined);

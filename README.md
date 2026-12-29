@@ -44,17 +44,18 @@ The model never invents the final number. It picks a level for each skill and ha
 
 ## Where it stands
 
-TARQ is being built in the open, one phase at a time. **SOLO and DUO run on your own computer. They are closed for everybody else until the scores are proven.** [Try your first debate](docs/runbooks/first-debate.md).
+TARQ is being built in the open, one phase at a time. **SOLO, DUO and GROUP run on your own computer. They are closed for everybody else until the scores are proven.** [Try your first debate](docs/runbooks/first-debate.md).
 
-| Phase | What                                       | State                                                     |
-| ----- | ------------------------------------------ | --------------------------------------------------------- |
-| 0, 1  | Foundation, design system, public pages    | Built                                                     |
-| 0B    | The evaluator that scores an argument      | Built with stand-ins, not yet proven with a real AI model |
-| 2     | Accounts, sessions, settings               | Built                                                     |
-| 3     | Topics, debate setup, history, home screen | Built                                                     |
-| 4     | SOLO: record, transcript, report, replay   | Built, closed until the scores are proven                 |
-| 5     | DUO: a live debate against one AI          | Built, closed until the scores are proven                 |
-| 6     | GROUP                                      | Planned                                                   |
+| Phase | What                                                             | State                                                     |
+| ----- | ---------------------------------------------------------------- | --------------------------------------------------------- |
+| 0, 1  | Foundation, design system, public pages                          | Built                                                     |
+| 0B    | The evaluator that scores an argument                            | Built with stand-ins, not yet proven with a real AI model |
+| 2     | Accounts, sessions, settings                                     | Built                                                     |
+| 3     | Topics, debate setup, history, home screen                       | Built                                                     |
+| 4     | SOLO: record, transcript, report, replay                         | Built, closed until the scores are proven                 |
+| 5     | DUO: a live debate against one AI                                | Built, closed until the scores are proven                 |
+| 6     | GROUP: a discussion with two AI speakers                         | Built with stand-ins, closed until the scores are proven  |
+| 7     | Progress, repair, daily challenge, streaks, speech, argument map | Built with stand-ins for the AI                           |
 
 Details and test results are in the [phase reports](docs/phase-reports/).
 

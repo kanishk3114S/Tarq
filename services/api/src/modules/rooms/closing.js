@@ -19,7 +19,10 @@ export function createClosing({ db, debates, turns, recordings, evaluations, lif
   /** From `ending` to a report, or to `completed` when there is nothing to judge. */
   async function conclude(debate, requestId, session) {
     if (debate.live_state) {
-      await debates.touch(debate._id, { live_state: { ...debate.live_state, phase: 'over', offer: null } }, session);
+      // A step that is still open belongs to a discussion. Whoever works on it finds out and stops.
+      const left = debate.mode === 'group' ? { step: null, speaking: null, window_ends_at: null } : {};
+      const live = { ...debate.live_state, ...left, phase: 'over', offer: null };
+      await debates.touch(debate._id, { live_state: live }, session);
     }
     let ending = debate;
     if (debate.status !== 'ending') {

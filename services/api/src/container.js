@@ -10,6 +10,7 @@ import { createDebates } from './modules/debates/index.js';
 import { createIdempotency } from './modules/idempotency/service.js';
 import { createOutboxRepository } from './modules/outbox/repository.js';
 import { createOutbox } from './modules/outbox/service.js';
+import { warnAboutMigrations } from './platform/migrations.js';
 import { createSkeletonRepository } from './modules/skeleton/repository.js';
 import { createSkeletonService } from './modules/skeleton/service.js';
 
@@ -62,6 +63,8 @@ export async function createContainer({ config, product, logger }) {
       outbox,
       idempotency,
       recordings: accounts.services.recordings,
+      notifications: accounts.services.notifications,
+      users: accounts.userRepository,
       config,
       product,
       logger,
@@ -80,6 +83,7 @@ export async function createContainer({ config, product, logger }) {
       await model.createCollection();
       await model.createIndexes();
     }
+    await warnAboutMigrations(db, logger);
     await debates.services.topics.addStarters();
 
     return {

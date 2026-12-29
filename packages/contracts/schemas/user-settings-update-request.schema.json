@@ -86,6 +86,15 @@
         },
         "product_news": {
           "type": "boolean"
+        },
+        "report_ready_app": {
+          "type": "boolean"
+        },
+        "streak_reminder_app": {
+          "type": "boolean"
+        },
+        "weekly_progress_app": {
+          "type": "boolean"
         }
       },
       "minProperties": 1

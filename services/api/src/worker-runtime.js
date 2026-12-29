@@ -9,6 +9,12 @@ const FINISH_LIMIT_MS = 50_000;
 const LOCK_MS = 10_000;
 const STALLED_CHECK_MS = 5000;
 const MAX_STALLS = 3;
+/** The nightly check runs when India sleeps and nobody is about to have a new day. */
+const SCHEDULES = {
+  sweep: { every: 60_000 },
+  remind: { every: 15 * 60_000 },
+  'check-numbers': { pattern: '30 21 * * *', tz: 'UTC' },
+};
 
 /** Start the queue consumers and the outbox relay. @param {{config: any, product: any, logger: import('pino').Logger}} context */
 export async function startWorker({ config, product, logger }) {
@@ -63,7 +69,9 @@ export async function startWorker({ config, product, logger }) {
     return worker;
   });
   await Promise.all(running.map((worker) => worker.waitUntilReady()));
-  await container.queues.maintenance.upsertJobScheduler('sweep', { every: 60_000 }, { name: 'sweep', data: {} });
+  for (const [name, repeat] of Object.entries(SCHEDULES)) {
+    await container.queues.maintenance.upsertJobScheduler(name, repeat, { name, data: {} });
+  }
 
   let stopped = false;
   let relayTimer;

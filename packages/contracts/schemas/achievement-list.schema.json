@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/achievement-list.schema.json",
+  "title": "Every achievement, and when it was unlocked (PRD 24.3)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["achievements"],
+  "properties": {
+    "achievements": {
+      "type": "array",
+      "maxItems": 13,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "unlocked_at"],
+        "properties": {
+          "code": {
+            "enum": [
+              "first_word",
+              "all_formats",
+              "repair_1",
+              "repair_10",
+              "both_sides",
+              "steelman",
+              "receipts",
+              "second_wind",
+              "weak_no_more",
+              "streak_7",
+              "streak_30",
+              "range_5",
+              "bridge"
+            ]
+          },
+          "unlocked_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "minItems": 13
+    }
+  }
+}

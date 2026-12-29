@@ -1,8 +1,9 @@
 import { clock, longDate } from '../../lib/format.js';
 import app from '../../messages/app.en.json';
 import messages from '../../messages/room.en.json';
+import { speakerName } from '../room/speakers.js';
 
-const { report: copy, duo } = messages;
+const { report: copy } = messages;
 
 /** @param {Blob} blob @param {string} name */
 export function save(blob, name) {
@@ -25,7 +26,7 @@ export function textOf({ debate, evaluation }, lines) {
   const said = lines.map(({ participant, seconds, text }) =>
     [
       seconds === null ? '' : `[${clock(seconds)}] `,
-      debate.mode === 'solo' ? '' : `${participant === 'user' ? duo.you : duo.opponent}: `,
+      debate.mode === 'solo' ? '' : `${speakerName(participant)}: `,
       text,
     ].join(''),
   );

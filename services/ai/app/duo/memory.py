@@ -17,10 +17,12 @@ MemoryLost = PyMongoError
 
 WAIT_MS = 2000
 TRY_AGAIN_S = 30.0
+LIVE_MODES = ("duo", "group")
 
 
-def thread_id(debate_id: str) -> str:
-    return f"duo:{debate_id}"
+def thread_id(debate_id: str, mode: str = "duo") -> str:
+    """CKPT-02. Node makes the id from a debate that it has checked, never a browser."""
+    return f"{mode}:{debate_id}"
 
 
 class Memory:
@@ -58,7 +60,8 @@ class Memory:
         """Delete everything about one debate. Raises when that cannot be done, so nobody believes it was."""
         saver = self._saver or await asyncio.to_thread(self._open)
         self._saver = saver
-        await saver.adelete_thread(thread_id(debate_id))
+        for mode in LIVE_MODES:
+            await saver.adelete_thread(thread_id(debate_id, mode))
         return True
 
     async def close(self) -> None:

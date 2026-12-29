@@ -539,6 +539,103 @@
           }
         }
       }
+    },
+    "argument_units": {
+      "type": "array",
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "type", "role", "text", "strength", "quote", "reasons", "evidence", "assumptions"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "type": {
+            "enum": [
+              "position",
+              "claim",
+              "reason",
+              "evidence",
+              "assumption",
+              "counterargument",
+              "rebuttal",
+              "conclusion"
+            ]
+          },
+          "role": {
+            "enum": ["main", "supporting"]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "strength": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "quote": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["segment_id", "text", "turn_id", "start_ms", "end_ms"],
+            "properties": {
+              "segment_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              },
+              "turn_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8
+              },
+              "start_ms": {
+                "type": ["integer", "null"],
+                "minimum": 0
+              },
+              "end_ms": {
+                "type": ["integer", "null"],
+                "minimum": 0
+              }
+            }
+          },
+          "reasons": {
+            "type": "array",
+            "maxItems": 6,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "maxItems": 6,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400
+            }
+          },
+          "assumptions": {
+            "type": "array",
+            "maxItems": 6,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400
+            }
+          }
+        }
+      }
     }
   }
 }

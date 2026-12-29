@@ -20,7 +20,7 @@
 npm run evals:free
 ```
 
-It scores the 12 made-up examples once. The free plan is slow on purpose, so expect 10 to 30 minutes. The result is in `services/ai/eval-output/calibration.json`.
+It scores the 14 made-up examples once. Examples that were scored before are kept, so a run after the first one only asks for what is new. The free plan is slow on purpose, so expect 10 to 30 minutes. The result is in `services/ai/eval-output/calibration.json`.
 
 If it stops because the limit of the day is used up, run the same command the next day. Finished debates are saved.
 

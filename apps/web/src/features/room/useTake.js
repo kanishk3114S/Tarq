@@ -34,9 +34,10 @@ function useAwake(on) {
 /**
  * Speaking, from the microphone to the server, the same way in every mode: one take at a time, safe on this device from
  * the first second until the server has understood it.
- * @param {{debateId: string, limits: {stop_ms: number, longest_ms: number, pauses?: number, paused_ms?: number}, onSent: (turn: any) => void}} options
+ * @param {{debateId: string, to?: {path: string, item: string}, limits: {stop_ms: number, longest_ms: number, pauses?: number, paused_ms?: number}, onSent: (turn: any) => void}} options
+ *   `to` is for a recording that is no turn of the debate. `debateId` is then only the name it is kept under here.
  */
-export function useTake({ debateId, limits, onSent }) {
+export function useTake({ debateId, to, limits, onSent }) {
   const { session, user } = useSession();
   const owner = user.id;
   const store = localAudio();
@@ -92,7 +93,7 @@ export function useTake({ debateId, limits, onSent }) {
 
   /** Sends what was recorded. The copy here stays until the server has understood it. */
   const send = useCallback(
-    async ({ closing = false, which = null } = {}) => {
+    async ({ closing = false, about = {}, which = null } = {}) => {
       const id = (which ?? take ?? saved)?.id;
       const mine = id && (await store.change(id, {}));
       if (!mine || cancelling.current) return;
@@ -105,7 +106,9 @@ export function useTake({ debateId, limits, onSent }) {
           store,
           take: mine,
           debateId,
+          ...to,
           closing,
+          about,
           longest_ms: limits.longest_ms,
           signal: cancel.signal,
           onProgress: (part) => setSending((now) => ({ ...now, part })),
@@ -119,7 +122,7 @@ export function useTake({ debateId, limits, onSent }) {
         cancelling.current = null;
       }
     },
-    [take, saved, store, session, debateId, limits, onSent],
+    [take, saved, store, session, debateId, to, limits, onSent],
   );
 
   return useMemo(

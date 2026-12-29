@@ -25,7 +25,9 @@ def quick(monkeypatch):
     monkeypatch.setattr("app.duo.memory.WAIT_MS", 50)
 
 
-@pytest.mark.parametrize("path", ["transcribe", "media/playback", "evaluate", "duo/open", "duo/turn"])
+@pytest.mark.parametrize(
+    "path", ["transcribe", "media/playback", "evaluate", "repair", "fairness", "duo/open", "duo/turn"]
+)
 def test_a_body_off_its_contract_is_refused(client, path):
     full = f"/internal/v1/{path}"
     response = call(client, full, {"user_text": "my private argument"})

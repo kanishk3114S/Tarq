@@ -1,0 +1,80 @@
+{
+  "schema": "analytics-practice",
+  "valid": [
+    {
+      "name": "some",
+      "payload": {
+        "total": 3,
+        "modes": [
+          {
+            "key": "solo",
+            "count": 3
+          }
+        ],
+        "categories": [
+          {
+            "key": "society",
+            "count": 3
+          }
+        ],
+        "languages": [
+          {
+            "key": "en",
+            "count": 3
+          }
+        ],
+        "sides": [
+          {
+            "key": "for",
+            "count": 3
+          }
+        ],
+        "repairs_landed": 1
+      }
+    },
+    {
+      "name": "none",
+      "payload": {
+        "total": 0,
+        "modes": [],
+        "categories": [],
+        "languages": [],
+        "sides": [],
+        "repairs_landed": 1
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "a zero is left out",
+      "payload": {
+        "total": 3,
+        "modes": [
+          {
+            "key": "solo",
+            "count": 0
+          }
+        ],
+        "categories": [
+          {
+            "key": "society",
+            "count": 3
+          }
+        ],
+        "languages": [
+          {
+            "key": "en",
+            "count": 3
+          }
+        ],
+        "sides": [
+          {
+            "key": "for",
+            "count": 3
+          }
+        ],
+        "repairs_landed": 1
+      }
+    }
+  ]
+}

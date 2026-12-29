@@ -1,0 +1,50 @@
+{
+  "schema": "repair-create-request",
+  "valid": [
+    {
+      "name": "words",
+      "payload": {
+        "argument_unit_id": "a1",
+        "input_type": "text",
+        "content": "Homework helps because practice builds memory."
+      }
+    },
+    {
+      "name": "voice",
+      "payload": {
+        "argument_unit_id": "a1",
+        "input_type": "voice",
+        "mime_type": "audio/webm",
+        "size_bytes": 1000,
+        "duration_ms": 30000,
+        "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "too long",
+      "payload": {
+        "argument_unit_id": "a1",
+        "input_type": "text",
+        "content": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+    },
+    {
+      "name": "a level",
+      "payload": {
+        "argument_unit_id": "a1",
+        "input_type": "text",
+        "content": "x",
+        "level_after": 5
+      }
+    },
+    {
+      "name": "no argument",
+      "payload": {
+        "input_type": "text",
+        "content": "x"
+      }
+    }
+  ]
+}

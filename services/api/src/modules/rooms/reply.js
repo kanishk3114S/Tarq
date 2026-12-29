@@ -10,7 +10,7 @@ const FIRST_BYTE_MS = 20_000;
  * The opponent's answer (PRD 37, 43.3): one model call, saved before it is shown, and never paid for twice.
  * @param {any} dependencies
  */
-export function createReplies({ db, debates, turns, duo, usage, ai, events, audio, refOf, logger }) {
+export function createReplies({ db, debates, turns, duo, usage, spending, ai, events, audio, refOf, logger }) {
   const publish = (turn, key, event, data) =>
     events.publishOnce(turn.debate_id, `${turn._id}:${turn.attempt}:${key}`, event, data);
   const ready = (turn, part = 'text') => publish(turn, `ready:${part}`, 'turn.ready', { turn_id: turn._id });
@@ -54,40 +54,6 @@ export function createReplies({ db, debates, turns, duo, usage, ai, events, audi
     };
   }
 
-  async function record(key, turn, items, startedAt) {
-    const llm = items.filter(({ service }) => service === 'llm');
-    const units = (unit, rows) => rows.filter((row) => row.unit === unit).reduce((sum, row) => sum + row.units, 0);
-    const cost = (rows) => {
-      const known = rows.map(({ cost_usd }) => cost_usd).filter((value) => typeof value === 'number');
-      return known.length ? known.reduce((sum, value) => sum + value, 0) : null;
-    };
-    const pick = ({ provider = null, model = null } = {}) => ({ provider, model });
-    await usage.succeed(key, {
-      ...pick(llm[0]),
-      units: { input_tokens: units('input_tokens', llm), output_tokens: units('output_tokens', llm) },
-      calls: Math.max(0, ...llm.map(({ calls = 0 }) => calls)),
-      cost_usd: cost(llm),
-      latency_ms: Math.round(performance.now() - startedAt),
-    });
-    const tts = items.filter(({ service }) => service === 'tts');
-    if (!tts.length) return;
-    const speech = `${turn._id}:tts:${turn.attempt}`;
-    await usage.start({
-      key: speech,
-      user_ref: refOf(turn.user_id),
-      debate_id: turn.debate_id,
-      turn_id: turn._id,
-      service: 'tts',
-      purpose: 'voice',
-    });
-    await usage.succeed(speech, {
-      ...pick(tts[0]),
-      units: { characters: units('characters', tts) },
-      calls: tts.length,
-      cost_usd: cost(tts),
-    });
-  }
-
   /** The words are final. @returns {Promise<any>} */
   const finish = (turn, line) =>
     inTransaction(db, async (session) => {
@@ -116,8 +82,10 @@ export function createReplies({ db, debates, turns, duo, usage, ai, events, audi
       for await (const line of lines) {
         if (line.type === 'error')
           throw new AppError(line.code, 'The answer stopped early.', { retryable: line.retryable });
-        if (line.type === 'usage') await record(key, turn, line.items, startedAt);
-        else if (line.type === 'reply.sentence') {
+        if (line.type === 'usage') {
+          await spending.words(key, line.items, startedAt);
+          await spending.voice(`${turn._id}:tts:${turn.attempt}`, line.items, base);
+        } else if (line.type === 'reply.sentence') {
           text = text ? `${text} ${line.text}` : line.text;
           await turns.update(turn._id, { content: text }); // FLOW-01: saved first,
           //                                                   published second.

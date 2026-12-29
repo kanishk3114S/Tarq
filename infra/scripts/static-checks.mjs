@@ -74,6 +74,40 @@ forbid(
 );
 forbid([...node, ...web], /console\.(log|info|debug)\(/, 'logs go through the logger (OBS-01)');
 
+// SPEECH-02: how somebody speaks never reaches a score. One file wires the two together, and nothing else may import it.
+const SPEECH = 'services/api/src/modules/speech/';
+const WIRING = 'services/api/src/modules/debates/index.js';
+forbid(
+  node.filter((path) => !path.startsWith(SPEECH) && path !== WIRING),
+  /(from|import\()\s*['"][^'"]*\/speech\/|(?<![\w'"/])speech\.of\((?!res\.locals)/,
+  'nothing imports speech measures, least of all what scores (SPEECH-02)',
+);
+forbid(
+  node.filter((path) => path.startsWith(SPEECH)),
+  /from '\.\.\/(?!\.\.\/platform)/,
+  'speech measures stand alone (SPEECH-02)',
+);
+forbid(
+  python.filter((path) => /\/app\/(evaluation|scoring|prompts)\//.test(path)),
+  /^\s*(from|import)\s+[\w.]*\b(speech|fillers?|prosody)\b/m,
+  'the evaluator knows nothing about how somebody speaks (SPEECH-02)',
+);
+for (const name of ['evaluation-request', 'repair-request', 'fairness-request'])
+  forbid(
+    [`packages/contracts/schemas/${name}.schema.json`],
+    /"(pace|words_per_minute|wpm|fillers?|pauses|speaking_ms|repeats)"/,
+    'a judge is never told how somebody speaks (SPEECH-02)',
+  );
+
+// Test files run side by side. Two on one Redis database take each other's jobs.
+const redisOwners = new Map();
+for (const file of files.filter((name) => /^services\/api\/test\/.*\.test\.js$/.test(name)))
+  for (const [, index] of read(file).matchAll(/\b(?:startAccounts|createContext)\((\d+)/g)) {
+    const owner = redisOwners.get(index) ?? file;
+    if (owner !== file) problems.push(`${file}: Redis database ${index} belongs to ${owner}`);
+    redisOwners.set(index, owner);
+  }
+
 // docker-compose.yml: the ai service stays private and versions agree.
 const compose = read('docker-compose.yml');
 const ai = /\n {2}ai:\n([\s\S]*?)\n {2}api:/.exec(compose)?.[1] ?? '';

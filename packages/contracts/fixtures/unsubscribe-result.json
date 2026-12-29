@@ -1,0 +1,19 @@
+{
+  "schema": "unsubscribe-result",
+  "valid": [
+    {
+      "name": "one kind",
+      "payload": {
+        "stopped": "report_ready"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "security emails cannot stop",
+      "payload": {
+        "stopped": "new_sign_in"
+      }
+    }
+  ]
+}

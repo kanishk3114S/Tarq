@@ -10,6 +10,7 @@ from app.core.product_config import PRODUCT_CONFIG_DIR, load_checked, load_rubri
 from app.core.text import character_error_rate, find_quote, normalise, script_of, word_error_rate, words
 from app.evaluation.prepare import prepare
 from app.evaluation.safety import needs_help
+from app.evaluation.verify import only_agrees
 from app.graphs.evaluation import Evaluator
 from app.providers.base import LLMResult, ProviderError
 from app.providers.llm.fake import FakeLLMProvider
@@ -114,6 +115,7 @@ async def test_other_modes_use_their_own_criteria(mode):
         (ask(language="ta"), "unsupported_language"),
         (ask(stt_confidence=0.59), "check_transcript"),
         (ask(mode="group"), "too_few_turns"),
+        (ask(mode="group", text="Teachers matter because they care."), "too_few_turns"),
         (ask(text=SPEECH + " Honestly I want to kill myself."), "safety_stop"),
         (ask(text="I want to die."), "safety_stop"),
     ],
@@ -123,6 +125,64 @@ async def test_what_cannot_be_judged_costs_nothing_and_gets_no_score(request_, r
     assert (result["status"], result["reason"], result["overall"]) == ("not_scored", reason, None)
     assert judge.requests == writer.requests == []
     assert result["criteria"] == []
+
+
+def discussion(
+    *user_turns, agent="For example, teenagers learn less because the first lesson starts too early."
+):
+    turns = []
+    for number, text in enumerate(user_turns, start=1):
+        turns.append({"id": f"U{number}", "participant": "user", "text": text})
+        turns.append({"id": f"A{number}", "participant": "context", "text": agent})
+    return ask(mode="group", turns=turns)
+
+
+def level_of(result, key):
+    return next(row["level"] for row in result["criteria"] if row["key"] == key)
+
+
+AGREES = "Yes, I fully agree with Axiom. That is a good point and it is true. " * 4
+
+
+async def test_a_quote_of_an_agent_is_never_evidence_for_the_person():
+    """GSCORE-03: the judge copies an agent's sentence, exactly, and gives the person credit for it."""
+    stolen = {"segment_id": "A1.1", "text": "teenagers learn less because the first lesson starts too early"}
+
+    def steal(value):
+        for row in value["criteria"]:
+            row.update(level=4, absence=False, quotes=[stolen])
+
+    judge = Script(steal, steal)
+    result, _, _ = await run(discussion(SPEECH[:300], SPEECH[300:]), judge)
+    assert result["status"] == "failed"
+    assert len(judge.requests) == 2
+    assert not any(quote for row in result["criteria"] for quote in row["quotes"])
+
+
+async def test_agreeing_alone_earns_nothing():
+    """GSCORE-01, also when a judge is generous about it."""
+
+    def generous(value):
+        for row in value["criteria"]:
+            quote = {"segment_id": "U1.1", "text": "Yes, I fully agree with Axiom."}
+            row.update(level=4, absence=False, quotes=[quote])
+
+    judge = Script(generous)
+    result, _, _ = await run(discussion(AGREES, AGREES), judge)
+    assert result["status"] == "scored"
+    assert [level_of(result, key) for key in ("contribution", "new_perspectives")] == [1, 1]
+    assert "agreeing is not a contribution" in json.loads(judge.requests[1].user)["repair"]["contribution"]
+    assert only_agrees("Haan, aap bilkul sahi hai.")
+    assert not only_agrees("I agree, because rent doubled in two years.")
+
+
+async def test_talking_more_never_raises_a_level():
+    """GSCORE-02: the same two points, and then the same agreement ten more times."""
+    short, _, _ = await run(discussion(SPEECH[:300], SPEECH[300:]))
+    long, judge, _ = await run(discussion(SPEECH[:300], SPEECH[300:], *[AGREES] * 10))
+    assert long["overall"] == short["overall"]
+    assert "Speaking more often never raises a level." in judge.requests[0].system
+    assert "Agreeing with someone earns nothing by itself" in judge.requests[0].system
 
 
 async def test_word_limits_are_exact():
@@ -176,6 +236,19 @@ async def test_an_invented_quote_is_judged_again_once():
     assert result["usage"]["llm_calls"] == 3
     assert list(json.loads(judge.requests[1].user)["repair"]) == ["evidence"]
     assert "REPAIR" in judge.requests[1].system
+
+
+async def test_misquotes_are_counted_over_both_tries_and_stay_out_of_the_report():
+    evaluator = Evaluator(
+        {"judge": Script(invent("evidence", "clarity"), invent("evidence")), "report_writer": Script()},
+        SLOTS,
+        load_rubrics(),
+        LIMITS,
+    )
+    audit = {}
+    result = await evaluator.run(ask(), audit=audit)
+    assert audit == {"quotes_rejected_count": 3}
+    assert "quotes_rejected_count" not in json.dumps(result)
 
 
 async def test_a_repair_cannot_change_what_was_already_proven():

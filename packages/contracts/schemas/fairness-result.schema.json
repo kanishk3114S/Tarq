@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/fairness-result.schema.json",
+  "title": "Only what could be proven with a quote",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "points", "usage"],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "points": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "treatment", "quote", "note"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "treatment": {
+            "enum": ["fair", "partly", "missed"]
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["segment_id", "text", "turn_id", "start_ms", "end_ms"],
+                "properties": {
+                  "segment_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 20
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "turn_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 8
+                  },
+                  "start_ms": {
+                    "type": ["integer", "null"],
+                    "minimum": 0
+                  },
+                  "end_ms": {
+                    "type": ["integer", "null"],
+                    "minimum": 0
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          }
+        }
+      }
+    },
+    "usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["llm_calls", "input_tokens", "output_tokens", "cost_usd", "latency_ms"],
+      "properties": {
+        "llm_calls": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "input_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "output_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cost_usd": {
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "latency_ms": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

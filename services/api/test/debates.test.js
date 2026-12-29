@@ -243,13 +243,25 @@ describe('ending', () => {
     }
   });
 
-  test('again, from the other side (SETUP-01)', async () => {
+  test('the same debate once more is the second attempt', async () => {
+    const person = await app.person();
+    const { data } = await steps.act(person, 'cancel', await steps.running(person));
+    const again = await person.post(`/debates/${data.id}/repeat`, { switch_side: false }, key());
+    expect(again.data).toMatchObject({ user_position: data.user_position, attempt_number: 2, switched_from: null });
+    expect(again.data.config).toEqual(data.config);
+  });
+
+  test('the other side is argued alone, as a debate of its own (SETUP-01, PRD 23.3)', async () => {
     const person = await app.person();
     const { data } = await steps.act(person, 'cancel', await steps.running(person));
     const own = key();
     const again = await person.post(`/debates/${data.id}/repeat`, { switch_side: true }, own);
     expect(again.status).toBe(201);
-    expect(again.data).toMatchObject({ status: 'draft', user_position: 'against', attempt_number: 2 });
+    expect(again.data).toMatchObject({
+      ...{ status: 'draft', mode: 'solo', user_position: 'against', attempt_number: 1 },
+      switched_from: data.id,
+      config: { length_minutes: 3 },
+    });
     expect(again.data.topic).toEqual(data.topic);
     const replay = await person.post(`/debates/${data.id}/repeat`, { switch_side: true }, own);
     expect(replay.data.id).toBe(again.data.id);
@@ -419,6 +431,7 @@ describe('turns, at the level of the database (TURN-01, TURN-02, TURN-05)', () =
 });
 
 const TURN = `trn_${'0'.repeat(32)}`;
+const REPAIR = `rep_${'0'.repeat(32)}`;
 
 describe('Journey 11: another person meets a wall that looks like nothing', () => {
   test('every address of a debate answers 404, never 403, and says the same as for one that does not exist', async () => {
@@ -443,6 +456,10 @@ describe('Journey 11: another person meets a wall that looks like nothing', () =
       ['POST', `/turns/${TURN}/submit`],
       ['POST', `/turns/${TURN}/retry`],
       ['POST', `/turns/${TURN}/ack`],
+      ['POST', `/turns/${TURN}/send`, {}],
+      ['POST', `/turns/${TURN}/discard`],
+      ['POST', '/hand', { raised: true }],
+      ['POST', '/pass', { reason: 'pass' }],
       ['POST', '/easier'],
       ['GET', '/transcript'],
       ['PATCH', '/transcript', { reset: true }],
@@ -451,6 +468,12 @@ describe('Journey 11: another person meets a wall that looks like nothing', () =
       ['POST', '/evaluation/retry'],
       ['POST', '/evaluation/feedback', { fair: true }],
       ['GET', '/recordings'],
+      ['GET', '/focus'],
+      ['GET', '/argument-map'],
+      ['GET', '/repairs'],
+      ['POST', '/repairs', { argument_unit_id: 'a1', input_type: 'text', content: 'One two three four five.' }],
+      ['POST', `/repairs/${REPAIR}/submit`],
+      ['POST', `/repairs/${REPAIR}/retry`],
     ];
     const nothing = `dbt_${'0'.repeat(32)}`;
     for (const [method, path, body] of calls) {
@@ -498,6 +521,10 @@ describe('Journey 11: another person meets a wall that looks like nothing', () =
         'post /:id/turns/:turnId/ack',
         // Signed address instead of a session. Its own test is in duo.test.js.
         'get /:id/turns/:turnId/audio/:index',
+        'post /:id/turns/:turnId/send',
+        'post /:id/turns/:turnId/discard',
+        'post /:id/hand',
+        'post /:id/pass',
         'post /:id/easier',
         'get /:id/transcript',
         'patch /:id/transcript',
@@ -506,6 +533,12 @@ describe('Journey 11: another person meets a wall that looks like nothing', () =
         'post /:id/evaluation/retry',
         'post /:id/evaluation/feedback',
         'get /:id/recordings',
+        'get /:id/focus',
+        'get /:id/argument-map',
+        'get /:id/repairs',
+        'post /:id/repairs',
+        'post /:id/repairs/:repairId/submit',
+        'post /:id/repairs/:repairId/retry',
       ].sort(),
     );
   });

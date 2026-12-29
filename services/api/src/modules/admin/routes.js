@@ -9,9 +9,9 @@ const EDITORS = ['content_editor', 'admin'];
 
 /**
  * PRD 26. For people without the role none of this exists. With it, a code opens it for some hours.
- * @param {{sessions: any, account: any, editor: ReturnType<typeof import('../topics/editor.js').createTopicEditor>, stepUpHours: number}} dependencies
+ * @param {{sessions: any, account: any, editor: ReturnType<typeof import('../topics/editor.js').createTopicEditor>, practice: any, stepUpHours: number}} dependencies
  */
-export function adminRoutes({ sessions, account, editor, stepUpHours }) {
+export function adminRoutes({ sessions, account, editor, practice, stepUpHours }) {
   const router = Router();
   const access = (res, session) =>
     sendData(res, {
@@ -41,6 +41,11 @@ export function adminRoutes({ sessions, account, editor, stepUpHours }) {
   });
   router.post('/topics/:id/status', validateBody('topic-status-request'), async (req, res) => {
     sendData(res, await editor.move(res.locals.user, req.params.id, req.body, res.locals.requestId));
+  });
+  router.get('/daily', async (_req, res) => sendData(res, await practice.plan()));
+  router.put('/daily/:date', validateBody('admin-daily-request'), async (req, res) => {
+    const { user, requestId } = res.locals;
+    sendData(res, await practice.schedule(user, req.params.date, req.body.topic_id, requestId));
   });
   return router;
 }

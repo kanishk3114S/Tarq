@@ -5,7 +5,11 @@ export function useReport(id) {
   const base = `/debates/${encodeURIComponent(id)}`;
   const debate = useRead(['debates', id], base);
   const over = Boolean(debate.data?.ended_at);
-  const evaluation = useRead(['debates', id, 'evaluation'], `${base}/evaluation`, { enabled: over });
+  const evaluation = useRead(['debates', id, 'evaluation'], `${base}/evaluation`, {
+    enabled: over,
+    // The comparison with the other side comes a little after the report.
+    refetchInterval: ({ state }) => (state.data?.fairness?.status === 'running' ? 2000 : false),
+  });
   const turns = useRead(['debates', id, 'turns'], `${base}/turns`, { enabled: over });
   const spoken =
     debate.data?.mode === 'solo' &&

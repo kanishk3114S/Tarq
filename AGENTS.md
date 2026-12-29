@@ -4,7 +4,7 @@ TARQ is a voice-first place to practise arguing.
 SOLO trains one complete argument, DUO a debate against an AI opponent, GROUP a discussion with two AI speakers.
 Feedback quotes the person's own words. A model picks levels, code computes scores.
 Debates run in English, Hinglish and Hindi. The interface is English.
-Phases 0 to 5 exist: the foundation, the design system, the public pages, accounts, topics, setup, history, and the SOLO and DUO rooms with recording, reports and replay. GROUP does not. Every mode is still closed in `config/limits.json`; `OPEN_MODES=solo,duo` in `.env` opens them on one computer ([first-debate.md](docs/runbooks/first-debate.md)).
+Phases 0 to 7 are built, with stand-ins for every AI model: the foundation, the design system, the public pages, accounts, topics, setup, history, the SOLO, DUO and GROUP rooms with recording, reports and replay, and progress, repair, daily challenge, streaks, messages, speech and the argument map ([phase-6.md](docs/phase-reports/phase-6.md), [phase-7.md](docs/phase-reports/phase-7.md)). Every mode is still closed in `config/limits.json`; `OPEN_MODES=solo,duo,group` in `.env` opens them on one computer ([first-debate.md](docs/runbooks/first-debate.md)).
 
 ## Read first
 
@@ -46,7 +46,7 @@ When sources disagree: PRD 46 and 51 to 53 (safety, security, privacy), then PRD
 | `npm run lint`            | ESLint, Prettier, Ruff, mypy, contrast, class names, project rules                          |
 | `npm test`                | Unit and integration tests of web, api and ai                                               |
 | `npm run contracts`       | The same example payloads through both services                                             |
-| `npm run evals:free`      | Scores the 12 examples on Groq's free plan. Needs a key ([how](docs/runbooks/groq-free.md)) |
+| `npm run evals:free`      | Scores the 14 examples on Groq's free plan. Needs a key ([how](docs/runbooks/groq-free.md)) |
 | `npm run evals -- --help` | One debate in, a report out. Calibration, speech comparison, sheets for raters              |
 | `npm run e2e`             | Real browsers against the whole stack                                                       |
 | `npm run check:budgets`   | Production build and its size                                                               |
@@ -111,5 +111,5 @@ Codes and their HTTP status: `packages/contracts/schemas/error-codes.json`. A me
 ## Waiting for the owner
 
 - **DUO is decided** (owner, 2026-12-29): one person against one AI, as the PRD says. This settles the "two-participant debate" line in `CLAUDE.md`.
-- **GROUP.** `CLAUDE.md` describes a debate with an AI facilitator. The PRD says one person with two AI speakers. Confirm before building GROUP.
+- **GROUP is decided** (owner, 2026-12-29): PRD 16, strictly. One person, Agent A who always argues For, Agent B who always argues Against, and a moderator that is code and never a model. This replaces the "AI voice assistant as a facilitator" line in `CLAUDE.md`.
 - Hosting ([ADR-0023](docs/adr/ADR-0023-hosting.md)), the name and domain (Q-06), legal review (Q-01, Q-02), Hindi in the first release and raters (Q-04, Q-05). Money (Q-03) is answered: free plans only ([ADR-0030](docs/adr/ADR-0030-free-models.md)).

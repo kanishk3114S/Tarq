@@ -1,0 +1,328 @@
+{
+  "progress": {
+    "title": "Progress",
+    "empty": {
+      "title": "Your trends start after {needed} scored debates",
+      "text": "A trend from one or two debates would mostly be chance, so we wait. Then you see how each skill changes over time, with the range that is only noise marked.",
+      "action": "Set up a debate"
+    },
+    "ahead": {
+      "title": "What you will see then",
+      "items": [
+        {
+          "key": "trend",
+          "name": "Each skill over time",
+          "text": "One line per skill, over your scored debates."
+        },
+        {
+          "key": "skills",
+          "name": "Strongest and weakest",
+          "text": "Which skill carries your arguments, and which one to work on next."
+        },
+        {
+          "key": "noise",
+          "name": "What is only chance",
+          "text": "Small ups and downs are marked, so you don't read meaning into them."
+        }
+      ]
+    },
+    "preview": {
+      "label": "Show an example",
+      "text": "Made up numbers, to see what the page looks like when it is filled."
+    },
+    "mode": "Mode",
+    "overall": "Overall score, {mode}",
+    "skills": "Your skills now",
+    "skill": "Skill",
+    "strongest": "Strongest",
+    "weakest": "Work on this next",
+    "close": "Your skills are too close together to name a strongest and a weakest one.",
+    "few": "One scored debate so far in {mode}. A line needs two.",
+    "none": "No scored debate in {mode} yet.",
+    "average": "Average of the last three",
+    "recurring": {
+      "title": "What keeps coming back",
+      "text": "The same weakness in three or more of your last ten reports. Looked at: {count}.",
+      "none": "Nothing has come back three times. That is good news, or there are too few reports yet.",
+      "times": "In {count} of {total} reports",
+      "more": "{count} more"
+    },
+    "weaknesses": {
+      "unsupported_claim": "A claim without support",
+      "missing_evidence": "No evidence",
+      "weak_evidence": "Weak evidence",
+      "vague_claim": "Too vague",
+      "unclear": "Hard to follow",
+      "no_reasoning": "No reason given",
+      "weak_reasoning": "The reason does not carry the claim",
+      "ignored_counterargument": "The other side is not answered",
+      "off_topic": "Away from the topic",
+      "contradiction": "Says two opposite things",
+      "overgeneralisation": "Too much from one example"
+    },
+    "before": {
+      "title": "First and latest try",
+      "text": "The same topic, side and mode, done again.",
+      "none": "When you do a debate again, you see here whether it got better.",
+      "topic": "Topic",
+      "first": "First",
+      "latest": "Latest",
+      "change": "Change",
+      "attempts": "{count} tries",
+      "changes": {
+        "up": "Better, by more than chance",
+        "down": "Lower, by more than chance",
+        "same": "About the same",
+        "not_comparable": "Scoring changed in between"
+      }
+    },
+    "mix": {
+      "title": "What you practise",
+      "one": "Over 1 finished debate.",
+      "many": "Over {count} finished debates.",
+      "modes": "Mode",
+      "categories": "Topic",
+      "languages": "Language",
+      "sides": "Side"
+    },
+    "landed": {
+      "title": "Repairs landed",
+      "text": "Arguments you made again, at least one level better.",
+      "none": "In a report, pick a weak argument and make it again. When it gets a level better, it counts here."
+    },
+    "tabs": {
+      "label": "What to look at",
+      "reasoning": "Reasoning",
+      "speech": "Speech"
+    }
+  },
+  "daily": {
+    "title": "Daily challenge",
+    "back": "Home",
+    "none": "No topic today",
+    "noneText": "There are no published topics to pick from right now. You can still debate about anything you like.",
+    "other": "Set up a debate",
+    "take": "Take it on",
+    "takeText": "Any mode and any side. One finished debate with a score marks the day.",
+    "done": "You debated this today",
+    "see": "Look at your debate",
+    "streak": "Your streak",
+    "best": "Best",
+    "day": "{count} day",
+    "days": "{count} days",
+    "freezes": "Freezes",
+    "freezesOf": "{count} of 2",
+    "freezeText": "Seven days in a row earn a freeze. It covers a day you miss, by itself.",
+    "calendar": "You practised on {count} of the last {total} days.",
+    "achievements": "What you have done",
+    "reached": "{count} of {total} so far",
+    "on": "Reached on {date}",
+    "notYet": "Not yet",
+    "codes": {
+      "first_word": {
+        "name": "First word",
+        "text": "Finish one debate with a score."
+      },
+      "all_formats": {
+        "name": "All three",
+        "text": "Finish a SOLO, a DUO and a GROUP debate."
+      },
+      "repair_1": {
+        "name": "Said it better",
+        "text": "Repair one argument so that it reaches a higher level."
+      },
+      "repair_10": {
+        "name": "Ten better",
+        "text": "Repair ten arguments."
+      },
+      "both_sides": {
+        "name": "Both sides",
+        "text": "Argue for and against the same topic."
+      },
+      "steelman": {
+        "name": "Fair to the other side",
+        "text": "Answer the other side strongly in three debates."
+      },
+      "receipts": {
+        "name": "Shows the proof",
+        "text": "Back your claims strongly in three debates."
+      },
+      "second_wind": {
+        "name": "Second try",
+        "text": "Do a debate again and improve by more than chance."
+      },
+      "weak_no_more": {
+        "name": "Not the weakest any more",
+        "text": "Lift your weakest skill above another one, over five debates."
+      },
+      "streak_7": {
+        "name": "Seven days",
+        "text": "Practise seven days in a row."
+      },
+      "streak_30": {
+        "name": "Thirty days",
+        "text": "Practise thirty days in a row."
+      },
+      "range_5": {
+        "name": "Five fields",
+        "text": "Debate topics from five categories."
+      },
+      "bridge": {
+        "name": "Bridge",
+        "text": "Be fully constructive in a GROUP discussion."
+      }
+    }
+  },
+  "repair": {
+    "title": "Make this argument again",
+    "back": "Back to the report",
+    "yours": "What you said",
+    "matters": "Why it matters",
+    "how": "Only this one thing is looked at: {criterion}. Your score stays as it is.",
+    "speakText": "You have 60 seconds. Say the whole argument again, as if for the first time.",
+    "write": "Write instead",
+    "speak": "Speak instead",
+    "label": "Your argument, again",
+    "send": "Check it",
+    "sending": "Sending",
+    "left": "{count} tries left for this argument.",
+    "leftOne": "1 try left for this argument.",
+    "today": "{count} left today.",
+    "noneLeft": "You have made this argument three times. Leave it for now.",
+    "noneToday": "That was your last repair for today. There are five more tomorrow.",
+    "reading": "Reading your new version",
+    "readingText": "Usually a few seconds. You can leave this page and come back.",
+    "slow": "Taking longer than usual. Your words are safe.",
+    "landed": "That repair landed",
+    "same": "The same level as before",
+    "lower": "Not better this time",
+    "levels": "{criterion}: from {before} to {after}",
+    "level0": "Not there",
+    "before": "Before",
+    "after": "Now",
+    "changed": "What changed",
+    "suggestion": "AI suggestion",
+    "suggestionText": "One way to say it. The parts in square brackets are yours to fill in.",
+    "again": "Try once more",
+    "nextOne": "Next argument",
+    "earlier": "Earlier tries",
+    "try": "Try {number}",
+    "failed": "This try was not read",
+    "failedText": "Your words are safe. Try once more.",
+    "retry": "Try again",
+    "fresh": "Start over",
+    "nothing": "We couldn't hear any words",
+    "nothingText": "It did not count as a try. Speak a little closer, or write it.",
+    "short": "That was too short",
+    "shortText": "Use at least five words. It did not count as a try.",
+    "safety": "Please talk to someone",
+    "safetyText": "What you said sounds heavy, so it was not judged. If you may be in danger, call your local emergency number now. A person you trust can help too.",
+    "gone": "There is nothing to repair here",
+    "goneText": "The report may have been deleted, or it is not ready yet.",
+    "all": "All debates"
+  },
+  "speech": {
+    "text": "Counted from your own recordings, for you only. How you speak never changes a score.",
+    "missing": "Not available",
+    "one": "Debate",
+    "option": "{title}, {date}",
+    "pace": {
+      "name": "Pace",
+      "unit": "words a minute",
+      "range": "You usually speak at {low} to {high}. That is your own range, not a goal.",
+      "later": "Your own range shows after {needed} spoken debates in {language}. So far: {count}.",
+      "short": "Too little was said to measure a pace."
+    },
+    "fillers": {
+      "name": "Filler words",
+      "unit": "a minute",
+      "total": {
+        "one": "1 in this debate",
+        "many": "{count} in this debate"
+      },
+      "none": "None in this debate.",
+      "missing": "This transcript leaves such words out, so we can't count them."
+    },
+    "pauses": {
+      "name": "Long pauses",
+      "longest": "Over 2 seconds. The longest was {seconds} seconds.",
+      "none": "None over 2 seconds.",
+      "missing": "This transcript has no time for each word, so we can't see them."
+    },
+    "time": {
+      "name": "Speaking time",
+      "unit": "minutes",
+      "words": "{count} words, long pauses left out"
+    },
+    "places": {
+      "title": "Where the filler words are",
+      "text": "Open one to hear that place. Now and then is normal in speech.",
+      "times": {
+        "one": "once",
+        "many": "{count} times"
+      },
+      "more": "{count} more"
+    },
+    "repeats": {
+      "title": "Said again within 30 seconds",
+      "text": "Repeating on purpose can be strong. Repeating by accident costs time.",
+      "none": "No phrase of three words or more came back that soon."
+    },
+    "earlier": {
+      "title": "Your spoken debates",
+      "text": "Newest first, up to 20.",
+      "debate": "Debate",
+      "pace": "Words a minute",
+      "fillers": "Fillers a minute",
+      "pauses": "Long pauses"
+    },
+    "empty": {
+      "title": "Speak in a debate first",
+      "text": "After a debate with your voice you see your pace, pauses, filler words and repeated phrases here. A debate you type has none of that.",
+      "action": "Set up a debate"
+    },
+    "numbers": "What we counted"
+  },
+  "map": {
+    "title": "Map of your argument",
+    "back": "Back to the report",
+    "text": "Your points, and what each one does for or against another. Open a point to see where you said it.",
+    "open": "See the map of your argument",
+    "view": "Show as",
+    "views": {
+      "map": "Map",
+      "outline": "Outline"
+    },
+    "types": {
+      "position": "Position",
+      "claim": "Claim",
+      "reason": "Reason",
+      "evidence": "Evidence",
+      "assumption": "Assumption",
+      "counterargument": "Counterargument",
+      "rebuttal": "Rebuttal",
+      "conclusion": "Conclusion"
+    },
+    "edges": {
+      "supports": "supports it",
+      "attacks": "speaks against it",
+      "answers": "answers it",
+      "assumes": "is taken for granted"
+    },
+    "added": "AI-added",
+    "addedText": {
+      "counterargument": "You did not bring this up.",
+      "perspective": "You left this view out.",
+      "assumption": "You did not say this aloud."
+    },
+    "place": "Where you said it",
+    "about": "What it is about",
+    "legend": "AI-added points have a dashed edge. You did not say them.",
+    "none": {
+      "no_report": "There is no report for this debate yet, so there is nothing to draw.",
+      "older_report": "This report was made before maps existed, and it did not keep what a map needs. Newer debates have one.",
+      "too_little": "There were too few points that belong together. The report has everything that was found."
+    },
+    "noneTitle": "No map for this debate"
+  }
+}

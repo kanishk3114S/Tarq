@@ -2,7 +2,7 @@
 
 import logging
 from collections.abc import AsyncIterator
-from typing import Any, NoReturn
+from typing import Any
 
 from fastapi import APIRouter, Request
 from fastapi.responses import StreamingResponse
@@ -78,12 +78,3 @@ async def topic_check(body: TopicCheckRequest, request: Request) -> dict[str, An
     result = await check_topic(body.text, body.language, providers.llm[SLOT], providers.slots[SLOT])
     log_event("topic.checked", result=result["result"], reason=result["reason"])
     return result
-
-
-async def not_built_yet() -> NoReturn:
-    """The path is reserved by contract. It refuses instead of returning something made up."""
-    raise AppError("MODE_DISABLED", "This part of TARQ is not built yet.")
-
-
-for path in ("/group/next", "/repair"):
-    internal.add_api_route(path, not_built_yet, methods=["POST"], response_model=None)

@@ -10,6 +10,7 @@ import messages from '../../messages/room.en.json';
 import { FormError } from '../account/fields.jsx';
 import { useRefreshDebates } from '../debates/useSetup.js';
 import { DuoRoom } from '../duo/DuoRoom.jsx';
+import { GroupRoom } from '../group/GroupRoom.jsx';
 import { Failed } from '../settings/parts.jsx';
 import { SoloRoom } from '../solo/SoloRoom.jsx';
 import { Evaluating } from './Evaluating.jsx';
@@ -19,7 +20,7 @@ import { useRoom } from './useRoom.js';
 import { useWork } from './useWork.js';
 
 const { frame } = messages;
-const ROOMS = { solo: SoloRoom, duo: DuoRoom };
+const ROOMS = { solo: SoloRoom, duo: DuoRoom, group: GroupRoom };
 
 /** The debate waits. Nothing runs, and nothing is lost. */
 function Paused({ room, work, act, onEnd, onLeave }) {

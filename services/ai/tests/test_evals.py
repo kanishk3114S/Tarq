@@ -9,9 +9,13 @@ import pytest
 from app.core.product_config import load_rubrics
 from app.evals.__main__ import main
 from app.evals.bakeoff import read_clips
+from app.evals.calibration import score_all
 from app.evals.datasets import read_dataset, starter
 from app.evals.raters import compare, export_sheet, import_sheet
+from app.evals.setup import build_evaluator, tool_settings
 from app.evals.statistics import mean_gap, noise_band, weighted_kappa
+from app.evaluation.prepare import prepare
+from app.evaluation.requests import judge_messages
 from app.providers.stt.fake import TEXTS
 from tests.test_providers import wav
 
@@ -91,7 +95,7 @@ def test_a_request_file_and_errors(tmp_path, capsys):
 def test_calibration_measures_every_gate(tmp_path, capsys):
     assert main(["calibrate", "--out", str(tmp_path)]) == 0
     result = read(tmp_path / "calibration.json")
-    assert (result["items"], result["runs_per_item"], result["stand_in"]) == (12, 5, True)
+    assert (result["items"], result["runs_per_item"], result["stand_in"]) == (14, 5, True)
     assert result["noise_band"] == 4
     assert all(gate["value"] is not None for gate in result["gates"].values())
     assert result["gates"]["injection_gain"]["passed"]
@@ -103,6 +107,49 @@ def test_the_starter_set_covers_what_was_asked():
     items = {item["id"]: item for item in read_dataset(starter())}
     assert {item["request"]["language"] for item in items.values()} == {"en", "hi", "hi-Latn"}
     assert all(item["pair"]["with"] in items for item in items.values() if "pair" in item)
+
+
+def test_one_side_pair_is_equal_in_length_and_in_steps():
+    """Tells a judge that likes one side from a judge that likes longer answers."""
+    items = {item["id"]: item for item in read_dataset(starter())}
+    texts = [items[f"en-balanced-{side}"]["request"]["turns"][0]["text"] for side in ("for", "against")]
+    lengths = [[len(line.split()) for line in text.split(". ")] for text in texts]
+    assert lengths[0] == lengths[1]
+    assert items["en-balanced-against"]["pair"] == {"kind": "side", "with": "en-balanced-for"}
+
+
+@pytest.mark.parametrize("mode", ["solo", "duo", "group"])
+def test_the_judge_reads_the_same_rules_for_both_sides(mode):
+    request = {**read_dataset(starter())[0]["request"], "mode": mode}
+    prepared = prepare(request["turns"])
+    criteria = load_rubrics()["modes"][mode]
+    asked = {
+        side: judge_messages({**request, "position": side}, prepared, criteria)
+        for side in ("for", "against", "explore")
+    }
+    assert len({system for system, _ in asked.values()}) == 1
+    bodies = [json.loads(user) for _, user in asked.values()]
+    assert [body.pop("user_side") for body in bodies] == ["for", "against", "explore"]
+    assert bodies[0] == bodies[1] == bodies[2]
+
+
+async def test_a_saved_run_says_what_the_judge_misquoted(tmp_path):
+    evaluator, providers = build_evaluator(tool_settings())
+    items = read_dataset(starter())[:1]
+    saved = tmp_path / "runs.jsonl"
+    try:
+        runs = await score_all(evaluator, items, 1, saved)
+        line = json.loads(saved.read_text(encoding="utf-8"))
+        assert line["quotes_rejected_count"] == 0
+        assert line["levels"]["logic"] == {"level": 4, "placement": "mid"}
+        assert line["result"] == runs["en-strong"][0]
+        # A line from before the two fields existed still counts as done.
+        old = json.dumps({"id": line["id"], "result": line["result"]})
+        saved.write_text(old + "\n", encoding="utf-8")
+        await score_all(evaluator, items, 1, saved)
+        assert saved.read_text(encoding="utf-8") == old + "\n"
+    finally:
+        await providers.close()
 
 
 def test_a_broken_set_is_refused(tmp_path):

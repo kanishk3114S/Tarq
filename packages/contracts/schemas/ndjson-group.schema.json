@@ -1,0 +1,996 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/ndjson-group.schema.json",
+  "title": "One NDJSON line of a discussion (PRD 43.3, Appendix A.3). A message is sent whole, after every check",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "stage", "speaker"],
+      "properties": {
+        "type": {
+          "const": "stage"
+        },
+        "stage": {
+          "const": "generating_response"
+        },
+        "speaker": {
+          "enum": ["agent_a", "agent_b"]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "speaker",
+        "text",
+        "obligation_ids",
+        "reply_to_turn_id",
+        "quoted_turn_id",
+        "mentions",
+        "closing",
+        "safety",
+        "state"
+      ],
+      "properties": {
+        "type": {
+          "const": "reply.done"
+        },
+        "speaker": {
+          "enum": ["agent_a", "agent_b", "moderator"]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "obligation_ids": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "type": "string",
+            "pattern": "^b[0-9]{1,3}$"
+          }
+        },
+        "reply_to_turn_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^trn_[0-9a-f]{32}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "quoted_turn_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^trn_[0-9a-f]{32}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mentions": {
+          "type": "array",
+          "maxItems": 2,
+          "items": {
+            "enum": ["agent_a", "agent_b"]
+          },
+          "uniqueItems": true
+        },
+        "closing": {
+          "type": "boolean"
+        },
+        "safety": {
+          "anyOf": [
+            {
+              "enum": ["needs_help"]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "state": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schema_version",
+            "stage",
+            "round",
+            "rounds",
+            "message_number",
+            "agent_messages_this_round",
+            "agent_messages_in_a_row",
+            "is_user_window_open",
+            "passes",
+            "spoken",
+            "mentioned",
+            "ledger"
+          ],
+          "properties": {
+            "schema_version": {
+              "const": 1
+            },
+            "stage": {
+              "enum": ["opening", "rounds", "closing", "over"]
+            },
+            "round": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 8
+            },
+            "rounds": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8
+            },
+            "message_number": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 999
+            },
+            "agent_messages_this_round": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9
+            },
+            "agent_messages_in_a_row": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2
+            },
+            "is_user_window_open": {
+              "type": "boolean"
+            },
+            "passes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 99
+            },
+            "spoken": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["agent_a", "agent_b"],
+              "properties": {
+                "agent_a": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 999
+                },
+                "agent_b": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 999
+                }
+              }
+            },
+            "mentioned": {
+              "type": "array",
+              "maxItems": 2,
+              "items": {
+                "enum": ["agent_a", "agent_b"]
+              },
+              "uniqueItems": true
+            },
+            "ledger": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "schema_version",
+                "user_claims",
+                "agent_claims",
+                "open_questions",
+                "obligations",
+                "moves_used",
+                "summary"
+              ],
+              "properties": {
+                "schema_version": {
+                  "const": 1
+                },
+                "user_claims": {
+                  "type": "array",
+                  "maxItems": 12,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["id", "text", "turn", "status"],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^c[0-9]{1,3}$"
+                      },
+                      "text": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      },
+                      "turn": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 999
+                      },
+                      "status": {
+                        "enum": ["open", "answered", "conceded", "defended"]
+                      }
+                    }
+                  }
+                },
+                "agent_claims": {
+                  "type": "array",
+                  "maxItems": 12,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["id", "by", "text", "turn", "status"],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^o[0-9]{1,3}$"
+                      },
+                      "by": {
+                        "enum": ["agent_a", "agent_b"]
+                      },
+                      "text": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      },
+                      "turn": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 999
+                      },
+                      "status": {
+                        "enum": ["open", "answered", "conceded"]
+                      }
+                    }
+                  }
+                },
+                "open_questions": {
+                  "type": "array",
+                  "maxItems": 6,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["id", "asked_by", "text", "turn"],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^q[0-9]{1,3}$"
+                      },
+                      "asked_by": {
+                        "enum": ["agent_a", "agent_b"]
+                      },
+                      "text": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      },
+                      "turn": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 999
+                      }
+                    }
+                  }
+                },
+                "obligations": {
+                  "type": "array",
+                  "maxItems": 6,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["id", "owner", "about", "due_by_message"],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^b[0-9]{1,3}$"
+                      },
+                      "owner": {
+                        "enum": ["agent_a", "agent_b"]
+                      },
+                      "about": {
+                        "type": "string",
+                        "pattern": "^c[0-9]{1,3}$"
+                      },
+                      "due_by_message": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    }
+                  }
+                },
+                "moves_used": {
+                  "type": "array",
+                  "maxItems": 20,
+                  "items": {
+                    "enum": [
+                      "attack_premise",
+                      "counterexample",
+                      "ask_evidence",
+                      "expose_contradiction",
+                      "press_unanswered",
+                      "concede_and_pivot",
+                      "clarify_prompt"
+                    ]
+                  }
+                },
+                "summary": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 900
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "speaker", "reason", "state"],
+      "properties": {
+        "type": {
+          "const": "reply.skipped"
+        },
+        "speaker": {
+          "enum": ["agent_a", "agent_b"]
+        },
+        "reason": {
+          "enum": ["repeats_itself"]
+        },
+        "state": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schema_version",
+            "stage",
+            "round",
+            "rounds",
+            "message_number",
+            "agent_messages_this_round",
+            "agent_messages_in_a_row",
+            "is_user_window_open",
+            "passes",
+            "spoken",
+            "mentioned",
+            "ledger"
+          ],
+          "properties": {
+            "schema_version": {
+              "const": 1
+            },
+            "stage": {
+              "enum": ["opening", "rounds", "closing", "over"]
+            },
+            "round": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 8
+            },
+            "rounds": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8
+            },
+            "message_number": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 999
+            },
+            "agent_messages_this_round": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9
+            },
+            "agent_messages_in_a_row": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2
+            },
+            "is_user_window_open": {
+              "type": "boolean"
+            },
+            "passes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 99
+            },
+            "spoken": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["agent_a", "agent_b"],
+              "properties": {
+                "agent_a": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 999
+                },
+                "agent_b": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 999
+                }
+              }
+            },
+            "mentioned": {
+              "type": "array",
+              "maxItems": 2,
+              "items": {
+                "enum": ["agent_a", "agent_b"]
+              },
+              "uniqueItems": true
+            },
+            "ledger": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "schema_version",
+                "user_claims",
+                "agent_claims",
+                "open_questions",
+                "obligations",
+                "moves_used",
+                "summary"
+              ],
+              "properties": {
+                "schema_version": {
+                  "const": 1
+                },
+                "user_claims": {
+                  "type": "array",
+                  "maxItems": 12,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["id", "text", "turn", "status"],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^c[0-9]{1,3}$"
+                      },
+                      "text": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      },
+                      "turn": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 999
+                      },
+                      "status": {
+                        "enum": ["open", "answered", "conceded", "defended"]
+                      }
+                    }
+                  }
+                },
+                "agent_claims": {
+                  "type": "array",
+                  "maxItems": 12,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["id", "by", "text", "turn", "status"],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^o[0-9]{1,3}$"
+                      },
+                      "by": {
+                        "enum": ["agent_a", "agent_b"]
+                      },
+                      "text": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      },
+                      "turn": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 999
+                      },
+                      "status": {
+                        "enum": ["open", "answered", "conceded"]
+                      }
+                    }
+                  }
+                },
+                "open_questions": {
+                  "type": "array",
+                  "maxItems": 6,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["id", "asked_by", "text", "turn"],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^q[0-9]{1,3}$"
+                      },
+                      "asked_by": {
+                        "enum": ["agent_a", "agent_b"]
+                      },
+                      "text": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      },
+                      "turn": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 999
+                      }
+                    }
+                  }
+                },
+                "obligations": {
+                  "type": "array",
+                  "maxItems": 6,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["id", "owner", "about", "due_by_message"],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^b[0-9]{1,3}$"
+                      },
+                      "owner": {
+                        "enum": ["agent_a", "agent_b"]
+                      },
+                      "about": {
+                        "type": "string",
+                        "pattern": "^c[0-9]{1,3}$"
+                      },
+                      "due_by_message": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    }
+                  }
+                },
+                "moves_used": {
+                  "type": "array",
+                  "maxItems": 20,
+                  "items": {
+                    "enum": [
+                      "attack_premise",
+                      "counterexample",
+                      "ask_evidence",
+                      "expose_contradiction",
+                      "press_unanswered",
+                      "concede_and_pivot",
+                      "clarify_prompt"
+                    ]
+                  }
+                },
+                "summary": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 900
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "speaker", "index", "mime", "duration_ms", "data_b64"],
+      "properties": {
+        "type": {
+          "const": "audio"
+        },
+        "speaker": {
+          "enum": ["agent_a", "agent_b"]
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 40
+        },
+        "mime": {
+          "enum": ["audio/mpeg", "audio/mp4", "audio/ogg", "audio/wav"]
+        },
+        "duration_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 60000
+        },
+        "data_b64": {
+          "type": "string",
+          "contentEncoding": "base64",
+          "maxLength": 2000000
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "speaker"],
+      "properties": {
+        "type": {
+          "const": "audio.unavailable"
+        },
+        "speaker": {
+          "enum": ["agent_a", "agent_b"]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "speaker", "items"],
+      "properties": {
+        "type": {
+          "const": "usage"
+        },
+        "speaker": {
+          "enum": ["agent_a", "agent_b"]
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["service", "units", "unit"],
+            "properties": {
+              "service": {
+                "enum": ["stt", "llm", "tts"]
+              },
+              "units": {
+                "type": "number",
+                "minimum": 0
+              },
+              "unit": {
+                "enum": ["seconds", "input_tokens", "output_tokens", "characters"]
+              },
+              "provider": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "model": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "cost_usd": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "calls": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 60
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "code", "retryable"],
+      "properties": {
+        "type": {
+          "const": "error"
+        },
+        "code": {
+          "enum": [
+            "BAD_REQUEST",
+            "VALIDATION_ERROR",
+            "UNAUTHENTICATED",
+            "SESSION_EXPIRED",
+            "INVALID_CREDENTIALS",
+            "OTP_INVALID",
+            "OTP_EXPIRED",
+            "RECENT_AUTH_REQUIRED",
+            "FORBIDDEN",
+            "ACCOUNT_SUSPENDED",
+            "STEP_UP_REQUIRED",
+            "ORIGIN_NOT_ALLOWED",
+            "NOT_FOUND",
+            "DEBATE_STATE_CONFLICT",
+            "ACTIVE_DEBATE_EXISTS",
+            "TURN_IN_PROGRESS",
+            "NOT_YOUR_TURN",
+            "USERNAME_TAKEN",
+            "FILE_TOO_LARGE",
+            "UNSUPPORTED_AUDIO",
+            "IDEMPOTENCY_MISMATCH",
+            "NO_SPEECH_DETECTED",
+            "TOO_SHORT_TO_EVALUATE",
+            "UNSUPPORTED_LANGUAGE",
+            "TOPIC_NOT_ALLOWED",
+            "CONSENT_REQUIRED",
+            "RATE_LIMITED",
+            "QUOTA_EXCEEDED",
+            "OTP_COOLDOWN",
+            "INTERNAL_ERROR",
+            "STT_FAILED",
+            "LLM_FAILED",
+            "TTS_FAILED",
+            "EVALUATION_FAILED",
+            "PROVIDER_TIMEOUT",
+            "SERVICE_UNAVAILABLE",
+            "MODE_DISABLED",
+            "CAPACITY_REACHED"
+          ]
+        },
+        "retryable": {
+          "type": "boolean"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "next", "state"],
+      "properties": {
+        "type": {
+          "const": "done"
+        },
+        "next": {
+          "enum": ["user", "closing", "over"]
+        },
+        "state": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schema_version",
+            "stage",
+            "round",
+            "rounds",
+            "message_number",
+            "agent_messages_this_round",
+            "agent_messages_in_a_row",
+            "is_user_window_open",
+            "passes",
+            "spoken",
+            "mentioned",
+            "ledger"
+          ],
+          "properties": {
+            "schema_version": {
+              "const": 1
+            },
+            "stage": {
+              "enum": ["opening", "rounds", "closing", "over"]
+            },
+            "round": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 8
+            },
+            "rounds": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8
+            },
+            "message_number": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 999
+            },
+            "agent_messages_this_round": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9
+            },
+            "agent_messages_in_a_row": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2
+            },
+            "is_user_window_open": {
+              "type": "boolean"
+            },
+            "passes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 99
+            },
+            "spoken": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["agent_a", "agent_b"],
+              "properties": {
+                "agent_a": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 999
+                },
+                "agent_b": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 999
+                }
+              }
+            },
+            "mentioned": {
+              "type": "array",
+              "maxItems": 2,
+              "items": {
+                "enum": ["agent_a", "agent_b"]
+              },
+              "uniqueItems": true
+            },
+            "ledger": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "schema_version",
+                "user_claims",
+                "agent_claims",
+                "open_questions",
+                "obligations",
+                "moves_used",
+                "summary"
+              ],
+              "properties": {
+                "schema_version": {
+                  "const": 1
+                },
+                "user_claims": {
+                  "type": "array",
+                  "maxItems": 12,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["id", "text", "turn", "status"],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^c[0-9]{1,3}$"
+                      },
+                      "text": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      },
+                      "turn": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 999
+                      },
+                      "status": {
+                        "enum": ["open", "answered", "conceded", "defended"]
+                      }
+                    }
+                  }
+                },
+                "agent_claims": {
+                  "type": "array",
+                  "maxItems": 12,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["id", "by", "text", "turn", "status"],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^o[0-9]{1,3}$"
+                      },
+                      "by": {
+                        "enum": ["agent_a", "agent_b"]
+                      },
+                      "text": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      },
+                      "turn": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 999
+                      },
+                      "status": {
+                        "enum": ["open", "answered", "conceded"]
+                      }
+                    }
+                  }
+                },
+                "open_questions": {
+                  "type": "array",
+                  "maxItems": 6,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["id", "asked_by", "text", "turn"],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^q[0-9]{1,3}$"
+                      },
+                      "asked_by": {
+                        "enum": ["agent_a", "agent_b"]
+                      },
+                      "text": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      },
+                      "turn": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 999
+                      }
+                    }
+                  }
+                },
+                "obligations": {
+                  "type": "array",
+                  "maxItems": 6,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["id", "owner", "about", "due_by_message"],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^b[0-9]{1,3}$"
+                      },
+                      "owner": {
+                        "enum": ["agent_a", "agent_b"]
+                      },
+                      "about": {
+                        "type": "string",
+                        "pattern": "^c[0-9]{1,3}$"
+                      },
+                      "due_by_message": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    }
+                  }
+                },
+                "moves_used": {
+                  "type": "array",
+                  "maxItems": 20,
+                  "items": {
+                    "enum": [
+                      "attack_premise",
+                      "counterexample",
+                      "ask_evidence",
+                      "expose_contradiction",
+                      "press_unanswered",
+                      "concede_and_pivot",
+                      "clarify_prompt"
+                    ]
+                  }
+                },
+                "summary": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 900
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

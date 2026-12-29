@@ -1,0 +1,29 @@
+{
+  "schema": "debate-hand-request",
+  "valid": [
+    {
+      "name": "up",
+      "payload": {
+        "raised": true
+      }
+    },
+    {
+      "name": "down",
+      "payload": {
+        "raised": false
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "nothing",
+      "payload": {}
+    },
+    {
+      "name": "a word",
+      "payload": {
+        "raised": "yes"
+      }
+    }
+  ]
+}

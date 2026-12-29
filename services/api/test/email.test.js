@@ -14,6 +14,10 @@ const data = {
   at,
   device: '<b>Chrome</b> on Windows',
   signInUrl: 'https://tarq.example/login',
+  url: 'https://tarq.example/app',
+  debate_id: 'dbt_1',
+  count: 3,
+  stop: 'https://tarq.example/unsubscribe#token',
 };
 
 describe('email', () => {

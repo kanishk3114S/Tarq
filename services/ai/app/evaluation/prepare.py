@@ -85,9 +85,10 @@ def not_eligible(request: dict[str, Any], prepared: Prepared, *, min_words: int)
     confidence = request.get("stt_confidence")
     if confidence is not None and confidence < MIN_STT_CONFIDENCE:
         return "check_transcript"
-    if prepared.user_words < min_words:
-        return "too_short"
+    # Somebody who spoke once in a discussion is told to speak more often, not to speak longer.
     turns = {segment.turn_id for segment in prepared.segments if segment.is_user}
     if request["mode"] == "group" and len(turns) < MIN_GROUP_TURNS:
         return "too_few_turns"
+    if prepared.user_words < min_words:
+        return "too_short"
     return None

@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { ChevronDownIcon } from '../../components/icons.jsx';
 
 /** Something to open. Where there is room for it, it is open from the start (PRD 13: one screen on a phone). */
-export function Fold({ title, note, className = '', children }) {
-  const [open, setOpen] = useState(() => window.matchMedia('(min-width: 60rem)').matches);
+export function Fold({ title, note, className = '', closed = false, children }) {
+  const [open, setOpen] = useState(() => !closed && window.matchMedia('(min-width: 60rem)').matches);
   return (
     <details open={open} onToggle={(event) => setOpen(event.currentTarget.open)} className={`group ${className}`}>
       <summary className="flex min-h-touch list-none items-center justify-between gap-4 rounded-control py-2 [&::-webkit-details-marker]:hidden">

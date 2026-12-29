@@ -6,11 +6,13 @@ import { createServer } from 'node:http';
 import { Redis } from 'ioredis';
 import { setRole } from '../services/api/src/commands/set-role.js';
 import { connectDatabase } from '../services/api/src/platform/db.js';
-import { hmac } from '../services/api/src/platform/crypto.js';
+import { hmac, seal } from '../services/api/src/platform/crypto.js';
+import { addPractice, addSpeech } from './practice.mjs';
 
-/** @param {{port: number, redisUrl: string, cacheUrl: string, pepper: string, mongodbUri: string, checkpointUri: string,
+/** @param {{port: number, redisUrl: string, cacheUrl: string, pepper: string, secret: string, mongodbUri: string, checkpointUri: string,
  *   storage: {objects: Map<string, any>}}} options */
-export async function startControl({ port, redisUrl, cacheUrl, pepper, mongodbUri, checkpointUri, storage }) {
+export async function startControl(options) {
+  const { port, redisUrl, cacheUrl, pepper, secret, mongodbUri, checkpointUri, storage } = options;
   const redis = new Redis(redisUrl);
   const cache = new Redis(cacheUrl);
   const db = await connectDatabase(mongodbUri);
@@ -53,6 +55,30 @@ export async function startControl({ port, redisUrl, cacheUrl, pepper, mongodbUr
       const rows = await db.collection('usage_events').find({ debate_id: newest._id }).toArray();
       // Only what called a model. An answer that was too short to judge calls nobody.
       return { purposes: rows.filter(({ calls }) => calls > 0).map(({ purpose }) => purpose) };
+    },
+    /** The newest debate of this person, and eight days of practice before it. */
+    '/add-practice': async (email) => {
+      const newest = await newestOf(email);
+      await addPractice(db, newest.user_id, newest);
+    },
+    /** Every finished debate of this person was spoken, too. */
+    '/add-speech': async (email) => {
+      const user = await db.collection('users').findOne({ email });
+      await addSpeech(db, user._id);
+    },
+    /** A judge that found something missing. The stand-in never does. */
+    '/add-missing': async (email) => {
+      const newest = await newestOf(email);
+      const missing = {
+        'result.report.missing_perspectives': ['What parents who work early shifts think of it.'],
+        'result.report.missed_counterarguments': ['Buses would have to run twice, and that costs money.'],
+      };
+      await db.collection('debate_evaluations').updateOne({ debate_id: newest._id }, { $set: missing });
+    },
+    /** What the link at the end of an email holds. The email itself waits for the morning (NOTIF-01). */
+    '/unsubscribe-token': async (email) => {
+      const user = await db.collection('users').findOne({ email });
+      return { token: seal({ user: String(user._id), stop: 'weekly_progress' }, secret) };
     },
     /** Is this file still in the storage? */
     '/stored': async (_email, params) => ({ stored: storage.objects.has(params.get('key')) }),

@@ -3,9 +3,10 @@ import { Badge } from '../../components/ui/display.jsx';
 import { cx } from '../../lib/cx.js';
 import { fill } from '../../lib/format.js';
 import messages from '../../messages/room.en.json';
+import { speakerName } from '../room/speakers.js';
 import { Part } from './Notes.jsx';
 
-const { report: copy, duo } = messages;
+const { report: copy } = messages;
 const TAGS = {
   strong: { look: 'border-good text-good', Icon: CheckIcon },
   solid: { look: 'border-line-strong text-text', Icon: null },
@@ -15,7 +16,7 @@ const TAGS = {
 const LONG = 220;
 const short = (text) => (text.length > LONG ? `${text.slice(0, text.lastIndexOf(' ', LONG))}...` : text);
 
-/** Turn by turn: what the opponent did, what you said, and how it met the point (PRD 10.3). */
+/** Turn by turn: what the others did, what you said, and how it met the point (PRD 10.3). */
 export function Rounds({ evaluation, turns, lang }) {
   const labelOf = Object.fromEntries(evaluation.turns.map(({ label, turn_id: id }) => [id, label]));
   const tagOf = Object.fromEntries(evaluation.turn_tags.map((tag) => [tag.turn_id, tag]));
@@ -43,7 +44,7 @@ export function Rounds({ evaluation, turns, lang }) {
                 )}
               />
               <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-14">
-                <span className="font-medium">{own ? duo.you : duo.opponent}</span>
+                <span className="font-medium">{speakerName(turn.participant)}</span>
                 <span className="tabular text-muted">{round}</span>
                 {tag && (
                   <span className={cx('inline-flex items-center gap-1 font-medium', look)}>

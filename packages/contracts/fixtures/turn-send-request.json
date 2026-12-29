@@ -1,0 +1,30 @@
+{
+  "schema": "turn-send-request",
+  "valid": [
+    {
+      "name": "as it was heard",
+      "payload": {}
+    },
+    {
+      "name": "corrected",
+      "payload": {
+        "content": "Buses are cheaper."
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "nothing left",
+      "payload": {
+        "content": ""
+      }
+    },
+    {
+      "name": "a new speaker",
+      "payload": {
+        "content": "x",
+        "participant": "agent_a"
+      }
+    }
+  ]
+}

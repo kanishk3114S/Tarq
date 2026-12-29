@@ -59,10 +59,12 @@ const lost = (error) =>
   error instanceof ApiError && (error.retryable || error.code === 'NETWORK' || error.status >= 500);
 
 /**
+ * `path` is where it goes and `item` what the answer calls it: a turn of the debate unless somebody says otherwise.
+ *
  * From the copy on this device to a turn the server works on (UPLOAD-01 to UPLOAD-03). A lost connection is waited for
  * and nobody has to speak again. While the browser knows it is offline, no try is used up.
  * @param {{request: (path: string, options?: any) => Promise<{data: any}>, store: any, take: import('./local-audio.js').Take,
- *   debateId: string, longest_ms: number, closing?: boolean, onProgress?: (part: number) => void,
+ *   debateId: string, path?: string, item?: string, longest_ms: number, closing?: boolean, about?: object, onProgress?: (part: number) => void,
  *   onOffline?: (offline: boolean) => void, signal?: AbortSignal, put?: typeof putFile, wait?: typeof waitForLine}} options
  */
 export async function sendTake({
@@ -70,8 +72,11 @@ export async function sendTake({
   store,
   take,
   debateId,
+  path = `/debates/${debateId}/turns`,
+  item = 'turn',
   longest_ms: longest,
   closing = false,
+  about = {},
   onProgress = () => {},
   onOffline = () => {},
   signal,
@@ -86,6 +91,7 @@ export async function sendTake({
     duration_ms: Math.min(Math.max(1, length), longest),
     checksum: hex(await crypto.subtle.digest('SHA-256', await blob.arrayBuffer())),
     ...(closing && { is_closing: true }),
+    ...about,
   };
   let key = crypto.randomUUID();
   let made = null;
@@ -94,16 +100,14 @@ export async function sendTake({
     signal?.throwIfAborted();
     try {
       if (!made) {
-        const path = `/debates/${debateId}/turns`;
         ({ data: made } = await request(path, { method: 'POST', body, idempotencyKey: key, signal }));
-        await store.change(take.id, { turn_id: made.turn.id });
+        await store.change(take.id, { turn_id: made[item].id });
       }
       onOffline(false);
       if (!sent && made.upload) await put(made.upload, blob, { onProgress, signal });
       sent = true;
       onProgress(1);
-      const path = `/debates/${debateId}/turns/${made.turn.id}/submit`;
-      return (await request(path, { method: 'POST', body: {}, signal })).data;
+      return (await request(`${path}/${made[item].id}/submit`, { method: 'POST', body: {}, signal })).data;
     } catch (error) {
       if (signal?.aborted || !lost(error) || attempt >= TRIES) throw error;
       // The address was only good for ten minutes. Ask for a new one.

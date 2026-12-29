@@ -13,8 +13,11 @@ import { errorText } from '../../lib/errors.js';
 import { dayAndTime, fill } from '../../lib/format.js';
 import messages from '../../messages/app.en.json';
 import { FormError } from '../account/fields.jsx';
+import { speakerName } from '../room/speakers.js';
 import { useWork } from '../room/useWork.js';
 import { Loaded } from '../settings/parts.jsx';
+import { Fold } from './Fold.jsx';
+import { Points } from './Points.jsx';
 import { useDebateActions, useDeleteDebate } from './useDebateActions.js';
 import { lengthOf, quotaText, resultOf } from './words.js';
 
@@ -49,11 +52,11 @@ function Facts({ debate }) {
 }
 
 /** What was said, for debates that got that far. */
-function Transcript({ debate }) {
+function Transcript({ debate, bare = false }) {
   const query = useRead(['debates', debate.id, 'turns'], `/debates/${debate.id}/turns`);
   return (
     <section>
-      <h2 className="display text-20">{copy.transcript}</h2>
+      {!bare && <h2 className="display text-20">{copy.transcript}</h2>}
       <div className="mt-4">
         <Loaded query={query}>
           {({ turns }) =>
@@ -61,7 +64,7 @@ function Transcript({ debate }) {
               <dl className="flex flex-col gap-5">
                 {turns.map((turn) => (
                   <div key={turn.id}>
-                    <dt className="text-14 text-muted">{copy.turns[turn.participant]}</dt>
+                    <dt className="text-14 text-muted">{speakerName(turn.participant)}</dt>
                     <dd lang={debate.language} className="mt-1 max-w-measure text-16">
                       {turn.content}
                     </dd>
@@ -93,7 +96,9 @@ function Debate({ debate }) {
   const [deleting, setDeleting] = useState(false);
   const quota = useRead(['quota'], '/users/me/quota', { enabled: debate.status === 'draft' && debate.available });
   const { text } = resultOf(debate);
-  const why = debates.noScore[debate.end_reason];
+  const isGroup = debate.mode === 'group';
+  const why =
+    debates.noScore[isGroup && debate.end_reason === 'too_few_turns' ? 'too_few_contributions' : debate.end_reason];
   const work = useWork();
   const queries = useQueryClient();
   const mode = modes[debate.mode];
@@ -216,7 +221,15 @@ function Debate({ debate }) {
       </div>
 
       <div className="mt-10 flex max-w-measure flex-col gap-10">
-        {debate.started_at && <Transcript debate={debate} />}
+        {isGroup && debate.status === 'completed' && <Points debate={debate} />}
+        {debate.started_at &&
+          (isGroup && debate.status === 'completed' ? (
+            <Fold title={copy.transcript} closed>
+              <Transcript debate={debate} bare />
+            </Fold>
+          ) : (
+            <Transcript debate={debate} />
+          ))}
         {over && (
           <div>
             <Button variant="ghost" className="-ml-5" onClick={() => setAsking('delete')}>

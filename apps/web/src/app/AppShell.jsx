@@ -16,6 +16,7 @@ import { cx } from '../lib/cx.js';
 import { errorText } from '../lib/errors.js';
 import app from '../messages/app.en.json';
 import messages from '../messages/en.json';
+import { Bell } from '../features/notifications/Bell.jsx';
 import { UserAvatar } from '../features/account/UserAvatar.jsx';
 import { useSettings } from '../features/settings/useSettings.js';
 import { useSession } from './session-context.js';
@@ -160,14 +161,17 @@ function Shell({ user, pathname, online }) {
       <div className={cx('flex min-w-0 grow flex-col', !bare && 'pb-24 md:pb-0')}>
         <header className={cx('page-x min-h-touch items-center justify-end gap-4 pt-3', bare ? 'hidden' : 'flex')}>
           {!alone && !bare && (
-            <Link
-              to="/app/settings/account"
-              className="motion-press inline-flex min-h-touch items-center gap-3 rounded-full pl-3 text-14 text-muted hover:text-text"
-            >
-              <span className="truncate">{user.display_name}</span>
-              <span className="sr-only">{app.settings.sections.account}</span>
-              <UserAvatar user={user} />
-            </Link>
+            <>
+              <Bell />
+              <Link
+                to="/app/settings/account"
+                className="motion-press inline-flex min-h-touch min-w-0 items-center gap-3 rounded-full text-14 text-muted hover:text-text"
+              >
+                <span className="truncate">{user.display_name}</span>
+                <span className="sr-only">{app.settings.sections.account}</span>
+                <UserAvatar user={user} />
+              </Link>
+            </>
           )}
         </header>
         {!online && !bare && (

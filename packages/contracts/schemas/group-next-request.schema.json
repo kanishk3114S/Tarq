@@ -1,0 +1,467 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/group-next-request.schema.json",
+  "title": "One step of a discussion: what just happened. It runs until the person is next (PRD 43.3)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "debate_id",
+    "user_ref",
+    "step_id",
+    "language",
+    "title",
+    "proposition",
+    "user_side",
+    "careful",
+    "difficulty",
+    "evidence_pack",
+    "voices",
+    "event",
+    "state",
+    "recent_messages"
+  ],
+  "properties": {
+    "debate_id": {
+      "type": "string",
+      "pattern": "^dbt_[0-9a-f]{32}$"
+    },
+    "user_ref": {
+      "type": "string",
+      "pattern": "^usr_[0-9a-f]{64}$"
+    },
+    "step_id": {
+      "type": "string",
+      "pattern": "^stp_[0-9a-f]{32}$"
+    },
+    "language": {
+      "enum": ["en", "hi", "hi-Latn"]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "proposition": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "user_side": {
+      "enum": ["for", "against", "explore"]
+    },
+    "careful": {
+      "type": "boolean"
+    },
+    "difficulty": {
+      "enum": ["beginner", "intermediate", "advanced"]
+    },
+    "evidence_pack": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object"
+      }
+    },
+    "voices": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["agent_a", "agent_b", "speed"],
+          "properties": {
+            "agent_a": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "agent_b": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "speed": {
+              "type": "number",
+              "minimum": 0.8,
+              "maximum": 1.2
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "event": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type"],
+          "properties": {
+            "type": {
+              "const": "open"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type"],
+          "properties": {
+            "type": {
+              "const": "pass"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type"],
+          "properties": {
+            "type": {
+              "const": "continue"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type"],
+          "properties": {
+            "type": {
+              "const": "hand"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "turn_id", "text", "mentions", "reply_to"],
+          "properties": {
+            "type": {
+              "const": "user_turn"
+            },
+            "turn_id": {
+              "type": "string",
+              "pattern": "^trn_[0-9a-f]{32}$"
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20000
+            },
+            "mentions": {
+              "type": "array",
+              "maxItems": 2,
+              "items": {
+                "enum": ["agent_a", "agent_b"]
+              },
+              "uniqueItems": true
+            },
+            "reply_to": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["turn_id", "speaker", "quote"],
+                  "properties": {
+                    "turn_id": {
+                      "type": "string",
+                      "pattern": "^trn_[0-9a-f]{32}$"
+                    },
+                    "speaker": {
+                      "enum": ["agent_a", "agent_b"]
+                    },
+                    "quote": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 300
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "stage",
+        "round",
+        "rounds",
+        "message_number",
+        "agent_messages_this_round",
+        "agent_messages_in_a_row",
+        "is_user_window_open",
+        "passes",
+        "spoken",
+        "mentioned",
+        "ledger"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "stage": {
+          "enum": ["opening", "rounds", "closing", "over"]
+        },
+        "round": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "rounds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "message_number": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 999
+        },
+        "agent_messages_this_round": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9
+        },
+        "agent_messages_in_a_row": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "is_user_window_open": {
+          "type": "boolean"
+        },
+        "passes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 99
+        },
+        "spoken": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["agent_a", "agent_b"],
+          "properties": {
+            "agent_a": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 999
+            },
+            "agent_b": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 999
+            }
+          }
+        },
+        "mentioned": {
+          "type": "array",
+          "maxItems": 2,
+          "items": {
+            "enum": ["agent_a", "agent_b"]
+          },
+          "uniqueItems": true
+        },
+        "ledger": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schema_version",
+            "user_claims",
+            "agent_claims",
+            "open_questions",
+            "obligations",
+            "moves_used",
+            "summary"
+          ],
+          "properties": {
+            "schema_version": {
+              "const": 1
+            },
+            "user_claims": {
+              "type": "array",
+              "maxItems": 12,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "text", "turn", "status"],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^c[0-9]{1,3}$"
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 240
+                  },
+                  "turn": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 999
+                  },
+                  "status": {
+                    "enum": ["open", "answered", "conceded", "defended"]
+                  }
+                }
+              }
+            },
+            "agent_claims": {
+              "type": "array",
+              "maxItems": 12,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "by", "text", "turn", "status"],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^o[0-9]{1,3}$"
+                  },
+                  "by": {
+                    "enum": ["agent_a", "agent_b"]
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 240
+                  },
+                  "turn": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 999
+                  },
+                  "status": {
+                    "enum": ["open", "answered", "conceded"]
+                  }
+                }
+              }
+            },
+            "open_questions": {
+              "type": "array",
+              "maxItems": 6,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "asked_by", "text", "turn"],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^q[0-9]{1,3}$"
+                  },
+                  "asked_by": {
+                    "enum": ["agent_a", "agent_b"]
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 240
+                  },
+                  "turn": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 999
+                  }
+                }
+              }
+            },
+            "obligations": {
+              "type": "array",
+              "maxItems": 6,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "owner", "about", "due_by_message"],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^b[0-9]{1,3}$"
+                  },
+                  "owner": {
+                    "enum": ["agent_a", "agent_b"]
+                  },
+                  "about": {
+                    "type": "string",
+                    "pattern": "^c[0-9]{1,3}$"
+                  },
+                  "due_by_message": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              }
+            },
+            "moves_used": {
+              "type": "array",
+              "maxItems": 20,
+              "items": {
+                "enum": [
+                  "attack_premise",
+                  "counterexample",
+                  "ask_evidence",
+                  "expose_contradiction",
+                  "press_unanswered",
+                  "concede_and_pivot",
+                  "clarify_prompt"
+                ]
+              }
+            },
+            "summary": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 900
+            }
+          }
+        }
+      }
+    },
+    "recent_messages": {
+      "type": "array",
+      "maxItems": 24,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["turn_id", "number", "speaker", "round", "text"],
+        "properties": {
+          "turn_id": {
+            "type": "string",
+            "pattern": "^trn_[0-9a-f]{32}$"
+          },
+          "number": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999
+          },
+          "speaker": {
+            "enum": ["user", "agent_a", "agent_b", "moderator"]
+          },
+          "round": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 8
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000
+          }
+        }
+      }
+    }
+  }
+}

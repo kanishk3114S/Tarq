@@ -61,25 +61,37 @@ export function createFileVoice(make = () => new Audio()) {
 
 const LANGUAGES = { en: ['en-IN', 'en-GB', 'en-US', 'en'], hi: ['hi-IN', 'hi'], 'hi-Latn': ['hi-IN', 'en-IN', 'hi'] };
 
-/** The best voice that lives on this device. Voices from the internet are left out: they would send the words away. */
-export function deviceVoiceFor(language, voices = globalThis.speechSynthesis?.getVoices() ?? []) {
+/**
+ * Voices that live on this device, the best first. Voices from the internet are left out: they would send the words away.
+ * @param {string} language @param {SpeechSynthesisVoice[]} [voices]
+ */
+export function deviceVoicesFor(language, voices = globalThis.speechSynthesis?.getVoices() ?? []) {
   const here = voices.filter(({ localService }) => localService);
   for (const wanted of LANGUAGES[language] ?? []) {
-    const found = here.find(({ lang }) => lang.replace('_', '-').startsWith(wanted));
-    if (found) return found;
+    const found = here.filter(({ lang }) => lang.replace('_', '-').startsWith(wanted));
+    if (found.length) return found;
   }
-  return null;
+  return [];
 }
 
-/** The voice of the phone or computer itself. Costs nothing and needs no connection. */
-export function createDeviceVoice(voice, synthesis = globalThis.speechSynthesis) {
+/** Two speakers sound different even where a device has one voice for a language (GROUP-10). */
+const SECOND_PITCH = 0.7;
+
+/**
+ * The voice of the phone or computer itself. Costs nothing and needs no connection. `item.second` is for the second
+ * speaker of a discussion.
+ * @param {SpeechSynthesisVoice[]} voices
+ */
+export function createDeviceVoice(voices, synthesis = globalThis.speechSynthesis) {
   return {
     prepare() {},
-    /** @param {{text: string}} item @param {any} how */
+    /** @param {{text: string, second?: boolean}} item @param {any} how */
     play(item, { speed, volume, onEnd, onError, onBlocked }) {
       const words = new SpeechSynthesisUtterance(item.text);
+      const voice = (item.second && voices[1]) || voices[0];
       words.voice = voice;
       words.lang = voice.lang;
+      if (item.second && !voices[1]) words.pitch = SECOND_PITCH;
       words.rate = speed;
       words.volume = volume;
       words.onend = onEnd;

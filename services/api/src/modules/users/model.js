@@ -27,6 +27,9 @@ const settings = part({
     streak_reminder: flag(false),
     weekly_progress: flag(false),
     product_news: flag(false),
+    report_ready_app: flag(true),
+    streak_reminder_app: flag(false),
+    weekly_progress_app: flag(true),
   }),
   accessibility: part({
     motion: choice(['system', 'reduce', 'allow'], 'system'),
@@ -51,6 +54,11 @@ const schema = new Schema(
     bio: { type: String, default: '', maxlength: 160 },
     country: { type: String, default: null },
     timezone: { type: String, default: 'UTC' },
+    /** STREAK-03: the zone that decides whose day it is. It follows `timezone` at most once a week. */
+    practice_zone: {
+      type: new Schema({ name: String, since: Date }, { _id: false, strict: 'throw' }),
+      default: null,
+    },
     debate_language: choice(LANGUAGES, 'en'),
     experience_level: { type: String, enum: ['new', 'some', 'experienced', null], default: null },
     goals: {

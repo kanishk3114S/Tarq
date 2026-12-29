@@ -17,7 +17,10 @@ export function evaluationInput(debate, turns, transcripts, checked) {
     const label = `${letter}${(counts[letter] = (counts[letter] ?? 0) + 1)}`;
     const mine = turn.participant === 'user';
     const transcript = mine ? heard.get(turn._id) : null;
-    const segments = (transcript?.corrected_segments ?? transcript?.original_segments ?? [])
+    // Words that were corrected as a whole have no places in the sound any more.
+    const isRewritten = transcript?.corrected_text && !transcript.corrected_segments;
+    const heardAs = transcript?.corrected_segments ?? transcript?.original_segments;
+    const segments = ((!isRewritten && heardAs) || [])
       .filter(({ text }) => text.trim())
       .map(({ text, start_ms, end_ms }) => ({ text, start_ms, end_ms }));
     labels.push({ label, turn_id: turn._id, round: turn.round });

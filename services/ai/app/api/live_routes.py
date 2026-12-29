@@ -88,12 +88,25 @@ async def evaluate(request: Request) -> StreamingResponse:
     return StreamingResponse(_evaluation_lines(request.app.state.evaluator, body), media_type=NDJSON)
 
 
-async def _duo(request: Request, contract: str) -> StreamingResponse:
+@live.post("/repair")
+async def repair(request: Request) -> dict[str, Any]:
+    body = await checked(request, "repair-request")
+    result: dict[str, Any] = await request.app.state.second_look.repair(body)
+    return result
+
+
+@live.post("/fairness")
+async def fairness(request: Request) -> dict[str, Any]:
+    body = await checked(request, "fairness-request")
+    result: dict[str, Any] = await request.app.state.second_look.fairness(body)
+    return result
+
+
+async def _live(request: Request, contract: str, speaker: Any) -> StreamingResponse:  # noqa: ANN401
     body = await checked(request, contract)
-    opponent = request.app.state.opponent
 
     async def lines() -> AsyncIterator[bytes]:
-        async for item in opponent.lines(body):
+        async for item in speaker.lines(body):
             yield line(item)
 
     return StreamingResponse(lines(), media_type=NDJSON)
@@ -101,12 +114,17 @@ async def _duo(request: Request, contract: str) -> StreamingResponse:
 
 @live.post("/duo/open")
 async def duo_open(request: Request) -> StreamingResponse:
-    return await _duo(request, "duo-open-request")
+    return await _live(request, "duo-open-request", request.app.state.opponent)
 
 
 @live.post("/duo/turn")
 async def duo_turn(request: Request) -> StreamingResponse:
-    return await _duo(request, "duo-turn-request")
+    return await _live(request, "duo-turn-request", request.app.state.opponent)
+
+
+@live.post("/group/next")
+async def group_next(request: Request) -> StreamingResponse:
+    return await _live(request, "group-next-request", request.app.state.discussion)
 
 
 @live.delete("/threads/{debate_id}")

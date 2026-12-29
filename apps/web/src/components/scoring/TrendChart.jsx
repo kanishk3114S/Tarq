@@ -19,6 +19,7 @@ function runsOf(points) {
 
 /** Apart and remembered: moving over the chart changes one point and never draws the lines again. */
 const Drawing = memo(function Drawing({ runs, count, band }) {
+  const averages = runs.map((run) => run.filter(({ average }) => average != null)).filter((run) => run.length > 1);
   const line = (items, shift = 0) =>
     items.map(({ index, value }) => `${across(index, count)} ${y(value + shift)}`).join('L');
   return (
@@ -48,6 +49,18 @@ const Drawing = memo(function Drawing({ runs, count, band }) {
           />
         </g>
       ))}
+      {averages.map((run) => (
+        <path
+          key={run[0].index}
+          d={`M${line(run.map(({ index, average }) => ({ index, value: average })))}`}
+          fill="none"
+          className="stroke-muted"
+          strokeWidth="2"
+          strokeDasharray="2 5"
+          strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
+        />
+      ))}
       {runs.slice(1).map((run) => (
         <path
           key={run[0].version}
@@ -66,15 +79,17 @@ const Drawing = memo(function Drawing({ runs, count, band }) {
  * One skill over time. The outlined band is the noise band: a move inside it means nothing (TRUST-02). Where the
  * evaluator changed, the line stops and starts again, with a different point shape (TRUST-04). A slider lies over the
  * drawing: the mouse, a finger or the arrow keys pick a debate, and the note says honestly what its score means.
- * @param {{title: string, points: {label: string, value: number, version: string}[], band: number, tall?: boolean,
+ * @param {{title: string, points: {label: string, value: number, version: string, average?: number | null}[], band: number, tall?: boolean,
  *   messages: {summary: string, band: string, break: string, table: string, debate: string, score: string, version: string,
- *     inspect: string, point: string, same: string, up: string, down: string, first: string, restart: string}}} props
+ *     inspect: string, point: string, same: string, up: string, down: string, first: string, restart: string, average?: string}}} props
+ *   A dotted line follows `average` where there is one, and stops with the scoring version like the other.
  */
 export function TrendChart({ title, points, band, messages, tall = false }) {
   const [picked, setPicked] = useState(points.length - 1);
   const [asked, setAsked] = useState(false);
   const x = (index) => across(index, points.length);
   const runs = useMemo(() => runsOf(points), [points]);
+  const averaged = points.some(({ average }) => average != null);
   const point = points[picked];
   const change = () => {
     if (picked === 0) return messages.first;
@@ -166,6 +181,12 @@ export function TrendChart({ title, points, band, messages, tall = false }) {
           <span aria-hidden="true" className="h-4 w-6 shrink-0 border border-line-strong/60 bg-line-strong/25" />
           {fill(messages.band, { band })}
         </li>
+        {averaged && (
+          <li className="flex items-center gap-2">
+            <span aria-hidden="true" className="w-6 shrink-0 border-t-2 border-dotted border-muted" />
+            {messages.average}
+          </li>
+        )}
         {runs.length > 1 && (
           <li className="flex items-center gap-2">
             <span aria-hidden="true" className="mx-3 h-4 shrink-0 border-l-2 border-dashed border-warn" />
@@ -179,11 +200,13 @@ export function TrendChart({ title, points, band, messages, tall = false }) {
           <caption className="sr-only">{title}</caption>
           <thead>
             <tr className="text-muted">
-              {[messages.debate, messages.score, messages.version].map((heading) => (
-                <th key={heading} scope="col" className="py-1 pr-4 font-normal">
-                  {heading}
-                </th>
-              ))}
+              {[messages.debate, messages.score, ...(averaged ? [messages.average] : []), messages.version].map(
+                (heading) => (
+                  <th key={heading} scope="col" className="py-1 pr-4 font-normal">
+                    {heading}
+                  </th>
+                ),
+              )}
             </tr>
           </thead>
           <tbody>
@@ -193,6 +216,7 @@ export function TrendChart({ title, points, band, messages, tall = false }) {
                   {point.label}
                 </th>
                 <td className="tabular pr-4">{point.value}</td>
+                {averaged && <td className="tabular pr-4">{point.average ?? ''}</td>}
                 <td>{point.version}</td>
               </tr>
             ))}

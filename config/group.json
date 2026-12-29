@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "agents": {
+    "agent_a": {
+      "name": "Axiom",
+      "side": "for"
+    },
+    "agent_b": {
+      "name": "Basalt",
+      "side": "against"
+    }
+  }
+}

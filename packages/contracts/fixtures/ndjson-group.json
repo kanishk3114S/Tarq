@@ -1,0 +1,386 @@
+{
+  "schema": "ndjson-group",
+  "valid": [
+    {
+      "name": "an agent is writing",
+      "payload": {
+        "type": "stage",
+        "stage": "generating_response",
+        "speaker": "agent_a"
+      }
+    },
+    {
+      "name": "a message that settles a debt",
+      "payload": {
+        "type": "reply.done",
+        "speaker": "agent_b",
+        "text": "You say a bus is cheaper than a car. Cheaper for whom?",
+        "obligation_ids": ["b1"],
+        "reply_to_turn_id": "trn_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "quoted_turn_id": "trn_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "mentions": ["agent_a"],
+        "closing": false,
+        "safety": null,
+        "state": {
+          "schema_version": 1,
+          "stage": "rounds",
+          "round": 1,
+          "rounds": 4,
+          "message_number": 4,
+          "agent_messages_this_round": 0,
+          "agent_messages_in_a_row": 0,
+          "is_user_window_open": true,
+          "passes": 0,
+          "spoken": {
+            "agent_a": 2,
+            "agent_b": 3
+          },
+          "mentioned": [],
+          "ledger": {
+            "schema_version": 1,
+            "user_claims": [],
+            "agent_claims": [],
+            "open_questions": [],
+            "obligations": [],
+            "moves_used": [],
+            "summary": ""
+          }
+        }
+      }
+    },
+    {
+      "name": "the moderator",
+      "payload": {
+        "type": "reply.done",
+        "speaker": "moderator",
+        "text": "You say a bus is cheaper than a car. Cheaper for whom?",
+        "obligation_ids": [],
+        "reply_to_turn_id": null,
+        "quoted_turn_id": null,
+        "mentions": [],
+        "closing": false,
+        "safety": null,
+        "state": {
+          "schema_version": 1,
+          "stage": "rounds",
+          "round": 1,
+          "rounds": 4,
+          "message_number": 4,
+          "agent_messages_this_round": 0,
+          "agent_messages_in_a_row": 0,
+          "is_user_window_open": true,
+          "passes": 0,
+          "spoken": {
+            "agent_a": 2,
+            "agent_b": 3
+          },
+          "mentioned": [],
+          "ledger": {
+            "schema_version": 1,
+            "user_claims": [],
+            "agent_claims": [],
+            "open_questions": [],
+            "obligations": [],
+            "moves_used": [],
+            "summary": ""
+          }
+        }
+      }
+    },
+    {
+      "name": "a closing line",
+      "payload": {
+        "type": "reply.done",
+        "speaker": "agent_b",
+        "text": "You say a bus is cheaper than a car. Cheaper for whom?",
+        "obligation_ids": ["b1"],
+        "reply_to_turn_id": "trn_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "quoted_turn_id": "trn_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "mentions": ["agent_a"],
+        "closing": true,
+        "safety": null,
+        "state": {
+          "schema_version": 1,
+          "stage": "rounds",
+          "round": 1,
+          "rounds": 4,
+          "message_number": 4,
+          "agent_messages_this_round": 0,
+          "agent_messages_in_a_row": 0,
+          "is_user_window_open": true,
+          "passes": 0,
+          "spoken": {
+            "agent_a": 2,
+            "agent_b": 3
+          },
+          "mentioned": [],
+          "ledger": {
+            "schema_version": 1,
+            "user_claims": [],
+            "agent_claims": [],
+            "open_questions": [],
+            "obligations": [],
+            "moves_used": [],
+            "summary": ""
+          }
+        }
+      }
+    },
+    {
+      "name": "an agent had nothing new",
+      "payload": {
+        "type": "reply.skipped",
+        "speaker": "agent_a",
+        "reason": "repeats_itself",
+        "state": {
+          "schema_version": 1,
+          "stage": "rounds",
+          "round": 1,
+          "rounds": 4,
+          "message_number": 4,
+          "agent_messages_this_round": 0,
+          "agent_messages_in_a_row": 0,
+          "is_user_window_open": true,
+          "passes": 0,
+          "spoken": {
+            "agent_a": 2,
+            "agent_b": 3
+          },
+          "mentioned": [],
+          "ledger": {
+            "schema_version": 1,
+            "user_claims": [],
+            "agent_claims": [],
+            "open_questions": [],
+            "obligations": [],
+            "moves_used": [],
+            "summary": ""
+          }
+        }
+      }
+    },
+    {
+      "name": "sound",
+      "payload": {
+        "type": "audio",
+        "speaker": "agent_a",
+        "index": 0,
+        "mime": "audio/wav",
+        "duration_ms": 900,
+        "data_b64": "AAAA"
+      }
+    },
+    {
+      "name": "no sound",
+      "payload": {
+        "type": "audio.unavailable",
+        "speaker": "agent_b"
+      }
+    },
+    {
+      "name": "usage",
+      "payload": {
+        "type": "usage",
+        "speaker": "agent_a",
+        "items": [
+          {
+            "service": "llm",
+            "units": 900,
+            "unit": "input_tokens"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a failure",
+      "payload": {
+        "type": "error",
+        "code": "LLM_FAILED",
+        "retryable": true
+      }
+    },
+    {
+      "name": "the person is next",
+      "payload": {
+        "type": "done",
+        "next": "user",
+        "state": {
+          "schema_version": 1,
+          "stage": "rounds",
+          "round": 1,
+          "rounds": 4,
+          "message_number": 4,
+          "agent_messages_this_round": 0,
+          "agent_messages_in_a_row": 0,
+          "is_user_window_open": true,
+          "passes": 0,
+          "spoken": {
+            "agent_a": 2,
+            "agent_b": 3
+          },
+          "mentioned": [],
+          "ledger": {
+            "schema_version": 1,
+            "user_claims": [],
+            "agent_claims": [],
+            "open_questions": [],
+            "obligations": [],
+            "moves_used": [],
+            "summary": ""
+          }
+        }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "an unknown speaker",
+      "payload": {
+        "type": "reply.done",
+        "speaker": "opponent",
+        "text": "You say a bus is cheaper than a car. Cheaper for whom?",
+        "obligation_ids": ["b1"],
+        "reply_to_turn_id": "trn_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "quoted_turn_id": "trn_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "mentions": ["agent_a"],
+        "closing": false,
+        "safety": null,
+        "state": {
+          "schema_version": 1,
+          "stage": "rounds",
+          "round": 1,
+          "rounds": 4,
+          "message_number": 4,
+          "agent_messages_this_round": 0,
+          "agent_messages_in_a_row": 0,
+          "is_user_window_open": true,
+          "passes": 0,
+          "spoken": {
+            "agent_a": 2,
+            "agent_b": 3
+          },
+          "mentioned": [],
+          "ledger": {
+            "schema_version": 1,
+            "user_claims": [],
+            "agent_claims": [],
+            "open_questions": [],
+            "obligations": [],
+            "moves_used": [],
+            "summary": ""
+          }
+        }
+      }
+    },
+    {
+      "name": "a debt with a wrong name",
+      "payload": {
+        "type": "reply.done",
+        "speaker": "agent_b",
+        "text": "You say a bus is cheaper than a car. Cheaper for whom?",
+        "obligation_ids": ["c1"],
+        "reply_to_turn_id": "trn_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "quoted_turn_id": "trn_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "mentions": ["agent_a"],
+        "closing": false,
+        "safety": null,
+        "state": {
+          "schema_version": 1,
+          "stage": "rounds",
+          "round": 1,
+          "rounds": 4,
+          "message_number": 4,
+          "agent_messages_this_round": 0,
+          "agent_messages_in_a_row": 0,
+          "is_user_window_open": true,
+          "passes": 0,
+          "spoken": {
+            "agent_a": 2,
+            "agent_b": 3
+          },
+          "mentioned": [],
+          "ledger": {
+            "schema_version": 1,
+            "user_claims": [],
+            "agent_claims": [],
+            "open_questions": [],
+            "obligations": [],
+            "moves_used": [],
+            "summary": ""
+          }
+        }
+      }
+    },
+    {
+      "name": "nobody next",
+      "payload": {
+        "type": "done",
+        "next": "nobody",
+        "state": {
+          "schema_version": 1,
+          "stage": "rounds",
+          "round": 1,
+          "rounds": 4,
+          "message_number": 4,
+          "agent_messages_this_round": 0,
+          "agent_messages_in_a_row": 0,
+          "is_user_window_open": true,
+          "passes": 0,
+          "spoken": {
+            "agent_a": 2,
+            "agent_b": 3
+          },
+          "mentioned": [],
+          "ledger": {
+            "schema_version": 1,
+            "user_claims": [],
+            "agent_claims": [],
+            "open_questions": [],
+            "obligations": [],
+            "moves_used": [],
+            "summary": ""
+          }
+        }
+      }
+    },
+    {
+      "name": "an empty message",
+      "payload": {
+        "type": "reply.done",
+        "speaker": "agent_b",
+        "text": "",
+        "obligation_ids": ["b1"],
+        "reply_to_turn_id": "trn_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "quoted_turn_id": "trn_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "mentions": ["agent_a"],
+        "closing": false,
+        "safety": null,
+        "state": {
+          "schema_version": 1,
+          "stage": "rounds",
+          "round": 1,
+          "rounds": 4,
+          "message_number": 4,
+          "agent_messages_this_round": 0,
+          "agent_messages_in_a_row": 0,
+          "is_user_window_open": true,
+          "passes": 0,
+          "spoken": {
+            "agent_a": 2,
+            "agent_b": 3
+          },
+          "mentioned": [],
+          "ledger": {
+            "schema_version": 1,
+            "user_claims": [],
+            "agent_claims": [],
+            "open_questions": [],
+            "obligations": [],
+            "moves_used": [],
+            "summary": ""
+          }
+        }
+      }
+    }
+  ]
+}

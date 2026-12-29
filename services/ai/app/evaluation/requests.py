@@ -13,7 +13,7 @@ from app.prompts import data, render
 ANCHORS = "judge/anchors.v1.json"
 
 
-def _anchors(mode: str, criteria: Sequence[Mapping[str, Any]]) -> str:
+def anchors_for(mode: str, criteria: Sequence[Mapping[str, Any]]) -> str:
     table = data(ANCHORS)
     lines = []
     for item in criteria:
@@ -30,7 +30,7 @@ def judge_messages(
     problems: Mapping[str, str] | None = None,
 ) -> tuple[str, str]:
     """System and user message. ``problems`` turns it into the one repair that is allowed (EVAL-01)."""
-    system = render("judge/assess.v1.md", anchors=_anchors(request["mode"], criteria))
+    system = render("judge/assess.v1.md", anchors=anchors_for(request["mode"], criteria))
     body: dict[str, Any] = {
         "proposition": request["proposition"],
         "user_side": request["position"],

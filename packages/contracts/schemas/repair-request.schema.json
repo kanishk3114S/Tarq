@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/repair-request.schema.json",
+  "title": "One argument, tried once more (PRD 23.2, 41.3)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "mode",
+    "language",
+    "proposition",
+    "position",
+    "criterion",
+    "quote",
+    "attempt",
+    "before_level"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "mode": {
+      "enum": ["solo", "duo", "group"]
+    },
+    "language": {
+      "enum": ["en", "hi", "hi-Latn"]
+    },
+    "proposition": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "position": {
+      "enum": ["for", "against", "explore"]
+    },
+    "criterion": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "quote": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000
+    },
+    "attempt": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 6000
+    },
+    "before_level": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

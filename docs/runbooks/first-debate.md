@@ -1,13 +1,13 @@
 # Your first debate on your own computer
 
-SOLO and DUO are closed for everybody else (`available_modes` in `config/limits.json` is empty). These steps open them on this computer only. Staging and production refuse to start with the switch.
+SOLO, DUO and GROUP are closed for everybody else (`available_modes` in `config/limits.json` is empty). These steps open them on this computer only. Staging and production refuse to start with the switch.
 
 ## With stand-ins: nothing leaves the computer, no key
 
 1. Open the file `.env` in the project folder. Find the line `OPEN_MODES=` and make it:
 
    ```
-   OPEN_MODES=solo,duo
+   OPEN_MODES=solo,duo,group
    ```
 
    If the line is not there, add it at the end.
@@ -19,7 +19,7 @@ SOLO and DUO are closed for everybody else (`available_modes` in `config/limits.
    ```
 
 3. Open http://localhost:5173, sign up, and take the code from http://127.0.0.1:8025.
-4. Choose Debate, then SOLO or DUO, then Start debate.
+4. Choose Debate, then SOLO, DUO or GROUP, then Start debate.
 
 Every screen is real, but the answers are not: the stand-in for speech always writes the same sentences, whatever you say, and the opponent says that it is a stand-in. This is for looking at the app.
 
@@ -35,7 +35,7 @@ Now your voice goes to Groq, is written down, and a real model argues back and s
 
 - **Only for yourself.** Do not let others record on your key before the privacy work is done.
 - **The free plan is slow and small.** When it says that something was not possible, wait a minute. The limit of a day ends after some debates.
-- **The opponent is read aloud by a voice of your computer.** Switch on "Read answers aloud". TARQ has no voice of its own yet.
+- **The opponent is read aloud by a voice of your computer.** Switch on "Read aloud". TARQ has no voice of its own yet.
 - **Scores are not proven.** One check of fairness between the two sides failed. Look at the feedback, not at the number.
 
 To go back to stand-ins, change the line back to `PROVIDER_CONFIG_PATH=config/providers.json` and restart.

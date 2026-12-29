@@ -16,6 +16,7 @@ import { clock, fill, longDate } from '../../lib/format.js';
 import app from '../../messages/app.en.json';
 import messages from '../../messages/room.en.json';
 import { Loaded } from '../settings/parts.jsx';
+import { speakerName } from '../room/speakers.js';
 import { Number, nameOf } from './Notes.jsx';
 import { Player } from './Player.jsx';
 import { nameFor, save, textOf } from './files.js';
@@ -23,7 +24,7 @@ import { linesOf, notesOf } from './lines.js';
 import { useReport } from './useReport.js';
 import { tracksOf, useSound } from './useSound.jsx';
 
-const { replay: copy, duo } = messages;
+const { replay: copy } = messages;
 const NONE = [];
 
 /** What was said, turn by turn, with its notes. The line being played is lit and says so. */
@@ -50,7 +51,7 @@ function Lines({ data, lines, notes, at, now, onPlay }) {
             {starts && (
               <p className="mt-6 flex items-baseline gap-3 px-3 text-14">
                 <span className={cx('font-medium', line.participant !== 'user' && 'text-muted')}>
-                  {line.participant === 'user' ? duo.you : duo.opponent}
+                  {speakerName(line.participant)}
                 </span>
                 <time className="tabular text-12 text-muted">{clock(line.seconds)}</time>
               </p>
@@ -167,9 +168,12 @@ function Files({ data, lines, tracks }) {
 
 function Replay({ data, recordings }) {
   const [params] = useSearchParams();
-  const at = params.get('at');
   const { debate, evaluation } = data;
   const lines = useMemo(() => linesOf(data), [data]);
+  // A place in the original words may have no line of its own after a correction. Then it is the start of that turn.
+  const wanted = params.get('at');
+  const at = (lines.find(({ key }) => key === wanted) ?? lines.find(({ turn_id: turn }) => wanted?.startsWith(turn)))
+    ?.key;
   const notes = useMemo(() => notesOf(evaluation, lines), [evaluation, lines]);
   const tracks = useMemo(() => tracksOf(recordings), [recordings]);
   const sound = useSound(tracks);

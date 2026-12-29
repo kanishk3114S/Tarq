@@ -1,18 +1,23 @@
 import { AppError } from '../../platform/errors.js';
 import { userRef } from '../../platform/user-ref.js';
-import { createEvaluationRepository } from '../evaluations/repository.js';
 import { createEvaluations } from '../evaluations/service.js';
-import { createNotifications } from '../notifications/service.js';
+import { createFairness } from '../evaluations/fairness.js';
 import { createProgress } from '../progress/service.js';
+import { createMaps } from '../maps/service.js';
+import { createRepairs } from '../repairs/service.js';
 import { createTranscriptRepository } from '../transcripts/repository.js';
 import { createTranscripts } from '../transcripts/service.js';
 import { createListener } from '../turns/listen.js';
+import { createRecogniser } from '../turns/recognise.js';
 import { createTurnRepository } from '../turns/repository.js';
 import { createTurns } from '../turns/service.js';
 import { createUsage } from '../usage/repository.js';
+import { createSpending } from '../usage/spending.js';
 import { createReplyAudio } from './audio.js';
 import { createClosing } from './closing.js';
+import { createDiscussions } from './discuss.js';
 import { createDuo } from './duo.js';
+import { createGroup } from './group.js';
 import { createReplies } from './reply.js';
 import { createRoom } from './service.js';
 import { createSolo } from './solo.js';
@@ -29,21 +34,23 @@ const LONGEST_ANSWER_MS = 3 * MINUTE_MS;
  */
 export function createRooms(dependencies) {
   const { db, redis, ai, events, outbox, idempotency, config, product, logger, addEraser } = dependencies;
-  const { debates, lifecycle, own, recordings } = dependencies;
+  const { debates, lifecycle, own, recordings, notifications, evaluationRepository, repairRepository } = dependencies;
+  const { users, statistics, practice, quotas } = dependencies;
   const { limits } = product;
   const turns = createTurnRepository(db);
   const transcripts = createTranscriptRepository(db);
-  const evaluationRepository = createEvaluationRepository(db);
   const usage = createUsage(db);
-  const notifications = createNotifications(db);
   const refOf = (userId) => userRef(String(userId), config.userRefSecret);
+  const recognise = createRecogniser({ recordings, transcripts, usage, ai, refOf });
   const shared = {
     db,
     debates,
     turns,
     transcripts,
     recordings,
+    recognise,
     usage,
+    spending: createSpending(usage),
     events,
     ai,
     own,
@@ -54,19 +61,36 @@ export function createRooms(dependencies) {
     logger,
   };
 
+  const fairness = createFairness({ ...shared, evaluations: evaluationRepository, product });
   const evaluations = createEvaluations({
     ...shared,
+    fairness,
     evaluations: evaluationRepository,
     notifications,
+    users,
+    statistics,
+    practice,
     idempotency,
     product,
+  });
+  const { hurry } = evaluations;
+  const repairs = createRepairs({
+    ...shared,
+    repairs: repairRepository,
+    evaluations: evaluationRepository,
+    statistics,
+    practice,
+    quotas,
+    idempotency,
+    product,
+    hurry,
   });
   const closing = createClosing({ ...shared, evaluations });
   const { conclude } = closing;
   const solo = createSolo({ ...shared, conclude });
   const duo = createDuo({ ...shared, conclude });
-  const modes = { solo, duo };
-  const { hurry } = evaluations;
+  const group = createGroup({ ...shared, conclude, hurry });
+  const modes = { solo, duo, group };
   const audio = createReplyAudio({
     redis,
     turns,
@@ -77,7 +101,12 @@ export function createRooms(dependencies) {
   });
   const listener = createListener({ ...shared, modes, hurry });
   const replies = createReplies({ ...shared, duo, audio });
-  const room = createRoom({ ...shared, evaluations, audio, available: limits.lifecycle.available_modes });
+  const [first, second] = product.voices.voices;
+  const voices = first && second ? { agent_a: first.key, agent_b: second.key, speed: 1 } : null;
+  const { announce } = closing;
+  const discussions = createDiscussions({ ...shared, group, audio, conclude, announce, hurry, voices });
+  const available = limits.lifecycle.available_modes;
+  const room = createRoom({ ...shared, evaluations, audio, available, hasVoices: voices !== null });
 
   const forgetThread = (id) =>
     ai.ask({
@@ -88,7 +117,6 @@ export function createRooms(dependencies) {
       signal: AbortSignal.timeout(10_000),
     });
 
-  addEraser({ name: 'notifications', erase: (userId) => notifications.erase({ user_id: userId }) });
   addEraser({ name: 'evaluations', erase: (userId) => evaluationRepository.erase({ user_id: userId }) });
   addEraser({ name: 'transcripts', erase: (userId) => transcripts.erase({ user_id: userId }) });
   addEraser({ name: 'usage_events', erase: (userId) => usage.forget(refOf(userId)) });
@@ -115,25 +143,26 @@ export function createRooms(dependencies) {
   }
 
   return {
-    models: [transcripts.model, ...evaluationRepository.models, usage.model, notifications.model],
+    models: [transcripts.model, usage.model],
+    /** What was said, for whoever measures the speaking. */
+    said: { turns, transcripts },
     hooks: {
-      started: async (debate, requestId, session) => {
-        if (debate.mode === 'duo') await duo.started(debate, requestId, session);
-      },
-      resumed: (debate) => (debate.mode === 'duo' ? duo.resumed(debate) : {}),
-      afterResume: async (debate, requestId, session) => {
-        if (debate.mode === 'duo') await duo.catchUp(debate, requestId, session);
-      },
+      started: (debate, requestId, session, user) => modes[debate.mode].started?.(debate, requestId, session, user),
+      resumed: (debate) => modes[debate.mode].resumed?.(debate) ?? {},
+      afterResume: (debate, requestId, session) => modes[debate.mode].catchUp?.(debate, requestId, session),
     },
     end: closing.end,
     /** One debate with everything that hangs on it. Each step may run twice. @param {any} debate */
     async remove(debate) {
       const where = { debate_id: debate._id };
-      if (debate.mode === 'duo' && debate.started_at) await forgetThread(debate._id);
+      if (debate.mode !== 'solo' && debate.started_at) await forgetThread(debate._id);
       await recordings.erase(where);
       await transcripts.erase(where);
       await evaluationRepository.erase(where);
       await notifications.erase(where);
+      await repairRepository.erase(where);
+      await evaluationRepository.forgetSource(debate._id);
+      await debates.forgetSwitch(debate._id);
       await usage.unlink(debate._id);
       await debates.remove(debate._id);
     },
@@ -141,12 +170,21 @@ export function createRooms(dependencies) {
       turns: createTurns({ ...shared, idempotency, modes, hurry }),
       listener,
       replies,
+      discussions,
+      discussion: group,
       room,
       replyAudio: audio,
       transcripts: createTranscripts({ ...shared, transcripts }),
       evaluations,
-      notifications,
-      progress: createProgress({ evaluations: evaluationRepository, debates, rules: limits.scoring }),
+      fairness,
+      repairs,
+      maps: createMaps({ evaluations: evaluationRepository, own }),
+      progress: createProgress({
+        evaluations: evaluationRepository,
+        debates,
+        repairs: repairRepository,
+        rules: limits.scoring,
+      }),
       /** @param {any} userId @param {string} id */
       async easier(userId, id) {
         const debate = await own(userId, id);
@@ -156,8 +194,10 @@ export function createRooms(dependencies) {
       /** @param {string} requestId */
       async sweepRooms(requestId) {
         await sweepTurns();
+        await group.sweep(requestId, discussions.fail);
         await closing.sweep(requestId);
         await evaluations.sweep(requestId);
+        await repairs.sweep();
         await recordings.sweep();
       },
     },

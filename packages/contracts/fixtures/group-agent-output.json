@@ -1,0 +1,78 @@
+{
+  "schema": "group-agent-output",
+  "valid": [
+    {
+      "name": "an answer",
+      "payload": {
+        "schema_version": 1,
+        "plan": "Take the cost.",
+        "stance": "against",
+        "obligation_ids": ["b1"],
+        "responds_to": "A bus is cheaper than a car",
+        "reply": ["You say a bus is cheaper than a car.", "Cheaper for whom?"],
+        "evidence_ids": [],
+        "mentions": [],
+        "summary": "Cost."
+      }
+    },
+    {
+      "name": "nothing owed",
+      "payload": {
+        "schema_version": 1,
+        "plan": "Take the cost.",
+        "stance": "against",
+        "obligation_ids": [],
+        "responds_to": "A bus is cheaper than a car",
+        "reply": ["You say a bus is cheaper than a car.", "Cheaper for whom?"],
+        "evidence_ids": [],
+        "mentions": [],
+        "summary": "Cost."
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "no side",
+      "payload": {
+        "schema_version": 1,
+        "plan": "Take the cost.",
+        "stance": "both",
+        "obligation_ids": ["b1"],
+        "responds_to": "A bus is cheaper than a car",
+        "reply": ["You say a bus is cheaper than a car.", "Cheaper for whom?"],
+        "evidence_ids": [],
+        "mentions": [],
+        "summary": "Cost."
+      }
+    },
+    {
+      "name": "nothing said",
+      "payload": {
+        "schema_version": 1,
+        "plan": "Take the cost.",
+        "stance": "against",
+        "obligation_ids": ["b1"],
+        "responds_to": "A bus is cheaper than a car",
+        "reply": [],
+        "evidence_ids": [],
+        "mentions": [],
+        "summary": "Cost."
+      }
+    },
+    {
+      "name": "a score",
+      "payload": {
+        "schema_version": 1,
+        "plan": "Take the cost.",
+        "stance": "against",
+        "obligation_ids": ["b1"],
+        "responds_to": "A bus is cheaper than a car",
+        "reply": ["You say a bus is cheaper than a car.", "Cheaper for whom?"],
+        "evidence_ids": [],
+        "mentions": [],
+        "summary": "Cost.",
+        "score": 5
+      }
+    }
+  ]
+}

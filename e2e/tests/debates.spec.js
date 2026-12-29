@@ -7,6 +7,18 @@ test.use({ allowedErrors: [[/Failed to load resource/], { option: true }] });
 const API = `${API_ORIGIN}/api/v1`;
 const settled = (page) => expect(page.locator('[aria-busy=true]')).toHaveCount(0);
 
+/** This stack has all three modes open. The page of this test is told that GROUP is not, as before a launch. */
+const closeGroup = (page) =>
+  page.route(/\/api\/v1\/debates(\/setup|\/dbt_\w+)?(\?|$)/, async (route) => {
+    const response = await route.fetch();
+    const body = await response.json().catch(() => null);
+    const data = body?.data;
+    if (data?.modes?.group) data.modes.group.available = false;
+    if (data?.group && 'available' in data.group) data.group.available = false;
+    if (data?.mode === 'group') data.available = false;
+    await route.fulfill(body ? { response, json: body } : { response });
+  });
+
 test('from an empty home to a saved setup, changed and discarded (DASH, SETUP, HIST-01)', async ({ page }) => {
   await signUp(page);
   await open(page, '/app');
@@ -18,7 +30,9 @@ test('from an empty home to a saved setup, changed and discarded (DASH, SETUP, H
 
   // Without answers to the first questions, DUO is what we suggest.
   await expect(page).toHaveURL('/app/debate/new?mode=duo');
-  // GROUP is the mode that stays closed, so its setup can only be saved.
+  // A mode that is closed can be set up and saved, and not started.
+  await closeGroup(page);
+  await page.reload();
   await page.getByRole('radio', { name: 'GROUP' }).check();
   await expect(page).toHaveURL('/app/debate/new?mode=group');
   await expect(page.getByText('Background and arguments')).toBeVisible();
@@ -52,7 +66,7 @@ test('from an empty home to a saved setup, changed and discarded (DASH, SETUP, H
   await page.getByRole('button', { name: 'Discard' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Discard' }).click();
   await expect(page.getByText('No score: you discarded it')).toBeVisible();
-  await page.getByRole('button', { name: 'Take the other side' }).click();
+  await page.getByRole('button', { name: 'Argue the other side' }).click();
   await expect(page.getByText('Against', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
 });

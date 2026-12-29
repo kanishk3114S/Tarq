@@ -13,17 +13,23 @@ const missing = () => new AppError('NOT_FOUND', "We couldn't find that.");
  */
 
 /** Sign-ins: start, refresh, list and end (PRD 18.4). */
-export function createSessions({ db, sessions, users, requests, tokens, mailer, limits, logger }) {
+export function createSessions({ db, sessions, users, requests, tokens, mailer, notifications, limits, logger }) {
   const lifetime = (now, endsAt) => new Date(Math.min(now.getTime() + limits.refresh_days * DAY_MS, endsAt.getTime()));
   const access = (user, session) =>
     tokens.signAccess({ userId: String(user._id), sessionId: String(session._id), role: user.role });
   const maxAge = (session) => session.expires_at.getTime() - Date.now();
 
   /** Signing in is how somebody changes their mind about a deletion (PRD 53.5). */
-  async function welcomeBack(user) {
-    const back = await inTransaction(db, async (session) =>
-      (await requests.cancel(user._id, session)) ? users.setStatus(user._id, 'deleting', 'active', session) : null,
-    );
+  async function welcomeBack(user, requestId) {
+    const back = await inTransaction(db, async (session) => {
+      if (!(await requests.cancel(user._id, session))) return null;
+      const active = await users.setStatus(user._id, 'deleting', 'active', session);
+      if (!active) return null;
+      const data = { at: new Date().toISOString() };
+      await mailer.notify({ to: user.email, template: 'deletion_cancelled', data }, requestId, session);
+      await notifications.security(active, 'deletion_cancelled', null, session);
+      return active;
+    });
     if (!back) throw new AppError('INVALID_CREDENTIALS', 'Email or password is incorrect.');
     logger.info({ event: 'account.deletion_cancelled', user_id: String(user._id) });
     return back;
@@ -41,7 +47,7 @@ export function createSessions({ db, sessions, users, requests, tokens, mailer, 
       if (user.status === 'suspended') {
         throw new AppError('ACCOUNT_SUSPENDED', 'This account is suspended.');
       }
-      const person = user.status === 'deleting' ? await welcomeBack(user) : user;
+      const person = user.status === 'deleting' ? await welcomeBack(user, visit.requestId) : user;
       await endByToken(visit.refreshToken, 'replaced');
       const now = new Date();
       const device = deviceName(visit.userAgent);
@@ -52,6 +58,7 @@ export function createSessions({ db, sessions, users, requests, tokens, mailer, 
         if (isStrange) {
           const notice = { to: person.email, template: 'new_sign_in', data: { device, at: now.toISOString() } };
           await mailer.notify(notice, visit.requestId, transaction);
+          await notifications.security(person, 'new_sign_in', device, transaction);
         }
         return sessions.create(
           {
@@ -103,6 +110,7 @@ export function createSessions({ db, sessions, users, requests, tokens, mailer, 
             if (!(await sessions.end({ _id: session._id }, 'reused', transaction))) return;
             const data = { device: session.device, at: now.toISOString() };
             await mailer.notify({ to: user.email, template: 'token_reuse', data }, requestId, transaction);
+            await notifications.security(user, 'token_reuse', session.device, transaction);
           });
           logger.warn({ event: 'auth.refresh_reused', user_id: String(user._id), session_id: String(session._id) });
           throw expired();

@@ -13,7 +13,7 @@ const base = {
 let redis;
 const make = (limits) => createOtp({ redis, pepper: 'test-pepper', limits: { ...base, ...limits } });
 beforeAll(async () => {
-  redis = new Redis((await createContext(11)).config.redisUrl);
+  redis = new Redis((await createContext(0)).config.redisUrl);
 });
 afterAll(() => redis?.quit());
 const request = (email, ip = '10.0.0.1', purpose = 'login') => ({ purpose, email, ip });

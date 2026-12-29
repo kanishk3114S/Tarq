@@ -17,7 +17,18 @@ return count`);
  * After five wrong passwords an account accepts one try every half minute, right or wrong. Nobody is locked out: a
  * code always works (AUTH-08). Counting is by address typed, whether or not it has an account.
  */
-export function createSignIn({ db, redis, users, otp, mailer, sessions, sessionRepository, pepper, limits }) {
+export function createSignIn({
+  db,
+  redis,
+  users,
+  otp,
+  mailer,
+  notifications,
+  sessions,
+  sessionRepository,
+  pepper,
+  limits,
+}) {
   const windowMs = limits.password_window_minutes * 60_000;
   const failuresKey = (email) => `password:failures:${hmac(pepper, 'subject', email)}`;
   const slotKey = (email) => `password:slot:${hmac(pepper, 'subject', email)}`;
@@ -92,6 +103,7 @@ export function createSignIn({ db, redis, users, otp, mailer, sessions, sessionR
         await sessionRepository.endAll(user._id, 'password_changed', { session });
         const data = { at: new Date().toISOString() };
         await mailer.notify({ to: user.email, template: 'password_changed', data }, visit.requestId, session);
+        await notifications.security(user, 'password_changed', null, session);
       });
       await redis.del(failuresKey(user.email), slotKey(user.email));
     },

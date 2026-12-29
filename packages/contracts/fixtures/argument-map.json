@@ -1,0 +1,694 @@
+{
+  "schema": "argument-map",
+  "valid": [
+    {
+      "name": "two points",
+      "payload": {
+        "status": "ready",
+        "reason": null,
+        "nodes": [
+          {
+            "id": "a1",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          },
+          {
+            "id": "perspective-1",
+            "type": "counterargument",
+            "text": "What parents who work early think.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": null,
+            "added": "perspective"
+          }
+        ],
+        "edges": [
+          {
+            "from": "perspective-1",
+            "to": "a1",
+            "type": "attacks"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an older report",
+      "payload": {
+        "status": "unavailable",
+        "reason": "older_report",
+        "nodes": [],
+        "edges": []
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "another kind of line",
+      "payload": {
+        "status": "ready",
+        "reason": null,
+        "nodes": [
+          {
+            "id": "a1",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          },
+          {
+            "id": "perspective-1",
+            "type": "counterargument",
+            "text": "What parents who work early think.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": null,
+            "added": "perspective"
+          }
+        ],
+        "edges": [
+          {
+            "from": "a1",
+            "to": "a1",
+            "type": "likes"
+          }
+        ]
+      }
+    },
+    {
+      "name": "more than forty nodes",
+      "payload": {
+        "status": "ready",
+        "reason": null,
+        "nodes": [
+          {
+            "id": "a0",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          },
+          {
+            "id": "a1",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          },
+          {
+            "id": "a2",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          },
+          {
+            "id": "a3",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          },
+          {
+            "id": "a4",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          },
+          {
+            "id": "a5",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          },
+          {
+            "id": "a6",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          },
+          {
+            "id": "a7",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          },
+          {
+            "id": "a8",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          },
+          {
+            "id": "a9",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          },
+          {
+            "id": "a10",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          },
+          {
+            "id": "a11",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          },
+          {
+            "id": "a12",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          },
+          {
+            "id": "a13",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          },
+          {
+            "id": "a14",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          },
+          {
+            "id": "a15",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          },
+          {
+            "id": "a16",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          },
+          {
+            "id": "a17",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          },
+          {
+            "id": "a18",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          },
+          {
+            "id": "a19",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          },
+          {
+            "id": "a20",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          },
+          {
+            "id": "a21",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          },
+          {
+            "id": "a22",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          },
+          {
+            "id": "a23",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          },
+          {
+            "id": "a24",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          },
+          {
+            "id": "a25",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          },
+          {
+            "id": "a26",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          },
+          {
+            "id": "a27",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          },
+          {
+            "id": "a28",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          },
+          {
+            "id": "a29",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          },
+          {
+            "id": "a30",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          },
+          {
+            "id": "a31",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          },
+          {
+            "id": "a32",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          },
+          {
+            "id": "a33",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          },
+          {
+            "id": "a34",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          },
+          {
+            "id": "a35",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          },
+          {
+            "id": "a36",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          },
+          {
+            "id": "a37",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          },
+          {
+            "id": "a38",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          },
+          {
+            "id": "a39",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          },
+          {
+            "id": "a40",
+            "type": "position",
+            "text": "Schools should start later.",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "teenagers sleep late",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "strength": 3,
+            "added": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "perspective-1",
+            "to": "a1",
+            "type": "attacks"
+          }
+        ]
+      }
+    }
+  ]
+}

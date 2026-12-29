@@ -1,6 +1,6 @@
 import { cx } from '../../lib/cx.js';
 import { clock } from '../../lib/format.js';
-import { AgainstMark, AlertIcon, CheckIcon, ChevronDownIcon, ForMark } from '../icons.jsx';
+import { AgainstMark, AlertIcon, CheckIcon, ChevronDownIcon, ExploreMark, ForMark } from '../icons.jsx';
 import { Avatar, SideBadge } from '../ui/display.jsx';
 
 /**
@@ -144,14 +144,17 @@ export function QuoteBlock({ id, quote, seconds, lang, kind, number, heading, sl
   );
 }
 
-/** Who is in the room, which side they hold, and what they are doing right now, in words. */
-export function ParticipantCard({ name, about, side, sideLabel, status, active = false }) {
+/**
+ * Who is in the room, which side they hold, and what they are doing right now, in words. The person has the warm white
+ * ring in every mode, and the badge next to it says the side (ROOM-06).
+ */
+export function ParticipantCard({ name, about, side, sideLabel, status, own = false, active = false }) {
   return (
     <div
       aria-current={active || undefined}
       className={cx('flex items-center gap-3 border-l-2 py-2 pl-3', active ? 'border-text' : 'border-transparent')}
     >
-      <Avatar name={name} kind={side ?? 'person'} />
+      <Avatar name={name} kind={own ? 'person' : (side ?? 'person')} />
       <div className="min-w-0 grow">
         <p className="truncate text-16 font-medium">{name}</p>
         <p className="truncate text-14 text-muted">{about}</p>
@@ -164,25 +167,39 @@ export function ParticipantCard({ name, about, side, sideLabel, status, active =
   );
 }
 
+const VOICES = {
+  for: { Mark: ForMark, mark: 'text-for', paper: 'bg-for-dim' },
+  against: { Mark: AgainstMark, mark: 'text-against', paper: 'bg-against-dim' },
+  explore: { Mark: ExploreMark, mark: 'text-muted', paper: 'bg-raised' },
+};
+
+/** The moderator of a discussion: neutral, on no side, and quieter than anybody who argues. */
+export const ModeratorLine = ({ name, lang, text }) => (
+  <p className="border-l border-line-strong pl-4 text-14 text-muted">
+    <span className="font-medium text-text">{name}</span> <span lang={lang}>{text}</span>
+  </p>
+);
+
 /**
  * One message in a live debate. For sits left, Against sits right, and the person's own words have the warm white edge.
- * `pending` says that more is coming.
+ * `pending` says that more is coming, `quote` is what it answers, and `actions` are buttons below it.
+ * @param {{speaker: string, side: 'for' | 'against' | 'explore', own?: boolean, lang?: string, sentences: string[],
+ *   pending?: string, quote?: string | null, actions?: import('react').ReactNode}} props
  */
-export function MessageBubble({ speaker, side, own = false, lang, sentences, pending }) {
-  const Mark = side === 'against' ? AgainstMark : ForMark;
+export function MessageBubble({ speaker, side, own = false, lang, sentences, pending, quote, actions }) {
+  const { Mark, mark, paper } = VOICES[side];
   return (
     <article className={cx('flex w-11/12 flex-col gap-1 sm:w-3/4', side === 'against' && 'self-end')}>
       <p className={cx('flex items-center gap-2 text-14 font-medium', side === 'against' && 'justify-end')}>
-        <Mark className={cx('size-3', side === 'against' ? 'text-against' : 'text-for')} />
+        <Mark className={cx('size-3', mark)} />
         {speaker}
       </p>
-      <div
-        className={cx(
-          'rounded-panel px-4 py-3',
-          side === 'against' ? 'bg-against-dim' : 'bg-for-dim',
-          own && 'border-2 border-text',
+      <div className={cx('rounded-panel px-4 py-3', paper, own && 'border-2 border-text')}>
+        {quote && (
+          <blockquote lang={lang} className="mb-2 border-l-2 border-line-strong pl-3 text-14 text-muted">
+            “{quote}”
+          </blockquote>
         )}
-      >
         <p lang={lang} className="text-18">
           {sentences.join(' ')}
         </p>
@@ -192,6 +209,7 @@ export function MessageBubble({ speaker, side, own = false, lang, sentences, pen
           </p>
         )}
       </div>
+      {actions && <div className={cx('flex flex-wrap', side === 'against' && 'justify-end')}>{actions}</div>}
     </article>
   );
 }

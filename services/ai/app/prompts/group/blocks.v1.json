@@ -1,0 +1,39 @@
+{
+  "traits": {
+    "agent_a": "Concrete. You explain with one everyday example at a time, and you say what would actually happen.",
+    "agent_b": "Skeptical. You look for the cost, the exception and the person who loses, and you ask who pays."
+  },
+  "tasks": {
+    "open": "Open the discussion with one reason for your side. Say it so clearly that anybody can disagree with it.",
+    "discuss": "Take part in the discussion. The newest message is the last one in recent_turns.",
+    "close": "Close with one or two sentences: the best thing the PERSON brought into this discussion, and why you still hold your side."
+  },
+  "repairs": {
+    "too_short": "Your last try had too little that could be shown. Write complete sentences without statistics, studies or quotes.",
+    "position": "Your last try left your side. You argue $side the proposition.",
+    "repeats": "Your last try repeated your own earlier message. Bring a new reason or a new example.",
+    "debts": "Your last try did not answer what is owed. Take up those words, answer them, and list the ids."
+  },
+  "safe": {
+    "en": {
+      "answer": "You said: \"$claim\" I take that point seriously, and I still argue $side here. Let me ask it the other way round: who would be worse off if you are right, and what would you tell them?",
+      "stay": "I stay with my side of this topic and argue $side it. Tell me which part of that you find weakest, and I will answer exactly that part.",
+      "close": "Thank you for this discussion. I still argue $side the proposition, and your questions made me say more clearly why."
+    },
+    "hi": {
+      "answer": "आपने कहा: \"$claim\" मैं इस बात को गंभीरता से लेता हूँ, फिर भी मेरा पक्ष वही है: $side। इसे उल्टा करके पूछता हूँ: अगर आप सही हैं तो नुकसान किसका होगा, और आप उनसे क्या कहेंगे?",
+      "stay": "मैं अपने पक्ष पर कायम हूँ, और वह है: $side। बताइए कि इसमें आपको सबसे कमज़ोर हिस्सा कौन सा लगता है, और मैं ठीक उसी का जवाब दूँगा।",
+      "close": "इस चर्चा के लिए धन्यवाद। मेरा पक्ष अब भी वही है: $side। आपके सवालों से मुझे अपनी बात और साफ़ कहनी पड़ी।"
+    },
+    "hi-Latn": {
+      "answer": "Aapne kaha: \"$claim\" Main is baat ko seriously leta hoon, phir bhi mera side wahi hai: $side. Ise ulta karke poochta hoon: agar aap sahi hain toh nuksaan kiska hoga, aur aap unse kya kahenge?",
+      "stay": "Main apne side par kaayam hoon, aur woh hai: $side. Bataiye ki isme aapko sabse kamzor hissa kaunsa lagta hai, aur main theek usi ka jawab doonga.",
+      "close": "Is discussion ke liye thank you. Mera side ab bhi wahi hai: $side. Aapke sawaalon se mujhe apni baat aur saaf kehni padi."
+    }
+  },
+  "sides": {
+    "en": { "for": "for", "against": "against" },
+    "hi": { "for": "पक्ष में", "against": "विपक्ष में" },
+    "hi-Latn": { "for": "paksh mein", "against": "vipaksh mein" }
+  }
+}

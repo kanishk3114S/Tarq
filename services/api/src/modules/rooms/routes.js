@@ -13,7 +13,20 @@ const ENDS = new Set(['evaluation.ready']);
  * @param {{services: any, sse: any, modes: string[]}} dependencies
  */
 export function roomRoutes({ services, sse, modes }) {
-  const { turns, room, replyAudio, transcripts, evaluations, recordings, debates, easier } = services;
+  const {
+    turns,
+    room,
+    replyAudio,
+    transcripts,
+    evaluations,
+    recordings,
+    debates,
+    easier,
+    discussion,
+    notifications,
+    repairs,
+    maps,
+  } = services;
   const router = Router();
   const idOf = (res) => res.locals.user._id;
 
@@ -30,7 +43,15 @@ export function roomRoutes({ services, sse, modes }) {
     const { id } = req.params;
     const snapshot = () => room.snapshot(idOf(res), id);
     await snapshot(); // Somebody else's debate answers 404 before anything is opened.
-    await sse.serve(req, res, { topic: id, snapshot, endsOn: ENDS, onBeat: () => void room.beat(id).catch(() => {}) });
+    const quietly = (work) => void work.catch(() => {});
+    // PRD 25: whoever watches this line sees the report arrive and needs no message about it.
+    await notifications.here(idOf(res), id);
+    res.on('close', () => quietly(notifications.gone(idOf(res), id)));
+    const onBeat = () => {
+      quietly(room.beat(id));
+      quietly(notifications.here(idOf(res), id));
+    };
+    await sse.serve(req, res, { topic: id, snapshot, endsOn: ENDS, onBeat });
   });
 
   router.get('/:id/turns', async (req, res) => {
@@ -48,6 +69,21 @@ export function roomRoutes({ services, sse, modes }) {
     router.post(`/:id/turns/:turnId/${action}`, async (req, res) => {
       const { id, turnId } = req.params;
       sendData(res, room.presentTurn(await turns[action](idOf(res), id, turnId, res.locals.requestId)));
+    });
+  }
+  /** GROUP-06. What was heard goes out, as it is or corrected, or is thrown away. */
+  router.post('/:id/turns/:turnId/send', validateBody('turn-send-request'), async (req, res) => {
+    const { id, turnId } = req.params;
+    sendData(res, room.presentTurn(await turns.send(idOf(res), id, turnId, req.body, res.locals.requestId)));
+  });
+  router.post('/:id/turns/:turnId/discard', async (req, res) => {
+    sendData(res, room.presentTurn(await turns.discard(idOf(res), req.params.id, req.params.turnId)));
+  });
+  for (const action of ['hand', 'pass']) {
+    router.post(`/:id/${action}`, validateBody(`debate-${action}-request`), async (req, res) => {
+      const { id } = req.params;
+      await discussion[action](idOf(res), id, req.body, res.locals.requestId);
+      sendData(res, (await room.snapshot(idOf(res), id)).data);
     });
   }
   /** Playback finished. The next turn never waits for it (FLOW-04), so there is nothing to change. */
@@ -78,6 +114,25 @@ export function roomRoutes({ services, sse, modes }) {
   router.post('/:id/evaluation/feedback', validateBody('evaluation-feedback-request'), async (req, res) => {
     sendData(res, await evaluations.feedback(idOf(res), req.params.id, req.body));
   });
+
+  /** What the last attempt at this topic said to work on (PRD 23.1). */
+  router.get('/:id/focus', async (req, res) => sendData(res, await evaluations.focus(idOf(res), req.params.id)));
+
+  /** The points of the debate and how they hang together (PRD 23.4). */
+  router.get('/:id/argument-map', async (req, res) => sendData(res, await maps.get(idOf(res), req.params.id)));
+
+  router.get('/:id/repairs', async (req, res) => sendData(res, await repairs.list(idOf(res), req.params.id)));
+  router.post('/:id/repairs', validateBody('repair-create-request'), async (req, res) => {
+    const { user, requestId } = res.locals;
+    const made = await repairs.create(user, req.params.id, req.body, req.get('idempotency-key'), requestId);
+    sendData(res, made, { status: 201 });
+  });
+  for (const action of ['submit', 'retry']) {
+    router.post(`/:id/repairs/:repairId/${action}`, async (req, res) => {
+      const { user, requestId } = res.locals;
+      sendData(res, await repairs[action](user, req.params.id, req.params.repairId, requestId));
+    });
+  }
 
   router.get('/:id/recordings', async (req, res) => {
     await debates.get(idOf(res), req.params.id);

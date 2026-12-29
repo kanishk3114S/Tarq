@@ -14,7 +14,7 @@ const invalid = (field, issue, message) => new AppError('VALIDATION_ERROR', mess
 
 /**
  * Debates from setup to the end (PRD 8, 13). Every method takes the person first and finds only what is theirs.
- * @param {{db: any, debates: ReturnType<typeof import('./repository.js').createDebateRepository>, lifecycle: ReturnType<typeof import('./lifecycle.js').createLifecycle>, topics: any, quotas: any, idempotency: any, limits: any, voices: string[], hooks: {started: (debate: any, requestId: string, session: any) => Promise<void>, resumed: (debate: any) => object, afterResume: (debate: any, requestId: string, session: any) => Promise<void>}}} dependencies `hooks` let a mode do its part in the same transaction.
+ * @param {{db: any, debates: ReturnType<typeof import('./repository.js').createDebateRepository>, lifecycle: ReturnType<typeof import('./lifecycle.js').createLifecycle>, topics: any, quotas: any, idempotency: any, limits: any, voices: string[], hooks: {started: (debate: any, requestId: string, session: any, user: any) => Promise<void>, resumed: (debate: any) => object, afterResume: (debate: any, requestId: string, session: any) => Promise<void>, scoresChanged: (userId: any) => Promise<any>}}} dependencies `hooks` let a mode do its part in the same transaction.
  */
 export function createDebateService({ db, debates, lifecycle, topics, quotas, idempotency, limits, voices, hooks }) {
   const { lifecycle: rules } = limits;
@@ -137,7 +137,7 @@ export function createDebateService({ db, debates, lifecycle, topics, quotas, id
               session,
             );
             await quotas.reserve(user._id, current.mode, { day, session });
-            await hooks.started(started, requestId, session);
+            await hooks.started(started, requestId, session, user);
           },
         }),
       );
@@ -161,7 +161,10 @@ export function createDebateService({ db, debates, lifecycle, topics, quotas, id
       );
     },
 
-    /** The same debate once more, or from the other side. @param {any} user @param {string} id @param {{switch_side: boolean}} body @param {unknown} key @param {string} requestId */
+    /**
+     * The same debate once more. The other side is always argued alone, and it is a debate of its own (PRD 23.3).
+     * @param {any} user @param {string} id @param {{switch_side: boolean}} body @param {unknown} key @param {string} requestId
+     */
     async repeat(user, id, body, key, requestId) {
       const before = await own(user._id, id);
       if (!OVER.includes(before.status)) throw lifecycle.conflict();
@@ -176,15 +179,18 @@ export function createDebateService({ db, debates, lifecycle, topics, quotas, id
         fields: async () => {
           await assertRoomForDraft(user._id);
           const { mode, topic, user_position: side, difficulty, language, input_mode: input, config } = before;
+          const same = { topic, difficulty, language, input_mode: input };
+          const keep = { keep_audio: user.settings.privacy.keep_audio };
+          if (body.switch_side) {
+            const alone = { mode: 'solo', config: { length_minutes: limits.solo.default_minutes } };
+            return { ...same, ...keep, ...alone, user_position: OTHER_SIDE[side], switched_from: id };
+          }
           return {
+            ...same,
+            ...keep,
             mode,
-            topic,
-            user_position: body.switch_side ? OTHER_SIDE[side] : side,
-            difficulty,
-            language,
-            input_mode: input,
+            user_position: side,
             config,
-            keep_audio: user.settings.privacy.keep_audio,
             attempt_group_id: before.attempt_group_id,
             attempt_number: (await debates.attempts(user._id, before.attempt_group_id)) + 1,
           };
@@ -198,6 +204,7 @@ export function createDebateService({ db, debates, lifecycle, topics, quotas, id
       const now = new Date();
       const hidden = await debates.hide(userId, id, [...RUNNING], now);
       if (!hidden) throw new AppError('DEBATE_STATE_CONFLICT', 'End this debate before you delete it.');
+      if (hidden.score_summary) await hooks.scoresChanged(userId);
       return { id, undo_until: new Date(now.getTime() + undoMs).toISOString() };
     },
     /** @param {any} userId @param {string} id */
@@ -205,6 +212,7 @@ export function createDebateService({ db, debates, lifecycle, topics, quotas, id
       const since = new Date(Date.now() - undoMs - UNDO_SLACK_MS);
       const debate = ID.test(id) ? await debates.unhide(userId, id, since) : null;
       if (!debate) throw missing();
+      if (debate.score_summary) await hooks.scoresChanged(userId);
       return debate;
     },
 

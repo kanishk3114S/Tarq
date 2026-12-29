@@ -225,6 +225,12 @@ export function AccessibilitySettings() {
             />
             <p className="mt-2 text-14 text-muted">{copy.accessibility.talkText}</p>
           </div>
+          <Switch
+            label={copy.accessibility.moreTime}
+            description={copy.accessibility.moreTimeText}
+            checked={accessibility.more_time}
+            onChange={(value) => change.mutate({ accessibility: { more_time: value } })}
+          />
         </Group>
       )}
     </Loaded>

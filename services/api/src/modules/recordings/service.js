@@ -80,7 +80,8 @@ export function createRecordings({ recordings, storage, consents, users, ai, rul
       }
     },
     /** It arrived. Without consent it stays until its words are safe, and never past a day after the end. */
-    accept: (row, session) => recordings.update(row._id, { status: 'ready', delete_after: null }, session),
+    accept: (row, session, until = null) =>
+      recordings.update(row._id, { status: 'ready', delete_after: until }, session),
     get: recordings.get,
     sourceUrl: (row) => storage.downloadUrl(row.object_key),
 

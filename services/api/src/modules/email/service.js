@@ -10,9 +10,10 @@ const URGENT = 1;
  * @param {{queues: any, outbox: any, transport: ReturnType<typeof import('../../platform/email.js').createEmail>, secret: string, logger: import('pino').Logger}} dependencies
  */
 export function createMailer({ queues, outbox, transport, secret, logger }) {
-  const jobFor = ({ to, template, data, expiresAt = null }, requestId) => {
+  const jobFor = ({ to, template, data, expiresAt = null, unsubscribe }, requestId) => {
     const id = newResourceId('eml');
-    const sealed = seal({ to, template, data, expires_at: expiresAt?.toISOString() ?? null }, secret);
+    const expires = expiresAt?.toISOString() ?? null;
+    const sealed = seal({ to, template, data, expires_at: expires, unsubscribe }, secret);
     return { job_id: `email.${id}`, payload: { request_id: requestId, resource_id: id, sealed } };
   };
   return {
@@ -21,7 +22,7 @@ export function createMailer({ queues, outbox, transport, secret, logger }) {
       const { job_id: jobId, payload } = jobFor(message, requestId);
       await queues.email.add('send', payload, { jobId, priority: URGENT });
     },
-    /** For notices about a saved change: sent only if the change is saved (JOB-06). @param {{to: string, template: string, data?: object}} message @param {string} requestId @param {import('mongoose').ClientSession} session */
+    /** For notices about a saved change: sent only if the change is saved (JOB-06). @param {{to: string, template: string, data?: object, unsubscribe?: string}} message `unsubscribe` is where one click says no (NOTIF-01). @param {string} requestId @param {import('mongoose').ClientSession} session */
     notify: ({ data = {}, ...message }, requestId, session) =>
       outbox.add({ queue: 'email', name: 'send', ...jobFor({ ...message, data }, requestId) }, session),
 
@@ -39,7 +40,11 @@ export function createMailer({ queues, outbox, transport, secret, logger }) {
         logger.warn({ event: 'message.expired', request_id: requestId, resource_id: id });
         return;
       }
-      await transport.send({ to: message.to, messageId: `<${id}@tarq>`, ...renderEmail(message) });
+      const headers = message.unsubscribe && {
+        'List-Unsubscribe': `<${message.unsubscribe}>`,
+        'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+      };
+      await transport.send({ to: message.to, messageId: `<${id}@tarq>`, headers, ...renderEmail(message) });
       logger.info({ event: 'message.sent', request_id: requestId, resource_id: id, template: message.template });
     },
   };
