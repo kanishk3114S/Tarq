@@ -13,7 +13,7 @@ The owner has no budget (Q-03, 28 December 2026). So far the answer is zero, not
 - **Strict answers**: Groq only guarantees the shape of an answer when every field is required, so the schema is tightened on the way out. What comes back is still checked against our own contract.
 - **Limits are respected before asking**: 8,000 tokens a minute, question and longest answer together. A shorter answer is allowed when the question is long, and nothing is sent when it cannot fit. A wait of up to 65 seconds is waited out. The limit of the day is not.
 - **A scoring run is saved after each debate**, so it can go on the next day.
-- **No live opponent on Groq yet.** DUO and GROUP need answers sentence by sentence, which is Phase 5 and 6. The configuration refuses it.
+- **The DUO opponent and both GROUP agents run on Groq too** (`openai/gpt-oss-120b`). Groq does not stream answers that must match a schema, so an answer arrives in one piece. Two agents share one limit per minute, so the second may have to wait for up to a minute.
 
 ## Limits to know
 
