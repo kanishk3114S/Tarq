@@ -199,7 +199,7 @@ test('kept recordings: shorter time, then all deleted (Journey 8)', async ({ pag
   await expect(page.getByText('Saved').first()).toBeVisible();
   await page.getByRole('button', { name: 'Delete all recordings' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Delete all recordings' }).click();
-  await expect(page.getByText('Your recordings are being deleted')).toBeVisible();
+  await expect(page.getByText('Your recordings are being deleted', { exact: true })).toBeVisible();
   await expect.poll(() => isStored(uploads[0]), { timeout: 20_000 }).toBe(false);
 });
 

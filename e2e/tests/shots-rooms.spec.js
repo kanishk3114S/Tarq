@@ -69,6 +69,12 @@ test('solo by voice', async ({ page }) => {
   await page.getByRole('button', { name: 'Use this take' }).click();
   await expect(page.getByRole('button', { name: 'Get my feedback' })).toBeVisible({ timeout: 20_000 });
   await take(page, 'solo-transcript-check', { long: true });
+  const line = page.getByRole('textbox', { name: 'Line at 0:08' });
+  const heard = await line.inputValue();
+  await line.fill('Ek bilkul nayi line, jo recording mein kahin nahi thi aur ab poore argument ko badal deti hai.');
+  await expect(page.getByText(/This is now more of a rewrite/)).toBeVisible();
+  await take(page, 'solo-transcript-rewritten', { long: true });
+  await line.fill(heard);
   await page.getByRole('button', { name: 'Get my feedback' }).click();
   await report(page);
   await expect(page.getByRole('heading', { name: 'Your report' })).toBeVisible();
@@ -85,8 +91,38 @@ test('solo in writing, compared with the time before', async ({ page }) => {
     const { id } = await makeDebate(page, person, { input_mode: 'text' });
     await start(page, id);
     await page.getByRole('textbox', { name: 'Your argument' }).fill(WORDS);
-    if (round === 1) await take(page, 'solo-writing');
+    if (round === 1) {
+      await take(page, 'solo-writing');
+      // The stand-in is done at once. The page hears nothing after "evaluating" until the pictures are taken.
+      let held = false;
+      await page.route('**/debates/*/room', async (route) => {
+        if (held) return;
+        const response = await route.fetch();
+        held = (await response.json()).data.debate.status === 'evaluating';
+        await route.fulfill({ response });
+      });
+      await page.route('**/debates/*/events', async (route) => {
+        if (held) return;
+        const response = await route.fetch({
+          url: route
+            .request()
+            .url()
+            .replace(/events$/, 'room'),
+        });
+        const { data } = await response.json();
+        held = data.debate.status === 'evaluating';
+        const body = `event: state\ndata: ${JSON.stringify(data)}\n\n`;
+        await route.fulfill({ headers: response.headers(), contentType: 'text/event-stream', body });
+      });
+      await page.reload();
+    }
     await page.getByRole('button', { name: 'Get my feedback' }).click();
+    if (round === 1) {
+      await expect(page.getByRole('heading', { name: 'Working on your report' })).toBeVisible();
+      await take(page, 'solo-evaluating');
+      await page.unrouteAll({ behavior: 'ignoreErrors' });
+      await page.reload();
+    }
     await report(page);
     await expect(page.getByRole('heading', { name: 'Your report' })).toBeVisible();
     await expect(page.locator('[aria-busy=true]')).toHaveCount(0);
@@ -156,9 +192,13 @@ test('duo in trouble, and paused', async ({ page }) => {
     input_mode: 'text',
     config: { rounds: 3, personality: 'friendly', voice: null, speed: 1 },
   });
+  // A browser without any voice, and TARQ has none of its own yet (FAIL-02).
+  await page.addInitScript(() => delete Window.prototype.speechSynthesis && delete window.speechSynthesis);
   await start(page, id);
   const field = page.getByRole('textbox', { name: 'Your answer' });
   await expect(field).toBeEnabled({ timeout: 20_000 });
+  await expect(page.getByText(/Voices are not available right now/)).toBeVisible();
+  await take(page, 'duo-no-voice');
   await field.fill('A later start helps because teenagers sleep later. lostthread');
   await page.getByRole('button', { name: 'Send', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Your opponent lost the thread' })).toBeVisible({ timeout: 25_000 });

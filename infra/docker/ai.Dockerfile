@@ -5,6 +5,8 @@ RUN python -m venv /venv && /venv/bin/pip install --no-cache-dir --require-hashe
 
 FROM python:3.12.16-slim
 ENV PATH=/venv/bin:$PATH PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 TARQ_ROOT=/app BIND_HOST=0.0.0.0
+# Recordings arrive in whatever the browser makes and become one format (UPLOAD-04).
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
 RUN useradd --system --uid 10001 tarq
 WORKDIR /app/services/ai
 COPY --from=dependencies /venv /venv

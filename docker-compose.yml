@@ -25,6 +25,12 @@ x-node: &node
     redis: { condition: service_healthy }
   stop_grace_period: 65s
 
+# `up --wait` only waits for services that say when they are ready.
+x-ready: &ready
+  interval: 3s
+  timeout: 5s
+  retries: 40
+
 services:
   mongo:
     image: mongo:9.0.9
@@ -83,12 +89,24 @@ services:
       LANGSMITH_API_KEY: ${LANGSMITH_API_KEY}
       LANGSMITH_PROJECT: ${LANGSMITH_PROJECT}
       ALLOW_LIVE_PROVIDERS: ${ALLOW_LIVE_PROVIDERS}
+    healthcheck:
+      <<: *ready
+      test: [CMD, python, -c, "import urllib.request as r; r.urlopen('http://127.0.0.1:8000/health/live', timeout=3)"]
     stop_grace_period: 60s
 
   api:
     <<: *node
     command: [node, src/server.js]
     ports: ['127.0.0.1:4000:4000']
+    healthcheck:
+      <<: *ready
+      test:
+        [
+          CMD,
+          node,
+          -e,
+          "fetch('http://127.0.0.1:4000/api/v1/health/ready').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))",
+        ]
 
   worker:
     <<: *node
@@ -109,6 +127,15 @@ services:
       API_ORIGIN: ${API_ORIGIN}
       STORAGE_ORIGIN: ${OBJECT_STORAGE_ENDPOINT}
     ports: ['127.0.0.1:5173:5173']
+    healthcheck:
+      <<: *ready
+      test:
+        [
+          CMD,
+          node,
+          -e,
+          "fetch('http://127.0.0.1:5173/healthz').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))",
+        ]
 
   # `docker compose --profile proxy up` puts nginx in front of the api on port 8080, to check that events are not buffered.
   proxy:

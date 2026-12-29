@@ -21,8 +21,10 @@ export default defineConfig({
   projects: [
     // Only pictures for the phase reports: `SHOTS=folder npx playwright test --project=shots`.
     ...(process.env.SHOTS ? [{ name: 'shots', use: desktop, testMatch: /shots/ }] : []),
-    { name: 'desktop', use: desktop, testIgnore: /resilience|shots/ },
-    { name: 'phone', use: phone, testIgnore: /headers|resilience|shots/ },
+    // One timing, alone: `LATENCY=1 npx playwright test --project=latency`.
+    ...(process.env.LATENCY ? [{ name: 'latency', use: desktop, testMatch: /latency/ }] : []),
+    { name: 'desktop', use: desktop, testIgnore: /resilience|shots|latency/ },
+    { name: 'phone', use: phone, testIgnore: /headers|resilience|shots|latency/ },
     // Safari's engine. Set E2E_WEBKIT=0 where it is not installed.
     ...(!safari ? [] : [{ name: 'safari', use: { ...devices['iPhone 14'] }, testMatch: /landing|skeleton/ }]),
     // Kills the one worker everybody shares, so it runs alone, last.

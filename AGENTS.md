@@ -4,7 +4,7 @@ TARQ is a voice-first place to practise arguing.
 SOLO trains one complete argument, DUO a debate against an AI opponent, GROUP a discussion with two AI speakers.
 Feedback quotes the person's own words. A model picks levels, code computes scores.
 Debates run in English, Hinglish and Hindi. The interface is English.
-Phases 0 to 3 exist: the foundation, the design system, the public pages, accounts, and everything around a debate: topics, setup, history. Nobody can debate yet: every mode is closed in `config/limits.json`.
+Phases 0 to 5 exist: the foundation, the design system, the public pages, accounts, topics, setup, history, and the SOLO and DUO rooms with recording, reports and replay. GROUP does not. Every mode is still closed in `config/limits.json`; `OPEN_MODES=solo,duo` in `.env` opens them on one computer ([first-debate.md](docs/runbooks/first-debate.md)).
 
 ## Read first
 

@@ -44,7 +44,7 @@ The model never invents the final number. It picks a level for each skill and ha
 
 ## Where it stands
 
-TARQ is being built in the open, one phase at a time. **You cannot hold a debate yet.**
+TARQ is being built in the open, one phase at a time. **SOLO and DUO run on your own computer. They are closed for everybody else until the scores are proven.** [Try your first debate](docs/runbooks/first-debate.md).
 
 | Phase | What                                       | State                                                     |
 | ----- | ------------------------------------------ | --------------------------------------------------------- |
@@ -52,10 +52,22 @@ TARQ is being built in the open, one phase at a time. **You cannot hold a debate
 | 0B    | The evaluator that scores an argument      | Built with stand-ins, not yet proven with a real AI model |
 | 2     | Accounts, sessions, settings               | Built                                                     |
 | 3     | Topics, debate setup, history, home screen | Built                                                     |
-| 4     | SOLO                                       | Next                                                      |
-| 5, 6  | DUO and GROUP                              | Planned                                                   |
+| 4     | SOLO: record, transcript, report, replay   | Built, closed until the scores are proven                 |
+| 5     | DUO: a live debate against one AI          | Built, closed until the scores are proven                 |
+| 6     | GROUP                                      | Planned                                                   |
 
 Details and test results are in the [phase reports](docs/phase-reports/).
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/phase-reports/screenshots/phase-4-5/duo-opponent-speaks-desktop.png" alt="A DUO debate: the opponent speaks, your microphone is off until you stop it and answer"></td>
+    <td width="50%"><img src="docs/phase-reports/screenshots/phase-4-5/solo-recording-desktop.png" alt="A SOLO recording: time spoken, time left, your notes and what counts"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>DUO, against an AI</sub></td>
+    <td align="center"><sub>SOLO, one whole argument</sub></td>
+  </tr>
+</table>
 
 <table>
   <tr>
@@ -92,7 +104,7 @@ Accounts, debates and emails are gone when you stop `npm run dev`. The `/dev` pa
 <details>
 <summary><b>With Docker instead</b></summary>
 
-`npm ci`, `npm run setup -- --env-only`, `npm run dev:docker`. The inbox is on http://localhost:8025.
+`npm ci`, `npm run setup -- --env-only`, `npm run dev:docker`. The inbox is on http://localhost:8025. Recording does not work this way yet: the browser cannot reach the storage inside Docker. Use `npm run dev` for that.
 
 </details>
 
