@@ -9,9 +9,9 @@ const DEFAULT_AVATAR_SIZE = 256;
 
 /**
  * Everything under `/users/me`. There is no route that takes another person's id.
- * @param {{sessions: any, users: any, avatars: any, account: any, quotas: any, recordings: any, presentUser: (user: any) => object, avatarMb: number}} dependencies
+ * @param {{sessions: any, users: any, avatars: any, account: any, exports: any, quotas: any, recordings: any, presentUser: (user: any) => object, avatarMb: number}} dependencies
  */
-export function userRoutes({ sessions, users, avatars, account, quotas, recordings, presentUser, avatarMb }) {
+export function userRoutes({ sessions, users, avatars, account, exports, quotas, recordings, presentUser, avatarMb }) {
   const router = Router();
   const recent = requireRecent(sessions);
   const picture = express.raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: avatarMb * 1024 * 1024 });
@@ -60,6 +60,19 @@ export function userRoutes({ sessions, users, avatars, account, quotas, recordin
   router.delete('/sessions/:id', async (req, res) => {
     await sessions.endOne(res.locals.user._id, req.params.id);
     sendData(res, {});
+  });
+
+  /** PRD 53.4. Asking for the copy, and opening it, both need a recent sign-in. */
+  router.get('/export', async (_req, res) => sendData(res, await exports.latest(res.locals.user._id)));
+  router.post('/export', recent, async (req, res) => {
+    const made = await exports.create(res.locals.user, req.get('idempotency-key'), res.locals.requestId);
+    sendData(res, made, { status: 202 });
+  });
+  router.get('/export/:id', async (req, res) => {
+    sendData(res, await exports.get(res.locals.user._id, req.params.id));
+  });
+  router.get('/export/:id/download', recent, async (req, res) => {
+    sendData(res, await exports.download(res.locals.user._id, req.params.id));
   });
 
   router.post('/deletion', recent, validateBody('user-deletion-request'), async (req, res) => {

@@ -10,6 +10,7 @@ import { useToast } from '../../components/ui/Toast.jsx';
 import { errorText } from '../../lib/errors.js';
 import { fill } from '../../lib/format.js';
 import messages from '../../messages/app.en.json';
+import { ExportData } from './ExportData.jsx';
 import { Group, Loaded } from './parts.jsx';
 import { useChangeSettings, useSettings } from './useSettings.js';
 
@@ -206,6 +207,7 @@ export function PrivacySettings() {
               onConfirm={() => question && setRetention(question.retention, question.count)}
             />
           </Group>
+          <ExportData />
           <DeleteRecordings />
         </div>
       )}

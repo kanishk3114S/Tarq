@@ -9,6 +9,8 @@ import { createSessionRepository } from '../auth/session-repository.js';
 import { createSessions } from '../auth/sessions.js';
 import { createSignIn } from '../auth/sign-in.js';
 import { createTokens } from '../auth/tokens.js';
+import { createExports } from '../exports/service.js';
+import { createOrphans } from './orphans.js';
 import { createDataRequestRepository } from './repository.js';
 import { createAccount } from './service.js';
 import { createRecordingRepository } from '../recordings/repository.js';
@@ -17,7 +19,8 @@ import { createNotificationRepository } from '../notifications/repository.js';
 import { createNotifications } from '../notifications/service.js';
 
 /** Everything about who somebody is, wired together (PRD 18, 19). */
-export function createAccounts({ ai, db, redis, queues, outbox, email, storage, config, product, logger }) {
+export function createAccounts(dependencies) {
+  const { ai, db, redis, queues, outbox, idempotency, email, storage, config, product, logger } = dependencies;
   const { auth: limits, account: accountLimits } = product.limits;
   const secret = config.payloadSecret;
   const userRepository = createUserRepository(db);
@@ -59,12 +62,24 @@ export function createAccounts({ ai, db, redis, queues, outbox, email, storage, 
     logger,
   });
 
+  const exports = createExports({
+    ...shared,
+    requests,
+    idempotency,
+    outbox,
+    storage,
+    limits: accountLimits,
+    refSecret: config.userRefSecret,
+    webOrigin: config.webOrigins[0],
+  });
+
   /** Other modules add theirs. The user goes last, so a crash in between can still be resumed. */
   const erasers = [
     { name: 'avatars', erase: avatars.erase },
     { name: 'recordings', erase: (userId) => recordings.erase({ user_id: userId }) },
     { name: 'sessions', erase: sessionRepository.erase },
     { name: 'consents', erase: consents.erase },
+    { name: 'exports', erase: exports.erase },
     { name: 'data_requests', erase: requests.forget },
     { name: 'notifications', erase: (userId) => notifications.erase({ user_id: userId }) },
     { name: 'user', erase: userRepository.erase },
@@ -84,6 +99,8 @@ export function createAccounts({ ai, db, redis, queues, outbox, email, storage, 
       mailer,
       avatars,
       recordings,
+      exports,
+      orphans: createOrphans({ db, storage, logger }),
       auth: {
         sessions,
         registration: createRegistration({

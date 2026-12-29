@@ -14,6 +14,7 @@ const SCHEDULES = {
   sweep: { every: 60_000 },
   remind: { every: 15 * 60_000 },
   'check-numbers': { pattern: '30 21 * * *', tz: 'UTC' },
+  'check-orphans': { pattern: '0 22 * * 0', tz: 'UTC' },
 };
 
 /** Start the queue consumers and the outbox relay. @param {{config: any, product: any, logger: import('pino').Logger}} context */

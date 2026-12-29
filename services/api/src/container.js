@@ -54,7 +54,19 @@ export async function createContainer({ config, product, logger }) {
     cleanups.push(() => email.close());
     const storage = createStorage(config.storage);
     cleanups.push(() => storage.close());
-    const accounts = createAccounts({ ai, db, redis, queues, outbox, email, storage, config, product, logger });
+    const accounts = createAccounts({
+      ai,
+      db,
+      redis,
+      queues,
+      outbox,
+      idempotency,
+      email,
+      storage,
+      config,
+      product,
+      logger,
+    });
     const debates = createDebates({
       db,
       redis,

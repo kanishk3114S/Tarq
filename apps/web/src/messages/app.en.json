@@ -491,6 +491,21 @@
       "deleting": "Deleting",
       "deleted": "Your recordings are being deleted"
     },
+    "export": {
+      "title": "A copy of your data",
+      "text": "Your profile, settings, debates, words, reports, progress and kept recordings in one zip file: a page to read and a file for computers. You can ask once a day.",
+      "ask": "Prepare my copy",
+      "again": "Prepare a new copy",
+      "asking": "Asking",
+      "preparing": "Your copy is being made. You can leave this page. We send an email when it is ready.",
+      "ready": "Your copy is ready: {size}. It is deleted on {until}.",
+      "leftOut": "{count} recordings did not fit. You can still play them in each debate.",
+      "download": "Download",
+      "opening": "Opening",
+      "failed": "Your copy could not be made. Nothing was lost. Ask for it again.",
+      "expired": "Your last copy was deleted after 72 hours, as planned.",
+      "next": "You can ask for a new copy from {at}."
+    },
     "accessibility": {
       "motion": "Movement on the page",
       "motions": {
@@ -930,6 +945,10 @@
       "token_reuse": {
         "title": "We signed a device out to be safe",
         "text": "An old sign-in was used a second time. If you do not know why, change your password."
+      },
+      "export_ready": {
+        "title": "Your copy is ready",
+        "text": "Download it in Settings, Privacy, within 72 hours."
       },
       "deletion_cancelled": {
         "title": "Your account stays",

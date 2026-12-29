@@ -699,7 +699,7 @@
     }
   },
   "legal": {
-    "draft": "Draft — pending legal review",
+    "draft": "Draft, pending legal review",
     "draftText": "This page describes how TARQ is designed to work. A lawyer has not reviewed it yet, and it will change before TARQ opens to the public. It is not a legal agreement.",
     "privacy": {
       "title": "Privacy",

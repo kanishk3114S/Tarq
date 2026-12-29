@@ -10,6 +10,7 @@ const at = '2026-12-28T10:00:00.000Z';
 const data = {
   purpose: 'login',
   code: '012345',
+  hours: 72,
   minutes: 5,
   at,
   device: '<b>Chrome</b> on Windows',

@@ -24,6 +24,11 @@ export const addSpeech = ({ email }) => control(`/add-speech?email=${encodeURICo
 export const unsubscribeToken = async ({ email }) =>
   (await control(`/unsubscribe-token?email=${encodeURIComponent(email)}`)).token;
 
+export const endGrace = (email) => control(`/end-grace?email=${encodeURIComponent(email)}`);
+export const marksOf = async (email) => (await control(`/marks?email=${encodeURIComponent(email)}`)).marks;
+export const leftovers = async (marks) =>
+  (await control(`/leftovers?marks=${encodeURIComponent(JSON.stringify(marks))}`)).found;
+
 /** Somebody nobody else in this run is. The password is only for this test stack. */
 export const newPerson = (name = 'Asha Rao') => ({
   name,

@@ -46,6 +46,9 @@ schema.index({ key: 1 }, { unique: true, name: 'key' });
 schema.index({ debate_id: 1 }, { name: 'by_debate' });
 schema.index({ created_at: 1 }, { expireAfterSeconds: KEEP_DAYS * 24 * 60 * 60, name: 'retention' });
 
+/** The key is made of the id of a turn or a report, so it goes too. */
+const unlinked = (more = {}) => [{ $set: { ...more, debate_id: null, turn_id: null, key: '$_id' } }];
+
 /** @param {import('mongoose').Connection} connection */
 export function createUsage(connection) {
   const Usage = connection.model('UsageEvent', schema);
@@ -69,9 +72,8 @@ export function createUsage(connection) {
     /** @param {string} key */
     fail: (key) => finish(key, 'failed'),
     /** The record of money stays, the link to what was said goes. @param {string} debateId */
-    unlink: (debateId) => Usage.updateMany({ debate_id: debateId }, { $set: { debate_id: null, turn_id: null } }),
+    unlink: (debateId) => Usage.updateMany({ debate_id: debateId }, unlinked(), { updatePipeline: true }),
     /** @param {string} ref */
-    forget: (ref) =>
-      Usage.updateMany({ user_ref: ref }, { $set: { user_ref: 'erased', debate_id: null, turn_id: null } }),
+    forget: (ref) => Usage.updateMany({ user_ref: ref }, unlinked({ user_ref: 'erased' }), { updatePipeline: true }),
   };
 }

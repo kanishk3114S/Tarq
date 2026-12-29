@@ -42,7 +42,7 @@ export async function startStorage({ port = 0 } = {}) {
     if (req.method === 'PUT' && key) {
       const used = Array.from(objects.values()).reduce((sum, item) => sum + item.body.length, 0);
       if (used + body.length > TOTAL_LIMIT) return res.writeHead(507).end();
-      objects.set(key, { body, type: req.headers['content-type'] });
+      objects.set(key, { body, type: req.headers['content-type'], at: new Date() });
       return res.writeHead(200, { etag: '"local"' }).end();
     }
     if (req.method === 'POST' && searchParams.has('delete')) {
@@ -56,7 +56,12 @@ export async function startStorage({ port = 0 } = {}) {
     }
     if (!key && searchParams.get('list-type') === '2') {
       const found = Array.from(objects.keys()).filter((name) => name.startsWith(searchParams.get('prefix') ?? ''));
-      const items = found.map((name) => `<Contents><Key>${name}</Key></Contents>`).join('');
+      const items = found
+        .map((name) => {
+          const at = objects.get(name).at?.toISOString() ?? new Date().toISOString();
+          return `<Contents><Key>${name}</Key><LastModified>${at}</LastModified></Contents>`;
+        })
+        .join('');
       return xml(res, `<ListBucketResult><IsTruncated>false</IsTruncated>${items}</ListBucketResult>`);
     }
     if (!key) return res.writeHead(200).end();
@@ -64,6 +69,8 @@ export async function startStorage({ port = 0 } = {}) {
     if (!object)
       return res.writeHead(404, { 'content-type': 'application/xml' }).end('<Error><Code>NoSuchKey</Code></Error>');
     const headers = { 'content-type': object.type, 'accept-ranges': 'bytes' };
+    const saved = searchParams.get('response-content-disposition');
+    if (saved) headers['content-disposition'] = saved;
     // A player asks for parts. Without them it cannot jump.
     const part = rangeOf(req.headers.range, object.body.length);
     if (part) {

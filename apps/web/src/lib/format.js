@@ -16,3 +16,9 @@ export const dayAndTime = (date) =>
   new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(
     new Date(date),
   );
+
+/** A size in words, such as 1.4 MB. @param {number} bytes */
+export const fileSize = (bytes) =>
+  bytes < 1_000_000
+    ? `${Math.max(1, Math.round(bytes / 1000))} KB`
+    : `${(bytes / 1_000_000).toFixed(bytes < 10_000_000 ? 1 : 0)} MB`;

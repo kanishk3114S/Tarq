@@ -7,7 +7,7 @@ Branch: `feat/phase-8-production-readiness`. Commit only, never push. No live pr
 | Slice                                                    | State |
 | -------------------------------------------------------- | ----- |
 | 8.1 PRD gaps, settings, passwords, copy, legal drafts    | DONE  |
-| 8.2 Export, deletion audit, orphan check, Journey 10     | TODO  |
+| 8.2 Export, deletion audit, orphan check, Journey 10     | DONE  |
 | 8.3 Admin: planner, users, reviews, failed jobs          | TODO  |
 | 8.3 Admin: spend, switches, evaluator versions           | TODO  |
 | 8.4 Metrics, alerts, error reporter                      | TODO  |

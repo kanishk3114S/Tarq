@@ -1,0 +1,42 @@
+{
+  "schema": "user-export-latest",
+  "valid": [
+    {
+      "name": "never asked",
+      "payload": {
+        "latest": null,
+        "next_at": null
+      }
+    },
+    {
+      "name": "asked today",
+      "payload": {
+        "latest": {
+          "id": "exp_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "status": "ready",
+          "created_at": "2026-12-29T10:00:00.000Z",
+          "expires_at": "2027-01-01T10:02:00.000Z",
+          "size_bytes": 20480,
+          "recordings": 3,
+          "recordings_left_out": 0
+        },
+        "next_at": "2026-12-30T10:00:00.000Z"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "no date",
+      "payload": {
+        "latest": null
+      }
+    },
+    {
+      "name": "text instead of a copy",
+      "payload": {
+        "latest": "ready",
+        "next_at": null
+      }
+    }
+  ]
+}

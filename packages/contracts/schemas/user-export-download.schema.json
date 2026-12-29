@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/user-export-download.schema.json",
+  "title": "A short-lived address of the archive",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["url", "expires_at"],
+  "properties": {
+    "url": {
+      "type": "string",
+      "pattern": "^https?://",
+      "maxLength": 4000
+    },
+    "expires_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$"
+    }
+  }
+}

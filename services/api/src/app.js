@@ -58,6 +58,7 @@ export function createApp({ config, product, logger, checks, cache, services, ss
       users,
       avatars,
       account,
+      exports: services.exports,
       quotas,
       recordings: services.recordings,
       presentUser: present,

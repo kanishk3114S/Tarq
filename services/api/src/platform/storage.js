@@ -8,9 +8,12 @@ import {
   PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
+import { createReadStream } from 'node:fs';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 
 const URL_TTL_SECONDS = 300;
+/** An archive with much sound takes longer than the ten seconds everything else gets. */
+const LONG_REQUEST_MS = 600_000;
 
 /**
  * S3-compatible object storage. Only Node holds these credentials; everyone else gets short-lived URLs (PRD 34).
@@ -21,6 +24,9 @@ export function createStorage({ endpoint, region, bucket, accessKey, secretKey }
     endpoint,
     region,
     forcePathStyle: true,
+    // Otherwise a file is sent in signed pieces, which not every S3-compatible store understands.
+    requestChecksumCalculation: 'WHEN_REQUIRED',
+    responseChecksumValidation: 'WHEN_REQUIRED',
     maxAttempts: 3,
     credentials: { accessKeyId: accessKey, secretAccessKey: secretKey },
     requestHandler: { requestTimeout: 10_000, connectionTimeout: 3000 },
@@ -43,11 +49,42 @@ export function createStorage({ endpoint, region, bucket, accessKey, secretKey }
         throw error;
       }
     },
-    /** @param {string} key */
-    downloadUrl: (key) => sign(new GetObjectCommand({ Bucket: bucket, Key: key })),
+    /** With a name the browser saves it instead of opening it. @param {string} key @param {{seconds?: number, filename?: string}} [options] */
+    downloadUrl: (key, { seconds, filename } = {}) =>
+      sign(
+        new GetObjectCommand({
+          Bucket: bucket,
+          Key: key,
+          ...(filename && { ResponseContentDisposition: `attachment; filename="${filename}"` }),
+        }),
+        seconds,
+      ),
     /** @param {string} key @param {Buffer} body @param {string} contentType */
     put: (key, body, contentType) =>
       client.send(new PutObjectCommand({ Bucket: bucket, Key: key, Body: body, ContentType: contentType })),
+    /** A file from disk, without holding it in memory. @param {string} key @param {string} path @param {{size: number, contentType: string, signal?: AbortSignal}} file */
+    putFile: (key, path, { size, contentType, signal }) =>
+      client.send(
+        new PutObjectCommand({
+          Bucket: bucket,
+          Key: key,
+          Body: createReadStream(path),
+          ContentLength: size,
+          ContentType: contentType,
+        }),
+        { abortSignal: signal, requestTimeout: LONG_REQUEST_MS },
+      ),
+    /** Every name below a prefix, a page at a time. @param {string} prefix Must end with a slash. */
+    async *list(prefix) {
+      let token;
+      do {
+        const page = await client.send(
+          new ListObjectsV2Command({ Bucket: bucket, Prefix: prefix, ContinuationToken: token }),
+        );
+        for (const { Key: key, LastModified: at } of page.Contents ?? []) yield { key, at };
+        token = page.NextContinuationToken;
+      } while (token);
+    },
     /** For small objects only. @param {string} key @returns {Promise<Buffer>} */
     get: async (key) => {
       const { Body } = await client.send(new GetObjectCommand({ Bucket: bucket, Key: key }));

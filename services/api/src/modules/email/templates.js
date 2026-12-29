@@ -67,6 +67,14 @@ const TEMPLATES = {
     subject: 'Your TARQ account stays',
     lines: [`You signed in on ${when(at)}, so nothing will be deleted.`, NOT_YOU],
   }),
+  export_ready: ({ url, hours }) => ({
+    subject: 'Your TARQ data is ready',
+    lines: [
+      'The copy of your data that you asked for is ready.',
+      `Sign in and download it here: ${url}`,
+      `It is deleted after ${hours} hours. If you did not ask for it, sign in, end every session in Settings, Security, and choose a new password.`,
+    ],
+  }),
   report_ready: ({ url, debate_id: id, stop }) => ({
     subject: 'Your TARQ report is ready',
     lines: ['Your debate was read, and the report is waiting for you.', `Open it here: ${url}/debate/${id}/report`],
