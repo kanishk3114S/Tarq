@@ -12,30 +12,48 @@ const format = ({ id, event, data }) => `${id ? `id: ${id}\n` : ''}event: ${even
  * @param {{
  *   events: ReturnType<typeof import('./event-stream.js').createEventStream>,
  *   wakeups: ReturnType<typeof import('./event-stream.js').createWakeups>,
- *   limits: {heartbeat_seconds: number, max_connections: number},
+ *   limits: {heartbeat_seconds: number, max_connections: number, connections_per_person: number},
  *   logger: import('pino').Logger,
  * }} dependencies
  */
 export function createSse({ events, wakeups, limits, logger }) {
   const open = new Set();
+  const countOf = (owner) => [...open].filter((client) => client.owner === owner).length;
 
   /**
    * @param {import('express').Request} req
    * @param {import('express').Response} res
-   * @param {{topic: string, snapshot: () => Promise<{data: object, terminal: boolean}>, endsOn?: Set<string>, onBeat?: () => void}} source `onBeat` runs while the client is there.
+   * @param {{topic: string, snapshot: () => Promise<{data: object, terminal: boolean}>, endsOn?: Set<string>, onBeat?: () => void, owner?: string, isWelcome?: () => Promise<boolean>}} source `onBeat` runs while the client is there. `isWelcome` is asked at each heartbeat: signing out ends what is already open.
    */
-  async function serve(req, res, { topic, snapshot, endsOn = TERMINAL, onBeat }) {
+  async function serve(req, res, { topic, snapshot, endsOn = TERMINAL, onBeat, owner, isWelcome }) {
     if (open.size >= limits.max_connections) {
       throw new AppError('CAPACITY_REACHED', 'TARQ is full right now. Try again in a minute.', { retryable: true });
     }
+    if (owner && countOf(owner) >= limits.connections_per_person) {
+      throw new AppError('RATE_LIMITED', 'This is open in many tabs already. Close one and try again.', {
+        retryable: true,
+      });
+    }
+    // Counted from here on, so that many at once cannot all find room.
+    const client = { owner, end: () => res.end() };
+    open.add(client);
+    const closing = new AbortController();
+    let closed = false;
+    // From the start: whoever leaves while the first look is on its way gives the place back too.
+    res.on('close', () => {
+      closed = true;
+      closing.abort();
+      open.delete(client);
+    });
     let dirty = false;
     let wake = () => {
       dirty = true;
     };
-    const stopListening = await wakeups.listen(events.keyOf(topic), () => wake());
+    let stopListening = () => {};
     let cursor = '';
     let first;
     try {
+      stopListening = await wakeups.listen(events.keyOf(topic), () => wake());
       const lastEventId = req.get('last-event-id');
       if (await events.canResumeFrom(topic, lastEventId)) {
         cursor = /** @type {string} */ (lastEventId);
@@ -47,24 +65,31 @@ export function createSse({ events, wakeups, limits, logger }) {
       if (cursor === lastEventId) first = { ...first, resumed: true };
     } catch (error) {
       stopListening();
+      open.delete(client);
       throw error;
     }
 
-    const client = { end: () => res.end() };
-    open.add(client);
-    let closed = false;
-    const closing = new AbortController();
+    if (closed) {
+      stopListening();
+      return;
+    }
+    const leaveIfUnwelcome = async () => {
+      try {
+        if (!(await isWelcome()) && !closed) res.end();
+      } catch (error) {
+        // The store is away for a moment. The next heartbeat asks again.
+        logger.warn({ event: 'sse.welcome_unknown', request_id: res.locals.requestId, err: error });
+      }
+    };
     const heartbeat = setInterval(() => {
+      if (isWelcome) void leaveIfUnwelcome();
       res.write(format({ event: 'heartbeat', data: {} }));
       onBeat?.();
       wake();
     }, limits.heartbeat_seconds * 1000);
     res.on('close', () => {
-      closed = true;
-      closing.abort();
       clearInterval(heartbeat);
       stopListening();
-      open.delete(client);
     });
 
     res.status(200).set({

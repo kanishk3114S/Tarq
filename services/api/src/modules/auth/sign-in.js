@@ -34,7 +34,8 @@ export function createSignIn({
   const slotKey = (email) => `password:slot:${hmac(pepper, 'subject', email)}`;
   const answer = { resend_after_seconds: limits.otp_cooldown_seconds, expires_in_seconds: limits.otp_seconds };
 
-  async function assertMayTry(email, ip) {
+  /** Counted before the password is looked at, so that many tries at the same moment are not all "the first". @returns {Promise<number>} */
+  async function takeTry(email, ip) {
     const tries = await countScript(redis, [`password:ip:${hmac(pepper, 'ip', ip)}`], [windowMs]);
     if (tries > limits.password_per_ip_window) {
       throw new AppError('RATE_LIMITED', 'Too many tries. Wait a while, or use a code.', {
@@ -43,8 +44,9 @@ export function createSignIn({
         details: USE_CODE,
       });
     }
-    if (Number(await redis.get(failuresKey(email))) < limits.password_failures) return;
-    if (await redis.set(slotKey(email), '1', 'EX', limits.password_slow_seconds, 'NX')) return;
+    const failures = await countScript(redis, [failuresKey(email)], [windowMs]);
+    if (failures <= limits.password_failures) return failures;
+    if (await redis.set(slotKey(email), '1', 'EX', limits.password_slow_seconds, 'NX')) return failures;
     const wait = await redis.ttl(slotKey(email));
     throw new AppError('RATE_LIMITED', 'Too many wrong passwords. Use a code instead, or wait half a minute.', {
       retryable: true,
@@ -74,10 +76,9 @@ export function createSignIn({
     /** @param {{email: string, password: string}} body @param {import('./sessions.js').Visit} visit */
     async withPassword(body, visit) {
       const email = body.email.toLowerCase();
-      await assertMayTry(email, visit.ip);
+      const failures = await takeTry(email, visit.ip);
       const user = await users.findForSignIn(email);
       if (!(await checkPassword(user?.password_hash, body.password))) {
-        const failures = await countScript(redis, [failuresKey(email)], [windowMs]);
         throw wrong(failures >= limits.password_failures ? USE_CODE : []);
       }
       await redis.del(failuresKey(email), slotKey(email));

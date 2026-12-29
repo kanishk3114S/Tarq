@@ -146,6 +146,15 @@ export function createSessions({
       return { user, session };
     },
 
+    /** Is this sign-in still good? For what stays open longer than one request. @param {any} session */
+    async isLive(session) {
+      const [live, user] = await Promise.all([
+        sessions.findLive(session._id, session.user_id),
+        users.find(session.user_id),
+      ]);
+      return Boolean(live) && user?.status === 'active';
+    },
+
     /** Whose token this is, or null. Only reads it, so it says nothing about what they may do. @param {string} accessToken */
     identify: async (accessToken) => {
       try {

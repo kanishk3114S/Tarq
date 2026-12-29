@@ -351,7 +351,7 @@
     "events": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["retention_seconds", "heartbeat_seconds", "max_events", "max_connections"],
+      "required": ["retention_seconds", "heartbeat_seconds", "max_events", "max_connections", "connections_per_person"],
       "properties": {
         "retention_seconds": {
           "type": "integer",
@@ -364,6 +364,11 @@
         "max_events": {
           "type": "integer",
           "minimum": 1
+        },
+        "connections_per_person": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 50
         },
         "max_connections": {
           "type": "integer",

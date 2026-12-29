@@ -14,6 +14,20 @@ const any = () => null;
 const hops = (value) => (/^[0-5]$/.test(value) ? null : 'must be a whole number from 0 to 5');
 const host = (value) => (/^[a-z0-9.:-]{1,253}$/i.test(value) ? null : 'must be an address of this computer');
 const address = (value) => (/^[^@\s<>]+@[^@\s<>]+$/.test(value) ? null : 'must be an email address');
+/** Inside our own private network: a name without dots, or an address nobody outside can reach. */
+const isPrivate = (name) =>
+  !name.includes('.') ||
+  /\.(internal|local|localhost)$/.test(name) ||
+  /^(127|10)\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\./.test(name);
+/** Does this address leave our network without encryption? */
+const isOpen = (value) => {
+  const { protocol, hostname, searchParams } = new URL(value);
+  const encrypted =
+    ['https:', 'rediss:', 'smtps:', 'mongodb+srv:'].includes(protocol) ||
+    searchParams.get('tls') === 'true' ||
+    searchParams.get('ssl') === 'true';
+  return !encrypted && !isPrivate(hostname);
+};
 const headerName = (value) => (/^[a-z][a-z0-9-]{1,60}$/.test(value) ? null : 'must be a header name in small letters');
 const origin = (value) => {
   const issue = url(['http:', 'https:'])(value);
@@ -109,6 +123,14 @@ export function loadConfig(env) {
   if (deployed && /http:/.test(`${env.WEB_ORIGIN} ${env.API_ORIGIN}`)) {
     problems.push('WEB_ORIGIN and API_ORIGIN must use https in staging and production');
   }
+  // Plain smtp is allowed because the mailer then insists on STARTTLS.
+  for (const name of deployed ? ['MONGODB_URI', 'REDIS_URL', 'REDIS_CACHE_URL', 'AI_SERVICE_URL'] : []) {
+    if (URL.canParse(env[name] ?? '') && isOpen(env[name])) problems.push(`${name} must be encrypted (TLS)`);
+  }
+  // Browsers go there themselves.
+  if (deployed && env.OBJECT_STORAGE_ENDPOINT?.startsWith('http:')) {
+    problems.push('OBJECT_STORAGE_ENDPOINT must use https in staging and production');
+  }
   if (deployed && env.OPEN_MODES?.trim()) {
     problems.push('OPEN_MODES is for local use only. Open a mode in config/limits.json instead');
   }
@@ -145,7 +167,7 @@ export function loadConfig(env) {
     /** Off only for plain http on this computer. Staging and production refuse an http address above. */
     secureCookies: env.API_ORIGIN.startsWith('https:'),
     ai: Object.freeze({ url: env.AI_SERVICE_URL.replace(/\/$/, ''), hmacKey: env.AI_SERVICE_HMAC_KEY }),
-    email: Object.freeze({ smtpUrl: env.EMAIL_SMTP_URL, from: env.EMAIL_FROM }),
+    email: Object.freeze({ smtpUrl: env.EMAIL_SMTP_URL, from: env.EMAIL_FROM, requireTls: deployed }),
     storage: Object.freeze({
       endpoint: env.OBJECT_STORAGE_ENDPOINT,
       region: env.OBJECT_STORAGE_REGION,

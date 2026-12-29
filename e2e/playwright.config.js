@@ -23,10 +23,10 @@ export default defineConfig({
     ...(process.env.SHOTS ? [{ name: 'shots', use: desktop, testMatch: /shots/ }] : []),
     // One timing, alone: `LATENCY=1 npx playwright test --project=latency`.
     ...(process.env.LATENCY ? [{ name: 'latency', use: desktop, testMatch: /latency/ }] : []),
-    { name: 'desktop', use: desktop, testIgnore: /resilience|shots|latency/ },
-    { name: 'phone', use: phone, testIgnore: /headers|resilience|shots|latency/ },
+    { name: 'desktop', use: desktop, testIgnore: /resilience|shots|latency|signed-in/ },
+    { name: 'phone', use: phone, testIgnore: /headers|resilience|shots|latency|signed-in/ },
     // Safari's engine. Set E2E_WEBKIT=0 where it is not installed.
-    ...(!safari ? [] : [{ name: 'safari', use: { ...devices['iPhone 14'] }, testMatch: /landing|skeleton/ }]),
+    ...(!safari ? [] : [{ name: 'safari', use: { ...devices['iPhone 14'] }, testMatch: /landing|skeleton|signed-in/ }]),
     // Kills the one worker everybody shares, so it runs alone, last.
     {
       name: 'resilience',

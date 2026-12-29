@@ -38,6 +38,7 @@ export function createApp({ config, product, logger, checks, cache, services, ss
   app.set('trust proxy', config.trustProxyHops || false);
   app.set('country header', config.countryHeader);
   app.set('query parser', 'simple');
+  app.set('secure cookies', config.secureCookies);
 
   app.use(requestContext(logger, measured(services)));
   app.use(securityHeaders());

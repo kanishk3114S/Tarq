@@ -185,6 +185,15 @@ describe('signing in', () => {
     expect((await guess(PASSWORD)).status).toBe(200);
   });
 
+  test('many guesses at the same moment are slowed down as well', async () => {
+    const { email } = await app.person();
+    const guess = () => app.browser().post('/auth/login', { email, password: 'not the password' });
+    const answers = await Promise.all(Array.from({ length: 20 }, guess));
+    // Five, and the one that is let through each second.
+    expect(answers.filter(({ status }) => status === 401).length).toBeLessThanOrEqual(8);
+    expect(answers.filter(({ status }) => status === 429).length).toBeGreaterThanOrEqual(12);
+  });
+
   test('a code works only for what it was sent for (AUTH-04)', async () => {
     const { email } = await app.person();
     await app.browser().post('/auth/otp/send', { email });

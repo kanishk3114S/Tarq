@@ -107,3 +107,33 @@ def test_process_exits_with_a_clear_message(
         main()
     assert caught.value.code == 1
     assert "HMAC_KEY is missing" in capsys.readouterr().err
+
+
+def test_the_memory_never_crosses_the_internet_unencrypted() -> None:
+    def uri(value: str, app_env: str = "staging") -> str:
+        return make_settings(app_env=app_env, checkpoint_mongodb_uri=value).app_env
+
+    for closed in (
+        "mongodb+srv://db.example.com/t",
+        "mongodb://db.example.com/t?tls=true",
+        "mongodb://10.1.2.3/t",
+    ):
+        assert uri(closed) == "staging"
+    for opened in ("mongodb://db.example.com/t", "mongodb://db.example.com/t?tls=false"):
+        with pytest.raises(ValueError, match="must be encrypted"):
+            uri(opened)
+        assert uri(opened, "local") == "local"
+
+
+@pytest.mark.parametrize("name", ["LANGSMITH_TRACING", "LANGCHAIN_TRACING_V2"])
+def test_production_never_traces_what_people_say(monkeypatch: pytest.MonkeyPatch, name: str) -> None:
+    production = {"app_env": "production", "checkpoint_mongodb_uri": "mongodb+srv://db.example.com/t"}
+    assert make_settings(**production).app_env == "production"
+    with pytest.raises(ValueError, match="must be off in production"):
+        make_settings(**production, langsmith_tracing=True, langsmith_api_key="not-a-key")
+    monkeypatch.setenv(name, "true")
+    with pytest.raises(ValueError, match="must be off in production"):
+        make_settings(**production)
+    # Staging holds made-up debates only.
+    staging = make_settings(app_env="staging", langsmith_tracing=True, langsmith_api_key="not-a-key")
+    assert staging.app_env == "staging"

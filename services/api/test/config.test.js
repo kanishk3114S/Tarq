@@ -60,6 +60,32 @@ describe('environment', () => {
     expect(problemsOf(() => loadConfig({ ...baseEnv, COUNTRY_HEADER: 'X Country' })).join()).toMatch(/COUNTRY_HEADER/);
   });
 
+  test('nothing leaves our network without encryption once deployed (ASVS 12.3)', () => {
+    const deployed = {
+      ...baseEnv,
+      NODE_ENV: 'production',
+      APP_ENV: 'staging',
+      WEB_ORIGIN: 'https://tarq.test',
+      API_ORIGIN: 'https://api.tarq.test',
+      OBJECT_STORAGE_ENDPOINT: 'https://storage.test',
+    };
+    const of = (changes) => problemsOf(() => loadConfig({ ...deployed, ...changes })).join();
+    for (const [name, open, closed] of [
+      ['MONGODB_URI', 'mongodb://db.example.com/tarq', 'mongodb+srv://db.example.com/tarq'],
+      ['MONGODB_URI', 'mongodb://db.example.com/tarq?tls=false', 'mongodb://db.example.com/tarq?tls=true'],
+      ['REDIS_URL', 'redis://cache.example.com', 'rediss://cache.example.com'],
+      ['REDIS_CACHE_URL', 'redis://8.8.8.8', 'redis://10.0.0.7'],
+      ['AI_SERVICE_URL', 'http://ai.example.com', 'http://ai.internal:8000'],
+      ['OBJECT_STORAGE_ENDPOINT', 'http://storage', 'https://storage.example.com'],
+    ]) {
+      expect(of({ [name]: open })).toMatch(new RegExp(`${name} must`));
+      expect(of({ [name]: closed })).toBe('');
+      expect(problemsOf(() => loadConfig({ ...baseEnv, [name]: open }))).toEqual([]);
+    }
+    expect(loadConfig(deployed).email.requireTls).toBe(true);
+    expect(loadConfig(baseEnv).email.requireTls).toBe(false);
+  });
+
   test('malformed values are named and never printed', () => {
     const problems = problemsOf(() =>
       loadConfig({
@@ -121,7 +147,7 @@ describe('product configuration', () => {
     const product = loadProductConfig();
     expect(Object.isFrozen(product.rubrics.modes.solo[0])).toBe(true);
     expect(product.queues.queues.turn).toEqual({
-      concurrency: 10,
+      concurrency: 50,
       attempts: 2,
       backoff_type: 'fixed',
       backoff_ms: 1000,

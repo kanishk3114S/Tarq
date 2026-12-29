@@ -51,7 +51,9 @@ export function roomRoutes({ services, sse, modes }) {
       quietly(room.beat(id));
       quietly(notifications.here(idOf(res), id));
     };
-    await sse.serve(req, res, { topic: id, snapshot, endsOn: ENDS, onBeat });
+    const { session } = res.locals;
+    const isWelcome = () => services.auth.sessions.isLive(session);
+    await sse.serve(req, res, { topic: id, snapshot, endsOn: ENDS, onBeat, owner: String(idOf(res)), isWelcome });
   });
 
   router.get('/:id/turns', async (req, res) => {

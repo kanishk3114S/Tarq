@@ -71,7 +71,8 @@
     "retention_seconds": 3600,
     "heartbeat_seconds": 15,
     "max_events": 1000,
-    "max_connections": 500
+    "max_connections": 500,
+    "connections_per_person": 8
   },
   "auth": {
     "otp_seconds": 300,
