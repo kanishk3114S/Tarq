@@ -12,7 +12,7 @@ Decided by the owner on 2026-12-29: GROUP is PRD 16, one person with Agent A (Fo
 | 6.1 GROUP contracts, limits, speaker selection          | DONE  |
 | 6.2 GROUP agents, moderator, evaluation                 | DONE  |
 | 6.3 GROUP worker: hand, pass, idle pause, voice         | DONE  |
-| 6.4 GROUP room, report, Journey 5                       | TODO  |
+| 6.4 GROUP room, report, Journey 5                       | DONE  |
 | 6.5 Phase 6 gate and report                             | TODO  |
 | 7.1 Analytics, rebuild check, notifications             | TODO  |
 | 7.2 Repair round, switch sides                          | TODO  |

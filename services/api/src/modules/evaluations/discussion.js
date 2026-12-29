@@ -1,13 +1,15 @@
 const CLIP = 400;
+/** A point is the start of a message, not all of it. */
+const POINT_CLIP = 160;
 const AGENTS = ['agent_a', 'agent_b'];
 const MAX_POINTS = 12;
 const MAX_MOVED = 20;
 const MAX_RESPONSES = 4;
-const clip = (text) => {
+const clip = (text, most = CLIP) => {
   const plain = text.replace(/\s+/g, ' ').trim();
-  if (plain.length <= CLIP) return plain;
-  const cut = plain.slice(0, CLIP - 1);
-  return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), CLIP / 2))}…`;
+  if (plain.length <= most) return plain;
+  const cut = plain.slice(0, most - 1);
+  return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), most / 2))}…`;
 };
 
 /**
@@ -18,7 +20,7 @@ const clip = (text) => {
 export function discussionOf(turns) {
   const said = turns.filter(({ participant }) => participant === 'user');
   const agents = turns.filter(({ participant }) => AGENTS.includes(participant));
-  const point = ({ _id: id, participant, content }) => ({ participant, turn_id: id, text: clip(content) });
+  const point = ({ _id: id, participant, content }) => ({ participant, turn_id: id, text: clip(content, POINT_CLIP) });
   const moved = said
     .map((turn) => ({
       turn_id: turn._id,

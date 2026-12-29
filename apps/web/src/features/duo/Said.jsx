@@ -1,13 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import { MessageBubble } from '../../components/debate/talk.jsx';
+import { MessageBubble, ModeratorLine } from '../../components/debate/talk.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import messages from '../../messages/room.en.json';
+import { sideOf, speakerName } from '../room/speakers.js';
 
 const { duo } = messages;
 const NEAR = 80;
 
-/** Everything both said, in order. It never moves while somebody reads further up (DUO-14). */
-export function Said({ debate, turns, sides }) {
+/**
+ * Everything that was said, in order. It never moves while somebody reads further up (DUO-14).
+ * @param {{debate: any, turns: any[], sides?: Record<string, string>, actions?: (turn: any) => import('react').ReactNode, empty?: string}} props
+ */
+export function Said({ debate, turns, sides = {}, actions, empty = duo.empty }) {
   const list = useRef(/** @type {HTMLDivElement | null} */ (null));
   const [away, setAway] = useState(false);
   const shown = turns.filter(({ content, state }) => content && state !== 'cancelled');
@@ -31,17 +35,23 @@ export function Said({ debate, turns, sides }) {
         onScroll={({ currentTarget: box }) => setAway(box.scrollHeight - box.scrollTop - box.clientHeight > NEAR)}
         className="said flex flex-col gap-5 overflow-y-auto overscroll-contain md:p-6"
       >
-        {shown.length === 0 && <p className="text-16 text-muted">{duo.empty}</p>}
+        {shown.length === 0 && <p className="text-16 text-muted">{empty}</p>}
         {shown.map((turn) => {
-          const own = turn.participant === 'user';
+          const { participant } = turn;
+          if (participant === 'moderator')
+            return (
+              <ModeratorLine key={turn.id} name={speakerName(participant)} lang={debate.language} text={turn.content} />
+            );
           return (
             <MessageBubble
               key={turn.id}
-              own={own}
-              side={own ? sides.user : sides.opponent}
-              speaker={own ? duo.you : duo.opponent}
+              own={participant === 'user'}
+              side={sides[participant] ?? sideOf(participant, debate.user_position)}
+              speaker={speakerName(participant)}
+              quote={turn.quote}
               lang={debate.language}
               sentences={[turn.content]}
+              actions={actions?.(turn)}
             />
           );
         })}

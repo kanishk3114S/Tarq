@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { followEvents, parseEvents } from '../src/lib/sse-client.js';
+import { KNOWN_EVENTS, followEvents, parseEvents } from '../src/lib/sse-client.js';
 
 const encoder = new TextEncoder();
 const body = (...chunks) =>
@@ -32,6 +33,12 @@ describe('parseEvents', () => {
   test('leaves out an event the server never finished', async () => {
     expect(await collect(body('id: 1-0\nevent: state\ndata: {}\n'))).toEqual([]);
   });
+});
+
+test('knows every event the contract has, so none is dropped in silence', () => {
+  const text = readFileSync('../../packages/contracts/schemas/sse-event.schema.json', 'utf8');
+  const inContract = [...text.matchAll(/"const": "([a-z_.]+)"/g)].map(([, name]) => name);
+  expect([...KNOWN_EVENTS].toSorted()).toEqual(inContract.toSorted());
 });
 
 describe('followEvents', () => {

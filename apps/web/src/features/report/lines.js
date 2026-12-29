@@ -9,7 +9,7 @@ const sentencesOf = (text) => (text.match(SENTENCE) ?? [text]).map((sentence) =>
  * Everything that was said, as lines a note can point at. Speech has the time of each line. In a live debate a turn has
  * the time since the start, and writing in SOLO has none.
  * @param {{debate: any, turns: any[], transcript: any}} said
- * @returns {{key: string, turn_id: string, participant: 'user' | 'opponent', text: string, seconds: number | null, end: number | null}[]}
+ * @returns {{key: string, turn_id: string, participant: string, text: string, seconds: number | null, end: number | null}[]}
  */
 export function linesOf({ debate, turns, transcript }) {
   if (transcript) {

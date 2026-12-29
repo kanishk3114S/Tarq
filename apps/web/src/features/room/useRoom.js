@@ -72,6 +72,11 @@ export function useRoom(id) {
     () => ({
       ...state,
       look,
+      /** @param {any} data A full look that came as the answer to something else. */
+      put(data) {
+        newest.current += 1;
+        send({ type: 'look', data });
+      },
       /** @param {any} turn A turn the server just answered with. */
       show: (turn) => send({ type: 'turn', turn }),
     }),

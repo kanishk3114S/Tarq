@@ -13,6 +13,7 @@ export const KNOWN_EVENTS = new Set([
   'audio.ready',
   'turn.ready',
   'turn.failed',
+  'speaker.next',
   'debate.status',
   'evaluation.stage',
   'evaluation.ready',

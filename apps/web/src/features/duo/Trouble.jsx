@@ -6,21 +6,24 @@ import { DeviceCard } from '../room/DeviceCard.jsx';
 
 const { duo, frame } = messages;
 
-/** The answer did not come, and nothing that was said is lost (DUO-17). */
-export function Failed({ turn, work, onRetry, onWrite, onEnd }) {
-  const opening = turn.round === 0;
+/**
+ * The answer did not come, and nothing that was said is lost (DUO-17).
+ * @param {{work: any, title?: string, text: string, otherWay?: {label: string, busy?: boolean, onClick: () => void} | false,
+ *   onRetry: () => void, onEnd: () => void}} props
+ */
+export function Failed({ work, title = duo.failedTitle, text, otherWay, onRetry, onEnd }) {
   return (
     <DeviceCard
-      title={duo.failedTitle}
-      text={opening ? duo.failedOpening : duo.failedText}
+      title={title}
+      text={text}
       actions={
         <>
           <Button loading={work.busy === 'retry'} loadingLabel={duo.retrying} onClick={onRetry}>
             {duo.retry}
           </Button>
-          {!opening && (
-            <Button variant="secondary" onClick={onWrite}>
-              {duo.otherWords}
+          {otherWay && (
+            <Button variant="secondary" loading={otherWay.busy} onClick={otherWay.onClick}>
+              {otherWay.label}
             </Button>
           )}
           <Button variant="ghost" onClick={onEnd}>

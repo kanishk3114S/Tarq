@@ -92,7 +92,7 @@ export function useTake({ debateId, limits, onSent }) {
 
   /** Sends what was recorded. The copy here stays until the server has understood it. */
   const send = useCallback(
-    async ({ closing = false, which = null } = {}) => {
+    async ({ closing = false, about = {}, which = null } = {}) => {
       const id = (which ?? take ?? saved)?.id;
       const mine = id && (await store.change(id, {}));
       if (!mine || cancelling.current) return;
@@ -106,6 +106,7 @@ export function useTake({ debateId, limits, onSent }) {
           take: mine,
           debateId,
           closing,
+          about,
           longest_ms: limits.longest_ms,
           signal: cancel.signal,
           onProgress: (part) => setSending((now) => ({ ...now, part })),

@@ -1,77 +1,100 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { createDeviceVoice, createFileVoice, createReplyPlayer, deviceVoiceFor } from '../../lib/reply-player.js';
+import { createDeviceVoice, createFileVoice, createReplyPlayer, deviceVoicesFor } from '../../lib/reply-player.js';
 import { useSettings } from '../settings/useSettings.js';
 
 /** Voices of this device. Some browsers load them late. */
-function useDeviceVoice(language, wanted) {
-  const [voice, setVoice] = useState(/** @type {SpeechSynthesisVoice | null} */ (null));
+function useDeviceVoices(language, wanted) {
+  const [voices, setVoices] = useState(/** @type {SpeechSynthesisVoice[]} */ ([]));
   useEffect(() => {
     if (!wanted || !globalThis.speechSynthesis) return undefined;
-    const look = () => setVoice(deviceVoiceFor(language));
+    const look = () =>
+      setVoices((before) => {
+        const found = deviceVoicesFor(language);
+        // The same voices again are no reason to stop the one that speaks.
+        return found.length === before.length && found.every((voice, index) => voice === before[index])
+          ? before
+          : found;
+      });
     look();
     speechSynthesis.addEventListener?.('voiceschanged', look);
     return () => speechSynthesis.removeEventListener?.('voiceschanged', look);
   }, [language, wanted]);
-  return voice;
+  return voices;
 }
 
 /** What can be said of an answer: files the server made, or its sentences for the voice of this device. */
 const piecesOf = (turn, live, files) => {
   if (files) return turn.audio.map(({ index, url }) => ({ index, item: { url } }));
   const sentences = Object.entries(live?.sentences ?? {});
-  if (sentences.length) return sentences.map(([index, text]) => ({ index: Number(index), item: { text } }));
-  return turn.content && turn.state !== 'generating_response' ? [{ index: 0, item: { text: turn.content } }] : [];
+  const second = turn.participant === 'agent_b';
+  if (sentences.length) return sentences.map(([index, text]) => ({ index: Number(index), item: { text, second } }));
+  return turn.content && turn.state !== 'generating_response'
+    ? [{ index: 0, item: { text: turn.content, second } }]
+    : [];
 };
 const isComplete = (turn, files) =>
   files ? !['none', 'pending'].includes(turn.audio_status) : turn.state !== 'generating_response';
 
+const OPPONENT = ['opponent'];
+
 /**
- * The opponent's voice (DUO-09, DUO-12, DUO-15). Answers that arrive while the person is here play by themselves. After a
- * reload nothing starts on its own.
- * @param {any} room
+ * The voices of the others (DUO-09, DUO-12, DUO-15, GROUP-10). What arrives while the person is here plays by itself, one
+ * after the other. After a reload nothing starts on its own.
+ * @param {any} room @param {{speakers?: string[], start?: boolean}} [options] `start` says whether it begins switched on.
  */
-export function useVoice(room) {
+export function useVoice(room, { speakers = OPPONENT, start } = {}) {
   const { debate, turns, live } = room.data;
   const { data: settings } = useSettings();
   const files = live?.voice_available ?? false;
-  const deviceVoice = useDeviceVoice(debate.language, !files);
+  const deviceVoices = useDeviceVoices(debate.language, !files);
   const [on, setOn] = useState(/** @type {boolean | null} */ (null));
   const [speed, setSpeed] = useState(debate.config.speed ?? 1);
   const [status, setStatus] = useState(/** @type {'idle' | 'waiting' | 'playing' | 'blocked'} */ ('idle'));
   // The voice of the device is only a stand-in, so it speaks when somebody asks for it.
-  const aloud = on ?? (files && (settings?.audio.autoplay ?? false));
+  const aloud = on ?? start ?? (files && (settings?.audio.autoplay ?? false));
   const volume = settings?.audio.volume ?? 1;
   const player = useMemo(() => {
-    if (!files && !deviceVoice) return null;
+    if (!files && !deviceVoices.length) return null;
     return createReplyPlayer({
-      voice: files ? createFileVoice() : createDeviceVoice(deviceVoice),
+      voice: files ? createFileVoice() : createDeviceVoice(deviceVoices),
       onChange: setStatus,
     });
-  }, [files, deviceVoice]);
+  }, [files, deviceVoices]);
   useEffect(() => () => player?.stop(), [player]);
   useEffect(() => player?.change({ speed, volume }), [player, speed, volume]);
 
-  const answer = turns.findLast(({ participant, state }) => participant === 'opponent' && state !== 'cancelled');
-  /** Answers that began while this page was open, and the words they had when their voice began. */
-  const fresh = useRef(new Set());
-  const skipped = useRef(new Set());
-  const said = answer && room.voices[answer.id];
+  const answers = useMemo(
+    () => turns.filter(({ participant, state }) => speakers.includes(participant) && state !== 'cancelled'),
+    [turns, speakers],
+  );
+  /** Answers that were complete when the page opened, and those that were said or stopped since. */
+  const [atStart] = useState(() => answers.filter((turn) => isComplete(turn, false)).map(({ id }) => id));
+  const past = useRef(new Set(atStart));
+  const [speaker, setSpeaker] = useState(/** @type {string | null} */ (null));
+  const speaking = useRef('');
   useEffect(() => {
-    if (!answer) return;
-    if (answer.state === 'generating_response') fresh.current.add(answer.id);
-    if (!player || !aloud || !fresh.current.has(answer.id) || skipped.current.has(answer.id)) return;
-    player.begin(answer.id);
-    piecesOf(answer, said, files).forEach(({ index, item }) => player.add(answer.id, index, item));
-    if (isComplete(answer, files) || answer.state === 'failed') {
-      player.finish(answer.id);
-      skipped.current.add(answer.id);
+    // Switched on later, it says the newest one and not everything before it.
+    if (!aloud) answers.slice(0, -1).forEach(({ id }) => past.current.add(id));
+    if (!player || !aloud) return;
+    const next = answers.find(({ id }) => !past.current.has(id));
+    // Two agents never speak over each other.
+    if (!next || (status !== 'idle' && speaking.current !== next.id)) return;
+    speaking.current = next.id;
+    setSpeaker(next.participant);
+    player.begin(next.id);
+    piecesOf(next, room.voices[next.id], files).forEach(({ index, item }) => player.add(next.id, index, item));
+    if (isComplete(next, files) || next.state === 'failed') {
+      player.finish(next.id);
+      past.current.add(next.id);
     }
-  }, [answer, said, files, player, aloud]);
+  }, [answers, room.voices, files, player, aloud, status]);
 
   return {
     status,
     speaking: status === 'playing',
     blocked: status === 'blocked',
+    /** Who is heard right now. */
+    now: status === 'playing' ? (speaker ?? null) : null,
     /** Somebody can read answers aloud here at all. */
     possible: player !== null,
     device: !files,
@@ -84,13 +107,15 @@ export function useVoice(room) {
     setSpeed,
     /** The person takes their turn. */
     stop() {
-      if (answer) skipped.current.add(answer.id);
+      answers.forEach(({ id }) => past.current.add(id));
       player?.stop();
     },
     /** Plays an answer again from the start. */
     play(turn) {
       if (!player) return;
       player.stop();
+      speaking.current = turn.id;
+      setSpeaker(turn.participant);
       player.begin(turn.id);
       piecesOf(turn, room.voices[turn.id], files).forEach(({ index, item }) => player.add(turn.id, index, item));
       player.finish(turn.id);

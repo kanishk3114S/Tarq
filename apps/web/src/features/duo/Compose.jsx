@@ -7,13 +7,29 @@ import messages from '../../messages/room.en.json';
 import { FormError } from '../account/fields.jsx';
 
 const { duo, mic } = messages;
-const MAX = limits.duo.text_characters;
 
-/** An answer in writing, at any turn (DUO-13). Enter sends, Shift and Enter makes a new line. */
-export function Compose({ debate, off, busy, error, onSend, onSpeak }) {
+/**
+ * An answer in writing, at any turn (DUO-13). Enter sends, Shift and Enter makes a new line.
+ * @param {{debate: any, off?: string, busy: boolean, error: any, onSend: (text: string) => Promise<boolean>, onSpeak?: () => void,
+ *   max?: number, label?: string, draft?: [string, (text: string) => void], children?: import('react').ReactNode}} props
+ *   `draft` is for a page that has to know what is written. `children` stand above the field.
+ */
+export function Compose({
+  debate,
+  off,
+  busy,
+  error,
+  onSend,
+  onSpeak,
+  max = limits.duo.text_characters,
+  label = duo.write,
+  draft,
+  children,
+}) {
   const key = `text:${debate.id}`;
-  const [text, setText] = useState('');
-  const left = MAX - text.length;
+  const own = useState('');
+  const [text, setText] = draft ?? own;
+  const left = max - text.length;
   const send = async () => {
     if (off || busy || !text.trim() || left < 0) return;
     if (await onSend(text)) setText('');
@@ -26,15 +42,16 @@ export function Compose({ debate, off, busy, error, onSend, onSpeak }) {
       }}
       className="mx-auto flex w-full max-w-measure flex-col gap-2 pb-2 pt-1"
     >
+      {children}
       <label htmlFor={key} className="sr-only">
-        {duo.write}
+        {label}
       </label>
       <textarea
         id={key}
         lang={debate.language}
         rows={2}
         value={text}
-        placeholder={off ?? duo.write}
+        placeholder={off ?? label}
         onChange={(event) => setText(event.target.value)}
         onKeyDown={(event) => {
           if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return;

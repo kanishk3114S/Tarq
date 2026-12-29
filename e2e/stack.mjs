@@ -45,7 +45,7 @@ const env = {
   EMAIL_SMTP_URL: mail.smtpUrl,
   OBJECT_STORAGE_ENDPOINT: storage.url,
   // Closed for everybody in config/limits.json. Open here, because this is where they are tried.
-  OPEN_MODES: 'solo,duo',
+  OPEN_MODES: 'solo,duo,group',
   CHECKPOINT_MONGODB_URI: checkpoints.href,
 };
 

@@ -247,6 +247,11 @@
       min-height: 4.5rem;
     }
   }
+  /* Words that wait to be sent. They never push the buttons below them off a phone. */
+  .heard {
+    max-height: 12rem;
+    overflow-y: auto;
+  }
   /* What was said, as tall as the column or the sheet it stands in. */
   .said {
     height: min(60dvh, 32rem);

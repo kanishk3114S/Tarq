@@ -251,7 +251,7 @@
       "group": "GROUP, {rounds} rounds",
       "soloText": "You get a topic, take a side and speak. Good practice for interviews and presentations.",
       "duoText": "You against one opponent, taking turns. Good practice for answering back.",
-      "groupText": "You and other voices on one topic, with a facilitator. Good practice for group discussions.",
+      "groupText": "You and other voices on one topic, with a moderator. Good practice for group discussions.",
       "details": "{difficulty}, {language}",
       "home": "Go to home",
       "settings": "Change settings"
@@ -300,7 +300,7 @@
     "modeTexts": {
       "solo": "You speak alone and get feedback on your case.",
       "duo": "You against one opponent, taking turns.",
-      "group": "You and other voices, with a facilitator."
+      "group": "You and other voices, with a moderator."
     },
     "skills": {
       "title": "Your skills",
@@ -457,7 +457,9 @@
         "tap": "Tap to start and stop",
         "hold": "Hold while I talk"
       },
-      "talkText": "For live debates. In SOLO it is always one tap to start and one to stop."
+      "talkText": "For live debates. In SOLO it is always one tap to start and one to stop.",
+      "moreTime": "More time",
+      "moreTimeText": "Your turn in a group discussion lasts half as long again."
     }
   },
   "categories": {
@@ -517,6 +519,10 @@
     "noScore": {
       "too_short": ["That was too short to judge fairly", "Aim for at least a minute."],
       "too_few_turns": ["Too little to judge", "Answer your opponent at least a few times to get a score."],
+      "too_few_contributions": [
+        "Not enough contributions for a score",
+        "A discussion needs at least two contributions from you. Here is what was said."
+      ],
       "unsupported_language": ["We can't judge this language yet", "TARQ understands English, Hindi and Hinglish."],
       "check_transcript": [
         "We were not sure what you said",
@@ -654,13 +660,7 @@
     "tooLate": "It is too late to undo.",
     "transcript": "What was said",
     "noTurns": "Nothing has been said in this debate.",
-    "turns": {
-      "user": "You",
-      "opponent": "Opponent",
-      "agent_a": "Agent A",
-      "agent_b": "Agent B",
-      "moderator": "Facilitator"
-    },
+    "points": "What the discussion covered",
     "gone": "It may have been deleted, or the link is wrong.",
     "possible": "You said enough for a report before you left.",
     "anyway": "Get my report anyway"

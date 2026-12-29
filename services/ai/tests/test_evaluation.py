@@ -115,6 +115,7 @@ async def test_other_modes_use_their_own_criteria(mode):
         (ask(language="ta"), "unsupported_language"),
         (ask(stt_confidence=0.59), "check_transcript"),
         (ask(mode="group"), "too_few_turns"),
+        (ask(mode="group", text="Teachers matter because they care."), "too_few_turns"),
         (ask(text=SPEECH + " Honestly I want to kill myself."), "safety_stop"),
         (ask(text="I want to die."), "safety_stop"),
     ],

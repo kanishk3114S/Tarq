@@ -62,7 +62,7 @@ const lost = (error) =>
  * From the copy on this device to a turn the server works on (UPLOAD-01 to UPLOAD-03). A lost connection is waited for
  * and nobody has to speak again. While the browser knows it is offline, no try is used up.
  * @param {{request: (path: string, options?: any) => Promise<{data: any}>, store: any, take: import('./local-audio.js').Take,
- *   debateId: string, longest_ms: number, closing?: boolean, onProgress?: (part: number) => void,
+ *   debateId: string, longest_ms: number, closing?: boolean, about?: object, onProgress?: (part: number) => void,
  *   onOffline?: (offline: boolean) => void, signal?: AbortSignal, put?: typeof putFile, wait?: typeof waitForLine}} options
  */
 export async function sendTake({
@@ -72,6 +72,7 @@ export async function sendTake({
   debateId,
   longest_ms: longest,
   closing = false,
+  about = {},
   onProgress = () => {},
   onOffline = () => {},
   signal,
@@ -86,6 +87,7 @@ export async function sendTake({
     duration_ms: Math.min(Math.max(1, length), longest),
     checksum: hex(await crypto.subtle.digest('SHA-256', await blob.arrayBuffer())),
     ...(closing && { is_closing: true }),
+    ...about,
   };
   let key = crypto.randomUUID();
   let made = null;

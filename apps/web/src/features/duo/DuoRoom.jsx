@@ -1,18 +1,17 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import limits from '../../../../../config/limits.json';
 import { Button } from '../../components/ui/Button.jsx';
 import { fill } from '../../lib/format.js';
 import { canRecord } from '../../lib/recorder.js';
 import messages from '../../messages/room.en.json';
-import { MicrophoneProblem, SavedCard } from '../room/DeviceCard.jsx';
 import { NotHeard } from '../room/Heard.jsx';
-import { MicCheck, micChecked } from '../room/MicCheck.jsx';
+import { micChecked } from '../room/MicCheck.jsx';
 import { RoomFrame } from '../room/RoomFrame.jsx';
 import { SpeakDock } from '../room/SpeakDock.jsx';
+import { takeCard } from '../room/TakeCard.jsx';
 import { lastOf, stageOf } from '../room/room-state.js';
-import { useTake } from '../room/useTake.js';
+import { rulesFor, useTalk } from '../room/useTalk.js';
 import { useWork } from '../room/useWork.js';
-import { Sending } from '../solo/Recording.jsx';
 import { Compose } from './Compose.jsx';
 import { Said } from './Said.jsx';
 import { Answer, Sides, Speaking, VoiceControls, Working } from './Stage.jsx';
@@ -20,16 +19,7 @@ import { Failed, Offer } from './Trouble.jsx';
 import { useVoice } from './useVoice.js';
 
 const { duo, frame, mic, device } = messages;
-const SHORTEST_MS = 1000;
-const SLACK_MS = 4000;
 const OTHER = { for: 'against', against: 'for' };
-
-/** Which rule holds for the next thing somebody says. */
-const useLimits = (closing) =>
-  useMemo(() => {
-    const seconds = closing ? limits.duo.closing_seconds : limits.duo.voice_turn_seconds_max;
-    return { seconds, stop_ms: seconds * 1000, longest_ms: seconds * 1000 + SLACK_MS };
-  }, [closing]);
 
 /** One person against one AI, turn by turn (PRD 15). The server decides whose turn it is; this shows it. */
 export function DuoRoom({ room, onLeave, onEnd }) {
@@ -41,9 +31,12 @@ export function DuoRoom({ room, onLeave, onEnd }) {
   const [closing, setClosing] = useState(false);
   const [kept, setKept] = useState(false);
   const [again, setAgain] = useState(false);
-  const [tooShort, setTooShort] = useState(false);
   const last_word = live?.phase === 'closing' || closing;
-  const rules = useLimits(last_word);
+  const rules = useMemo(
+    () => rulesFor(last_word ? limits.duo.closing_seconds : limits.duo.voice_turn_seconds_max),
+    [last_word],
+  );
+  const send = useMemo(() => ({ closing: last_word }), [last_word]);
   const sides = { user: debate.user_position, opponent: OTHER[debate.user_position] };
   const stage = stageOf(turns);
   const answer = lastOf(turns, 'opponent');
@@ -60,32 +53,15 @@ export function DuoRoom({ room, onLeave, onEnd }) {
     },
     [room],
   );
-  const take = useTake({ debateId: debate.id, limits: rules, onSent });
-  const { store, saved } = take;
-
-  // Letting go of the button is the whole decision: there is nothing to confirm in a live talk.
-  const sentOne = useRef('');
-  useEffect(() => {
-    const id = take.take?.id;
-    if (take.phase !== 'finished' || !id || sentOne.current === id) return;
-    sentOne.current = id;
-    if (take.elapsed_ms < SHORTEST_MS) {
-      void take.drop().then(() => setTooShort(true));
-    } else void take.send({ closing: last_word });
-  }, [take, last_word]);
-  // Once the words are there the copy on this device has done its work.
-  const understood = mine && !['uploading', 'transcribing', 'failed'].includes(mine.state) ? mine.id : '';
-  useEffect(() => {
-    if (understood) void store.removeAll(debate.id).catch(() => {});
-  }, [understood, store, debate.id]);
+  const talk = useTalk({ debateId: debate.id, limits: rules, mine, send, onSent });
+  const { take, recording } = talk;
 
   const speak = () => {
     voice.stop();
     voice.unlock();
     work.clear();
-    setTooShort(false);
     setAgain(true);
-    void take.begin();
+    talk.start();
   };
   const write = async (content) => {
     voice.stop();
@@ -103,7 +79,6 @@ export function DuoRoom({ room, onLeave, onEnd }) {
   const report = () =>
     work.post('evaluate', `/debates/${debate.id}/evaluation`, { body: { transcript_checked: true } });
 
-  const recording = ['requesting', 'working', 'recording'].includes(take.phase);
   const over = live?.phase === 'over';
   const offered = live?.offer === 'end_or_easier' && !kept && !waiting && !recording;
   const closeIsNext = last_word && !waiting && !recording && !voice.speaking;
@@ -112,42 +87,23 @@ export function DuoRoom({ room, onLeave, onEnd }) {
   const notYet = waiting || lost || over ? mic.unavailable : undefined;
   const off = voice.speaking ? mic.off : notYet;
 
-  let content;
+  let content = takeCard({
+    talk,
+    side: sides.user,
+    writing,
+    checked,
+    waiting,
+    onChecked: () => setChecked(true),
+    onSpeak: speak,
+    onWrite: () => setWriting(true),
+    onUse: () => setAgain(true),
+  });
   let ready = false;
-  if (take.sending.busy || take.sending.error) {
-    content = (
-      <Sending sending={take.sending} onCancel={take.cancel} onRetry={() => void take.send({ closing: last_word })} />
-    );
-  } else if (saved && saved.turn_id === null) {
-    content = (
-      <SavedCard
-        seconds={saved.elapsed_ms / 1000}
-        onUse={() => {
-          setAgain(true);
-          take.useSaved();
-        }}
-        onDrop={() => void take.drop()}
-      />
-    );
-  } else if (['denied', 'missing', 'busy'].includes(take.problem) && !writing) {
-    content = <MicrophoneProblem problem={take.problem} onRetry={speak} onWrite={() => setWriting(true)} />;
-  } else if (take.interrupted) {
-    content = (
-      <SavedCard
-        interrupted
-        seconds={take.elapsed_ms / 1000}
-        onGoOn={() => void take.goOn()}
-        onUse={() => void take.stop()}
-        onDrop={() => void take.drop()}
-      />
-    );
+  if (content) {
+    // The microphone or a recording comes first.
   } else if (recording) {
     content = <Speaking take={take} side={sides.user} seconds={rules.seconds} />;
     ready = true;
-  } else if (!writing && !canRecord()) {
-    content = <MicrophoneProblem problem="unsupported" onRetry={() => {}} onWrite={() => setWriting(true)} />;
-  } else if (!writing && !checked && !waiting) {
-    content = <MicCheck side={sides.user} onDone={() => setChecked(true)} onWrite={() => setWriting(true)} />;
   } else if (notHeard) {
     content = (
       <NotHeard
@@ -164,13 +120,18 @@ export function DuoRoom({ room, onLeave, onEnd }) {
   } else if (lost) {
     content = (
       <Failed
-        turn={lost}
         work={work}
+        text={lost.round === 0 ? duo.failedOpening : duo.failedText}
         onRetry={() => void retry(lost)}
-        onWrite={() => {
-          setAgain(true);
-          setWriting(true);
-        }}
+        otherWay={
+          lost.round !== 0 && {
+            label: duo.otherWords,
+            onClick: () => {
+              setAgain(true);
+              setWriting(true);
+            },
+          }
+        }
         onEnd={onEnd}
       />
     );
@@ -217,7 +178,7 @@ export function DuoRoom({ room, onLeave, onEnd }) {
             </div>
           </div>
         )}
-        {tooShort && (
+        {talk.tooShort && (
           <p role="alert" className="text-16 text-warn">
             {duo.tooShort}
           </p>

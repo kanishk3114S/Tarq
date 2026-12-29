@@ -77,3 +77,6 @@ export const PersonIcon = make(
   <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4.5 20.5c1-3.8 4-5.5 7.5-5.5s6.5 1.7 7.5 5.5" />,
 );
 export const TopicsIcon = make(<path d="M5 5h14v11H11l-4 4v-4H5ZM9 9h6M9 12h4" />);
+export const HandIcon = make(
+  <path d="M8 12V6.5a1.5 1.5 0 0 1 3 0V11M11 10V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v7.5c0 4-2.2 7-6 7-2.9 0-4.4-1.5-5.7-3.9l-1.6-3a1.5 1.5 0 0 1 2.5-1.6L8 14.5" />,
+);

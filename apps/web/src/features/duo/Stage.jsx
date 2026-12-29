@@ -113,7 +113,7 @@ export function Speaking({ take, side, seconds, children }) {
 }
 
 /** Reading answers aloud: with the server's voice, with the one of this device, or not at all (TTS-02, FAIL-02). */
-export function VoiceControls({ voice }) {
+export function VoiceControls({ voice, about = duo.readAloudText }) {
   if (!voice.possible)
     return (
       <p role="status" className="flex items-center gap-2 text-14 text-muted">
@@ -136,7 +136,7 @@ export function VoiceControls({ voice }) {
           />
         )}
       </div>
-      {voice.device && <p className="text-12 text-muted">{duo.readAloudText}</p>}
+      {voice.device && <p className="text-12 text-muted">{about}</p>}
     </div>
   );
 }

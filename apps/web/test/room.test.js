@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as server from '../../../services/api/src/platform/words.js';
 import { linesOf, notesOf } from '../src/features/report/lines.js';
 import { EMPTY, reduceRoom, stageOf } from '../src/features/room/room-state.js';
-import { createReplyPlayer, deviceVoiceFor } from '../src/lib/reply-player.js';
+import { createDeviceVoice, createReplyPlayer, deviceVoicesFor } from '../src/lib/reply-player.js';
 import * as web from '../src/lib/words.js';
 
 const turn = (changes) => ({
@@ -152,9 +152,29 @@ describe('the voice of an answer (TTS-05, DUO-12)', () => {
       { lang: 'en_GB', localService: true },
       { lang: 'hi-IN', localService: true },
     ];
-    expect(deviceVoiceFor('en', voices)).toBe(voices[1]);
-    expect(deviceVoiceFor('hi', voices)).toBe(voices[2]);
-    expect(deviceVoiceFor('hi', [voices[0]])).toBeNull();
+    expect(deviceVoicesFor('en', voices)).toEqual([voices[1]]);
+    expect(deviceVoicesFor('hi', voices)).toEqual([voices[2]]);
+    expect(deviceVoicesFor('hi', [voices[0]])).toEqual([]);
+  });
+  it('gives the second speaker another voice, or another pitch where there is only one (GROUP-10)', () => {
+    vi.stubGlobal(
+      'SpeechSynthesisUtterance',
+      class {
+        constructor(text) {
+          Object.assign(this, { text, pitch: 1 });
+        }
+      },
+    );
+    const say = (voices, second) => {
+      let words;
+      const how = { speed: 1, volume: 1, onEnd() {}, onError() {}, onBlocked() {} };
+      createDeviceVoice(voices, { speak: (one) => (words = one), cancel() {} }).play({ text: 'Hello.', second }, how);
+      return words;
+    };
+    const [one, two] = [{ lang: 'en-IN' }, { lang: 'en-GB' }];
+    expect(say([one, two], false)).toMatchObject({ voice: one, pitch: 1 });
+    expect(say([one, two], true)).toMatchObject({ voice: two, pitch: 1 });
+    expect(say([one], true)).toMatchObject({ voice: one, pitch: 0.7 });
   });
 });
 

@@ -1,6 +1,6 @@
 import { cx } from '../../lib/cx.js';
 import { clock } from '../../lib/format.js';
-import { AgainstMark, AlertIcon, CheckIcon, ChevronDownIcon, ForMark } from '../icons.jsx';
+import { AgainstMark, AlertIcon, CheckIcon, ChevronDownIcon, ExploreMark, ForMark } from '../icons.jsx';
 import { Avatar, SideBadge } from '../ui/display.jsx';
 
 /**
@@ -167,25 +167,39 @@ export function ParticipantCard({ name, about, side, sideLabel, status, own = fa
   );
 }
 
+const VOICES = {
+  for: { Mark: ForMark, mark: 'text-for', paper: 'bg-for-dim' },
+  against: { Mark: AgainstMark, mark: 'text-against', paper: 'bg-against-dim' },
+  explore: { Mark: ExploreMark, mark: 'text-muted', paper: 'bg-raised' },
+};
+
+/** The moderator of a discussion: neutral, on no side, and quieter than anybody who argues. */
+export const ModeratorLine = ({ name, lang, text }) => (
+  <p className="border-l border-line-strong pl-4 text-14 text-muted">
+    <span className="font-medium text-text">{name}</span> <span lang={lang}>{text}</span>
+  </p>
+);
+
 /**
  * One message in a live debate. For sits left, Against sits right, and the person's own words have the warm white edge.
- * `pending` says that more is coming.
+ * `pending` says that more is coming, `quote` is what it answers, and `actions` are buttons below it.
+ * @param {{speaker: string, side: 'for' | 'against' | 'explore', own?: boolean, lang?: string, sentences: string[],
+ *   pending?: string, quote?: string | null, actions?: import('react').ReactNode}} props
  */
-export function MessageBubble({ speaker, side, own = false, lang, sentences, pending }) {
-  const Mark = side === 'against' ? AgainstMark : ForMark;
+export function MessageBubble({ speaker, side, own = false, lang, sentences, pending, quote, actions }) {
+  const { Mark, mark, paper } = VOICES[side];
   return (
     <article className={cx('flex w-11/12 flex-col gap-1 sm:w-3/4', side === 'against' && 'self-end')}>
       <p className={cx('flex items-center gap-2 text-14 font-medium', side === 'against' && 'justify-end')}>
-        <Mark className={cx('size-3', side === 'against' ? 'text-against' : 'text-for')} />
+        <Mark className={cx('size-3', mark)} />
         {speaker}
       </p>
-      <div
-        className={cx(
-          'rounded-panel px-4 py-3',
-          side === 'against' ? 'bg-against-dim' : 'bg-for-dim',
-          own && 'border-2 border-text',
+      <div className={cx('rounded-panel px-4 py-3', paper, own && 'border-2 border-text')}>
+        {quote && (
+          <blockquote lang={lang} className="mb-2 border-l-2 border-line-strong pl-3 text-14 text-muted">
+            “{quote}”
+          </blockquote>
         )}
-      >
         <p lang={lang} className="text-18">
           {sentences.join(' ')}
         </p>
@@ -195,6 +209,7 @@ export function MessageBubble({ speaker, side, own = false, lang, sentences, pen
           </p>
         )}
       </div>
+      {actions && <div className={cx('flex flex-wrap', side === 'against' && 'justify-end')}>{actions}</div>}
     </article>
   );
 }

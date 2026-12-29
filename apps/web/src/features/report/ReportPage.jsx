@@ -13,9 +13,11 @@ import app from '../../messages/app.en.json';
 import messages from '../../messages/room.en.json';
 import { FormError } from '../account/fields.jsx';
 import { useDebateActions } from '../debates/useDebateActions.js';
+import { speakerName } from '../room/speakers.js';
 import { useWork } from '../room/useWork.js';
 import { Loaded } from '../settings/parts.jsx';
 import { Comparison, Criteria } from './Criteria.jsx';
+import { Moved } from './Discussion.jsx';
 import { Fairness } from './Fairness.jsx';
 import { Note, Number, Part, Place } from './Notes.jsx';
 import { Rounds } from './Rounds.jsx';
@@ -23,7 +25,7 @@ import { Limits, Score } from './Score.jsx';
 import { linesOf, notesOf } from './lines.js';
 import { useReport } from './useReport.js';
 
-const { report: copy, duo } = messages;
+const { report: copy } = messages;
 const criterionName = (mode, key) => rubrics.modes[mode].find((criterion) => criterion.key === key)?.name ?? key;
 
 /** The one thing to do next, and the button that starts it (blocks 3). */
@@ -91,7 +93,7 @@ function Transcript({ debate, lines, notes }) {
             <div key={line.key}>
               {first && (
                 <p lang="en" className="mt-4 px-3 text-14 font-medium text-muted">
-                  {line.participant === 'user' ? duo.you : duo.opponent}
+                  {speakerName(line.participant)}
                 </p>
               )}
               <TranscriptSegment
@@ -185,7 +187,8 @@ function Report({ data }) {
             </div>
           </Part>
         )}
-        {debate.mode === 'duo' && <Rounds evaluation={evaluation} turns={turns} lang={lang} />}
+        {evaluation.discussion && <Moved discussion={evaluation.discussion} lang={lang} />}
+        {debate.mode !== 'solo' && <Rounds evaluation={evaluation} turns={turns} lang={lang} />}
         <Criteria evaluation={evaluation} lang={lang} />
         <Comparison evaluation={evaluation} />
         <Part title={copy.missing}>

@@ -209,3 +209,92 @@ test('duo in trouble, and paused', async ({ page }) => {
   await expect(page.getByText('Nothing is lost. Go on when you are ready.')).toBeVisible();
   await take(page, 'duo-paused');
 });
+
+test('group', async ({ page }) => {
+  const person = await signUp(page);
+  const { id } = await makeDebate(page, person, {
+    mode: 'group',
+    difficulty: 'intermediate',
+    input_mode: 'text',
+    config: { rounds: 3, agent_voice: false },
+  });
+  const button = (name) => page.getByRole('button', { name, exact: true });
+  const mine = () => expect(button('Pass')).toBeVisible({ timeout: 25_000 });
+  const say = async (text) => {
+    await mine();
+    await page.getByRole('textbox', { name: 'Your contribution' }).fill(text);
+    await button('Send').click();
+  };
+  await start(page, id);
+  await mine();
+  await take(page, 'group-your-turn');
+  await say(`${WORDS.slice(0, 94)} slowthinker`);
+  await expect(page.getByText(/^(Axiom|Basalt) is writing$/)).toBeVisible();
+  await button('Raise hand').click();
+  await expect(button('Lower hand')).toBeVisible();
+  await take(page, 'group-hand-raised');
+  await mine();
+  await button('Ask Basalt').click();
+  await page
+    .getByRole('button', { name: /^Quote / })
+    .first()
+    .click();
+  await page.getByRole('textbox', { name: 'Your contribution' }).fill(WORDS.slice(96, 220));
+  await take(page, 'group-answering');
+  await page.setViewportSize(sizes.phone);
+  await page.getByRole('button', { name: /What was said/ }).click();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${folder}group-transcript-sheet-phone.png` });
+  await page.keyboard.press('Escape');
+  await page.setViewportSize(sizes.desktop);
+  await button('Speak instead').click();
+  await button('Hold to speak').hover();
+  await page.mouse.down();
+  await expect(button('Let go to finish')).toBeVisible();
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: `${folder}group-you-speak-desktop.png` });
+  await page.mouse.up();
+  await expect(page.getByRole('heading', { name: 'Is this what you said?' })).toBeVisible({ timeout: 20_000 });
+  await button('Wait').click();
+  await take(page, 'group-confirm-heard');
+  await page.getByRole('region', { name: 'Is this what you said?' }).getByRole('button', { name: 'Send' }).click();
+  await mine();
+  await button('Write instead').click();
+  await say(`${WORDS.slice(220, 330)} lostthread`);
+  await expect(page.getByRole('heading', { name: /lost the thread/ })).toBeVisible({ timeout: 25_000 });
+  await take(page, 'group-lost');
+  await button('I go next').click();
+  await say(WORDS.slice(220, 330));
+  const summary = page.getByRole('heading', { name: 'Sum up the discussion' });
+  await expect(async () => {
+    if (await button('Pass').isVisible()) await button('Pass').click();
+    await expect(summary).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 30_000 });
+  await take(page, 'group-summary');
+  await page.getByRole('textbox', { name: 'Your summary' }).fill(WORDS.slice(326, 428));
+  await button('Send').click();
+  await report(page);
+  await expect(page.getByRole('heading', { name: 'How the discussion moved because of you' })).toBeVisible();
+  await take(page, 'group-report', { long: true });
+});
+
+test('group with too little to judge', async ({ page }) => {
+  const person = await signUp(page);
+  const { id } = await makeDebate(page, person, {
+    mode: 'group',
+    user_position: 'explore',
+    input_mode: 'text',
+    config: { rounds: 3, agent_voice: false },
+  });
+  await start(page, id);
+  const field = page.getByRole('textbox', { name: 'Your contribution' });
+  await expect(page.getByRole('button', { name: 'Pass', exact: true })).toBeVisible({ timeout: 25_000 });
+  await field.fill(WORDS.slice(0, 94));
+  await page.getByRole('button', { name: 'Send', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Pass', exact: true })).toBeVisible({ timeout: 25_000 });
+  await take(page, 'group-explore');
+  await page.getByRole('button', { name: 'End debate' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'End debate' }).click();
+  await expect(page.getByRole('heading', { name: 'What the discussion covered' })).toBeVisible({ timeout: 20_000 });
+  await take(page, 'group-too-little', { long: true });
+});
