@@ -35,7 +35,7 @@ test('a stopping worker finishes the job it holds (PRD 54.3)', async () => {
 });
 
 test('a stopping api ends live streams so clients reconnect', async () => {
-  const context = await createContext(4);
+  const context = await createContext(3);
   const api = await startApi(context);
   const base = `http://127.0.0.1:${api.server.address().port}/api/v1/skeleton/jobs`;
   const created = await fetch(base, {
@@ -59,7 +59,7 @@ test('queues refuse a Redis that evicts keys (JOB-07)', async () => {
 });
 
 test('indexes that protect the data exist', async () => {
-  const context = await createContext(5);
+  const context = await createContext(3);
   const api = await startApi(context);
   const db = await connectDatabase(context.config.mongodbUri);
   const names = async (collection) => (await db.collection(collection).indexes()).map(({ name }) => name);

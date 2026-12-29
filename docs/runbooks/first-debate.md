@@ -1,13 +1,13 @@
 # Your first debate on your own computer
 
-SOLO and DUO are closed for everybody else (`available_modes` in `config/limits.json` is empty). These steps open them on this computer only. Staging and production refuse to start with the switch.
+SOLO, DUO and GROUP are closed for everybody else (`available_modes` in `config/limits.json` is empty). These steps open them on this computer only. Staging and production refuse to start with the switch.
 
 ## With stand-ins: nothing leaves the computer, no key
 
 1. Open the file `.env` in the project folder. Find the line `OPEN_MODES=` and make it:
 
    ```
-   OPEN_MODES=solo,duo
+   OPEN_MODES=solo,duo,group
    ```
 
    If the line is not there, add it at the end.
@@ -19,7 +19,7 @@ SOLO and DUO are closed for everybody else (`available_modes` in `config/limits.
    ```
 
 3. Open http://localhost:5173, sign up, and take the code from http://127.0.0.1:8025.
-4. Choose Debate, then SOLO or DUO, then Start debate.
+4. Choose Debate, then SOLO, DUO or GROUP, then Start debate.
 
 Every screen is real, but the answers are not: the stand-in for speech always writes the same sentences, whatever you say, and the opponent says that it is a stand-in. This is for looking at the app.
 

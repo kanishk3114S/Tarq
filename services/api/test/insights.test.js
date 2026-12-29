@@ -16,7 +16,7 @@ let steps;
 let parts;
 beforeAll(async () => {
   ai = await startDebateAi();
-  app = await startAccounts(10, {
+  app = await startAccounts(4, {
     limits: { otp_per_ip_hour: 10_000 },
     lifecycle: { available_modes: ['solo'] },
     daily: { solo: 50 },

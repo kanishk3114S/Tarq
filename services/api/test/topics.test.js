@@ -22,7 +22,7 @@ beforeAll(async () => {
     if (answer) write(answer);
     res.end();
   });
-  app = await startAccounts(12, { env: { AI_SERVICE_URL: ai.url }, limits: { otp_per_ip_hour: 10_000 } });
+  app = await startAccounts(5, { env: { AI_SERVICE_URL: ai.url }, limits: { otp_per_ip_hour: 10_000 } });
 });
 afterAll(async () => {
   await app.stop();

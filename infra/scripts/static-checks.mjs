@@ -99,6 +99,15 @@ for (const name of ['evaluation-request', 'repair-request', 'fairness-request'])
     'a judge is never told how somebody speaks (SPEECH-02)',
   );
 
+// Test files run side by side. Two on one Redis database take each other's jobs.
+const redisOwners = new Map();
+for (const file of files.filter((name) => /^services\/api\/test\/.*\.test\.js$/.test(name)))
+  for (const [, index] of read(file).matchAll(/\b(?:startAccounts|createContext)\((\d+)/g)) {
+    const owner = redisOwners.get(index) ?? file;
+    if (owner !== file) problems.push(`${file}: Redis database ${index} belongs to ${owner}`);
+    redisOwners.set(index, owner);
+  }
+
 // docker-compose.yml: the ai service stays private and versions agree.
 const compose = read('docker-compose.yml');
 const ai = /\n {2}ai:\n([\s\S]*?)\n {2}api:/.exec(compose)?.[1] ?? '';
