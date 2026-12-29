@@ -1,66 +1,31 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
-import rubrics from '../../../../../config/rubrics.json';
 import { ActionLink } from '../../app/AppShell.jsx';
 import { TranscriptSegment } from '../../components/debate/talk.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { EmptyState, SideBadge } from '../../components/ui/display.jsx';
-import { SideLight, Surface } from '../../components/ui/InteractiveSurface.jsx';
+import { Surface } from '../../components/ui/InteractiveSurface.jsx';
 import { errorText } from '../../lib/errors.js';
 import { clock, dayAndTime, fill, longDate } from '../../lib/format.js';
 import app from '../../messages/app.en.json';
 import messages from '../../messages/room.en.json';
 import { FormError } from '../account/fields.jsx';
-import { useDebateActions } from '../debates/useDebateActions.js';
 import { speakerName } from '../room/speakers.js';
 import { useWork } from '../room/useWork.js';
 import { Loaded } from '../settings/parts.jsx';
 import { Comparison, Criteria } from './Criteria.jsx';
 import { Moved } from './Discussion.jsx';
 import { Fairness } from './Fairness.jsx';
+import { Next, Weakest } from './Next.jsx';
 import { Note, Number, Part, Place } from './Notes.jsx';
+import { OtherSide } from './OtherSide.jsx';
 import { Rounds } from './Rounds.jsx';
 import { Limits, Score } from './Score.jsx';
 import { linesOf, notesOf } from './lines.js';
 import { useReport } from './useReport.js';
 
 const { report: copy } = messages;
-const criterionName = (mode, key) => rubrics.modes[mode].find((criterion) => criterion.key === key)?.name ?? key;
-
-/** The one thing to do next, and the button that starts it (blocks 3). */
-function Next({ debate, step }) {
-  const navigate = useNavigate();
-  const { busy, failure, repeat } = useDebateActions(debate);
-  const again = async (other) => {
-    const made = await repeat(other);
-    if (made) navigate(`/app/debate/${made.id}`);
-  };
-  return (
-    <Surface className="p-6 sm:p-7">
-      <SideLight side={debate.user_position} />
-      <h2 className="text-14 text-muted">{copy.next}</h2>
-      <p className="display mt-1 text-24">{criterionName(debate.mode, step.criterion)}</p>
-      <p className="mt-2 max-w-measure text-18">{step.instruction}</p>
-      <div className="mt-5 flex flex-wrap gap-3 print:hidden">
-        <Button loading={busy === 'again'} loadingLabel={copy.working} onClick={() => void again(false)}>
-          {copy.tryAgain}
-        </Button>
-        {debate.user_position !== 'explore' && (
-          <Button
-            variant="secondary"
-            loading={busy === 'other'}
-            loadingLabel={copy.working}
-            onClick={() => void again(true)}
-          >
-            {copy.otherSide}
-          </Button>
-        )}
-      </div>
-      <FormError>{failure && errorText(failure)}</FormError>
-    </Surface>
-  );
-}
 
 const List = ({ title, items }) =>
   items.length > 0 && (
@@ -153,7 +118,7 @@ function Report({ data }) {
       <div className="flex min-w-0 flex-col gap-10">
         <Score evaluation={evaluation} />
         <Limits labels={evaluation.labels} />
-        <Next debate={debate} step={report.next_step} />
+        <Next debate={debate} report={report} />
         <Part title={copy.strongest}>
           {strong ? (
             <Note debateId={debate.id} lang={lang} note={strong}>
@@ -163,30 +128,8 @@ function Report({ data }) {
             <p className="text-16 text-muted">{copy.noStrongest}</p>
           )}
         </Part>
-        {report.weakest.length > 0 && (
-          <Part title={copy.weakest}>
-            <div className="divide-y divide-hairline">
-              {report.weakest.map((weak, index) => {
-                const note = at('weak')[index];
-                return (
-                  <Note
-                    key={note.number}
-                    debateId={debate.id}
-                    lang={lang}
-                    note={note}
-                    heading={criterionName(debate.mode, weak.criterion)}
-                    suggestion={weak.stronger_version}
-                  >
-                    <p>{weak.weakness}</p>
-                    <p className="mt-2">
-                      <span className="font-medium text-text">{copy.matters}.</span> {weak.why_it_matters}
-                    </p>
-                  </Note>
-                );
-              })}
-            </div>
-          </Part>
-        )}
+        <Weakest debate={debate} weakest={report.weakest} notes={at('weak')} />
+        {evaluation.fairness && <OtherSide fairness={evaluation.fairness} lang={lang} />}
         {evaluation.discussion && <Moved discussion={evaluation.discussion} lang={lang} />}
         {debate.mode !== 'solo' && <Rounds evaluation={evaluation} turns={turns} lang={lang} />}
         <Criteria evaluation={evaluation} lang={lang} />

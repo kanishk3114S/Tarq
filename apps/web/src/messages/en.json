@@ -360,7 +360,7 @@
         {
           "key": "improve",
           "name": "Improve",
-          "text": "Your report shows what the repair changed, in words and in the score for that skill.",
+          "text": "Your report shows what the repair changed, in words and in the level it reached.",
           "example": "Counterargument handling: it now names an objection and answers it."
         }
       ]

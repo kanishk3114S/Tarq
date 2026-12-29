@@ -54,7 +54,7 @@ const Drawing = memo(function Drawing({ runs, count, band }) {
           key={run[0].index}
           d={`M${line(run.map(({ index, average }) => ({ index, value: average })))}`}
           fill="none"
-          className="stroke-for-bright"
+          className="stroke-muted"
           strokeWidth="2"
           strokeDasharray="2 5"
           strokeLinecap="round"
@@ -183,7 +183,7 @@ export function TrendChart({ title, points, band, messages, tall = false }) {
         </li>
         {averaged && (
           <li className="flex items-center gap-2">
-            <span aria-hidden="true" className="w-6 shrink-0 border-t-2 border-dotted border-for-bright" />
+            <span aria-hidden="true" className="w-6 shrink-0 border-t-2 border-dotted border-muted" />
             {messages.average}
           </li>
         )}

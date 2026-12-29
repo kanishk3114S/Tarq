@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { fill, longDate } from '../../lib/format.js';
 import app from '../../messages/app.en.json';
 import messages from '../../messages/insights.en.json';
+import { Fold } from '../debates/Fold.jsx';
 
 const { progress: copy } = messages;
 const LABELS = {
@@ -32,6 +33,20 @@ export const weaknessName = (type) => {
   return words.charAt(0).toUpperCase() + words.slice(1);
 };
 
+/** As many as it takes to come back. The others are one tap away. */
+const NEWEST = 3;
+const Reports = ({ reports }) => (
+  <ul className="flex min-w-0 flex-col">
+    {reports.map(({ debate_id: id, title }) => (
+      <li key={id}>
+        <Link to={`/app/debate/${id}/report`} className="link inline-flex min-h-touch items-center text-14 break-words">
+          {title}
+        </Link>
+      </li>
+    ))}
+  </ul>
+);
+
 /** The same weakness in three or more of the last ten reports, with the way to each of them. */
 export function Recurring({ rows, lookedAt }) {
   return (
@@ -48,18 +63,14 @@ export function Recurring({ rows, lookedAt }) {
                   {fill(copy.recurring.times, { count: reports.length, total: lookedAt })}
                 </p>
               </div>
-              <ul className="flex min-w-0 flex-col">
-                {reports.map(({ debate_id: id, title }) => (
-                  <li key={id}>
-                    <Link
-                      to={`/app/debate/${id}/report`}
-                      className="link inline-flex min-h-touch items-center text-14 break-words"
-                    >
-                      {title}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <div className="min-w-0">
+                <Reports reports={reports.slice(0, NEWEST)} />
+                {reports.length > NEWEST && (
+                  <Fold closed title={fill(copy.recurring.more, { count: reports.length - NEWEST })}>
+                    <Reports reports={reports.slice(NEWEST)} />
+                  </Fold>
+                )}
+              </div>
             </li>
           ))}
         </ul>
@@ -127,6 +138,13 @@ export function BeforeAfter({ rows }) {
     </Part>
   );
 }
+
+/** Weak arguments made again and at least one level better (PRD 23.2). */
+export const Landed = ({ count }) => (
+  <Part title={copy.landed.title} text={count ? copy.landed.text : copy.landed.none}>
+    {count > 0 && <p className="display tabular mt-3 text-28">{count}</p>}
+  </Part>
+);
 
 /** Every bar has its name and its number, so the picture adds nothing that is not written. */
 export function PracticeMix({ mix }) {

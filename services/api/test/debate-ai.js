@@ -190,6 +190,27 @@ export async function startDebateAi() {
     evaluate: ({ mode }) => scored(mode),
     media: () => ({ status: 'unavailable', mime_type: null, size_bytes: null, duration_ms: null }),
     group: discuss,
+    /** One level better than before. */
+    repair: ({ before_level: before }) => ({
+      schema_version: 1,
+      status: 'judged',
+      reason: null,
+      level_before: before ?? 2,
+      level_after: (before ?? 2) + 1,
+      comment: 'You now give an example.',
+      evaluator_version: VERSION,
+      usage: { llm_calls: 1, input_tokens: 300, output_tokens: 50, cost_usd: 0, latency_ms: 700 },
+    }),
+    fairness: ({ earlier }) => ({
+      schema_version: 1,
+      points: earlier.map(({ id }) => ({
+        id,
+        treatment: 'missed',
+        quote: null,
+        note: 'You did not come back to this.',
+      })),
+      usage: { llm_calls: 1, input_tokens: 300, output_tokens: 50, cost_usd: 0, latency_ms: 700 },
+    }),
     /** Lines, or a function that writes them itself. */
     duo: ({ body }) => [
       { type: 'stage', stage: 'generating_response' },
@@ -246,7 +267,9 @@ export async function startDebateAi() {
         write({ type: 'stage', stage });
       const result = await answers.evaluate(body);
       write(result.type ? result : { type: 'result', result });
-    } else if (path.endsWith('/media/playback')) write(answers.media(body));
+    } else if (path.endsWith('/repair')) write(await answers.repair(body));
+    else if (path.endsWith('/fairness')) write(await answers.fairness(body));
+    else if (path.endsWith('/media/playback')) write(answers.media(body));
     else if (path.includes('/threads/')) write({ deleted: true });
     else if (path.endsWith('/group/next')) {
       for await (const line of answers.group(call)) {

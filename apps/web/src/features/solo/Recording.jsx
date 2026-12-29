@@ -23,11 +23,11 @@ const Time = ({ label, seconds, loud = false, tone }) => (
 );
 
 /** Speaking: how long, how much is left, how loud, and whether it is recording, in words (SOLO-01, SOLO-02). */
-export function Recording({ take, side, seconds, offline }) {
+export function Recording({ take, side, seconds, offline, grace: allowed = 10 }) {
   const spoken = take.elapsed_ms / 1000;
   const left = seconds - spoken;
   const live = take.phase === 'recording';
-  const grace = Math.ceil(10 + left);
+  const grace = Math.ceil(allowed + left);
   return (
     <div className="enter-page flex w-full max-w-measure flex-col items-center gap-6 text-center">
       <p role="status" className={cx('display text-24', live ? 'text-text' : 'text-muted')}>

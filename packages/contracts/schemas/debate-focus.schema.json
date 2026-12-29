@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/debate-focus.schema.json",
+  "title": "What to work on from last time (PRD 23.1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["focus"],
+  "properties": {
+    "focus": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["debate_id", "criterion_name", "instruction"],
+          "properties": {
+            "debate_id": {
+              "type": "string",
+              "pattern": "^dbt_[0-9a-f]{32}$"
+            },
+            "criterion_name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "instruction": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 600
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { changeOf, levelScore, scoreProblems, skillScores } from '../src/modules/evaluations/arithmetic.js';
 import { evaluationInput } from '../src/modules/evaluations/input.js';
 import { currentValue, skillSummary } from '../src/modules/statistics/compute.js';
-import { overallConfidence } from '../src/modules/turns/listen.js';
+import { overallConfidence } from '../src/modules/turns/recognise.js';
 import { loadProductConfig } from '../src/platform/product-config.js';
 import { changeRatio, wordsOf } from '../src/platform/words.js';
 import { notScored, scored } from './debate-ai.js';

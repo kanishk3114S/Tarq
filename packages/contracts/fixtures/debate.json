@@ -34,7 +34,8 @@
         "last_activity_at": "2026-12-28T10:00:00.000Z",
         "end_reason": null,
         "score": null,
-        "report_possible": false
+        "report_possible": false,
+        "switched_from": null
       }
     },
     {
@@ -73,7 +74,8 @@
           "total": 71,
           "label": "Strong"
         },
-        "report_possible": false
+        "report_possible": false,
+        "switched_from": null
       }
     }
   ],
@@ -112,7 +114,8 @@
         "end_reason": null,
         "score": null,
         "user_id": "64b7f0a1c2d3e4f5a6b7c8d9",
-        "report_possible": false
+        "report_possible": false,
+        "switched_from": null
       }
     },
     {
@@ -148,7 +151,8 @@
         "last_activity_at": "2026-12-28T10:00:00.000Z",
         "end_reason": null,
         "score": null,
-        "report_possible": false
+        "report_possible": false,
+        "switched_from": null
       }
     }
   ]

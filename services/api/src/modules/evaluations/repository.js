@@ -74,6 +74,8 @@ export function createEvaluationRepository(connection) {
     },
     /** @param {string} id */
     version: (id) => Version.findById(id).lean(),
+    /** The debate it compares with is gone, and so are the words that came from it. @param {string} debateId */
+    forgetSource: (debateId) => Evaluation.updateMany({ 'fairness.debate_id': debateId }, { $set: { fairness: null } }),
     /** @param {object} where */
     async erase(where) {
       await Skill.deleteMany(where);

@@ -66,7 +66,7 @@ test('from an empty home to a saved setup, changed and discarded (DASH, SETUP, H
   await page.getByRole('button', { name: 'Discard' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Discard' }).click();
   await expect(page.getByText('No score: you discarded it')).toBeVisible();
-  await page.getByRole('button', { name: 'Take the other side' }).click();
+  await page.getByRole('button', { name: 'Argue the other side' }).click();
   await expect(page.getByText('Against', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
 });

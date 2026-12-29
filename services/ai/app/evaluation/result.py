@@ -3,7 +3,7 @@
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from app.evaluation.findings import Findings
+from app.evaluation.findings import Findings, place_of
 from app.evaluation.prepare import Prepared
 from app.evaluation.verify import Checked
 from app.providers.base import LLMResult
@@ -12,6 +12,7 @@ from app.scoring.evaluation import Scored
 # Raise when prompts, anchors or the arithmetic change. Each one makes scores no longer comparable.
 JUDGE_PROMPT, WRITER_PROMPT, SCORING = 1, 1, 1
 FAILURES = ("judge_failed", "provider_failed")
+MAX_TEXT, MAX_PARTS, MAX_ID = 400, 6, 20
 
 
 def evaluator_version(rubric: int, slots: Mapping[str, Mapping[str, Any]]) -> str:
@@ -52,6 +53,28 @@ def _base(
             "latency_ms": latency_ms,
         },
     }
+
+
+def _units(checked: Checked, prepared: Prepared) -> list[dict[str, Any]]:
+    """What the argument map is drawn from (MAP-01). Every unit has a place in the person's own words."""
+
+    def short(texts: Sequence[str]) -> list[str]:
+        return [text.strip()[:MAX_TEXT] for text in texts if text.strip()][:MAX_PARTS]
+
+    return [
+        {
+            "id": unit["id"],
+            "type": unit["type"],
+            "role": unit["role"],
+            "text": (unit["text"].strip() or place["text"])[:MAX_TEXT],
+            "strength": unit["strength"],
+            "quote": place,
+            **{key: short(unit[key]) for key in ("reasons", "evidence", "assumptions")},
+        }
+        for unit in checked.units
+        if 0 < len(unit["id"]) <= MAX_ID
+        for place in (place_of(unit, prepared),)
+    ]
 
 
 def not_scored(*, reason: str, **common: Any) -> dict[str, Any]:  # noqa: ANN401
@@ -126,5 +149,6 @@ def scored(
         "criteria": rows,
         "report": report,
         "injection_suspected": checked.injection_suspected,
+        "argument_units": _units(checked, common["prepared"]),
         **({"turn_tags": checked.turn_tags} if checked.turn_tags else {}),
     }

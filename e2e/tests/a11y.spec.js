@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { AUTH_PATHS, PUBLIC_PATHS } from '../ports.mjs';
-import { signUp } from './people.js';
+import { practise, signUp } from './people.js';
 import { expect, open, test } from './test.js';
 
 test.use({ allowedErrors: [[/404 \(Not Found\)/, /missing\.webm/, /Failed to load resource/], { option: true }] });
@@ -157,4 +157,22 @@ test('languages are marked, so screen readers use the right voice', async ({ pag
     return found;
   });
   expect(unmarked).toEqual([]);
+});
+
+test('a report and its repair, before and after', async ({ page }) => {
+  test.slow();
+  const person = await signUp(page);
+  const { id } = await practise(page, person);
+  await open(page, `/app/debate/${id}/report`);
+  await check(page, 'report');
+  await page.getByRole('link', { name: 'Repair an argument' }).click();
+  await expect(page.getByLabel('Your argument, again')).toBeVisible();
+  await check(page, 'writing');
+  await page.getByRole('button', { name: 'Speak instead' }).click();
+  await check(page, 'speaking');
+  await page.getByRole('button', { name: 'Write instead' }).click();
+  await page.getByLabel('Your argument, again').fill('It helps, because pupils sleep longer, as my school saw.');
+  await page.getByRole('button', { name: 'Check it' }).click();
+  await expect(page.getByRole('heading', { name: 'What changed' })).toBeVisible({ timeout: 20_000 });
+  await check(page, 'result');
 });

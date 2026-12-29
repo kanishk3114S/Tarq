@@ -1,10 +1,10 @@
 import { inTransaction, isDuplicate } from '../../platform/db.js';
 import { AppError } from '../../platform/errors.js';
 import { scoreProblems } from './arithmetic.js';
-import { discussionOf } from './discussion.js';
 import { createFinisher } from './finish.js';
 import { evaluationInput } from './input.js';
-import { presentEvaluation, retriesLeft } from './present.js';
+import { retriesLeft } from './present.js';
+import { createView } from './view.js';
 
 const PATH = '/internal/v1/evaluate';
 const MINUTE_MS = 60_000;
@@ -42,6 +42,8 @@ export function createEvaluations(dependencies) {
   const { finish, tell } = createFinisher(dependencies);
   const { limits, rubrics, providers } = product;
   const rules = limits.evaluation;
+  const view = createView({ evaluations, debates, turns, limits });
+  const { present } = view;
   const judge = providers.slots.judge;
   /** Only for finding the same work again. The evaluator's own, longer name replaces it with the result. */
   const expected = `r${rubrics.version}.${judge.model}`;
@@ -102,25 +104,6 @@ export function createEvaluations(dependencies) {
     return row;
   }
 
-  async function bandOf(row) {
-    const known = await evaluations.version(row.evaluator_version);
-    return Math.max(limits.scoring.noise_band_min_points, known?.noise_band ?? 0);
-  }
-  async function previousOf(debate) {
-    if (debate.attempt_number < 2) return null;
-    const earlier = (await debates.attemptsOf(debate.user_id, debate.attempt_group_id))
-      .filter((item) => item.attempt_number < debate.attempt_number)
-      .sort((a, b) => b.attempt_number - a.attempt_number);
-    const ready = await evaluations.readyOf(earlier.map(({ _id: id }) => id));
-    const found = earlier.find(({ _id: id }) => ready.some((row) => row.debate_id === id));
-    return found ? { debate: found, evaluation: ready.find((row) => row.debate_id === found._id) } : null;
-  }
-  async function present(debate, row) {
-    const [band, previous] = await Promise.all([bandOf(row), previousOf(debate)]);
-    const isOver = ['ready', 'not_scored'].includes(row.status);
-    const discussion = debate.mode === 'group' && isOver ? discussionOf(await turns.spoken(debate._id)) : null;
-    return presentEvaluation(row, { band, previous, debate, discussion, perDay: rules.retries_per_day });
-  }
   async function existing(userId, id) {
     const debate = await own(userId, id);
     const row = await evaluations.ofDebate(id);
@@ -235,6 +218,8 @@ export function createEvaluations(dependencies) {
       }
       return present(debate, row);
     },
+    /** @param {any} userId @param {string} id */
+    focus: async (userId, id) => ({ focus: await view.focusOf(await own(userId, id)) }),
     /** @param {any} userId @param {string} id @param {string} requestId */
     async retry(userId, id, requestId) {
       const { debate, row } = await existing(userId, id);

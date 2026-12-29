@@ -1,0 +1,195 @@
+{
+  "schema": "repair-list",
+  "valid": [
+    {
+      "name": "not tried",
+      "payload": {
+        "debate_id": "dbt_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "left_today": 5,
+        "arguments": [
+          {
+            "unit_id": "a1",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "Homework helps.",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "criterion": "evidence",
+            "criterion_name": "Evidence",
+            "weakness_type": "unsupported_claim",
+            "weakness": "No reason is given.",
+            "why_it_matters": "Nobody has to agree.",
+            "stronger_version": null,
+            "left": 3,
+            "attempts": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "tried",
+      "payload": {
+        "debate_id": "dbt_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "left_today": 5,
+        "arguments": [
+          {
+            "unit_id": "a1",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "Homework helps.",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "criterion": "evidence",
+            "criterion_name": "Evidence",
+            "weakness_type": "unsupported_claim",
+            "weakness": "No reason is given.",
+            "why_it_matters": "Nobody has to agree.",
+            "stronger_version": "Homework helps because [reason].",
+            "left": 2,
+            "attempts": [
+              {
+                "id": "rep_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "argument_unit_id": "a1",
+                "attempt": 1,
+                "input_type": "text",
+                "state": "done",
+                "text": "Homework helps because practice builds memory.",
+                "level_before": 2,
+                "level_after": 3,
+                "landed": true,
+                "comment": "You now give an example.",
+                "error_code": null,
+                "retryable": false,
+                "created_at": "2026-12-29T10:00:00.000Z",
+                "reason": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "nothing to repair",
+      "payload": {
+        "debate_id": "dbt_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "left_today": 5,
+        "arguments": []
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "a fourth argument",
+      "payload": {
+        "debate_id": "dbt_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "left_today": 5,
+        "arguments": [
+          {
+            "unit_id": "a1",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "Homework helps.",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "criterion": "evidence",
+            "criterion_name": "Evidence",
+            "weakness_type": "unsupported_claim",
+            "weakness": "No reason is given.",
+            "why_it_matters": "Nobody has to agree.",
+            "stronger_version": null,
+            "left": 3,
+            "attempts": []
+          },
+          {
+            "unit_id": "a1",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "Homework helps.",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "criterion": "evidence",
+            "criterion_name": "Evidence",
+            "weakness_type": "unsupported_claim",
+            "weakness": "No reason is given.",
+            "why_it_matters": "Nobody has to agree.",
+            "stronger_version": null,
+            "left": 3,
+            "attempts": []
+          },
+          {
+            "unit_id": "a1",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "Homework helps.",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "criterion": "evidence",
+            "criterion_name": "Evidence",
+            "weakness_type": "unsupported_claim",
+            "weakness": "No reason is given.",
+            "why_it_matters": "Nobody has to agree.",
+            "stronger_version": null,
+            "left": 3,
+            "attempts": []
+          },
+          {
+            "unit_id": "a1",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "Homework helps.",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "criterion": "evidence",
+            "criterion_name": "Evidence",
+            "weakness_type": "unsupported_claim",
+            "weakness": "No reason is given.",
+            "why_it_matters": "Nobody has to agree.",
+            "stronger_version": null,
+            "left": 3,
+            "attempts": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "private field",
+      "payload": {
+        "debate_id": "dbt_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "left_today": 5,
+        "arguments": [
+          {
+            "unit_id": "a1",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "Homework helps.",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "criterion": "evidence",
+            "criterion_name": "Evidence",
+            "weakness_type": "unsupported_claim",
+            "weakness": "No reason is given.",
+            "why_it_matters": "Nobody has to agree.",
+            "stronger_version": null,
+            "left": 3,
+            "attempts": []
+          }
+        ],
+        "user_id": "x"
+      }
+    }
+  ]
+}

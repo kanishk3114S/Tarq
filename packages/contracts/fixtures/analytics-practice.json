@@ -28,7 +28,8 @@
             "key": "for",
             "count": 3
           }
-        ]
+        ],
+        "repairs_landed": 1
       }
     },
     {
@@ -38,7 +39,8 @@
         "modes": [],
         "categories": [],
         "languages": [],
-        "sides": []
+        "sides": [],
+        "repairs_landed": 1
       }
     }
   ],
@@ -70,7 +72,8 @@
             "key": "for",
             "count": 3
           }
-        ]
+        ],
+        "repairs_landed": 1
       }
     }
   ]

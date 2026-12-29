@@ -34,7 +34,8 @@
           "last_activity_at",
           "end_reason",
           "score",
-          "report_possible"
+          "report_possible",
+          "switched_from"
         ],
         "properties": {
           "id": {
@@ -275,6 +276,17 @@
           },
           "report_possible": {
             "type": "boolean"
+          },
+          "switched_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^dbt_[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       }

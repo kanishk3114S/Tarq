@@ -23,6 +23,10 @@ const schema = new Schema(
     comment: { type: String, default: null, maxlength: 400 },
     evaluator_version: { type: String, default: null },
     error_code: { type: String, default: null },
+    /** The same words can be sent again after a failure. */
+    retryable: { type: Boolean, default: false },
+    /** Set when nothing was judged on purpose. */
+    reason: { type: String, enum: ['safety_stop', null], default: null },
     /** How often a job was started, so another try is another job. */
     run: { type: Number, default: 1, min: 1 },
     quota_day: { type: String, required: true },

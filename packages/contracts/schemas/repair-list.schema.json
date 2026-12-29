@@ -1,0 +1,272 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/repair-list.schema.json",
+  "title": "The arguments that can be repaired. The suggestion is null until the first try is done (REPAIR-01)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["debate_id", "left_today", "arguments"],
+  "properties": {
+    "debate_id": {
+      "type": "string",
+      "pattern": "^dbt_[0-9a-f]{32}$"
+    },
+    "left_today": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "arguments": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "unit_id",
+          "quote",
+          "criterion",
+          "criterion_name",
+          "weakness_type",
+          "weakness",
+          "why_it_matters",
+          "stronger_version",
+          "left",
+          "attempts"
+        ],
+        "properties": {
+          "unit_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "quote": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["segment_id", "text", "turn_id", "start_ms", "end_ms"],
+            "properties": {
+              "segment_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              },
+              "turn_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8
+              },
+              "start_ms": {
+                "type": ["integer", "null"],
+                "minimum": 0
+              },
+              "end_ms": {
+                "type": ["integer", "null"],
+                "minimum": 0
+              }
+            }
+          },
+          "criterion": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "criterion_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "weakness_type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "weakness": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 600
+          },
+          "why_it_matters": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 600
+          },
+          "stronger_version": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1300
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "left": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "attempts": {
+            "type": "array",
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "argument_unit_id",
+                "attempt",
+                "input_type",
+                "state",
+                "text",
+                "level_before",
+                "level_after",
+                "landed",
+                "comment",
+                "error_code",
+                "retryable",
+                "created_at",
+                "reason"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^rep_[0-9a-f]{32}$"
+                },
+                "argument_unit_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20
+                },
+                "attempt": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 3
+                },
+                "input_type": {
+                  "enum": ["voice", "text"]
+                },
+                "state": {
+                  "enum": ["uploading", "listening", "judging", "done", "failed"]
+                },
+                "text": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 6000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "level_before": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 5
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "level_after": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 5
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "landed": {
+                  "type": "boolean"
+                },
+                "comment": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 400
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "error_code": {
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "BAD_REQUEST",
+                        "VALIDATION_ERROR",
+                        "UNAUTHENTICATED",
+                        "SESSION_EXPIRED",
+                        "INVALID_CREDENTIALS",
+                        "OTP_INVALID",
+                        "OTP_EXPIRED",
+                        "RECENT_AUTH_REQUIRED",
+                        "FORBIDDEN",
+                        "ACCOUNT_SUSPENDED",
+                        "STEP_UP_REQUIRED",
+                        "ORIGIN_NOT_ALLOWED",
+                        "NOT_FOUND",
+                        "DEBATE_STATE_CONFLICT",
+                        "ACTIVE_DEBATE_EXISTS",
+                        "TURN_IN_PROGRESS",
+                        "NOT_YOUR_TURN",
+                        "USERNAME_TAKEN",
+                        "FILE_TOO_LARGE",
+                        "UNSUPPORTED_AUDIO",
+                        "IDEMPOTENCY_MISMATCH",
+                        "NO_SPEECH_DETECTED",
+                        "TOO_SHORT_TO_EVALUATE",
+                        "UNSUPPORTED_LANGUAGE",
+                        "TOPIC_NOT_ALLOWED",
+                        "CONSENT_REQUIRED",
+                        "RATE_LIMITED",
+                        "QUOTA_EXCEEDED",
+                        "OTP_COOLDOWN",
+                        "INTERNAL_ERROR",
+                        "STT_FAILED",
+                        "LLM_FAILED",
+                        "TTS_FAILED",
+                        "EVALUATION_FAILED",
+                        "PROVIDER_TIMEOUT",
+                        "SERVICE_UNAVAILABLE",
+                        "MODE_DISABLED",
+                        "CAPACITY_REACHED"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "retryable": {
+                  "type": "boolean"
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "reason": {
+                  "enum": ["safety_stop", null]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

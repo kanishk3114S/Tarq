@@ -11,7 +11,7 @@ import messages from '../../messages/app.en.json';
 import insights from '../../messages/insights.en.json';
 import publicMessages from '../../messages/en.json';
 import { Loaded } from '../settings/parts.jsx';
-import { BeforeAfter, PracticeMix, Recurring } from './Patterns.jsx';
+import { BeforeAfter, Landed, PracticeMix, Recurring } from './Patterns.jsx';
 
 const { modes: modeNames } = messages;
 const { progress: copy } = insights;
@@ -140,5 +140,14 @@ export function Trends() {
 /** Its own request, so a failure here leaves the trends alone (DASH-03). */
 export function Mix() {
   const query = useRead(['analytics', 'practice'], '/analytics/practice');
-  return <Loaded query={query}>{(mix) => <PracticeMix mix={mix} />}</Loaded>;
+  return (
+    <Loaded query={query}>
+      {(mix) => (
+        <div className="flex flex-col gap-12">
+          <Landed count={mix.repairs_landed} />
+          <PracticeMix mix={mix} />
+        </div>
+      )}
+    </Loaded>
+  );
 }

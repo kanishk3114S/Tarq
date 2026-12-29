@@ -44,7 +44,8 @@
       "title": "What keeps coming back",
       "text": "The same weakness in three or more of your last ten reports. Looked at: {count}.",
       "none": "Nothing has come back three times. That is good news, or there are too few reports yet.",
-      "times": "In {count} of {total} reports"
+      "times": "In {count} of {total} reports",
+      "more": "{count} more"
     },
     "weaknesses": {
       "unsupported_claim": "A claim without support",
@@ -83,6 +84,11 @@
       "categories": "Topic",
       "languages": "Language",
       "sides": "Side"
+    },
+    "landed": {
+      "title": "Repairs landed",
+      "text": "Arguments you made again, at least one level better.",
+      "none": "In a report, pick a weak argument and make it again. When it gets a level better, it counts here."
     }
   },
   "daily": {
@@ -161,5 +167,53 @@
         "text": "Be fully constructive in a GROUP discussion."
       }
     }
+  },
+  "repair": {
+    "title": "Make this argument again",
+    "back": "Back to the report",
+    "yours": "What you said",
+    "matters": "Why it matters",
+    "how": "Only this one thing is looked at: {criterion}. Your score stays as it is.",
+    "speakText": "You have 60 seconds. Say the whole argument again, as if for the first time.",
+    "write": "Write instead",
+    "speak": "Speak instead",
+    "label": "Your argument, again",
+    "send": "Check it",
+    "sending": "Sending",
+    "left": "{count} tries left for this argument.",
+    "leftOne": "1 try left for this argument.",
+    "today": "{count} left today.",
+    "noneLeft": "You have made this argument three times. Leave it for now.",
+    "noneToday": "That was your last repair for today. There are five more tomorrow.",
+    "reading": "Reading your new version",
+    "readingText": "Usually a few seconds. You can leave this page and come back.",
+    "slow": "Taking longer than usual. Your words are safe.",
+    "landed": "That repair landed",
+    "same": "The same level as before",
+    "lower": "Not better this time",
+    "levels": "{criterion}: from {before} to {after}",
+    "level0": "Not there",
+    "before": "Before",
+    "after": "Now",
+    "changed": "What changed",
+    "suggestion": "AI suggestion",
+    "suggestionText": "One way to say it. The parts in square brackets are yours to fill in.",
+    "again": "Try once more",
+    "nextOne": "Next argument",
+    "earlier": "Earlier tries",
+    "try": "Try {number}",
+    "failed": "This try was not read",
+    "failedText": "Your words are safe. Try once more.",
+    "retry": "Try again",
+    "fresh": "Start over",
+    "nothing": "We couldn't hear any words",
+    "nothingText": "It did not count as a try. Speak a little closer, or write it.",
+    "short": "That was too short",
+    "shortText": "Use at least five words. It did not count as a try.",
+    "safety": "Please talk to someone",
+    "safetyText": "What you said sounds heavy, so it was not judged. If you may be in danger, call your local emergency number now. A person you trust can help too.",
+    "gone": "There is nothing to repair here",
+    "goneText": "The report may have been deleted, or it is not ready yet.",
+    "all": "All debates"
   }
 }

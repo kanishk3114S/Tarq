@@ -1,0 +1,34 @@
+{
+  "schema": "debate-focus",
+  "valid": [
+    {
+      "name": "second attempt",
+      "payload": {
+        "focus": {
+          "debate_id": "dbt_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "criterion_name": "Evidence",
+          "instruction": "Add one example."
+        }
+      }
+    },
+    {
+      "name": "first attempt",
+      "payload": {
+        "focus": null
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "a score",
+      "payload": {
+        "focus": {
+          "debate_id": "dbt_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "criterion_name": "Evidence",
+          "instruction": "Add one example.",
+          "overall": 60
+        }
+      }
+    }
+  ]
+}

@@ -43,6 +43,15 @@ const evaluation = new Schema(
       type: nested({ fair: Boolean, reason: { type: String, default: null }, shared: Boolean, at: Date }),
       default: null,
     },
+    /** How the person treated their own earlier arguments, when this debate took the other side (PRD 23.3). */
+    fairness: {
+      type: nested({
+        status: { type: String, enum: ['running', 'ready', 'unavailable'], required: true },
+        debate_id: { type: String, required: true },
+        points: { type: [Object], default: [] },
+      }),
+      default: null,
+    },
     needs_review: { type: Boolean, default: false },
     /** The first time its owner saw the report. */
     opened_at: { type: Date, default: null },

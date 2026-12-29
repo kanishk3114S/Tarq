@@ -28,7 +28,8 @@
     "feedback",
     "created_at",
     "completed_at",
-    "discussion"
+    "discussion",
+    "fairness"
   ],
   "properties": {
     "id": {
@@ -781,6 +782,87 @@
                         }
                       }
                     }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "fairness": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "debate_id", "points"],
+          "properties": {
+            "status": {
+              "enum": ["running", "ready", "unavailable"]
+            },
+            "debate_id": {
+              "type": "string",
+              "pattern": "^dbt_[0-9a-f]{32}$"
+            },
+            "points": {
+              "type": "array",
+              "maxItems": 5,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["text", "treatment", "quote", "note"],
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 12000
+                  },
+                  "treatment": {
+                    "enum": ["fair", "partly", "missed"]
+                  },
+                  "quote": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": ["segment_id", "text", "turn_id", "start_ms", "end_ms"],
+                        "properties": {
+                          "segment_id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 20
+                          },
+                          "text": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "turn_id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 8
+                          },
+                          "start_ms": {
+                            "type": ["integer", "null"],
+                            "minimum": 0
+                          },
+                          "end_ms": {
+                            "type": ["integer", "null"],
+                            "minimum": 0
+                          }
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "note": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 400
                   }
                 }
               }

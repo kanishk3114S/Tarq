@@ -22,6 +22,7 @@ export const presentDebate = (debate, availableModes) => ({
   keep_audio: debate.keep_audio,
   config: debate.config,
   attempt_number: debate.attempt_number,
+  switched_from: debate.switched_from ?? null,
   rounds_completed: debate.rounds_completed,
   user_speaking_ms: debate.user_speaking_ms,
   created_at: iso(debate.created_at),

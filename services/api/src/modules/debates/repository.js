@@ -41,6 +41,8 @@ export function createDebateRepository(connection) {
     spend: (id, tokens) => Debate.updateOne({ _id: id, ...alive }, { $inc: { 'live_state.spent_tokens': tokens } }),
     /** Somebody is still in the room (LIFE-02). @param {string} id */
     beat: (id) => Debate.updateOne({ _id: id, status: 'active' }, { $set: { last_activity_at: new Date() } }),
+    /** A debate that was argued from the other side is gone. @param {string} id */
+    forgetSwitch: (id) => Debate.updateMany({ switched_from: id }, { $set: { switched_from: null } }),
     /** @param {any} userId @param {string} groupId */
     attemptsOf: (userId, groupId) =>
       Debate.find({ user_id: userId, attempt_group_id: groupId, status: 'completed', ...alive })

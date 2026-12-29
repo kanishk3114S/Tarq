@@ -1,6 +1,13 @@
 import { MODES } from '../debates/model.js';
 import { SKILLS } from '../evaluations/model.js';
-import { beforeAfter, movingAverage, practiceMix, recurring, skillSummary } from '../statistics/compute.js';
+import {
+  beforeAfter,
+  landedCount,
+  movingAverage,
+  practiceMix,
+  recurring,
+  skillSummary,
+} from '../statistics/compute.js';
 
 const POINTS_PER_MODE = 60;
 const POINTS_PER_SKILL = 30;
@@ -9,9 +16,9 @@ const REPORTS = 10;
 
 /**
  * The progress page (PRD 22). Every number follows from stored evaluations, and one place says how (ANA-03).
- * @param {{evaluations: any, debates: any, rules: any}} dependencies `rules` is limits.scoring.
+ * @param {{evaluations: any, debates: any, repairs: any, rules: any}} dependencies `rules` is limits.scoring.
  */
-export function createProgress({ evaluations, debates, rules }) {
+export function createProgress({ evaluations, debates, repairs, rules }) {
   const band = rules.noise_band_min_points;
   const withAverage = (rows, value, counts = () => true) => {
     const averages = movingAverage(
@@ -72,6 +79,9 @@ export function createProgress({ evaluations, debates, rules }) {
     },
 
     /** @param {any} userId */
-    practice: async (userId) => practiceMix(await debates.history(userId)),
+    practice: async (userId) => ({
+      ...practiceMix(await debates.history(userId)),
+      repairs_landed: landedCount(await repairs.finished(userId)),
+    }),
   };
 }

@@ -47,9 +47,9 @@ export function createRecordingRepository(connection) {
     get: (id) => Recording.findById(id).lean(),
     /** @param {any} userId @param {string} id */
     find: (userId, id) => Recording.findOne({ _id: id, user_id: userId, status: 'ready' }).lean(),
-    /** @param {any} userId @param {string} debateId */
+    /** What was said in the debate itself. A repair is listened to once and never played again. @param {any} userId @param {string} debateId */
     list: (userId, debateId) =>
-      Recording.find({ user_id: userId, debate_id: debateId, status: 'ready' })
+      Recording.find({ user_id: userId, debate_id: debateId, status: 'ready', turn_id: trusted({ $regex: /^trn_/ }) })
         .sort({ created_at: 1 })
         .limit(100)
         .lean(),

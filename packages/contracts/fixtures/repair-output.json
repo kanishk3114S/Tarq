@@ -1,0 +1,48 @@
+{
+  "schema": "repair-output",
+  "valid": [
+    {
+      "name": "better",
+      "payload": {
+        "schema_version": 1,
+        "before_level": 2,
+        "after_level": 3,
+        "change": "You now give an example from your own class.",
+        "injection_suspected": false
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "a score",
+      "payload": {
+        "schema_version": 1,
+        "before_level": 2,
+        "after_level": 3,
+        "change": "You now give an example from your own class.",
+        "injection_suspected": false,
+        "score": 70
+      }
+    },
+    {
+      "name": "half a level",
+      "payload": {
+        "schema_version": 1,
+        "before_level": 2,
+        "after_level": 3.5,
+        "change": "You now give an example from your own class.",
+        "injection_suspected": false
+      }
+    },
+    {
+      "name": "no sentence",
+      "payload": {
+        "schema_version": 1,
+        "before_level": 2,
+        "after_level": 3,
+        "change": "",
+        "injection_suspected": false
+      }
+    }
+  ]
+}

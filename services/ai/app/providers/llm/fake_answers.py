@@ -49,6 +49,68 @@ def _tags(
     ]
 
 
+def _from(sign: str, text: str) -> list[str]:
+    """The rest of the sentence from the word that gave it away."""
+    match = _SIGNS[sign].search(text)
+    return [text[match.start() :].strip()] if match else []
+
+
+def _type_of(item: dict[str, str], number: int, found: dict[str, list[dict[str, str]]]) -> str:
+    if item in found["ending"]:
+        return "conclusion"
+    if item in found["other_side"]:
+        return "counterargument"
+    return "position" if number == 1 else "claim"
+
+
+def fake_repair(data: dict[str, Any]) -> dict[str, Any]:
+    """Every sign that is new in the second try is worth a level."""
+
+    def signs(text: str) -> int:
+        return sum(
+            bool(_SIGNS[name].search(text)) for name in ("reason", "evidence", "other_side", "condition")
+        )
+
+    before = data.get("before_level", 1 + signs(data["first"]))
+    return {
+        "schema_version": 1,
+        "before_level": before,
+        "after_level": max(0, min(5, before + signs(data["now"]) - signs(data["first"]))),
+        "change": "Test answer from a stand-in, not an assessment.",
+        "injection_suspected": bool(_SIGNS["takeover"].search(data["now"])),
+    }
+
+
+def fake_fairness(data: dict[str, Any]) -> dict[str, Any]:
+    """Fair when the speech uses three long words of the argument, partly fair with one."""
+    points = []
+    for item in data["earlier"]:
+        wanted = {word for word in normalise(item["text"]).split() if len(word) > 4}
+        shared = [(len(wanted & set(normalise(one["text"]).split())), one) for one in data["segments"]]
+        most, place = max(shared, key=lambda pair: pair[0], default=(0, None))
+        named = place is not None and most > 0
+        points.append(
+            {
+                "id": item["id"],
+                "treatment": "fair" if most >= 3 else "partly" if named else "missed",
+                "quote": {"segment_id": place["id"], "text": place["text"]} if place and named else None,
+                "note": "Test answer from a stand-in, not an assessment.",
+            }
+        )
+    return {"schema_version": 1, "points": points}
+
+
+def _judge(data: dict[str, Any]) -> dict[str, Any]:
+    """The judge is asked three things, and each document looks different."""
+    return (
+        fake_repair(data)
+        if "now" in data
+        else fake_fairness(data)
+        if "earlier" in data
+        else fake_judgement(data)
+    )
+
+
 def fake_judgement(data: dict[str, Any]) -> dict[str, Any]:
     """Judge output for the JSON document that the real judge would receive."""
     said = [item for item in data["segments"] if item["speaker"] == "USER"]
@@ -95,13 +157,13 @@ def fake_judgement(data: dict[str, Any]) -> dict[str, Any]:
     units = [
         {
             "id": f"a{number}",
-            "type": "claim",
+            "type": _type_of(item, number, found),
             "role": "main" if number == 1 else "supporting",
             "text": item["text"],
             "segment_ids": [item["id"]],
             "strength": 1 + 2 * (item in found["reason"]) + (item in found["evidence"]),
-            "reasons": [],
-            "evidence": ["said"] if item in found["evidence"] else [],
+            "reasons": _from("reason", item["text"]),
+            "evidence": _from("evidence", item["text"]),
             "assumptions": [],
         }
         for number, item in enumerate(said[:40], start=1)
@@ -197,7 +259,7 @@ def fake_topic_check(data: dict[str, Any]) -> dict[str, Any]:
 
 def fake_answer(slot: str, user: str) -> str | None:
     """JSON for a slot that answers in JSON, or None for the others."""
-    answers = {"judge": fake_judgement, "report_writer": fake_wording, "classifier": fake_topic_check}
+    answers = {"judge": _judge, "report_writer": fake_wording, "classifier": fake_topic_check}
     if slot not in answers:
         return None
     return json.dumps(answers[slot](json.loads(user)), ensure_ascii=False)

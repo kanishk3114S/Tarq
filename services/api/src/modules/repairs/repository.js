@@ -15,6 +15,15 @@ export function createRepairRepository(connection) {
       (await Repair.create([{ ...row, _id: row._id ?? newResourceId('rep') }], { session }))[0].toObject(),
     /** @param {string} id */
     get: (id) => Repair.findById(id).lean(),
+    /** The next go at the same words, as another job. @param {string} id @param {object} changes @param {import('mongoose').ClientSession} session */
+    again: (id, changes, session) =>
+      Repair.findOneAndUpdate(
+        { _id: id, state: 'failed', retryable: true },
+        { $set: changes, $inc: { run: 1 } },
+        { ...after, session },
+      ).lean(),
+    /** @param {string} id @param {import('mongoose').ClientSession} session */
+    remove: (id, session) => Repair.deleteOne({ _id: id }, { session }),
     /** @param {any} userId @param {string} debateId */
     ofDebate: (userId, debateId) =>
       Repair.find({ user_id: userId, debate_id: debateId }).sort({ created_at: 1 }).lean(),

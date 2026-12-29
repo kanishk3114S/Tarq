@@ -4,7 +4,7 @@
   "title": "What somebody practises (PRD 22.1)",
   "type": "object",
   "additionalProperties": false,
-  "required": ["total", "modes", "categories", "languages", "sides"],
+  "required": ["total", "modes", "categories", "languages", "sides", "repairs_landed"],
   "properties": {
     "total": {
       "type": "integer",
@@ -92,6 +92,10 @@
           }
         }
       }
+    },
+    "repairs_landed": {
+      "type": "integer",
+      "minimum": 0
     }
   }
 }

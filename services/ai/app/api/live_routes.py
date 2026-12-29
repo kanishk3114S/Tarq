@@ -88,6 +88,20 @@ async def evaluate(request: Request) -> StreamingResponse:
     return StreamingResponse(_evaluation_lines(request.app.state.evaluator, body), media_type=NDJSON)
 
 
+@live.post("/repair")
+async def repair(request: Request) -> dict[str, Any]:
+    body = await checked(request, "repair-request")
+    result: dict[str, Any] = await request.app.state.second_look.repair(body)
+    return result
+
+
+@live.post("/fairness")
+async def fairness(request: Request) -> dict[str, Any]:
+    body = await checked(request, "fairness-request")
+    result: dict[str, Any] = await request.app.state.second_look.fairness(body)
+    return result
+
+
 async def _live(request: Request, contract: str, speaker: Any) -> StreamingResponse:  # noqa: ANN401
     body = await checked(request, contract)
 

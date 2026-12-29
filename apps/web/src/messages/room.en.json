@@ -368,7 +368,7 @@
     },
     "next": "Work on this next",
     "tryAgain": "Try again",
-    "otherSide": "Take the other side",
+    "otherSide": "Argue the other side",
     "working": "Setting up",
     "strongest": "Your strongest argument",
     "noStrongest": "No single argument stood out this time.",
@@ -455,7 +455,24 @@
     "retry": "Try again now",
     "retriesNone": "You have used today's tries. More tomorrow.",
     "waiting": "Your report is not ready yet",
-    "toRoom": "Go to the debate"
+    "toRoom": "Go to the debate",
+    "repair": "Repair an argument",
+    "repairThis": "Make it again",
+    "nextText": "A repair takes a minute and looks at one argument only.",
+    "suggestionShow": "Show an AI suggestion",
+    "suggestionHint": "Try it yourself first. That is what helps.",
+    "other": {
+      "title": "How fairly did you represent the other side?",
+      "text": "Last time you argued the opposite. This is how you treated your own arguments from then. It does not change your score.",
+      "earlier": "Your earlier debate",
+      "running": "Comparing with your earlier arguments.",
+      "unavailable": "The comparison did not work out this time. Your report is complete without it.",
+      "you": "You said then",
+      "now": "What you made of it",
+      "fair": "Treated fairly",
+      "partly": "Treated in part",
+      "missed": "Left out"
+    }
   },
   "replay": {
     "title": "Replay",

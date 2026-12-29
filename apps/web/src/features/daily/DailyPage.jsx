@@ -106,9 +106,9 @@ function Streak({ streak, days, today }) {
       <Calendar days={days} today={today} />
       <dl className="mt-6 grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-1 text-14">
         <dt className="text-muted">{copy.best}</dt>
-        <dd className="tabular">{fill(streak.best === 1 ? copy.day : copy.days, { count: streak.best })}</dd>
+        <dd>{fill(streak.best === 1 ? copy.day : copy.days, { count: streak.best })}</dd>
         <dt className="text-muted">{copy.freezes}</dt>
-        <dd className="tabular">{fill(copy.freezesOf, { count: streak.freezes })}</dd>
+        <dd>{fill(copy.freezesOf, { count: streak.freezes })}</dd>
       </dl>
       <p className="mt-3 text-14 text-muted">{copy.freezeText}</p>
     </Surface>

@@ -147,6 +147,10 @@ export function practiceMix(debates) {
   };
 }
 
+/** PRD 23.2: at least one level better. @param {any[]} repairs */
+export const landedCount = (repairs) =>
+  repairs.filter(({ level_before: from, level_after: to }) => to >= from + 1).length;
+
 /**
  * PRD 40.3, `user_statistics`: only a cache of what is stored elsewhere.
  * @param {{debates: any[], repairs: any[]}} rows Scored debates and finished repairs of one person.
@@ -170,7 +174,7 @@ export function statisticsOf({ debates, repairs }) {
     scored_debates: debates.length,
     modes: Object.fromEntries(modes),
     speaking_ms: debates.reduce((sum, row) => sum + row.user_speaking_ms, 0),
-    repairs_landed: repairs.filter(({ level_before: from, level_after: to }) => to >= from + 1).length,
+    repairs_landed: landedCount(repairs),
     days,
   };
 }

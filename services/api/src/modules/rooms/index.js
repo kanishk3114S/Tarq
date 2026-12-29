@@ -1,10 +1,13 @@
 import { AppError } from '../../platform/errors.js';
 import { userRef } from '../../platform/user-ref.js';
 import { createEvaluations } from '../evaluations/service.js';
+import { createFairness } from '../evaluations/fairness.js';
 import { createProgress } from '../progress/service.js';
+import { createRepairs } from '../repairs/service.js';
 import { createTranscriptRepository } from '../transcripts/repository.js';
 import { createTranscripts } from '../transcripts/service.js';
 import { createListener } from '../turns/listen.js';
+import { createRecogniser } from '../turns/recognise.js';
 import { createTurnRepository } from '../turns/repository.js';
 import { createTurns } from '../turns/service.js';
 import { createUsage } from '../usage/repository.js';
@@ -31,18 +34,20 @@ const LONGEST_ANSWER_MS = 3 * MINUTE_MS;
 export function createRooms(dependencies) {
   const { db, redis, ai, events, outbox, idempotency, config, product, logger, addEraser } = dependencies;
   const { debates, lifecycle, own, recordings, notifications, evaluationRepository, repairRepository } = dependencies;
-  const { users, statistics, practice } = dependencies;
+  const { users, statistics, practice, quotas } = dependencies;
   const { limits } = product;
   const turns = createTurnRepository(db);
   const transcripts = createTranscriptRepository(db);
   const usage = createUsage(db);
   const refOf = (userId) => userRef(String(userId), config.userRefSecret);
+  const recognise = createRecogniser({ recordings, transcripts, usage, ai, refOf });
   const shared = {
     db,
     debates,
     turns,
     transcripts,
     recordings,
+    recognise,
     usage,
     spending: createSpending(usage),
     events,
@@ -55,8 +60,10 @@ export function createRooms(dependencies) {
     logger,
   };
 
+  const fairness = createFairness({ ...shared, evaluations: evaluationRepository, product });
   const evaluations = createEvaluations({
     ...shared,
+    fairness,
     evaluations: evaluationRepository,
     notifications,
     users,
@@ -66,6 +73,17 @@ export function createRooms(dependencies) {
     product,
   });
   const { hurry } = evaluations;
+  const repairs = createRepairs({
+    ...shared,
+    repairs: repairRepository,
+    evaluations: evaluationRepository,
+    statistics,
+    practice,
+    quotas,
+    idempotency,
+    product,
+    hurry,
+  });
   const closing = createClosing({ ...shared, evaluations });
   const { conclude } = closing;
   const solo = createSolo({ ...shared, conclude });
@@ -140,6 +158,8 @@ export function createRooms(dependencies) {
       await evaluationRepository.erase(where);
       await notifications.erase(where);
       await repairRepository.erase(where);
+      await evaluationRepository.forgetSource(debate._id);
+      await debates.forgetSwitch(debate._id);
       await usage.unlink(debate._id);
       await debates.remove(debate._id);
     },
@@ -153,7 +173,14 @@ export function createRooms(dependencies) {
       replyAudio: audio,
       transcripts: createTranscripts({ ...shared, transcripts }),
       evaluations,
-      progress: createProgress({ evaluations: evaluationRepository, debates, rules: limits.scoring }),
+      fairness,
+      repairs,
+      progress: createProgress({
+        evaluations: evaluationRepository,
+        debates,
+        repairs: repairRepository,
+        rules: limits.scoring,
+      }),
       /** @param {any} userId @param {string} id */
       async easier(userId, id) {
         const debate = await own(userId, id);
@@ -166,6 +193,7 @@ export function createRooms(dependencies) {
         await group.sweep(requestId, discussions.fail);
         await closing.sweep(requestId);
         await evaluations.sweep(requestId);
+        await repairs.sweep();
         await recordings.sweep();
       },
     },

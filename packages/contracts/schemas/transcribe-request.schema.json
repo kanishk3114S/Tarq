@@ -20,7 +20,7 @@
   "properties": {
     "turn_id": {
       "type": "string",
-      "pattern": "^trn_[0-9a-f]{32}$"
+      "pattern": "^(trn|rep)_[0-9a-f]{32}$"
     },
     "user_ref": {
       "type": "string",

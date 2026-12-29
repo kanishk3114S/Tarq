@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { cx } from '../../lib/cx.js';
 import { clock, fill } from '../../lib/format.js';
 import messages from '../../messages/room.en.json';
+import { Fold } from '../debates/Fold.jsx';
 
 const { report: copy } = messages;
 
@@ -37,7 +38,7 @@ export function Place({ debateId, note, children }) {
 }
 
 /** The person's own words, and what we say about them. No quote, no claim (principle 1). */
-export function Note({ debateId, lang, note, heading, children, suggestion }) {
+export function Note({ debateId, lang, note, heading, children, suggestion, action }) {
   const strong = note.kind === 'strong';
   return (
     <article id={`note-${note.number}`} className="scroll-mt-24 py-5">
@@ -55,13 +56,16 @@ export function Note({ debateId, lang, note, heading, children, suggestion }) {
       </blockquote>
       <Place debateId={debateId} note={note} />
       <div className="text-16 text-muted">{children}</div>
+      {action}
       {suggestion && (
-        <div className="well mt-4 p-4">
-          <p className="text-14 text-muted">{copy.suggestion}</p>
-          <p lang={lang} className="mt-1 text-16">
-            {suggestion}
-          </p>
-        </div>
+        <Fold closed title={copy.suggestionShow} note={copy.suggestionHint} className="mt-1">
+          <div className="well p-4">
+            <p className="text-14 text-muted">{copy.suggestion}</p>
+            <p lang={lang} className="mt-1 text-16">
+              {suggestion}
+            </p>
+          </div>
+        </Fold>
       )}
     </article>
   );

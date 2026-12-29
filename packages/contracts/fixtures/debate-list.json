@@ -42,7 +42,8 @@
             "last_activity_at": "2026-12-28T10:00:00.000Z",
             "end_reason": null,
             "score": null,
-            "report_possible": false
+            "report_possible": false,
+            "switched_from": null
           }
         ]
       }

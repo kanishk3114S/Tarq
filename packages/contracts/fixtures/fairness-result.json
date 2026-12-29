@@ -1,0 +1,72 @@
+{
+  "schema": "fairness-result",
+  "valid": [
+    {
+      "name": "proven",
+      "payload": {
+        "schema_version": 1,
+        "points": [
+          {
+            "id": "a1",
+            "treatment": "fair",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "It is true that practice builds memory",
+              "turn_id": "U1",
+              "start_ms": null,
+              "end_ms": null
+            },
+            "note": "You name the reason behind it before you answer."
+          }
+        ],
+        "usage": {
+          "llm_calls": 1,
+          "input_tokens": 300,
+          "output_tokens": 60,
+          "cost_usd": 0,
+          "latency_ms": 900
+        }
+      }
+    },
+    {
+      "name": "nothing could be proven",
+      "payload": {
+        "schema_version": 1,
+        "points": [],
+        "usage": {
+          "llm_calls": 1,
+          "input_tokens": 300,
+          "output_tokens": 60,
+          "cost_usd": 0,
+          "latency_ms": 900
+        }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "a quote without a place",
+      "payload": {
+        "schema_version": 1,
+        "points": [
+          {
+            "id": "a1",
+            "treatment": "fair",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "It is true that practice builds memory"
+            },
+            "note": "You name the reason behind it before you answer."
+          }
+        ],
+        "usage": {
+          "llm_calls": 1,
+          "input_tokens": 300,
+          "output_tokens": 60,
+          "cost_usd": 0,
+          "latency_ms": 900
+        }
+      }
+    }
+  ]
+}

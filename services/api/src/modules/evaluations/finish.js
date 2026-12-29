@@ -14,6 +14,7 @@ export function createFinisher({
   notifications,
   statistics,
   practice,
+  fairness,
   product,
 }) {
   const { limits, rubrics, providers } = product;
@@ -37,6 +38,7 @@ export function createFinisher({
       const now = new Date();
       const debate = await debates.get(row.debate_id);
       if (!debate) return;
+      const earlier = scored ? await fairness.earlierOf(debate) : null;
       await evaluations.rememberVersion({
         _id: result.evaluator_version,
         rubric_version: rubrics.version,
@@ -49,10 +51,20 @@ export function createFinisher({
         const saved = await evaluations.update(
           row._id,
           'running',
-          { $set: { status, stage: null, result, evaluator_version: result.evaluator_version, completed_at: now } },
+          {
+            $set: {
+              status,
+              stage: null,
+              result,
+              evaluator_version: result.evaluator_version,
+              completed_at: now,
+              ...(earlier && { fairness: { status: 'running', debate_id: earlier.debate_id } }),
+            },
+          },
           session,
         );
         if (!saved) return;
+        if (earlier) await fairness.enqueue(saved, requestId, session);
         const derived = scored ? derivedOf(saved) : null;
         if (derived?.skills.length) await evaluations.addSkills(derived.skills, session);
         await lifecycle.transition(

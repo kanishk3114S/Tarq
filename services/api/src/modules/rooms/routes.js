@@ -13,8 +13,19 @@ const ENDS = new Set(['evaluation.ready']);
  * @param {{services: any, sse: any, modes: string[]}} dependencies
  */
 export function roomRoutes({ services, sse, modes }) {
-  const { turns, room, replyAudio, transcripts, evaluations, recordings, debates, easier, discussion, notifications } =
-    services;
+  const {
+    turns,
+    room,
+    replyAudio,
+    transcripts,
+    evaluations,
+    recordings,
+    debates,
+    easier,
+    discussion,
+    notifications,
+    repairs,
+  } = services;
   const router = Router();
   const idOf = (res) => res.locals.user._id;
 
@@ -102,6 +113,22 @@ export function roomRoutes({ services, sse, modes }) {
   router.post('/:id/evaluation/feedback', validateBody('evaluation-feedback-request'), async (req, res) => {
     sendData(res, await evaluations.feedback(idOf(res), req.params.id, req.body));
   });
+
+  /** What the last attempt at this topic said to work on (PRD 23.1). */
+  router.get('/:id/focus', async (req, res) => sendData(res, await evaluations.focus(idOf(res), req.params.id)));
+
+  router.get('/:id/repairs', async (req, res) => sendData(res, await repairs.list(idOf(res), req.params.id)));
+  router.post('/:id/repairs', validateBody('repair-create-request'), async (req, res) => {
+    const { user, requestId } = res.locals;
+    const made = await repairs.create(user, req.params.id, req.body, req.get('idempotency-key'), requestId);
+    sendData(res, made, { status: 201 });
+  });
+  for (const action of ['submit', 'retry']) {
+    router.post(`/:id/repairs/:repairId/${action}`, async (req, res) => {
+      const { user, requestId } = res.locals;
+      sendData(res, await repairs[action](user, req.params.id, req.params.repairId, requestId));
+    });
+  }
 
   router.get('/:id/recordings', async (req, res) => {
     await debates.get(idOf(res), req.params.id);

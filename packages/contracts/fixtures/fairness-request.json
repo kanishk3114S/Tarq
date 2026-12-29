@@ -1,0 +1,68 @@
+{
+  "schema": "fairness-request",
+  "valid": [
+    {
+      "name": "one argument",
+      "payload": {
+        "schema_version": 1,
+        "language": "en",
+        "proposition": "Homework should be banned",
+        "position": "for",
+        "earlier": [
+          {
+            "id": "a1",
+            "text": "Homework helps because practice builds memory."
+          }
+        ],
+        "turns": [
+          {
+            "id": "U1",
+            "participant": "user",
+            "text": "It is true that practice builds memory, but it can happen at school."
+          }
+        ]
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "nothing to compare with",
+      "payload": {
+        "schema_version": 1,
+        "language": "en",
+        "proposition": "Homework should be banned",
+        "position": "for",
+        "earlier": [],
+        "turns": [
+          {
+            "id": "U1",
+            "participant": "user",
+            "text": "It is true that practice builds memory, but it can happen at school."
+          }
+        ]
+      }
+    },
+    {
+      "name": "no side",
+      "payload": {
+        "schema_version": 1,
+        "language": "en",
+        "proposition": "Homework should be banned",
+        "position": "explore",
+        "earlier": [
+          {
+            "id": "a1",
+            "text": "Homework helps because practice builds memory."
+          }
+        ],
+        "turns": [
+          {
+            "id": "U1",
+            "participant": "user",
+            "text": "It is true that practice builds memory, but it can happen at school."
+          }
+        ]
+      }
+    }
+  ]
+}

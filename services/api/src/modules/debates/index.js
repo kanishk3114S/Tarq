@@ -65,6 +65,7 @@ export function createDebates(dependencies) {
     repairRepository,
     statistics,
     practice,
+    quotas,
   });
   Object.assign(hooks, rooms.hooks, { scoresChanged: (userId) => statistics.refresh(userId) });
   return {

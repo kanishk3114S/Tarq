@@ -161,7 +161,10 @@ export function createDebateService({ db, debates, lifecycle, topics, quotas, id
       );
     },
 
-    /** The same debate once more, or from the other side. @param {any} user @param {string} id @param {{switch_side: boolean}} body @param {unknown} key @param {string} requestId */
+    /**
+     * The same debate once more. The other side is always argued alone, and it is a debate of its own (PRD 23.3).
+     * @param {any} user @param {string} id @param {{switch_side: boolean}} body @param {unknown} key @param {string} requestId
+     */
     async repeat(user, id, body, key, requestId) {
       const before = await own(user._id, id);
       if (!OVER.includes(before.status)) throw lifecycle.conflict();
@@ -176,15 +179,18 @@ export function createDebateService({ db, debates, lifecycle, topics, quotas, id
         fields: async () => {
           await assertRoomForDraft(user._id);
           const { mode, topic, user_position: side, difficulty, language, input_mode: input, config } = before;
+          const same = { topic, difficulty, language, input_mode: input };
+          const keep = { keep_audio: user.settings.privacy.keep_audio };
+          if (body.switch_side) {
+            const alone = { mode: 'solo', config: { length_minutes: limits.solo.default_minutes } };
+            return { ...same, ...keep, ...alone, user_position: OTHER_SIDE[side], switched_from: id };
+          }
           return {
+            ...same,
+            ...keep,
             mode,
-            topic,
-            user_position: body.switch_side ? OTHER_SIDE[side] : side,
-            difficulty,
-            language,
-            input_mode: input,
+            user_position: side,
             config,
-            keep_audio: user.settings.privacy.keep_audio,
             attempt_group_id: before.attempt_group_id,
             attempt_number: (await debates.attempts(user._id, before.attempt_group_id)) + 1,
           };

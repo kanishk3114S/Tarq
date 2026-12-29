@@ -1,0 +1,73 @@
+{
+  "schema": "fairness-output",
+  "valid": [
+    {
+      "name": "fair",
+      "payload": {
+        "schema_version": 1,
+        "points": [
+          {
+            "id": "a1",
+            "treatment": "fair",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "It is true that practice builds memory"
+            },
+            "note": "You name the reason behind it before you answer."
+          }
+        ]
+      }
+    },
+    {
+      "name": "missed",
+      "payload": {
+        "schema_version": 1,
+        "points": [
+          {
+            "id": "a1",
+            "treatment": "missed",
+            "quote": null,
+            "note": "You name the reason behind it before you answer."
+          }
+        ]
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "a score",
+      "payload": {
+        "schema_version": 1,
+        "points": [
+          {
+            "id": "a1",
+            "treatment": "fair",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "It is true that practice builds memory"
+            },
+            "note": "You name the reason behind it before you answer."
+          }
+        ],
+        "score": 1
+      }
+    },
+    {
+      "name": "unknown word",
+      "payload": {
+        "schema_version": 1,
+        "points": [
+          {
+            "id": "a1",
+            "treatment": "bad",
+            "quote": {
+              "segment_id": "U1.1",
+              "text": "It is true that practice builds memory"
+            },
+            "note": "You name the reason behind it before you answer."
+          }
+        ]
+      }
+    }
+  ]
+}

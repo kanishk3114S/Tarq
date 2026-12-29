@@ -17,6 +17,7 @@ from app.core.paths import PRODUCT_CONFIG_DIR
 from app.core.product_config import load_checked, load_rubrics
 from app.core.signature import SignatureVerifier
 from app.duo.memory import Memory
+from app.evaluation.again import SecondLook
 from app.graphs.duo import Opponent
 from app.graphs.evaluation import Evaluator
 from app.graphs.group import Discussion
@@ -50,6 +51,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.memory = memory
     app.state.media = Media(providers.stt, config["stt"], files, Ffmpeg())
     app.state.evaluator = Evaluator(providers.llm, providers.slots, rubrics, limits)
+    app.state.second_look = SecondLook(providers.llm["judge"], providers.slots, rubrics)
     app.state.opponent = Opponent(providers.llm["opponent"], providers.tts, config, limits, memory)
     app.state.discussion = Discussion(
         providers.llm["group_agent"], providers.tts, config, limits, agents, memory

@@ -680,6 +680,11 @@
         "private_person": "We don't debate claims about private people.",
         "not_debatable": "This isn't something two people could fairly argue about."
       }
+    },
+    "focus": {
+      "title": "From last time",
+      "earlier": "The report",
+      "switched": "You argued the other side of this before. This one is on your own, for {minutes} minutes."
     }
   },
   "debate": {
@@ -706,7 +711,7 @@
     "deleting": "Deleting",
     "working": "Saving",
     "again": "Debate it again",
-    "otherSide": "Take the other side",
+    "otherSide": "Argue the other side",
     "discardTitle": "Discard this debate?",
     "discardText": "It stays in your history without a score.",
     "deleteTitle": "Delete this debate?",
