@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import rubrics from '../../../../../config/rubrics.json';
 import { useRead } from '../../app/useRead.js';
+import { SKILL_NAMES } from '../../components/scoring/skills.js';
 import { SkillBar } from '../../components/scoring/SkillBar.jsx';
 import { TrendChart } from '../../components/scoring/TrendChart.jsx';
 import { SegmentedControl } from '../../components/ui/choices.jsx';
@@ -8,12 +8,15 @@ import { Select } from '../../components/ui/Field.jsx';
 import { Surface } from '../../components/ui/InteractiveSurface.jsx';
 import { fill } from '../../lib/format.js';
 import messages from '../../messages/app.en.json';
+import insights from '../../messages/insights.en.json';
 import publicMessages from '../../messages/en.json';
 import { Loaded } from '../settings/parts.jsx';
+import { BeforeAfter, PracticeMix, Recurring } from './Patterns.jsx';
 
-const { progress: copy, modes: modeNames } = messages;
+const { modes: modeNames } = messages;
+const { progress: copy } = insights;
 const { common, landing } = publicMessages;
-const NAMES = Object.fromEntries(rubrics.modes.solo.map(({ skill, name }) => [skill, name]));
+const chartWords = { ...landing.progress.trend, average: copy.average };
 const day = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short' });
 
 /** Two debates on one day must not look like one. @param {{scored_at: string}[]} rows */
@@ -22,12 +25,18 @@ const labelled = (rows) =>
 
 function Line({ title, rows, valueOf, band, mode }) {
   const points = useMemo(
-    () => labelled(rows).map((row) => ({ label: row.label, value: valueOf(row), version: row.evaluator_version })),
+    () =>
+      labelled(rows).map((row) => ({
+        label: row.label,
+        value: valueOf(row),
+        version: row.evaluator_version,
+        average: row.average,
+      })),
     [rows, valueOf],
   );
   if (points.length < 2)
     return <p className="text-16 text-muted">{fill(points.length === 1 ? copy.few : copy.none, { mode })}</p>;
-  return <TrendChart key={title} tall title={title} points={points} band={band} messages={landing.progress.trend} />;
+  return <TrendChart key={title} tall title={title} points={points} band={band} messages={chartWords} />;
 }
 const overall = (row) => row.overall;
 const score = (row) => row.score;
@@ -40,7 +49,7 @@ function Shown({ skills, progress }) {
   const [skill, setSkill] = useState(skills.weakest ?? known[0]?.skill);
   const picked = known.find((row) => row.skill === skill);
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-12">
       <Surface as="section" aria-label={copy.title} className="p-5 sm:p-7">
         {played.length > 1 && (
           <div className="mb-6">
@@ -70,7 +79,7 @@ function Shown({ skills, progress }) {
             {skills.skills.map(({ skill: key, value, needed }) => (
               <li key={key}>
                 <SkillBar
-                  name={NAMES[key]}
+                  name={SKILL_NAMES[key]}
                   value={value}
                   debatesNeeded={needed}
                   levelNames={common.levels}
@@ -82,9 +91,9 @@ function Shown({ skills, progress }) {
           {skills.strongest ? (
             <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-14">
               <dt className="text-muted">{copy.strongest}</dt>
-              <dd>{NAMES[skills.strongest]}</dd>
+              <dd>{SKILL_NAMES[skills.strongest]}</dd>
               <dt className="text-muted">{copy.weakest}</dt>
-              <dd>{NAMES[skills.weakest]}</dd>
+              <dd>{SKILL_NAMES[skills.weakest]}</dd>
             </dl>
           ) : (
             skills.skills.filter(({ value }) => value !== null).length >= 4 && (
@@ -93,19 +102,27 @@ function Shown({ skills, progress }) {
           )}
         </section>
         {picked && (
-          <section aria-label={NAMES[skill]}>
+          <section aria-label={SKILL_NAMES[skill]}>
             <Select
               label={copy.skill}
               value={skill}
               onChange={(event) => setSkill(event.target.value)}
-              options={known.map(({ skill: value }) => ({ value, label: NAMES[value] }))}
+              options={known.map(({ skill: value }) => ({ value, label: SKILL_NAMES[value] }))}
             />
             <div className="mt-6">
-              <Line title={NAMES[skill]} rows={picked.points} valueOf={score} band={progress.noise_band} mode="" />
+              <Line
+                title={SKILL_NAMES[skill]}
+                rows={picked.points}
+                valueOf={score}
+                band={progress.noise_band}
+                mode=""
+              />
             </div>
           </section>
         )}
       </div>
+      <Recurring rows={progress.recurring} lookedAt={progress.reports_looked_at} />
+      <BeforeAfter rows={progress.before_after} />
     </div>
   );
 }
@@ -118,4 +135,10 @@ export function Trends() {
       {(current) => <Loaded query={progress}>{(lines) => <Shown skills={current} progress={lines} />}</Loaded>}
     </Loaded>
   );
+}
+
+/** Its own request, so a failure here leaves the trends alone (DASH-03). */
+export function Mix() {
+  const query = useRead(['analytics', 'practice'], '/analytics/practice');
+  return <Loaded query={query}>{(mix) => <PracticeMix mix={mix} />}</Loaded>;
 }

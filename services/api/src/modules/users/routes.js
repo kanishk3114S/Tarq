@@ -3,6 +3,7 @@ import { requireRecent, requireUser } from '../../middleware/auth.js';
 import { validateBody } from '../../middleware/validate.js';
 import { sendData } from '../../platform/envelope.js';
 import { visitOf } from '../auth/routes.js';
+import { withNotificationDefaults } from '../notifications/rules.js';
 
 const DEFAULT_AVATAR_SIZE = 256;
 
@@ -24,9 +25,9 @@ export function userRoutes({ sessions, users, avatars, account, quotas, recordin
   router.patch('/onboarding', validateBody('user-onboarding-request'), async (req, res) => {
     sendUser(res, await users.onboard(res.locals.user, req.body));
   });
-  router.get('/settings', (_req, res) => sendData(res, res.locals.user.settings));
+  router.get('/settings', (_req, res) => sendData(res, withNotificationDefaults(res.locals.user.settings)));
   router.patch('/settings', validateBody('user-settings-update-request'), async (req, res) => {
-    sendData(res, (await users.changeSettings(res.locals.user, req.body)).settings);
+    sendData(res, withNotificationDefaults((await users.changeSettings(res.locals.user, req.body)).settings));
   });
 
   router.get('/quota', async (_req, res) => sendData(res, await quotas.today(res.locals.user._id)));

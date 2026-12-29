@@ -4,7 +4,7 @@
   "title": "The whole home page. A block that failed says so and the others stay (DASH-02, DASH-03)",
   "type": "object",
   "additionalProperties": false,
-  "required": ["resume", "next_action", "quick_start", "skills", "scores", "recent"],
+  "required": ["resume", "next_action", "quick_start", "skills", "scores", "recent", "daily"],
   "properties": {
     "resume": {
       "anyOf": [
@@ -322,10 +322,20 @@
             "data": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["kind", "mode", "debate_id"],
+              "required": ["kind", "mode", "debate_id", "skill"],
               "properties": {
                 "kind": {
-                  "enum": ["first_debate", "continue_debate", "finish_setup", "try_mode", "debate_again"]
+                  "enum": [
+                    "first_debate",
+                    "continue_debate",
+                    "finish_setup",
+                    "read_report",
+                    "repair",
+                    "try_mode",
+                    "practise_skill",
+                    "daily_challenge",
+                    "debate_again"
+                  ]
                 },
                 "mode": {
                   "anyOf": [
@@ -342,6 +352,24 @@
                     {
                       "type": "string",
                       "pattern": "^dbt_[0-9a-f]{32}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "skill": {
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "logic",
+                        "critical_thinking",
+                        "clarity",
+                        "evidence",
+                        "counterargument",
+                        "coherence",
+                        "relevance"
+                      ]
                     },
                     {
                       "type": "null"
@@ -690,7 +718,7 @@
             "data": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["scored_debates", "needed"],
+              "required": ["scored_debates", "needed", "strongest", "weakest"],
               "properties": {
                 "scored_debates": {
                   "type": "integer",
@@ -699,6 +727,42 @@
                 "needed": {
                   "type": "integer",
                   "minimum": 1
+                },
+                "strongest": {
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "logic",
+                        "critical_thinking",
+                        "clarity",
+                        "evidence",
+                        "counterargument",
+                        "coherence",
+                        "relevance"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "weakest": {
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "logic",
+                        "critical_thinking",
+                        "clarity",
+                        "evidence",
+                        "counterargument",
+                        "coherence",
+                        "relevance"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               }
             }
@@ -1125,6 +1189,136 @@
                   },
                   "report_possible": {
                     "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ok", "data"],
+          "properties": {
+            "ok": {
+              "const": false
+            },
+            "data": {
+              "type": "null"
+            }
+          }
+        }
+      ]
+    },
+    "daily": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ok", "data"],
+          "properties": {
+            "ok": {
+              "const": true
+            },
+            "data": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["topic", "debate_id", "streak"],
+              "properties": {
+                "topic": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["id", "title", "category"],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^top_[0-9a-f]{32}$"
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "category": {
+                          "enum": [
+                            "technology",
+                            "education",
+                            "society",
+                            "science",
+                            "business",
+                            "ethics",
+                            "environment",
+                            "public_policy",
+                            "sports",
+                            "philosophy"
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "debate_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^dbt_[0-9a-f]{32}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "streak": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["current", "best", "freezes", "last_day", "done_today", "lost", "freeze_used"],
+                  "properties": {
+                    "current": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "best": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "freezes": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "last_day": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "done_today": {
+                      "type": "boolean"
+                    },
+                    "lost": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "freeze_used": {
+                      "type": "boolean"
+                    }
                   }
                 }
               }

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/admin-daily-request.schema.json",
+  "title": "The topic of one day. Null leaves it to TARQ",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["topic_id"],
+  "properties": {
+    "topic_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^top_[0-9a-f]{32}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

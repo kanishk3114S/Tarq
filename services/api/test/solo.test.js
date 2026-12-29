@@ -103,7 +103,8 @@ describe('Journey 2: a speech becomes a report', () => {
     expect(progress.modes.solo).toMatchObject([{ debate_id: id, overall: 50, counts: true }]);
     const inbox = (await person.get('/notifications')).data;
     assertContract('notification-list', inbox);
-    expect(inbox).toMatchObject({ unread: 1, notifications: [{ type: 'report_ready', debate_id: id }] });
+    // The report was opened above, and that is as good as reading the message about it.
+    expect(inbox).toMatchObject({ unread: 0, notifications: [{ type: 'report_ready', debate_id: id }] });
     expect((await person.post('/notifications/read', { ids: [inbox.notifications[0].id] })).data.unread).toBe(0);
   });
 

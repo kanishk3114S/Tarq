@@ -4,7 +4,7 @@
   "title": "Scores over time, one line per mode and never an average of modes (D-07)",
   "type": "object",
   "additionalProperties": false,
-  "required": ["modes", "skill_points", "noise_band"],
+  "required": ["modes", "skill_points", "noise_band", "before_after", "recurring", "reports_looked_at"],
   "properties": {
     "modes": {
       "type": "object",
@@ -17,7 +17,7 @@
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["debate_id", "mode", "overall", "scored_at", "evaluator_version", "counts"],
+            "required": ["debate_id", "mode", "overall", "scored_at", "evaluator_version", "counts", "average"],
             "properties": {
               "debate_id": {
                 "type": "string",
@@ -42,6 +42,18 @@
               },
               "counts": {
                 "type": "boolean"
+              },
+              "average": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 96
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               }
             }
           }
@@ -52,7 +64,7 @@
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["debate_id", "mode", "overall", "scored_at", "evaluator_version", "counts"],
+            "required": ["debate_id", "mode", "overall", "scored_at", "evaluator_version", "counts", "average"],
             "properties": {
               "debate_id": {
                 "type": "string",
@@ -77,6 +89,18 @@
               },
               "counts": {
                 "type": "boolean"
+              },
+              "average": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 96
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               }
             }
           }
@@ -87,7 +111,7 @@
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["debate_id", "mode", "overall", "scored_at", "evaluator_version", "counts"],
+            "required": ["debate_id", "mode", "overall", "scored_at", "evaluator_version", "counts", "average"],
             "properties": {
               "debate_id": {
                 "type": "string",
@@ -112,6 +136,18 @@
               },
               "counts": {
                 "type": "boolean"
+              },
+              "average": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 96
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               }
             }
           }
@@ -135,7 +171,7 @@
             "items": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["debate_id", "score", "scored_at", "evaluator_version"],
+              "required": ["debate_id", "score", "scored_at", "evaluator_version", "average"],
               "properties": {
                 "debate_id": {
                   "type": "string",
@@ -154,6 +190,18 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 200
+                },
+                "average": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 96
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               }
             }
@@ -165,6 +213,117 @@
       "type": "number",
       "minimum": 0,
       "maximum": 100
+    },
+    "before_after": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "language", "mode", "attempts", "first", "latest", "change"],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "language": {
+            "enum": ["en", "hi", "hi-Latn"]
+          },
+          "mode": {
+            "enum": ["solo", "duo", "group"]
+          },
+          "attempts": {
+            "type": "integer",
+            "minimum": 2
+          },
+          "first": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["debate_id", "overall", "scored_at"],
+            "properties": {
+              "debate_id": {
+                "type": "string",
+                "pattern": "^dbt_[0-9a-f]{32}$"
+              },
+              "overall": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 96
+              },
+              "scored_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          },
+          "latest": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["debate_id", "overall", "scored_at"],
+            "properties": {
+              "debate_id": {
+                "type": "string",
+                "pattern": "^dbt_[0-9a-f]{32}$"
+              },
+              "overall": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 96
+              },
+              "scored_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          },
+          "change": {
+            "enum": ["up", "down", "same", "not_comparable"]
+          }
+        }
+      }
+    },
+    "recurring": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["weakness_type", "reports"],
+        "properties": {
+          "weakness_type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "reports": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["debate_id", "title"],
+              "properties": {
+                "debate_id": {
+                  "type": "string",
+                  "pattern": "^dbt_[0-9a-f]{32}$"
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              }
+            },
+            "minItems": 3
+          }
+        }
+      }
+    },
+    "reports_looked_at": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10
     }
   }
 }

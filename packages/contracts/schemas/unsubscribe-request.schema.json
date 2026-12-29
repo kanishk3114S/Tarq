@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/unsubscribe-request.schema.json",
+  "title": "One click that ends one kind of email (NOTIF-01). A mail program sends its own field",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [],
+  "properties": {
+    "token": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 2000
+    },
+    "List-Unsubscribe": {
+      "const": "One-Click"
+    }
+  }
+}

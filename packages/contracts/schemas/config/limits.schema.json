@@ -16,7 +16,10 @@
     "auth",
     "account",
     "audio",
-    "evaluation"
+    "evaluation",
+    "notifications",
+    "repairs",
+    "daily"
   ],
   "properties": {
     "version": {
@@ -543,6 +546,72 @@
           "type": "number",
           "minimum": 0,
           "maximum": 1
+        }
+      }
+    },
+    "notifications": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["quiet_from", "quiet_until", "streak_hour", "weekly_hour"],
+      "properties": {
+        "quiet_from": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 23
+        },
+        "quiet_until": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 23
+        },
+        "streak_hour": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 23
+        },
+        "weekly_hour": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 23
+        }
+      }
+    },
+    "repairs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["seconds", "characters", "per_argument", "upload_mb"],
+      "properties": {
+        "seconds": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 120
+        },
+        "characters": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 2000
+        },
+        "per_argument": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "upload_mb": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 25
+        }
+      }
+    },
+    "daily": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["days_ahead"],
+      "properties": {
+        "days_ahead": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60
         }
       }
     }

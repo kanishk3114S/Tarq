@@ -63,6 +63,33 @@ const TEMPLATES = {
       'Changed your mind? Sign in before then and nothing will be deleted.',
     ],
   }),
+  deletion_cancelled: ({ at }) => ({
+    subject: 'Your TARQ account stays',
+    lines: [`You signed in on ${when(at)}, so nothing will be deleted.`, NOT_YOU],
+  }),
+  report_ready: ({ url, debate_id: id, stop }) => ({
+    subject: 'Your TARQ report is ready',
+    lines: ['Your debate was read, and the report is waiting for you.', `Open it here: ${url}/debate/${id}/report`],
+    stop,
+  }),
+  report_not_scored: ({ url, debate_id: id, stop }) => ({
+    subject: 'Your TARQ debate was read',
+    lines: ['There is no score this time. The page says why.', `Open it here: ${url}/debate/${id}/report`],
+    stop,
+  }),
+  streak_reminder: ({ url, stop }) => ({
+    subject: "Today's topic is open",
+    lines: ['One debate or one repair today keeps your streak going.', `Today's topic: ${url}/daily`],
+    stop,
+  }),
+  weekly_progress: ({ url, count, stop }) => ({
+    subject: 'Your week in TARQ',
+    lines: [
+      `You finished ${count === 1 ? 'one debate' : `${count} debates`} last week.`,
+      `See how it went: ${url}/progress`,
+    ],
+    stop,
+  }),
   deletion_done: () => ({
     subject: 'Your TARQ account is deleted',
     lines: [
@@ -84,8 +111,9 @@ const escape = (text) =>
  */
 export function renderEmail({ template, data }) {
   if (!Object.hasOwn(TEMPLATES, template)) throw new TypeError(`Unknown email template: ${template}`);
-  const { subject, code, lines } = TEMPLATES[template](data);
-  const text = [...(code ? [code] : []), ...lines, 'TARQ'].join('\n\n');
+  const { subject, code, lines, stop } = TEMPLATES[template](data);
+  const ending = stop ? [`Stop these emails: ${stop}`] : [];
+  const text = [...(code ? [code] : []), ...lines, 'TARQ', ...ending].join('\n\n');
   const paragraph = (line) => `<p style="margin:0 0 16px">${escape(line)}</p>`;
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${escape(subject)}</title></head>
 <body style="margin:0;padding:32px 16px;background:#f4f5f7;color:#16181d;font:16px/1.5 system-ui,sans-serif">
@@ -93,6 +121,6 @@ export function renderEmail({ template, data }) {
 <p style="margin:0 0 24px;font-weight:700">TARQ</p>
 ${code ? `<p style="margin:0 0 24px;font-size:32px;font-weight:700;letter-spacing:6px">${escape(code)}</p>` : ''}
 ${lines.map(paragraph).join('\n')}
-</div></body></html>`;
+</div>${stop ? `<p style="margin:16px auto 0;max-width:480px;font-size:13px"><a href="${escape(stop)}">Stop these emails</a></p>` : ''}</body></html>`;
   return { subject, text, html };
 }

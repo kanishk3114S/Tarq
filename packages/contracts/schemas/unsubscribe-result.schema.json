@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/unsubscribe-result.schema.json",
+  "title": "Which emails have stopped",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["stopped"],
+  "properties": {
+    "stopped": {
+      "enum": ["report_ready", "streak_reminder", "weekly_progress", "product_news"]
+    }
+  }
+}

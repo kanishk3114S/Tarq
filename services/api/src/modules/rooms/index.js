@@ -1,8 +1,6 @@
 import { AppError } from '../../platform/errors.js';
 import { userRef } from '../../platform/user-ref.js';
-import { createEvaluationRepository } from '../evaluations/repository.js';
 import { createEvaluations } from '../evaluations/service.js';
-import { createNotifications } from '../notifications/service.js';
 import { createProgress } from '../progress/service.js';
 import { createTranscriptRepository } from '../transcripts/repository.js';
 import { createTranscripts } from '../transcripts/service.js';
@@ -32,13 +30,12 @@ const LONGEST_ANSWER_MS = 3 * MINUTE_MS;
  */
 export function createRooms(dependencies) {
   const { db, redis, ai, events, outbox, idempotency, config, product, logger, addEraser } = dependencies;
-  const { debates, lifecycle, own, recordings } = dependencies;
+  const { debates, lifecycle, own, recordings, notifications, evaluationRepository, repairRepository } = dependencies;
+  const { users, statistics, practice } = dependencies;
   const { limits } = product;
   const turns = createTurnRepository(db);
   const transcripts = createTranscriptRepository(db);
-  const evaluationRepository = createEvaluationRepository(db);
   const usage = createUsage(db);
-  const notifications = createNotifications(db);
   const refOf = (userId) => userRef(String(userId), config.userRefSecret);
   const shared = {
     db,
@@ -62,6 +59,9 @@ export function createRooms(dependencies) {
     ...shared,
     evaluations: evaluationRepository,
     notifications,
+    users,
+    statistics,
+    practice,
     idempotency,
     product,
   });
@@ -98,7 +98,6 @@ export function createRooms(dependencies) {
       signal: AbortSignal.timeout(10_000),
     });
 
-  addEraser({ name: 'notifications', erase: (userId) => notifications.erase({ user_id: userId }) });
   addEraser({ name: 'evaluations', erase: (userId) => evaluationRepository.erase({ user_id: userId }) });
   addEraser({ name: 'transcripts', erase: (userId) => transcripts.erase({ user_id: userId }) });
   addEraser({ name: 'usage_events', erase: (userId) => usage.forget(refOf(userId)) });
@@ -125,7 +124,7 @@ export function createRooms(dependencies) {
   }
 
   return {
-    models: [transcripts.model, ...evaluationRepository.models, usage.model, notifications.model],
+    models: [transcripts.model, usage.model],
     hooks: {
       started: (debate, requestId, session, user) => modes[debate.mode].started?.(debate, requestId, session, user),
       resumed: (debate) => modes[debate.mode].resumed?.(debate) ?? {},
@@ -140,6 +139,7 @@ export function createRooms(dependencies) {
       await transcripts.erase(where);
       await evaluationRepository.erase(where);
       await notifications.erase(where);
+      await repairRepository.erase(where);
       await usage.unlink(debate._id);
       await debates.remove(debate._id);
     },
@@ -153,7 +153,6 @@ export function createRooms(dependencies) {
       replyAudio: audio,
       transcripts: createTranscripts({ ...shared, transcripts }),
       evaluations,
-      notifications,
       progress: createProgress({ evaluations: evaluationRepository, debates, rules: limits.scoring }),
       /** @param {any} userId @param {string} id */
       async easier(userId, id) {

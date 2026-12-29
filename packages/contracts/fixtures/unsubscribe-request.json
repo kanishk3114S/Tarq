@@ -1,0 +1,25 @@
+{
+  "schema": "unsubscribe-request",
+  "valid": [
+    {
+      "name": "from the page",
+      "payload": {
+        "token": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+    },
+    {
+      "name": "from a mail program",
+      "payload": {
+        "List-Unsubscribe": "One-Click"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "something else",
+      "payload": {
+        "email": "a@example.com"
+      }
+    }
+  ]
+}

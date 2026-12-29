@@ -1,25 +1,24 @@
 import { useState } from 'react';
-import rubrics from '../../../../../config/rubrics.json';
 import { ActionLink } from '../../app/AppShell.jsx';
 import { useRead } from '../../app/useRead.js';
 import { LevelsIcon, ProgressIcon, ReportIcon } from '../../components/icons.jsx';
+import { SKILL_NAMES } from '../../components/scoring/skills.js';
 import { SkillBar } from '../../components/scoring/SkillBar.jsx';
 import { TrendChart } from '../../components/scoring/TrendChart.jsx';
 import { Switch } from '../../components/ui/choices.jsx';
 import { Badge, EmptyState } from '../../components/ui/display.jsx';
 import { Surface } from '../../components/ui/InteractiveSurface.jsx';
 import { fill } from '../../lib/format.js';
-import messages from '../../messages/app.en.json';
+import messages from '../../messages/insights.en.json';
 import publicMessages from '../../messages/en.json';
 import { EXAMPLE_SKILLS, EXAMPLE_TREND, NOISE_BAND } from '../landing/example-data.js';
 import { Failed, Loaded } from '../settings/parts.jsx';
-import { ScoredSteps } from './ScoredSteps.jsx';
-import { Trends } from './Trends.jsx';
+import { ScoredSteps } from '../debates/ScoredSteps.jsx';
+import { Mix, Trends } from './Trends.jsx';
 
 const { progress } = messages;
 const { common, landing } = publicMessages;
 const ICONS = { trend: ProgressIcon, skills: LevelsIcon, noise: ReportIcon };
-const nameOf = (key) => rubrics.modes.solo.find(({ skill }) => skill === key)?.name;
 
 /** What there will be to see, so the way there has a reason. */
 const Ahead = () => (
@@ -63,7 +62,7 @@ function Preview() {
               {EXAMPLE_SKILLS.map(({ key, value, debatesNeeded }) => (
                 <li key={key}>
                   <SkillBar
-                    name={nameOf(key)}
+                    name={SKILL_NAMES[key]}
                     value={value}
                     debatesNeeded={debatesNeeded}
                     levelNames={common.levels}
@@ -90,7 +89,13 @@ export default function ProgressPage() {
           {({ skills }) => {
             if (!skills.ok) return <Failed error={null} onRetry={() => query.refetch()} retrying={query.isFetching} />;
             const { scored_debates: count, needed } = skills.data;
-            if (count >= needed) return <Trends />;
+            if (count >= needed)
+              return (
+                <div className="flex flex-col gap-12">
+                  <Trends />
+                  <Mix />
+                </div>
+              );
             return (
               <div className="flex flex-col gap-10">
                 <EmptyState

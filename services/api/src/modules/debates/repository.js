@@ -5,6 +5,9 @@ import { debateModels } from './model.js';
 const { trusted } = mongoose;
 const escaped = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const range = (from, to) => ({ ...(from === undefined ? {} : { $gte: from }), ...(to === undefined ? {} : to) });
+const HISTORY =
+  'mode score_summary completed_at evaluator_version counts_in_trends user_speaking_ms user_position language topic ' +
+  'attempt_group_id attempt_number practice_day practiced_at daily_date';
 
 /**
  * DATA-02: whatever a person asks for is looked up with their id. Only the sweeper works without one.
@@ -43,18 +46,33 @@ export function createDebateRepository(connection) {
       Debate.find({ user_id: userId, attempt_group_id: groupId, status: 'completed', ...alive })
         .limit(50)
         .lean(),
-    /** Newest first. @param {any} userId @param {number} limit */
-    scoredWithVersion: (userId, limit) =>
-      Debate.find({
+    /** Every debate with a score, newest first: all that statistics and progress are made of. @param {any} userId @param {import('mongoose').ClientSession} [session] */
+    history: (userId, session) =>
+      Debate.find({ user_id: userId, status: 'completed', 'score_summary.total': trusted({ $gte: 0 }), ...alive })
+        .select(HISTORY)
+        .sort({ completed_at: -1, _id: -1 })
+        .session(session ?? null)
+        .lean(),
+    /** Whoever got a score since then. @param {Date} since */
+    activeSince: (since) =>
+      Debate.distinct('user_id', {
+        completed_at: trusted({ $gte: since }),
+        'score_summary.total': trusted({ $gte: 0 }),
+        ...alive,
+      }),
+    /** ANA-03. @param {string} id @param {{score_summary: object, counts_in_trends: boolean, evaluator_version: string}} values @param {import('mongoose').ClientSession} session */
+    rescore: (id, values, session) =>
+      Debate.updateOne({ _id: id }, { $set: values }, { session, runValidators: true, timestamps: false }),
+    /** @param {any} userId @param {string} date */
+    dailyDone: (userId, date) =>
+      Debate.findOne({
         user_id: userId,
+        daily_date: date,
         status: 'completed',
         'score_summary.total': trusted({ $gte: 0 }),
-        evaluator_version: trusted({ $ne: null }),
         ...alive,
       })
-        .select('mode score_summary completed_at evaluator_version counts_in_trends')
-        .sort({ completed_at: -1 })
-        .limit(limit)
+        .select('_id')
         .lean(),
     /** Debates whose memory Python keeps. @param {any} userId */
     threads: (userId) =>
@@ -133,13 +151,6 @@ export function createDebateRepository(connection) {
       })
         .sort({ created_at: -1, _id: -1 })
         .limit(limit)
-        .lean(),
-    /** @param {any} userId */
-    scored: (userId) =>
-      Debate.find({ user_id: userId, status: 'completed', 'score_summary.total': trusted({ $gte: 0 }), ...alive })
-        .select('mode score_summary completed_at')
-        .sort({ completed_at: -1 })
-        .limit(1000)
         .lean(),
     /** @param {any} userId */
     modesTried: (userId) => Debate.distinct('mode', { user_id: userId, started_at: trusted({ $ne: null }), ...alive }),

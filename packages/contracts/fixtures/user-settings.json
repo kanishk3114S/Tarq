@@ -23,7 +23,10 @@
           "report_ready": false,
           "streak_reminder": false,
           "weekly_progress": false,
-          "product_news": false
+          "product_news": false,
+          "report_ready_app": true,
+          "streak_reminder_app": false,
+          "weekly_progress_app": true
         },
         "accessibility": {
           "motion": "system",
@@ -53,7 +56,10 @@
           "report_ready": false,
           "streak_reminder": false,
           "weekly_progress": false,
-          "product_news": false
+          "product_news": false,
+          "report_ready_app": true,
+          "streak_reminder_app": false,
+          "weekly_progress_app": true
         },
         "accessibility": {
           "motion": "system",
@@ -87,7 +93,10 @@
           "report_ready": false,
           "streak_reminder": false,
           "weekly_progress": false,
-          "product_news": false
+          "product_news": false,
+          "report_ready_app": true,
+          "streak_reminder_app": false,
+          "weekly_progress_app": true
         },
         "accessibility": {
           "motion": "system",
@@ -120,7 +129,10 @@
           "report_ready": false,
           "streak_reminder": false,
           "weekly_progress": false,
-          "product_news": false
+          "product_news": false,
+          "report_ready_app": true,
+          "streak_reminder_app": false,
+          "weekly_progress_app": true
         },
         "accessibility": {
           "motion": "system",

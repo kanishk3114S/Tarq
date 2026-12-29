@@ -6,6 +6,12 @@
       "payload": {
         "ids": ["ntf_11111111111111111111111111111111"]
       }
+    },
+    {
+      "name": "all of them",
+      "payload": {
+        "all": true
+      }
     }
   ],
   "invalid": [
@@ -14,6 +20,10 @@
       "payload": {
         "ids": []
       }
+    },
+    {
+      "name": "nothing",
+      "payload": {}
     }
   ]
 }

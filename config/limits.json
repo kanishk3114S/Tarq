@@ -110,5 +110,20 @@
     "retries_per_day": 3,
     "auto_retry_minutes": [10, 60],
     "stt_confidence_min": 0.6
+  },
+  "notifications": {
+    "quiet_from": 21,
+    "quiet_until": 9,
+    "streak_hour": 18,
+    "weekly_hour": 9
+  },
+  "repairs": {
+    "seconds": 60,
+    "characters": 600,
+    "per_argument": 3,
+    "upload_mb": 5
+  },
+  "daily": {
+    "days_ahead": 14
   }
 }

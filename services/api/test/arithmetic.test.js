@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { changeOf, levelScore, scoreProblems, skillScores } from '../src/modules/evaluations/arithmetic.js';
 import { evaluationInput } from '../src/modules/evaluations/input.js';
-import { currentValue, skillSummary } from '../src/modules/progress/service.js';
+import { currentValue, skillSummary } from '../src/modules/statistics/compute.js';
 import { overallConfidence } from '../src/modules/turns/listen.js';
 import { loadProductConfig } from '../src/platform/product-config.js';
 import { changeRatio, wordsOf } from '../src/platform/words.js';
@@ -52,7 +52,7 @@ describe('the second calculation of every score (D-05, SCORE-02, SCORE-04)', () 
 });
 
 describe('skills (SKILL-01 to SKILL-03)', () => {
-  const rows = (...values) => values.map((score) => ({ score }));
+  const rows = (...values) => values.map((score) => ({ score, evaluator_version: 'r1.j1.w1.s1.m' }));
   const summary = (skills) => skillSummary(skills, limits.scoring, 4);
   test('the newest counts most, and three are needed', () => {
     expect(currentValue([80, 40, 40], 0.85)).toBe(56);

@@ -12,7 +12,8 @@
               "overall": 61,
               "scored_at": "2026-12-29T10:00:00.000Z",
               "evaluator_version": "r1",
-              "counts": true
+              "counts": true,
+              "average": null
             }
           ],
           "duo": [],
@@ -26,12 +27,52 @@
                 "debate_id": "dbt_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
                 "score": 50,
                 "scored_at": "2026-12-29T10:00:00.000Z",
-                "evaluator_version": "r1"
+                "evaluator_version": "r1",
+                "average": null
               }
             ]
           }
         ],
-        "noise_band": 4
+        "noise_band": 4,
+        "before_after": [
+          {
+            "title": "Schools should start later",
+            "language": "en",
+            "mode": "solo",
+            "attempts": 2,
+            "first": {
+              "debate_id": "dbt_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "overall": 50,
+              "scored_at": "2026-12-29T10:00:00.000Z"
+            },
+            "latest": {
+              "debate_id": "dbt_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "overall": 61,
+              "scored_at": "2026-12-29T10:00:00.000Z"
+            },
+            "change": "up"
+          }
+        ],
+        "recurring": [
+          {
+            "weakness_type": "unsupported_claim",
+            "reports": [
+              {
+                "debate_id": "dbt_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                "title": "One"
+              },
+              {
+                "debate_id": "dbt_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                "title": "Two"
+              },
+              {
+                "debate_id": "dbt_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                "title": "Three"
+              }
+            ]
+          }
+        ],
+        "reports_looked_at": 3
       }
     }
   ],
@@ -40,6 +81,76 @@
       "name": "one average",
       "payload": {
         "average": 50
+      }
+    },
+    {
+      "name": "twice is not recurring",
+      "payload": {
+        "modes": {
+          "solo": [
+            {
+              "debate_id": "dbt_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "mode": "solo",
+              "overall": 61,
+              "scored_at": "2026-12-29T10:00:00.000Z",
+              "evaluator_version": "r1",
+              "counts": true,
+              "average": null
+            }
+          ],
+          "duo": [],
+          "group": []
+        },
+        "skill_points": [
+          {
+            "skill": "logic",
+            "points": [
+              {
+                "debate_id": "dbt_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                "score": 50,
+                "scored_at": "2026-12-29T10:00:00.000Z",
+                "evaluator_version": "r1",
+                "average": null
+              }
+            ]
+          }
+        ],
+        "noise_band": 4,
+        "before_after": [
+          {
+            "title": "Schools should start later",
+            "language": "en",
+            "mode": "solo",
+            "attempts": 2,
+            "first": {
+              "debate_id": "dbt_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "overall": 50,
+              "scored_at": "2026-12-29T10:00:00.000Z"
+            },
+            "latest": {
+              "debate_id": "dbt_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "overall": 61,
+              "scored_at": "2026-12-29T10:00:00.000Z"
+            },
+            "change": "up"
+          }
+        ],
+        "recurring": [
+          {
+            "weakness_type": "unsupported_claim",
+            "reports": [
+              {
+                "debate_id": "dbt_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                "title": "One"
+              },
+              {
+                "debate_id": "dbt_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                "title": "Two"
+              }
+            ]
+          }
+        ],
+        "reports_looked_at": 3
       }
     }
   ]

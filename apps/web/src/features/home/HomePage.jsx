@@ -4,12 +4,14 @@ import { ActionLink } from '../../app/AppShell.jsx';
 import { useSession } from '../../app/session-context.js';
 import { useRead } from '../../app/useRead.js';
 import { QuoteBlock } from '../../components/debate/talk.jsx';
-import { ArrowRightIcon } from '../../components/icons.jsx';
+import { ArrowRightIcon, CheckIcon } from '../../components/icons.jsx';
+import { SKILL_NAMES } from '../../components/scoring/skills.js';
 import { Badge, ErrorState, SideBadge, Skeleton } from '../../components/ui/display.jsx';
 import { SideLight, Surface } from '../../components/ui/InteractiveSurface.jsx';
 import { fill } from '../../lib/format.js';
 import messages from '../../messages/app.en.json';
 import publicMessages from '../../messages/en.json';
+import { StreakLine } from '../daily/StreakLine.jsx';
 import { DebateRow } from '../debates/DebateRow.jsx';
 import { ScoredSteps } from '../debates/ScoredSteps.jsx';
 import { choicesOf } from '../debates/words.js';
@@ -20,6 +22,9 @@ import { Loaded } from '../settings/parts.jsx';
 const { home, modes, sides, debates: words } = messages;
 const { common, landing } = publicMessages;
 const setupPath = (mode) => `/app/debate/new?mode=${mode}`;
+const reportPath = (_mode, id) => `/app/debate/${id}/report`;
+/** Where each next step leads. Everything else is one debate, or the setup of a new one. */
+const NEXT_PATHS = { read_report: reportPath, repair: reportPath, daily_challenge: () => '/app/daily' };
 
 /** One block of the page. When its data is missing it says so and leaves the others alone (DASH-03). */
 function Block({ title, block, aside, query, panel = false, children }) {
@@ -88,12 +93,13 @@ function Resume({ debate }) {
 
 /** The one thing to do now (PRD 20). */
 function NextAction({ action, suggested }) {
-  const { kind, mode, debate_id: id } = action;
+  const { kind, mode, debate_id: id, skill } = action;
   const { title, text, action: label } = home.next[kind];
-  const slots = { mode: modes[mode ?? suggested] };
+  const slots = { mode: modes[mode ?? suggested], skill: SKILL_NAMES[skill] ?? '' };
+  const to = NEXT_PATHS[kind]?.(mode, id) ?? (id ? `/app/debate/${id}` : setupPath(mode ?? suggested));
   return (
     <MainPanel title={fill(title, slots)} text={fill(text, slots)}>
-      <ActionLink to={id ? `/app/debate/${id}` : setupPath(mode ?? suggested)}>{fill(label, slots)}</ActionLink>
+      <ActionLink to={to}>{fill(label, slots)}</ActionLink>
     </MainPanel>
   );
 }
@@ -143,15 +149,54 @@ function QuickStart({ setups }) {
   );
 }
 
-const Skills = ({ scored_debates: count, needed }) =>
+/** Strongest and weakest, only when they are really apart (SKILL-03). */
+const Skills = ({ scored_debates: count, needed, strongest, weakest }) =>
   count < needed ? (
     <>
       <p className="text-16 text-muted">{fill(home.skills.text, { needed })}</p>
       <ScoredSteps count={count} needed={needed} />
     </>
   ) : (
-    <p className="text-16 text-muted">{fill(home.skills.enough, { count })}</p>
+    <>
+      {strongest ? (
+        <dl className="flex flex-col gap-3">
+          {[
+            [home.skills.strongest, strongest],
+            [home.skills.weakest, weakest],
+          ].map(([label, skill]) => (
+            <div key={label}>
+              <dt className="text-14 text-muted">{label}</dt>
+              <dd className="text-18">{SKILL_NAMES[skill]}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : (
+        <p className="text-16 text-muted">{home.skills.close}</p>
+      )}
+      <Link to="/app/progress" className="link mt-2 inline-flex min-h-touch items-center text-14">
+        {home.skills.all}
+      </Link>
+    </>
   );
+
+/** The topic of today and how long somebody has kept going (PRD 20, block 4). */
+const Daily = ({ topic, debate_id: debateId, streak }) => (
+  <>
+    {topic ? <p className="text-18">{topic.title}</p> : <p className="text-16 text-muted">{home.daily.none}</p>}
+    {debateId && (
+      <p className="mt-2 flex items-center gap-2 text-14">
+        <CheckIcon className="size-4 shrink-0 text-good" />
+        {home.daily.done}
+      </p>
+    )}
+    <div className="mt-4 border-t border-hairline pt-2">
+      <StreakLine streak={streak} />
+    </div>
+    <Link to="/app/daily" className="link mt-2 inline-flex min-h-touch items-center text-14">
+      {debateId ? home.daily.look : home.daily.take}
+    </Link>
+  </>
+);
 
 /** A dash when there is no score, never a zero (PRD 20). */
 const Score = ({ value }) =>
@@ -239,8 +284,9 @@ export default function HomePage() {
       <h1 className="display text-title">{fill(home.title, { name: user.display_name })}</h1>
       <div className="mt-6 md:mt-8">
         <Loaded query={query} skeleton={waiting}>
-          {({ resume, next_action: next, quick_start: start, skills, scores, recent }) => (
-            <div className="grid gap-x-6 gap-y-10 md:grid-cols-[minmax(0,1fr)_17rem]">
+          {({ resume, next_action: next, quick_start: start, daily, skills, scores, recent }) => (
+            // On a phone the blocks follow each other as PRD 20 orders them, so the list of debates comes last.
+            <div className="grid gap-x-6 gap-y-10 md:grid-cols-[minmax(0,1fr)_17rem] md:grid-rows-[auto_1fr]">
               <div className="flex min-w-0 flex-col gap-10">
                 {resume.ok && resume.data ? (
                   <Resume debate={resume.data} />
@@ -250,6 +296,19 @@ export default function HomePage() {
                 <Block title={home.start.title} block={start} query={query}>
                   {(setups) => <QuickStart setups={setups} />}
                 </Block>
+              </div>
+              <div className="flex min-w-0 flex-col gap-6 md:col-start-2 md:row-span-2 md:row-start-1">
+                <Block panel title={home.daily.title} block={daily} query={query}>
+                  {(data) => <Daily {...data} />}
+                </Block>
+                <Block panel title={home.skills.title} block={skills} query={query}>
+                  {(data) => <Skills {...data} />}
+                </Block>
+                <Block panel title={home.scores.title} block={scores} query={query}>
+                  {(data) => <Scores scores={data} />}
+                </Block>
+              </div>
+              <div className="min-w-0">
                 <Block
                   title={home.recent.title}
                   block={recent}
@@ -273,14 +332,6 @@ export default function HomePage() {
                       <ExampleNote />
                     )
                   }
-                </Block>
-              </div>
-              <div className="flex flex-col gap-6">
-                <Block panel title={home.skills.title} block={skills} query={query}>
-                  {(data) => <Skills {...data} />}
-                </Block>
-                <Block panel title={home.scores.title} block={scores} query={query}>
-                  {(data) => <Scores scores={data} />}
                 </Block>
               </div>
             </div>

@@ -58,6 +58,7 @@ const control = await startControl({
   redisUrl: env.REDIS_URL,
   cacheUrl: env.REDIS_CACHE_URL,
   pepper: env.OTP_PEPPER,
+  secret: env.JOB_PAYLOAD_KEY,
   mongodbUri: env.MONGODB_URI,
   checkpointUri: env.CHECKPOINT_MONGODB_URI,
   storage,

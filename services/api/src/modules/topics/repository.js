@@ -26,6 +26,8 @@ export function createTopicRepository(connection) {
     },
     /** @param {string} id */
     findActive: (id) => Topic.findOne({ _id: id, status: 'active' }).lean(),
+    /** What TARQ may pick for everybody by itself: published, and nothing that needs care (TOPIC-05). */
+    activeIds: () => Topic.distinct('_id', { status: 'active', sensitivity: 'standard' }),
     /** @param {string} id */
     find: (id) => Topic.findById(id).lean(),
     /** @param {{status?: string, category?: string, difficulty?: string, q?: string, after?: string, limit: number}} filter */

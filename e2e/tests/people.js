@@ -18,6 +18,10 @@ export const usageOf = async ({ email }) => (await control(`/usage?email=${encod
 export const isStored = async (key) => (await control(`/stored?key=${encodeURIComponent(key)}`)).stored;
 export const runDebate = ({ email }) => control(`/run-debate?email=${encodeURIComponent(email)}`);
 
+export const addPractice = ({ email }) => control(`/add-practice?email=${encodeURIComponent(email)}`);
+export const unsubscribeToken = async ({ email }) =>
+  (await control(`/unsubscribe-token?email=${encodeURIComponent(email)}`)).token;
+
 /** Somebody nobody else in this run is. The password is only for this test stack. */
 export const newPerson = (name = 'Asha Rao') => ({
   name,
@@ -104,4 +108,35 @@ export async function makeDebate(page, person, changes = {}) {
   });
   expect(response.status()).toBe(201);
   return (await response.json()).data;
+}
+
+/** One POST as this person. @returns {Promise<any>} */
+export async function act(page, person, path, data = {}) {
+  const response = await page.request.post(`${API_ORIGIN}/api/v1${path}`, {
+    ...authorized(person, { 'idempotency-key': randomUUID() }),
+    data,
+  });
+  expect(response.ok(), `${path}: ${await response.text()}`).toBe(true);
+  return (await response.json()).data;
+}
+const WRITTEN = [
+  'Schools should start later in the morning because teenagers fall asleep later than adults do.',
+  'For example, in my own class the first lesson is the one where nobody answers and half of us are still half asleep.',
+  'Some people say that parents must go to work early, but older students can travel alone, so that cost is small.',
+  'In the end a later start costs little and gives every student one more hour in which they can really learn.',
+  'A rule like this also has to be fair, and it is, because it helps those who live far away the most.',
+  'If a school worries about sports in the afternoon, it can shorten the longest break by a few minutes each day.',
+].join(' ');
+/** A written SOLO from start to report, without the screens and with nobody waiting for it. */
+export async function practise(page, person, changes = {}) {
+  const debate = await makeDebate(page, person, { input_mode: 'text', config: { length_minutes: 1 }, ...changes });
+  await act(page, person, `/debates/${debate.id}/start`, { version: debate.version });
+  await act(page, person, `/debates/${debate.id}/turns`, { input_type: 'text', content: WRITTEN });
+  await act(page, person, `/debates/${debate.id}/evaluation`, { transcript_checked: true });
+  const status = async () => {
+    const answer = await page.request.get(`${API_ORIGIN}/api/v1/debates/${debate.id}`, authorized(person));
+    return (await answer.json()).data.status;
+  };
+  await expect.poll(status, { timeout: 25_000 }).toBe('completed');
+  return debate;
 }

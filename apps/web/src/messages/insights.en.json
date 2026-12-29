@@ -1,0 +1,165 @@
+{
+  "progress": {
+    "title": "Progress",
+    "empty": {
+      "title": "Your trends start after {needed} scored debates",
+      "text": "A trend from one or two debates would mostly be chance, so we wait. Then you see how each skill changes over time, with the range that is only noise marked.",
+      "action": "Set up a debate"
+    },
+    "ahead": {
+      "title": "What you will see then",
+      "items": [
+        {
+          "key": "trend",
+          "name": "Each skill over time",
+          "text": "One line per skill, over your scored debates."
+        },
+        {
+          "key": "skills",
+          "name": "Strongest and weakest",
+          "text": "Which skill carries your arguments, and which one to work on next."
+        },
+        {
+          "key": "noise",
+          "name": "What is only chance",
+          "text": "Small ups and downs are marked, so you don't read meaning into them."
+        }
+      ]
+    },
+    "preview": {
+      "label": "Show an example",
+      "text": "Made up numbers, to see what the page looks like when it is filled."
+    },
+    "mode": "Mode",
+    "overall": "Overall score, {mode}",
+    "skills": "Your skills now",
+    "skill": "Skill",
+    "strongest": "Strongest",
+    "weakest": "Work on this next",
+    "close": "Your skills are too close together to name a strongest and a weakest one.",
+    "few": "One scored debate so far in {mode}. A line needs two.",
+    "none": "No scored debate in {mode} yet.",
+    "average": "Average of the last three",
+    "recurring": {
+      "title": "What keeps coming back",
+      "text": "The same weakness in three or more of your last ten reports. Looked at: {count}.",
+      "none": "Nothing has come back three times. That is good news, or there are too few reports yet.",
+      "times": "In {count} of {total} reports"
+    },
+    "weaknesses": {
+      "unsupported_claim": "A claim without support",
+      "missing_evidence": "No evidence",
+      "weak_evidence": "Weak evidence",
+      "vague_claim": "Too vague",
+      "unclear": "Hard to follow",
+      "no_reasoning": "No reason given",
+      "weak_reasoning": "The reason does not carry the claim",
+      "ignored_counterargument": "The other side is not answered",
+      "off_topic": "Away from the topic",
+      "contradiction": "Says two opposite things",
+      "overgeneralisation": "Too much from one example"
+    },
+    "before": {
+      "title": "First and latest try",
+      "text": "The same topic, side and mode, done again.",
+      "none": "When you do a debate again, you see here whether it got better.",
+      "topic": "Topic",
+      "first": "First",
+      "latest": "Latest",
+      "change": "Change",
+      "attempts": "{count} tries",
+      "changes": {
+        "up": "Better, by more than chance",
+        "down": "Lower, by more than chance",
+        "same": "About the same",
+        "not_comparable": "Scoring changed in between"
+      }
+    },
+    "mix": {
+      "title": "What you practise",
+      "one": "Over 1 finished debate.",
+      "many": "Over {count} finished debates.",
+      "modes": "Mode",
+      "categories": "Topic",
+      "languages": "Language",
+      "sides": "Side"
+    }
+  },
+  "daily": {
+    "title": "Daily challenge",
+    "back": "Home",
+    "none": "No topic today",
+    "noneText": "There are no published topics to pick from right now. You can still debate about anything you like.",
+    "other": "Set up a debate",
+    "take": "Take it on",
+    "takeText": "Any mode and any side. One finished debate with a score marks the day.",
+    "done": "You debated this today",
+    "see": "Look at your debate",
+    "streak": "Your streak",
+    "best": "Best",
+    "day": "{count} day",
+    "days": "{count} days",
+    "freezes": "Freezes",
+    "freezesOf": "{count} of 2",
+    "freezeText": "Seven days in a row earn a freeze. It covers a day you miss, by itself.",
+    "calendar": "You practised on {count} of the last {total} days.",
+    "achievements": "What you have done",
+    "reached": "{count} of {total} so far",
+    "on": "Reached on {date}",
+    "notYet": "Not yet",
+    "codes": {
+      "first_word": {
+        "name": "First word",
+        "text": "Finish one debate with a score."
+      },
+      "all_formats": {
+        "name": "All three",
+        "text": "Finish a SOLO, a DUO and a GROUP debate."
+      },
+      "repair_1": {
+        "name": "Said it better",
+        "text": "Repair one argument so that it reaches a higher level."
+      },
+      "repair_10": {
+        "name": "Ten better",
+        "text": "Repair ten arguments."
+      },
+      "both_sides": {
+        "name": "Both sides",
+        "text": "Argue for and against the same topic."
+      },
+      "steelman": {
+        "name": "Fair to the other side",
+        "text": "Answer the other side strongly in three debates."
+      },
+      "receipts": {
+        "name": "Shows the proof",
+        "text": "Back your claims strongly in three debates."
+      },
+      "second_wind": {
+        "name": "Second try",
+        "text": "Do a debate again and improve by more than chance."
+      },
+      "weak_no_more": {
+        "name": "Not the weakest any more",
+        "text": "Lift your weakest skill above another one, over five debates."
+      },
+      "streak_7": {
+        "name": "Seven days",
+        "text": "Practise seven days in a row."
+      },
+      "streak_30": {
+        "name": "Thirty days",
+        "text": "Practise thirty days in a row."
+      },
+      "range_5": {
+        "name": "Five fields",
+        "text": "Debate topics from five categories."
+      },
+      "bridge": {
+        "name": "Bridge",
+        "text": "Be fully constructive in a GROUP discussion."
+      }
+    }
+  }
+}

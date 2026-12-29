@@ -13,7 +13,8 @@
           "data": {
             "kind": "first_debate",
             "mode": "duo",
-            "debate_id": null
+            "debate_id": null,
+            "skill": null
           }
         },
         "quick_start": {
@@ -71,7 +72,9 @@
           "ok": true,
           "data": {
             "scored_debates": 0,
-            "needed": 3
+            "needed": 3,
+            "strongest": null,
+            "weakest": null
           }
         },
         "scores": {
@@ -94,6 +97,26 @@
         "recent": {
           "ok": true,
           "data": []
+        },
+        "daily": {
+          "ok": true,
+          "data": {
+            "topic": {
+              "id": "top_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "title": "Homework should be optional",
+              "category": "education"
+            },
+            "debate_id": null,
+            "streak": {
+              "current": 3,
+              "best": 8,
+              "freezes": 1,
+              "last_day": "2026-12-28",
+              "done_today": false,
+              "lost": null,
+              "freeze_used": false
+            }
+          }
         }
       }
     },
@@ -109,7 +132,8 @@
           "data": {
             "kind": "first_debate",
             "mode": "duo",
-            "debate_id": null
+            "debate_id": null,
+            "skill": null
           }
         },
         "quick_start": {
@@ -167,7 +191,9 @@
           "ok": true,
           "data": {
             "scored_debates": 0,
-            "needed": 3
+            "needed": 3,
+            "strongest": null,
+            "weakest": null
           }
         },
         "scores": {
@@ -190,6 +216,26 @@
         "recent": {
           "ok": false,
           "data": null
+        },
+        "daily": {
+          "ok": true,
+          "data": {
+            "topic": {
+              "id": "top_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "title": "Homework should be optional",
+              "category": "education"
+            },
+            "debate_id": null,
+            "streak": {
+              "current": 3,
+              "best": 8,
+              "freezes": 1,
+              "last_day": "2026-12-28",
+              "done_today": false,
+              "lost": null,
+              "freeze_used": false
+            }
+          }
         }
       }
     }
@@ -207,7 +253,8 @@
           "data": {
             "kind": "first_debate",
             "mode": "duo",
-            "debate_id": null
+            "debate_id": null,
+            "skill": null
           }
         },
         "quick_start": {
@@ -265,7 +312,9 @@
           "ok": true,
           "data": {
             "scored_debates": 0,
-            "needed": 3
+            "needed": 3,
+            "strongest": null,
+            "weakest": null
           }
         },
         "scores": {
@@ -288,6 +337,26 @@
         "recent": {
           "ok": false,
           "data": []
+        },
+        "daily": {
+          "ok": true,
+          "data": {
+            "topic": {
+              "id": "top_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "title": "Homework should be optional",
+              "category": "education"
+            },
+            "debate_id": null,
+            "streak": {
+              "current": 3,
+              "best": 8,
+              "freezes": 1,
+              "last_day": "2026-12-28",
+              "done_today": false,
+              "lost": null,
+              "freeze_used": false
+            }
+          }
         }
       }
     },
@@ -303,7 +372,8 @@
           "data": {
             "kind": "first_debate",
             "mode": "duo",
-            "debate_id": null
+            "debate_id": null,
+            "skill": null
           }
         },
         "quick_start": {
@@ -361,7 +431,9 @@
           "ok": true,
           "data": {
             "scored_debates": 0,
-            "needed": 3
+            "needed": 3,
+            "strongest": null,
+            "weakest": null
           }
         },
         "scores": {
@@ -385,7 +457,27 @@
           "ok": true,
           "data": []
         },
-        "streak": 4
+        "streak": 4,
+        "daily": {
+          "ok": true,
+          "data": {
+            "topic": {
+              "id": "top_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "title": "Homework should be optional",
+              "category": "education"
+            },
+            "debate_id": null,
+            "streak": {
+              "current": 3,
+              "best": 8,
+              "freezes": 1,
+              "last_day": "2026-12-28",
+              "done_today": false,
+              "lost": null,
+              "freeze_used": false
+            }
+          }
+        }
       }
     }
   ]

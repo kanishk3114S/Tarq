@@ -51,7 +51,7 @@ function parse(raw) {
       .trim();
   };
   const { subject = '', to = '', from = '', 'message-id': id = '' } = headers;
-  return { id, to, from, subject, text: read('text/plain'), html: read('text/html') };
+  return { id, to, from, subject, headers, text: read('text/plain'), html: read('text/html') };
 }
 
 /** @param {{smtpPort?: number, httpPort?: number}} [ports] Port 0 picks a free one. */

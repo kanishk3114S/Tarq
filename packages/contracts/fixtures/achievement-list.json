@@ -1,0 +1,121 @@
+{
+  "schema": "achievement-list",
+  "valid": [
+    {
+      "name": "the first",
+      "payload": {
+        "achievements": [
+          {
+            "code": "first_word",
+            "unlocked_at": "2026-12-29T10:00:00.000Z"
+          },
+          {
+            "code": "all_formats",
+            "unlocked_at": null
+          },
+          {
+            "code": "repair_1",
+            "unlocked_at": null
+          },
+          {
+            "code": "repair_10",
+            "unlocked_at": null
+          },
+          {
+            "code": "both_sides",
+            "unlocked_at": null
+          },
+          {
+            "code": "steelman",
+            "unlocked_at": null
+          },
+          {
+            "code": "receipts",
+            "unlocked_at": null
+          },
+          {
+            "code": "second_wind",
+            "unlocked_at": null
+          },
+          {
+            "code": "weak_no_more",
+            "unlocked_at": null
+          },
+          {
+            "code": "streak_7",
+            "unlocked_at": null
+          },
+          {
+            "code": "streak_30",
+            "unlocked_at": null
+          },
+          {
+            "code": "range_5",
+            "unlocked_at": null
+          },
+          {
+            "code": "bridge",
+            "unlocked_at": null
+          }
+        ]
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "one is missing",
+      "payload": {
+        "achievements": [
+          {
+            "code": "all_formats",
+            "unlocked_at": null
+          },
+          {
+            "code": "repair_1",
+            "unlocked_at": null
+          },
+          {
+            "code": "repair_10",
+            "unlocked_at": null
+          },
+          {
+            "code": "both_sides",
+            "unlocked_at": null
+          },
+          {
+            "code": "steelman",
+            "unlocked_at": null
+          },
+          {
+            "code": "receipts",
+            "unlocked_at": null
+          },
+          {
+            "code": "second_wind",
+            "unlocked_at": null
+          },
+          {
+            "code": "weak_no_more",
+            "unlocked_at": null
+          },
+          {
+            "code": "streak_7",
+            "unlocked_at": null
+          },
+          {
+            "code": "streak_30",
+            "unlocked_at": null
+          },
+          {
+            "code": "range_5",
+            "unlocked_at": null
+          },
+          {
+            "code": "bridge",
+            "unlocked_at": null
+          }
+        ]
+      }
+    }
+  ]
+}

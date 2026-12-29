@@ -44,6 +44,8 @@ const evaluation = new Schema(
       default: null,
     },
     needs_review: { type: Boolean, default: false },
+    /** The first time its owner saw the report. */
+    opened_at: { type: Date, default: null },
     completed_at: { type: Date, default: null },
   },
   options('debate_evaluations'),

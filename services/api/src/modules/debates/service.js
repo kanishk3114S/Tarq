@@ -14,7 +14,7 @@ const invalid = (field, issue, message) => new AppError('VALIDATION_ERROR', mess
 
 /**
  * Debates from setup to the end (PRD 8, 13). Every method takes the person first and finds only what is theirs.
- * @param {{db: any, debates: ReturnType<typeof import('./repository.js').createDebateRepository>, lifecycle: ReturnType<typeof import('./lifecycle.js').createLifecycle>, topics: any, quotas: any, idempotency: any, limits: any, voices: string[], hooks: {started: (debate: any, requestId: string, session: any, user: any) => Promise<void>, resumed: (debate: any) => object, afterResume: (debate: any, requestId: string, session: any) => Promise<void>}}} dependencies `hooks` let a mode do its part in the same transaction.
+ * @param {{db: any, debates: ReturnType<typeof import('./repository.js').createDebateRepository>, lifecycle: ReturnType<typeof import('./lifecycle.js').createLifecycle>, topics: any, quotas: any, idempotency: any, limits: any, voices: string[], hooks: {started: (debate: any, requestId: string, session: any, user: any) => Promise<void>, resumed: (debate: any) => object, afterResume: (debate: any, requestId: string, session: any) => Promise<void>, scoresChanged: (userId: any) => Promise<any>}}} dependencies `hooks` let a mode do its part in the same transaction.
  */
 export function createDebateService({ db, debates, lifecycle, topics, quotas, idempotency, limits, voices, hooks }) {
   const { lifecycle: rules } = limits;
@@ -198,6 +198,7 @@ export function createDebateService({ db, debates, lifecycle, topics, quotas, id
       const now = new Date();
       const hidden = await debates.hide(userId, id, [...RUNNING], now);
       if (!hidden) throw new AppError('DEBATE_STATE_CONFLICT', 'End this debate before you delete it.');
+      if (hidden.score_summary) await hooks.scoresChanged(userId);
       return { id, undo_until: new Date(now.getTime() + undoMs).toISOString() };
     },
     /** @param {any} userId @param {string} id */
@@ -205,6 +206,7 @@ export function createDebateService({ db, debates, lifecycle, topics, quotas, id
       const since = new Date(Date.now() - undoMs - UNDO_SLACK_MS);
       const debate = ID.test(id) ? await debates.unhide(userId, id, since) : null;
       if (!debate) throw missing();
+      if (debate.score_summary) await hooks.scoresChanged(userId);
       return debate;
     },
 

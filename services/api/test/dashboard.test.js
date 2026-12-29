@@ -30,13 +30,17 @@ describe('the dashboard (DASH-01 to DASH-03)', () => {
     expect(data.resume).toEqual({ ok: true, data: null });
     expect(data.next_action.data.kind).toBe('first_debate');
     expect(data.recent.data).toEqual([]);
-    expect(data.skills.data).toEqual({ scored_debates: 0, needed: 3 });
+    expect(data.skills.data).toEqual({ scored_debates: 0, needed: 3, strongest: null, weakest: null });
     expect(data.scores.data.solo).toEqual({ latest: null, best: null });
   });
 
   test('names the next thing to do, in the order of PRD 20', async () => {
     const person = await app.person();
-    const next = async () => (await open(person)).next_action.data;
+    const next = async () => {
+      const { skill, ...action } = (await open(person)).next_action.data;
+      expect(skill).toBeNull();
+      return action;
+    };
     const draft = await steps.draft(person);
     expect(await next()).toEqual({ kind: 'finish_setup', mode: 'solo', debate_id: draft.id });
     const { data: running } = await steps.act(person, 'start', draft);
@@ -45,7 +49,7 @@ describe('the dashboard (DASH-01 to DASH-03)', () => {
     await steps.act(person, 'end', running);
     expect(await next()).toEqual({ kind: 'try_mode', mode: 'duo', debate_id: null });
     for (const setup of [DUO, GROUP]) await steps.act(person, 'end', await steps.running(person, setup));
-    expect(await next()).toEqual({ kind: 'debate_again', mode: 'group', debate_id: null });
+    expect(await next()).toEqual({ kind: 'daily_challenge', mode: null, debate_id: null });
   });
 
   test('shows the latest and the best score of each mode, and only five recent debates', async () => {
@@ -70,9 +74,14 @@ describe('the dashboard (DASH-01 to DASH-03)', () => {
 
   test('one part that fails leaves the others standing', async () => {
     const broken = { list: async () => Promise.reject(new Error('no connection')) };
-    const fine = { newestOf: async () => null, scored: async () => [], modesTried: async () => [] };
+    const fine = { newestOf: async () => null, history: async () => [], modesTried: async () => [] };
+    const nothing = { topic: null, debate_id: null, streak: null };
     const dashboard = createDashboard({
       debates: { ...fine, ...broken },
+      evaluations: { newestReady: async () => [], unopened: async () => null },
+      repairs: {},
+      progress: { skills: async () => ({ strongest: null, weakest: null }) },
+      practice: { today: async () => nothing },
       setup: async () => ({ modes: {} }),
       needed: 3,
       modes: [],

@@ -39,6 +39,7 @@ export const AUTH_PAGES = [
   { path: '/login', Page: lazy(() => import('../features/account/LoginPage.jsx')) },
   { path: '/verify', Page: lazy(() => import('../features/account/VerifyPage.jsx')) },
   { path: '/forgot-password', Page: lazy(() => import('../features/account/ForgotPasswordPage.jsx')) },
+  { path: '/unsubscribe', Page: lazy(() => import('../features/account/UnsubscribePage.jsx')) },
   { path: '/reset-password', Page: lazy(() => import('../features/account/ResetPasswordPage.jsx')) },
 ];
 
@@ -52,7 +53,8 @@ export const APP_PAGES = [
   { path: 'debate/:id/report', Page: lazy(() => import('../features/report/ReportPage.jsx')) },
   { path: 'debate/:id/replay', Page: lazy(() => import('../features/report/ReplayPage.jsx')) },
   { path: 'history', Page: lazy(() => import('../features/debates/HistoryPage.jsx')) },
-  { path: 'progress', Page: lazy(() => import('../features/debates/ProgressPage.jsx')) },
+  { path: 'daily', Page: lazy(() => import('../features/daily/DailyPage.jsx')) },
+  { path: 'progress', Page: lazy(() => import('../features/progress/ProgressPage.jsx')) },
 ];
 
 /** For editors, below `/admin`. Own chunks, so nobody else downloads them (ADMIN-02). */

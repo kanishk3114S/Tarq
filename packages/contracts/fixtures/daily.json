@@ -1,0 +1,105 @@
+{
+  "schema": "daily",
+  "valid": [
+    {
+      "name": "done",
+      "payload": {
+        "date": "2026-12-29",
+        "topic": {
+          "id": "top_0123456789abcdef0123456789abcdef",
+          "slug": "ban-phones",
+          "titles": {
+            "en": "Schools should ban smartphones during the day",
+            "hi": "स्कूलों में दिन के समय स्मार्टफ़ोन पर रोक होनी चाहिए",
+            "hi-Latn": "Schools ko din mein smartphones ban karne chahiye"
+          },
+          "background": {
+            "en": "Some schools collect phones at the gate."
+          },
+          "starters": {
+            "en": {
+              "for": "Phones break attention.",
+              "against": "Phones help in emergencies."
+            }
+          },
+          "category": "technology",
+          "difficulty": "beginner",
+          "sensitivity": "standard",
+          "evidence_pack": [],
+          "needs_native_review": true
+        },
+        "debate_id": "dbt_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "streak": {
+          "current": 3,
+          "best": 8,
+          "freezes": 1,
+          "last_day": "2026-12-29",
+          "done_today": true,
+          "lost": null,
+          "freeze_used": false
+        },
+        "days": ["2026-12-28", "2026-12-29"]
+      }
+    },
+    {
+      "name": "nothing yet",
+      "payload": {
+        "date": "2026-12-29",
+        "topic": null,
+        "debate_id": null,
+        "streak": {
+          "current": 0,
+          "best": 0,
+          "freezes": 0,
+          "last_day": null,
+          "done_today": false,
+          "lost": null,
+          "freeze_used": false
+        },
+        "days": []
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "too many freezes",
+      "payload": {
+        "date": "2026-12-29",
+        "topic": {
+          "id": "top_0123456789abcdef0123456789abcdef",
+          "slug": "ban-phones",
+          "titles": {
+            "en": "Schools should ban smartphones during the day",
+            "hi": "स्कूलों में दिन के समय स्मार्टफ़ोन पर रोक होनी चाहिए",
+            "hi-Latn": "Schools ko din mein smartphones ban karne chahiye"
+          },
+          "background": {
+            "en": "Some schools collect phones at the gate."
+          },
+          "starters": {
+            "en": {
+              "for": "Phones break attention.",
+              "against": "Phones help in emergencies."
+            }
+          },
+          "category": "technology",
+          "difficulty": "beginner",
+          "sensitivity": "standard",
+          "evidence_pack": [],
+          "needs_native_review": true
+        },
+        "debate_id": "dbt_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "streak": {
+          "current": 3,
+          "best": 8,
+          "freezes": 3,
+          "last_day": "2026-12-29",
+          "done_today": true,
+          "lost": null,
+          "freeze_used": false
+        },
+        "days": ["2026-12-28", "2026-12-29"]
+      }
+    }
+  ]
+}

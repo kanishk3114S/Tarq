@@ -13,7 +13,8 @@ const ENDS = new Set(['evaluation.ready']);
  * @param {{services: any, sse: any, modes: string[]}} dependencies
  */
 export function roomRoutes({ services, sse, modes }) {
-  const { turns, room, replyAudio, transcripts, evaluations, recordings, debates, easier, discussion } = services;
+  const { turns, room, replyAudio, transcripts, evaluations, recordings, debates, easier, discussion, notifications } =
+    services;
   const router = Router();
   const idOf = (res) => res.locals.user._id;
 
@@ -30,7 +31,15 @@ export function roomRoutes({ services, sse, modes }) {
     const { id } = req.params;
     const snapshot = () => room.snapshot(idOf(res), id);
     await snapshot(); // Somebody else's debate answers 404 before anything is opened.
-    await sse.serve(req, res, { topic: id, snapshot, endsOn: ENDS, onBeat: () => void room.beat(id).catch(() => {}) });
+    const quietly = (work) => void work.catch(() => {});
+    // PRD 25: whoever watches this line sees the report arrive and needs no message about it.
+    await notifications.here(idOf(res), id);
+    res.on('close', () => quietly(notifications.gone(idOf(res), id)));
+    const onBeat = () => {
+      quietly(room.beat(id));
+      quietly(notifications.here(idOf(res), id));
+    };
+    await sse.serve(req, res, { topic: id, snapshot, endsOn: ENDS, onBeat });
   });
 
   router.get('/:id/turns', async (req, res) => {

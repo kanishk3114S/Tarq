@@ -288,6 +288,26 @@
         "title": "Ready for another one?",
         "text": "Set up a new debate with your last choices.",
         "action": "New debate"
+      },
+      "read_report": {
+        "title": "Your report is ready",
+        "text": "See what carried your last {mode} debate and what to work on.",
+        "action": "Read the report"
+      },
+      "repair": {
+        "title": "Say one argument again, better",
+        "text": "Your last report names an argument that can be stronger. Trying it once more takes a minute.",
+        "action": "Open the report"
+      },
+      "practise_skill": {
+        "title": "Work on this: {skill}",
+        "text": "It is your weakest skill right now. A short {mode} debate is a good place for it.",
+        "action": "Set up {mode}"
+      },
+      "daily_challenge": {
+        "title": "Today's topic is waiting",
+        "text": "One topic for everybody, any mode and any side.",
+        "action": "See today's topic"
       }
     },
     "start": {
@@ -306,7 +326,10 @@
       "title": "Your skills",
       "text": "After {needed} scored debates you see your strongest and weakest skill here.",
       "progress": "{count} of {needed} scored debates",
-      "enough": "You have {count} scored debates."
+      "strongest": "Strongest",
+      "weakest": "Work on this next",
+      "close": "Your skills are close together right now, so none stands out.",
+      "all": "See your progress"
     },
     "scores": {
       "title": "Scores",
@@ -320,6 +343,13 @@
       "all": "See all",
       "empty": "Your debates will be listed here. This is what one note in a report looks like.",
       "failed": "This part didn't load"
+    },
+    "daily": {
+      "title": "Today's topic",
+      "none": "There is no topic for today yet.",
+      "done": "You debated it today",
+      "take": "Take it on",
+      "look": "See your streak"
     }
   },
   "modes": {
@@ -333,6 +363,7 @@
       "account": "Account",
       "security": "Security",
       "debate": "Debate defaults",
+      "notifications": "Messages",
       "privacy": "Recording and privacy",
       "accessibility": "Accessibility"
     },
@@ -460,6 +491,33 @@
       "talkText": "For live debates. In SOLO it is always one tap to start and one to stop.",
       "moreTime": "More time",
       "moreTimeText": "Your turn in a group discussion lasts half as long again."
+    },
+    "notifications": {
+      "text": "Emails never hold your words or your scores, and they wait until morning when it is late.",
+      "app": "In the app",
+      "email": "By email",
+      "types": {
+        "report": {
+          "name": "A report is ready",
+          "text": "Only when you left before it was finished."
+        },
+        "streak": {
+          "name": "Streak reminder",
+          "text": "At most one a day, and only while you have a streak."
+        },
+        "week": {
+          "name": "Your week",
+          "text": "On Monday, if you debated in the week before."
+        },
+        "news": {
+          "name": "News about TARQ",
+          "text": "New things in the product."
+        }
+      },
+      "always": {
+        "name": "Always on",
+        "text": "A new sign-in, a changed password or email address, and scoring that failed. You always hear about these."
+      }
     }
   },
   "categories": {
@@ -699,48 +757,6 @@
     "deleteLabel": "Delete: {topic}",
     "score": "Score {score}"
   },
-  "progress": {
-    "title": "Progress",
-    "empty": {
-      "title": "Your trends start after {needed} scored debates",
-      "text": "A trend from one or two debates would mostly be chance, so we wait. Then you see how each skill changes over time, with the range that is only noise marked.",
-      "action": "Set up a debate"
-    },
-    "count": "{count} of {needed} scored debates",
-    "ahead": {
-      "title": "What you will see then",
-      "items": [
-        {
-          "key": "trend",
-          "name": "Each skill over time",
-          "text": "One line per skill, over your scored debates."
-        },
-        {
-          "key": "skills",
-          "name": "Strongest and weakest",
-          "text": "Which skill carries your arguments, and which one to work on next."
-        },
-        {
-          "key": "noise",
-          "name": "What is only chance",
-          "text": "Small ups and downs are marked, so you don't read meaning into them."
-        }
-      ]
-    },
-    "preview": {
-      "label": "Show an example",
-      "text": "Made up numbers, to see what the page looks like when it is filled."
-    },
-    "mode": "Mode",
-    "overall": "Overall score, {mode}",
-    "skills": "Your skills now",
-    "skill": "Skill",
-    "strongest": "Strongest",
-    "weakest": "Work on this next",
-    "close": "Your skills are too close together to name a strongest and a weakest one.",
-    "few": "One scored debate so far in {mode}. A line needs two.",
-    "none": "No scored debate in {mode} yet."
-  },
   "admin": {
     "title": "Topics",
     "new": "New topic",
@@ -839,5 +855,77 @@
       "incomplete": "Fill in every field of each fact, or remove it."
     },
     "settings": "About this topic"
+  },
+  "streak": {
+    "day": "day in a row",
+    "days": "days in a row",
+    "none": "A debate or a repaired argument starts a streak.",
+    "open": "You have not practised today yet.",
+    "done": "Today counts already.",
+    "frozen": "A freeze covered the days you missed.",
+    "lost": "Your streak of {count} ended. Your best is {best}, and it stays."
+  },
+  "inbox": {
+    "title": "Messages",
+    "bellOne": "Messages, 1 new",
+    "bellMany": "Messages, {count} new",
+    "unread": "new",
+    "empty": "No messages",
+    "emptyText": "When a report is ready and you are somewhere else, you hear about it here.",
+    "readAll": "Mark all as read",
+    "settings": "What you hear about",
+    "failed": "That was not saved",
+    "types": {
+      "report_ready": {
+        "title": "Your report is ready"
+      },
+      "report_not_scored": {
+        "title": "A debate ended without a score"
+      },
+      "report_failed": {
+        "title": "Scoring did not work out. You can try it again."
+      },
+      "streak_reminder": {
+        "title": "You have {count} days in a row. Today is still open.",
+        "one": "You practised yesterday. Today is still open."
+      },
+      "weekly_progress": {
+        "title": "You finished {count} debates last week",
+        "one": "You finished 1 debate last week",
+        "text": "See how your skills are doing."
+      },
+      "new_sign_in": {
+        "title": "Somebody signed in on a new device"
+      },
+      "password_changed": {
+        "title": "Your password was changed"
+      },
+      "email_changed": {
+        "title": "Your email address was changed"
+      },
+      "token_reuse": {
+        "title": "We signed a device out to be safe",
+        "text": "An old sign-in was used a second time. If you do not know why, change your password."
+      },
+      "deletion_cancelled": {
+        "title": "Your account stays",
+        "text": "You signed in again, so nothing is deleted."
+      }
+    }
+  },
+  "unsubscribe": {
+    "title": "Stopping these emails",
+    "working": "One moment",
+    "done": "Done",
+    "stopped": "You will not get {kind} any more. Emails about the security of your account still arrive.",
+    "kinds": {
+      "report_ready": "emails about finished reports",
+      "streak_reminder": "streak reminders",
+      "weekly_progress": "weekly emails",
+      "product_news": "news about TARQ"
+    },
+    "failed": "That did not work",
+    "broken": "This link is not complete, or it is not from us. You can switch emails off in your settings.",
+    "settings": "Go to your message settings"
   }
 }

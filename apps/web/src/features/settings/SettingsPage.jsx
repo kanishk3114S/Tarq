@@ -2,6 +2,7 @@ import { NavLink, Navigate, useParams } from 'react-router';
 import messages from '../../messages/app.en.json';
 import { AccessibilitySettings, DebateSettings, PrivacySettings } from './PreferenceSettings.jsx';
 import { AccountSettings } from './AccountSettings.jsx';
+import { NotificationSettings } from './NotificationSettings.jsx';
 import { SecuritySettings } from './SecuritySettings.jsx';
 
 const { settings: copy } = messages;
@@ -10,6 +11,7 @@ const SECTIONS = {
   account: AccountSettings,
   security: SecuritySettings,
   debate: DebateSettings,
+  notifications: NotificationSettings,
   privacy: PrivacySettings,
   accessibility: AccessibilitySettings,
 };

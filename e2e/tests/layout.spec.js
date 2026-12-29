@@ -51,9 +51,12 @@ test('every screen behind the sign-in fits at 320, 360, 768 and 1280', async ({ 
     '/app/onboarding',
     '/app/history',
     '/app/progress',
+    '/app/daily',
     '/app/debate/new',
     '/app/debate/new?mode=duo',
-    ...['account', 'security', 'debate', 'privacy', 'accessibility'].map((name) => `/app/settings/${name}`),
+    ...['account', 'security', 'debate', 'notifications', 'privacy', 'accessibility'].map(
+      (name) => `/app/settings/${name}`,
+    ),
   ]) {
     for (const width of [320, 360, 768, 1280]) {
       await page.setViewportSize({ width, height: 800 });

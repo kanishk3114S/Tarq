@@ -8,6 +8,7 @@ import { requestContext } from './middleware/request-context.js';
 import { adminRoutes } from './modules/admin/routes.js';
 import { authRoutes } from './modules/auth/routes.js';
 import { debateRoutes } from './modules/debates/routes.js';
+import { practiceRoutes } from './modules/practice/routes.js';
 import { analyticsRoutes, notificationRoutes } from './modules/progress/routes.js';
 import { recordingRoutes, roomRoutes } from './modules/rooms/routes.js';
 import { healthRoutes } from './modules/health/routes.js';
@@ -69,13 +70,23 @@ export function createApp({ config, product, logger, checks, cache, services, ss
   api.use('/recordings', recordingRoutes(services));
   api.use('/analytics', analyticsRoutes(services));
   api.use('/notifications', notificationRoutes(services));
+  api.use('/', practiceRoutes(services));
   api.use('/debates', debateRoutes({ sessions: auth.sessions, debates, history, modes }));
 
   api.get('/dashboard', requireUser(auth.sessions), async (_req, res) => {
     sendData(res, await services.dashboard(res.locals.user, res.locals.requestId));
   });
   const { admin_step_up_hours: stepUpHours } = authLimits;
-  api.use('/admin', adminRoutes({ sessions: auth.sessions, account, editor: services.topicEditor, stepUpHours }));
+  api.use(
+    '/admin',
+    adminRoutes({
+      sessions: auth.sessions,
+      account,
+      editor: services.topicEditor,
+      practice: services.practice,
+      stepUpHours,
+    }),
+  );
 
   app.use('/api/v1', api);
   app.use(notFound);

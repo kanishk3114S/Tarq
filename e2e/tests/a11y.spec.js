@@ -53,9 +53,12 @@ const INSIDE = [
   '/app/onboarding',
   '/app/history',
   '/app/progress',
+  '/app/daily',
   '/app/debate/new',
   '/app/debate/new?mode=duo',
-  ...['account', 'security', 'debate', 'privacy', 'accessibility'].map((name) => `/app/settings/${name}`),
+  ...['account', 'security', 'debate', 'notifications', 'privacy', 'accessibility'].map(
+    (name) => `/app/settings/${name}`,
+  ),
 ];
 test('no screen behind the sign-in has findings', async ({ page }) => {
   test.slow();

@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import rubrics from '../../../../../config/rubrics.json';
 import { ActionLink } from '../../app/AppShell.jsx';
@@ -275,6 +275,14 @@ function NotReady({ debate, evaluation }) {
 export default function ReportPage() {
   const { id = '' } = useParams();
   const { query, debate } = useReport(id);
+  const queries = useQueryClient();
+  const opened = query.data !== undefined;
+  useEffect(() => {
+    if (!opened) return;
+    // Opening it settles the message about it, and home has something else to suggest.
+    void queries.invalidateQueries({ queryKey: ['notifications'] });
+    void queries.invalidateQueries({ queryKey: ['dashboard'] });
+  }, [opened, queries]);
   const gone = debate.error?.code === 'NOT_FOUND';
   if (debate.data && !debate.data.ended_at) return <Navigate to={`/app/debate/${id}`} replace />;
   return (
