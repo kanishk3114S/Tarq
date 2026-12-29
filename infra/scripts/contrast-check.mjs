@@ -1,7 +1,10 @@
 /** WCAG contrast of every pair of tokens the interface uses (PRD 30.1, A11Y-03). Reads the real token file. */
 import { readFileSync } from 'node:fs';
 
-const css = readFileSync(new URL('../../apps/web/src/styles/tokens.css', import.meta.url), 'utf8');
+// The colours for paper come after the ones for the screen, and are checked by eye in the print preview.
+const [css] = readFileSync(new URL('../../apps/web/src/styles/tokens.css', import.meta.url), 'utf8').split(
+  '@media print',
+);
 const colors = Object.fromEntries(
   Array.from(css.matchAll(/--color-([\w-]+): (#[0-9a-f]{6});/g), ([, name, value]) => [name, value]),
 );

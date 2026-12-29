@@ -3,13 +3,14 @@ import rubrics from '../../../config/rubrics.json';
 import { levelIndex, scoreFor } from '../src/components/scoring/levels.js';
 import { EXAMPLE_LEVELS, EXAMPLE_SCORE, STRONG_SEGMENT, WEAK_SEGMENTS } from '../src/features/landing/example-data.js';
 import app from '../src/messages/app.en.json';
+import room from '../src/messages/room.en.json';
 import messages from '../src/messages/en.json';
 
 const strings = (value, path = '') =>
   typeof value === 'string'
     ? [[path, value]]
     : Object.entries(value).flatMap(([key, next]) => strings(next, `${path}.${key}`));
-const all = [...strings(messages), ...strings(app, '.app')];
+const all = [...strings(messages), ...strings(app, '.app'), ...strings(room, '.room')];
 
 describe('interface copy', () => {
   test.each([

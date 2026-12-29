@@ -1,8 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
 import { WEB_ORIGIN } from './ports.mjs';
 
-const desktop = { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } };
-const phone = { ...devices['Pixel 7'], viewport: { width: 360, height: 640 } };
+// A pretend microphone that beeps. The browser says yes to it by itself, as a person would.
+const launchOptions = { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] };
+const desktop = { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 }, launchOptions };
+const phone = { ...devices['Pixel 7'], viewport: { width: 360, height: 640 }, launchOptions };
 
 const safari = process.env.E2E_WEBKIT !== '0';
 
@@ -15,7 +17,7 @@ export default defineConfig({
   retries: 0,
   workers: process.env.CI ? 2 : 4,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
-  use: { baseURL: WEB_ORIGIN, trace: 'retain-on-failure', screenshot: 'only-on-failure' },
+  use: { baseURL: WEB_ORIGIN, actionTimeout: 15_000, trace: 'retain-on-failure', screenshot: 'only-on-failure' },
   projects: [
     // Only pictures for the phase reports: `SHOTS=folder npx playwright test --project=shots`.
     ...(process.env.SHOTS ? [{ name: 'shots', use: desktop, testMatch: /shots/ }] : []),

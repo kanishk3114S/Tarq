@@ -1,7 +1,66 @@
-import { useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { cx } from '../../lib/cx.js';
 import { fill } from '../../lib/format.js';
 import { LEVEL_TOPS, MAX_SCORE } from './levels.js';
+
+const across = (index, count) => ((index + 0.5) / count) * 100;
+const y = (value) => 100 - (Math.min(Math.max(value, 0), MAX_SCORE) / MAX_SCORE) * 100;
+
+/** One run per scoring version, because the line stops where it changes. */
+function runsOf(points) {
+  const runs = [];
+  for (const [index, point] of points.entries()) {
+    const run = runs.at(-1);
+    if (run && run[0].version === point.version) run.push({ ...point, index });
+    else runs.push([{ ...point, index }]);
+  }
+  return runs;
+}
+
+/** Apart and remembered: moving over the chart changes one point and never draws the lines again. */
+const Drawing = memo(function Drawing({ runs, count, band }) {
+  const line = (items, shift = 0) =>
+    items.map(({ index, value }) => `${across(index, count)} ${y(value + shift)}`).join('L');
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 100 100"
+      preserveAspectRatio="none"
+      className="absolute inset-0 size-full overflow-visible"
+    >
+      {[0, ...LEVEL_TOPS].map((tick) => (
+        <path key={tick} d={`M0 ${y(tick)}H100`} className="stroke-hairline" vectorEffect="non-scaling-stroke" />
+      ))}
+      {runs.map((run) => (
+        <g key={run[0].version}>
+          <path
+            d={`M${line(run, band)}L${line(run.toReversed(), -band)}Z`}
+            className="fill-line-strong/25 stroke-line-strong/60"
+            vectorEffect="non-scaling-stroke"
+          />
+          <path
+            d={`M${line(run)}`}
+            fill="none"
+            className="stroke-text"
+            strokeWidth="2"
+            vectorEffect="non-scaling-stroke"
+            strokeLinejoin="round"
+          />
+        </g>
+      ))}
+      {runs.slice(1).map((run) => (
+        <path
+          key={run[0].version}
+          d={`M${(run[0].index / count) * 100} 0V100`}
+          className="stroke-warn"
+          strokeWidth="2"
+          strokeDasharray="4 4"
+          vectorEffect="non-scaling-stroke"
+        />
+      ))}
+    </svg>
+  );
+});
 
 /**
  * One skill over time. The outlined band is the noise band: a move inside it means nothing (TRUST-02). Where the
@@ -14,14 +73,8 @@ import { LEVEL_TOPS, MAX_SCORE } from './levels.js';
 export function TrendChart({ title, points, band, messages, tall = false }) {
   const [picked, setPicked] = useState(points.length - 1);
   const [asked, setAsked] = useState(false);
-  const x = (index) => ((index + 0.5) / points.length) * 100;
-  const y = (value) => 100 - (Math.min(Math.max(value, 0), MAX_SCORE) / MAX_SCORE) * 100;
-  const runs = [];
-  for (const [index, point] of points.entries()) {
-    const run = runs.at(-1);
-    if (run && run[0].version === point.version) run.push({ ...point, index });
-    else runs.push([{ ...point, index }]);
-  }
+  const x = (index) => across(index, points.length);
+  const runs = useMemo(() => runsOf(points), [points]);
   const point = points[picked];
   const change = () => {
     if (picked === 0) return messages.first;
@@ -32,7 +85,6 @@ export function TrendChart({ title, points, band, messages, tall = false }) {
     return fill(difference > 0 ? messages.up : messages.down, { points: Math.abs(difference) });
   };
   const spoken = `${fill(messages.point, { debate: point.label, score: point.value })}. ${change()}`;
-  const line = (items, shift = 0) => items.map(({ index, value }) => `${x(index)} ${y(value + shift)}`).join('L');
 
   return (
     <figure>
@@ -58,43 +110,7 @@ export function TrendChart({ title, points, band, messages, tall = false }) {
             tall ? 'h-figure' : 'h-figure-md',
           )}
         >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 100 100"
-            preserveAspectRatio="none"
-            className="absolute inset-0 size-full overflow-visible"
-          >
-            {[0, ...LEVEL_TOPS].map((tick) => (
-              <path key={tick} d={`M0 ${y(tick)}H100`} className="stroke-hairline" vectorEffect="non-scaling-stroke" />
-            ))}
-            {runs.map((run) => (
-              <g key={run[0].version}>
-                <path
-                  d={`M${line(run, band)}L${line(run.toReversed(), -band)}Z`}
-                  className="fill-line-strong/25 stroke-line-strong/60"
-                  vectorEffect="non-scaling-stroke"
-                />
-                <path
-                  d={`M${line(run)}`}
-                  fill="none"
-                  className="stroke-text"
-                  strokeWidth="2"
-                  vectorEffect="non-scaling-stroke"
-                  strokeLinejoin="round"
-                />
-              </g>
-            ))}
-            {runs.slice(1).map((run) => (
-              <path
-                key={run[0].version}
-                d={`M${(run[0].index / points.length) * 100} 0V100`}
-                className="stroke-warn"
-                strokeWidth="2"
-                strokeDasharray="4 4"
-                vectorEffect="non-scaling-stroke"
-              />
-            ))}
-          </svg>
+          <Drawing runs={runs} count={points.length} band={band} />
           {runs.flatMap((run, runIndex) =>
             run.map(({ index, value }) => (
               <span

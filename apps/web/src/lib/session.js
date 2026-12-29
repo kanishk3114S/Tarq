@@ -5,6 +5,9 @@ const LOCK = 'tarq-refresh';
 const EARLY_MS = 30_000;
 const NEEDS_SIGN_IN = new Set(['UNAUTHENTICATED', 'SESSION_EXPIRED']);
 
+/** Sound that was not sent yet belongs to whoever is leaving. The name is the one in local-audio.js. */
+const forgetRecordings = () => void globalThis.indexedDB?.deleteDatabase('tarq-audio');
+
 /** One tab at a time, so every tab uses the newest cookie (AUTH-12). Without locks the server's grace time covers it. */
 const alone = (work) => (navigator.locks ? navigator.locks.request(LOCK, work) : work());
 
@@ -96,6 +99,7 @@ export function createSession({ api, channel = null, now = Date.now }) {
       if (everywhere) await this.request('/auth/logout-all', { method: 'POST', body: {}, cookies: true });
       else await alone(() => auth('/logout'));
       clear('out', { left: true });
+      forgetRecordings();
       channel?.postMessage('out');
     },
     /**
@@ -104,6 +108,7 @@ export function createSession({ api, channel = null, now = Date.now }) {
      */
     forget(notice) {
       clear('out', { ...notice, left: true });
+      forgetRecordings();
       channel?.postMessage('out');
     },
     /** @param {any} user */
@@ -122,6 +127,17 @@ export function createSession({ api, channel = null, now = Date.now }) {
         if (token === used) await refresh();
         return api.request(path, { ...options, token });
       }
+    },
+    /** The same for an answer that stays open, such as the live events of a room. @param {string} url @param {RequestInit} init */
+    async open(url, init) {
+      const send = () => fetch(url, { ...init, headers: { ...init.headers, authorization: `Bearer ${token}` } });
+      if (expiresAt - now() < EARLY_MS) await refresh();
+      const used = token;
+      const response = await send();
+      if (response.status !== 401) return response;
+      await response.body?.cancel();
+      if (token === used) await refresh();
+      return send();
     },
   };
 }

@@ -55,9 +55,16 @@ forbid(
 // Section 34: who owns what.
 forbid(web, /from '.*(services\/|infra\/)/, 'the web app reaches into another service');
 forbid(node, /from '.*(apps\/web|services\/ai)/, 'the api reaches into another service');
+// The opponent's short memory lives in a database of its own (CKPT-01), and this is the only file that opens it.
+const isMemory = (path) => path.endsWith('app/duo/memory.py');
+forbid(
+  python.filter((path) => !isMemory(path)),
+  /\b(pymongo|motor)\b/,
+  'only app/duo/memory.py talks to a database (CKPT-01)',
+);
 forbid(
   python,
-  /\b(pymongo|motor)\b|\.(insert_one|insert_many|update_one|update_many|delete_one|delete_many)\(/,
+  /\.(insert_one|insert_many|update_one|update_many|delete_one|delete_many)\(/,
   'Python never writes app collections (AI-03)',
 );
 forbid(

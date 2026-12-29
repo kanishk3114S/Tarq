@@ -14,6 +14,7 @@ import publicMessages from '../../messages/en.json';
 import { EXAMPLE_SKILLS, EXAMPLE_TREND, NOISE_BAND } from '../landing/example-data.js';
 import { Failed, Loaded } from '../settings/parts.jsx';
 import { ScoredSteps } from './ScoredSteps.jsx';
+import { Trends } from './Trends.jsx';
 
 const { progress } = messages;
 const { common, landing } = publicMessages;
@@ -89,8 +90,7 @@ export default function ProgressPage() {
           {({ skills }) => {
             if (!skills.ok) return <Failed error={null} onRetry={() => query.refetch()} retrying={query.isFetching} />;
             const { scored_debates: count, needed } = skills.data;
-            if (count >= needed)
-              return <EmptyState title={fill(progress.count, { count, needed })} text={progress.soon} />;
+            if (count >= needed) return <Trends />;
             return (
               <div className="flex flex-col gap-10">
                 <EmptyState

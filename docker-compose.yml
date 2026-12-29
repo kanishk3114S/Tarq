@@ -107,6 +107,7 @@ services:
     environment:
       APP_ENV: ${APP_ENV}
       API_ORIGIN: ${API_ORIGIN}
+      STORAGE_ORIGIN: ${OBJECT_STORAGE_ENDPOINT}
     ports: ['127.0.0.1:5173:5173']
 
   # `docker compose --profile proxy up` puts nginx in front of the api on port 8080, to check that events are not buffered.

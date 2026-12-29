@@ -4,57 +4,72 @@ import { AgainstMark, AlertIcon, CheckIcon, ChevronDownIcon, ForMark } from '../
 import { Avatar, SideBadge } from '../ui/display.jsx';
 
 /**
- * One line of a transcript. `mark` underlines it and ties it to a note: solid for strong, wavy for weak, plus the
+ * One line of a transcript. A mark underlines it and ties it to a note: solid for strong, wavy for weak, plus the
  * note's number, so the difference never depends on colour (A11Y-05).
- * @param {{seconds: number, text: string, lang?: string, mark?: {kind: 'strong' | 'weak', number: number, label: string, href: string},
- *   active?: boolean, onMark?: (number: number) => void, onJump?: (seconds: number) => void, jumpLabel?: string}} props
- *   `active` lights up the line whose note is open.
+ * @typedef {{kind: 'strong' | 'weak', number: number, label: string, href: string}} Mark
+ * @param {{seconds: number | null, text: string, lang?: string, mark?: Mark, marks?: Mark[], active?: boolean,
+ *   onMark?: (number: number) => void, onJump?: (seconds: number) => void, jumpLabel?: string}} props
+ *   `active` lights up the line whose note is open, or that is being played. Without `seconds` there is no time.
  */
-export function TranscriptSegment({ seconds, text, lang, mark, active = false, onMark, onJump, jumpLabel }) {
-  const time = <time className="tabular text-12 text-muted">{clock(seconds)}</time>;
+export function TranscriptSegment({
+  seconds,
+  text,
+  lang,
+  mark,
+  marks = mark ? [mark] : [],
+  active = false,
+  onMark,
+  onJump,
+  jumpLabel,
+}) {
+  const time = seconds !== null && <time className="tabular text-12 text-muted">{clock(seconds)}</time>;
+  const kind = marks[0]?.kind;
   return (
     <div
       className={cx(
-        'motion-press grid grid-cols-[3rem_1fr] gap-x-2 rounded-control px-3 py-2',
+        'motion-press grid gap-x-2 rounded-control px-3 py-2',
+        time && 'grid-cols-[3rem_1fr]',
         active && 'bg-raised shadow-rim',
       )}
     >
-      {onJump ? (
-        <button
-          type="button"
-          onClick={() => onJump(seconds)}
-          aria-label={`${jumpLabel} ${clock(seconds)}`}
-          className="-my-2 flex min-h-touch items-center self-start hover:underline"
-        >
-          {time}
-        </button>
-      ) : (
-        <span>{time}</span>
-      )}
+      {time &&
+        (onJump ? (
+          <button
+            type="button"
+            onClick={() => onJump(seconds)}
+            aria-label={`${jumpLabel} ${clock(seconds)}`}
+            className="-my-2 flex min-h-touch items-center self-start hover:underline"
+          >
+            {time}
+          </button>
+        ) : (
+          <span>{time}</span>
+        ))}
       <p lang={lang} className="text-16">
         <span
           className={cx(
-            mark && 'underline decoration-2 underline-offset-6',
-            mark?.kind === 'strong' && 'decoration-good',
-            mark?.kind === 'weak' && 'decoration-warn decoration-wavy',
+            kind && 'underline decoration-2 underline-offset-6',
+            kind === 'strong' && 'decoration-good',
+            kind === 'weak' && 'decoration-warn decoration-wavy',
           )}
         >
           {text}
         </span>
-        {mark && (
+        {marks.map(({ kind: look, number, label, href }) => (
           <a
-            href={mark.href}
-            onClick={() => onMark?.(mark.number)}
-            aria-label={mark.label}
+            key={number}
+            href={href}
+            onClick={() => onMark?.(number)}
+            aria-label={label}
             lang="en"
             className={cx(
               'motion-press tabular relative ml-2 inline-flex size-6 items-center justify-center rounded-full border text-12 before:absolute before:-inset-2 hover:bg-raised',
-              mark.kind === 'strong' ? 'border-good text-good' : 'border-warn text-warn',
+              look === 'strong' ? 'border-good text-good' : 'border-warn text-warn',
             )}
           >
-            {mark.number}
+            {number}
           </a>
-        )}
+        ))}
       </p>
     </div>
   );

@@ -11,7 +11,7 @@ import { startMail } from '../infra/scripts/local-mail.mjs';
 import { startStorage } from '../infra/scripts/local-storage.mjs';
 import { createWebServer } from '../infra/web-server/server.mjs';
 import { startControl } from './control.mjs';
-import { API_PORT, AI_PORT, CONTROL_PORT, MAIL_PORT, PID_FILE, WEB_PORT } from './ports.mjs';
+import { API_PORT, AI_PORT, CONTROL_PORT, MAIL_PORT, PID_FILE, STORAGE_PORT, WEB_PORT } from './ports.mjs';
 
 const api = `http://localhost:${API_PORT}`;
 const web = `http://localhost:${WEB_PORT}`;
@@ -20,7 +20,7 @@ const [infra, mail, storage] = await Promise.all([
     ? { mongodbUri: process.env.TEST_MONGODB_URI, redisUrl: process.env.TEST_REDIS_URL, stop: async () => {} }
     : startLocalInfra(),
   startMail({ httpPort: MAIL_PORT }),
-  startStorage(),
+  startStorage({ port: STORAGE_PORT }),
   execSync('npm run --silent build -w @tarq/web', {
     cwd: root,
     stdio: 'inherit',
@@ -29,6 +29,8 @@ const [infra, mail, storage] = await Promise.all([
 ]);
 const database = new URL(infra.mongodbUri);
 database.pathname = `/e2e_${process.pid}`;
+const checkpoints = new URL(infra.mongodbUri);
+checkpoints.pathname = `/e2e_${process.pid}_checkpoints`;
 const env = {
   ...parseEnv(await fillSecrets(readFileSync(`${root}.env.example`, 'utf8'))),
   APP_ENV: 'ci',
@@ -42,6 +44,9 @@ const env = {
   REDIS_CACHE_URL: `${infra.redisUrl}/8`,
   EMAIL_SMTP_URL: mail.smtpUrl,
   OBJECT_STORAGE_ENDPOINT: storage.url,
+  // Closed for everybody in config/limits.json. Open here, because this is where they are tried.
+  OPEN_MODES: 'solo,duo',
+  CHECKPOINT_MONGODB_URI: checkpoints.href,
 };
 
 // Service logs, for when a test fails.
@@ -54,6 +59,8 @@ const control = await startControl({
   cacheUrl: env.REDIS_CACHE_URL,
   pepper: env.OTP_PEPPER,
   mongodbUri: env.MONGODB_URI,
+  checkpointUri: env.CHECKPOINT_MONGODB_URI,
+  storage,
 });
 const children = new Map();
 const start = (name, command, args, options, restart = false) => {
@@ -105,6 +112,11 @@ while (!((await ready(`${api}/api/v1/health/ready`)) && (await ready(`${env.AI_S
   }
   await new Promise((resolve) => setTimeout(resolve, 250));
 }
-server = await createWebServer({ root: `${root}apps/web/dist-e2e`, apiOrigin: api, devPages: true });
+server = await createWebServer({
+  root: `${root}apps/web/dist-e2e`,
+  apiOrigin: api,
+  storageOrigin: storage.url,
+  devPages: true,
+});
 // Listening last: Playwright waits for this port.
 server.listen(WEB_PORT, '127.0.0.1', () => console.log(`Test stack is ready on ${web}`));

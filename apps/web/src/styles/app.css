@@ -206,6 +206,68 @@
     transition: transform 500ms linear;
   }
 
+  /* The debate room: a bar, the stage and the controls, on exactly one screen. What was said has its own column where there
+     is space for one, and a sheet where there is not (PRD 29.1). */
+  .room {
+    height: 100dvh;
+    display: grid;
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  }
+  .room-aside {
+    display: none;
+  }
+  .room-handle {
+    display: flex;
+  }
+  @media (width >= 60rem) {
+    .room-wide {
+      grid-template-columns: minmax(0, 1fr) minmax(20rem, 26rem);
+    }
+    .room-wide > section {
+      grid-area: 2 / 1;
+    }
+    .room-wide > footer {
+      grid-area: 3 / 1;
+    }
+    .room-aside {
+      display: block;
+      grid-area: 2 / 2 / 4;
+    }
+    .room-handle {
+      display: none;
+    }
+  }
+  /* A text field as tall as its text. Browsers without this show a handle instead. */
+  .fit {
+    field-sizing: content;
+  }
+  @supports not (field-sizing: content) {
+    .fit {
+      resize: vertical;
+      min-height: 4.5rem;
+    }
+  }
+  /* What was said, as tall as the column or the sheet it stands in. */
+  .said {
+    height: min(60dvh, 32rem);
+  }
+  @media (width >= 60rem) {
+    .said {
+      height: 100%;
+    }
+  }
+  .answer {
+    max-height: 42dvh;
+  }
+  .compose {
+    field-sizing: content;
+    max-height: 30dvh;
+  }
+  /* The voice fades out at both ends, like the voices on the front page. */
+  .wave {
+    mask: linear-gradient(90deg, transparent, black 18% 82%, transparent);
+  }
+
   /* Neighbours follow each other in, the first ones only: nobody waits for a long list. */
   .stagger > * {
     animation: rise var(--duration-turn) var(--ease-standard) backwards;

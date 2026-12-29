@@ -8,14 +8,20 @@ import { setRole } from '../services/api/src/commands/set-role.js';
 import { connectDatabase } from '../services/api/src/platform/db.js';
 import { hmac } from '../services/api/src/platform/crypto.js';
 
-/** @param {{port: number, redisUrl: string, cacheUrl: string, pepper: string, mongodbUri: string}} options */
-export async function startControl({ port, redisUrl, cacheUrl, pepper, mongodbUri }) {
+/** @param {{port: number, redisUrl: string, cacheUrl: string, pepper: string, mongodbUri: string, checkpointUri: string,
+ *   storage: {objects: Map<string, any>}}} options */
+export async function startControl({ port, redisUrl, cacheUrl, pepper, mongodbUri, checkpointUri, storage }) {
   const redis = new Redis(redisUrl);
   const cache = new Redis(cacheUrl);
   const db = await connectDatabase(mongodbUri);
+  const checkpoints = db.useDb(new URL(checkpointUri).pathname.slice(1));
   const remove = async (pattern, store = redis) => {
     const keys = await store.keys(pattern);
     if (keys.length) await store.del(keys);
+  };
+  const newestOf = async (email) => {
+    const user = await db.collection('users').findOne({ email });
+    return db.collection('debates').findOne({ user_id: user._id }, { sort: { created_at: -1 } });
   };
   const actions = {
     /** The newest code to this address has run out, and a new one may be asked for. */
@@ -27,10 +33,32 @@ export async function startControl({ port, redisUrl, cacheUrl, pepper, mongodbUr
     },
     /** Somebody is an editor now, as `npm run role` would make them. */
     '/make-editor': (email) => setRole(db, email, 'content_editor'),
-    /** The newest debate of this person runs. No mode is open yet, so nobody can start one from the screen. */
+    /** The newest debate of this person speaks with the stand-in voice. No real one was reviewed yet (TTS-04). */
+    '/give-voice': async (email) => {
+      const newest = await newestOf(email);
+      await db.collection('debates').updateOne({ _id: newest._id }, { $set: { 'config.voice': 'fake-voice' } });
+    },
+    /** The opponent's short memory is gone, as after a crash (CKPT-03). */
+    '/forget-memory': async (email) => {
+      const newest = await newestOf(email);
+      const thread = { thread_id: `duo:${newest._id}` };
+      const found = await Promise.all(
+        ['checkpoints', 'checkpoint_writes'].map((name) => checkpoints.collection(name).deleteMany(thread)),
+      );
+      return { deleted: found.reduce((sum, { deletedCount }) => sum + deletedCount, 0) };
+    },
+    /** How many answers of the model this person's newest debate has used (COST-01). */
+    '/usage': async (email) => {
+      const newest = await newestOf(email);
+      const rows = await db.collection('usage_events').find({ debate_id: newest._id }).toArray();
+      // Only what called a model. An answer that was too short to judge calls nobody.
+      return { purposes: rows.filter(({ calls }) => calls > 0).map(({ purpose }) => purpose) };
+    },
+    /** Is this file still in the storage? */
+    '/stored': async (_email, params) => ({ stored: storage.objects.has(params.get('key')) }),
+    /** The newest debate of this person runs, whatever its mode is. */
     '/run-debate': async (email) => {
-      const user = await db.collection('users').findOne({ email });
-      const newest = await db.collection('debates').findOne({ user_id: user._id }, { sort: { created_at: -1 } });
+      const newest = await newestOf(email);
       await db
         .collection('debates')
         .updateOne({ _id: newest._id }, { $set: { status: 'active', started_at: new Date() }, $inc: { version: 1 } });
@@ -39,8 +67,9 @@ export async function startControl({ port, redisUrl, cacheUrl, pepper, mongodbUr
   const server = createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
     const action = req.method === 'POST' && actions[url.pathname];
-    if (action) await action(url.searchParams.get('email'));
-    res.writeHead(action ? 204 : 404).end();
+    const answer = action && (await action(url.searchParams.get('email'), url.searchParams));
+    if (!answer) res.writeHead(action ? 204 : 404).end();
+    else res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(answer));
   });
   await new Promise((done) => server.listen(port, '127.0.0.1', () => done(undefined)));
   return {

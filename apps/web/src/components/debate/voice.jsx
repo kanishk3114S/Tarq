@@ -32,9 +32,10 @@ const MIC = {
 /**
  * The one round control in TARQ, with exactly six looks (ROOM-02). The label is always visible. When the mic is
  * unavailable the button still works, so the page can explain why and offer text.
- * @param {{state: keyof typeof MIC, label: string, onClick: () => void}} props
+ * @param {{state: keyof typeof MIC, label: string, onClick: () => void, hold?: {start: () => void, end: () => void}}} props
+ *   With `hold` it records for as long as it is held down (ROOM-03). A keyboard still switches it on and off.
  */
-export function MicButton({ state, label, onClick }) {
+export function MicButton({ state, label, onClick, hold }) {
   const { Icon, look, busy } = MIC[state];
   return (
     <div className="inline-flex flex-col items-center gap-3">
@@ -43,7 +44,18 @@ export function MicButton({ state, label, onClick }) {
         aria-label={label}
         aria-disabled={busy || undefined}
         aria-busy={busy || undefined}
-        onClick={busy ? undefined : onClick}
+        // With `hold` the finger already did it. A click without a pointer comes from the keyboard.
+        onClick={busy ? undefined : (event) => (!hold || event.detail === 0) && onClick()}
+        {...(hold &&
+          !busy && {
+            onPointerDown: (event) => {
+              event.currentTarget.setPointerCapture(event.pointerId);
+              hold.start();
+            },
+            onPointerUp: hold.end,
+            onPointerCancel: hold.end,
+            onContextMenu: (event) => event.preventDefault(),
+          })}
         className={cx(
           'motion-press inline-flex size-mic items-center justify-center rounded-full active:scale-98',
           look,
@@ -60,14 +72,15 @@ export function MicButton({ state, label, onClick }) {
 }
 
 /**
- * @param {{src: string, title: string, messages: {play: string, pause: string, seek: string, failed: string}}} props
+ * @param {{src: string, title: string, messages: {play: string, pause: string, seek: string, failed: string}, length?: number}} props
+ *   `length` in seconds, for a fresh recording: the browser does not write the length into those.
  */
-export function AudioPlayer({ src, title, messages }) {
+export function AudioPlayer({ src, title, messages, length: known = 0 }) {
   const audio = useRef(/** @type {HTMLAudioElement | null} */ (null));
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
   const [time, setTime] = useState(0);
-  const [length, setLength] = useState(0);
+  const [length, setLength] = useState(known);
   const toggle = () => (playing ? audio.current?.pause() : audio.current?.play().catch(() => setFailed(true)));
   return (
     <div role="group" aria-label={title} className="flex flex-col gap-1">
@@ -82,7 +95,7 @@ export function AudioPlayer({ src, title, messages }) {
         onTimeUpdate={(event) => setTime(event.currentTarget.currentTime)}
         onLoadedMetadata={(event) => {
           setFailed(false);
-          setLength(event.currentTarget.duration);
+          if (Number.isFinite(event.currentTarget.duration)) setLength(event.currentTarget.duration);
         }}
         onError={() => setFailed(true)}
       />

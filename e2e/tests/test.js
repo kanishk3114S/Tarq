@@ -1,5 +1,5 @@
 import { expect, test as base } from '@playwright/test';
-import { API_ORIGIN, CONTROL_PORT, WEB_ORIGIN } from '../ports.mjs';
+import { API_ORIGIN, CONTROL_PORT, STORAGE_ORIGIN, WEB_ORIGIN } from '../ports.mjs';
 
 /** Every browser test also fails on a console error, an uncaught error, or a request to anyone but us. */
 export const test = base.extend({
@@ -14,7 +14,7 @@ export const test = base.extend({
     page.on('pageerror', (error) => problems.push(`error: ${error.message}`));
     page.on('request', (request) => {
       const { origin, protocol } = new URL(request.url());
-      if (protocol.startsWith('http') && ![WEB_ORIGIN, API_ORIGIN].includes(origin))
+      if (protocol.startsWith('http') && ![WEB_ORIGIN, API_ORIGIN, STORAGE_ORIGIN].includes(origin))
         problems.push(`third party: ${origin}`);
     });
     await use(page);

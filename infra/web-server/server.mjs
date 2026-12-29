@@ -31,15 +31,17 @@ const COMPRESSIBLE = new Set(['.html', '.js', '.css', '.svg', '.txt', '.json']);
  * dialog library adds one style element to stop the page behind it from scrolling (see ADR-0024).
  * @param {{apiOrigin: string, secure: boolean}} options
  */
-export function securityHeaders({ apiOrigin, secure }) {
+export function securityHeaders({ apiOrigin, storageOrigin = '', secure }) {
+  // Recordings go straight to the storage and come straight from it, never through the web server.
+  const media = [apiOrigin, storageOrigin].filter(Boolean).join(' ');
   const policy = [
     "default-src 'none'",
     "script-src 'self'",
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self'",
-    "media-src 'self' blob:",
-    `connect-src 'self' ${apiOrigin}`,
+    `media-src 'self' blob: ${media}`,
+    `connect-src 'self' ${media}`,
     "manifest-src 'self'",
     "base-uri 'none'",
     "form-action 'self'",
@@ -83,11 +85,11 @@ async function load(root) {
   return files;
 }
 
-/** @param {{root: string, apiOrigin: string, secure?: boolean, devPages?: boolean}} options */
-export async function createWebServer({ root, apiOrigin, secure = false, devPages = false }) {
+/** @param {{root: string, apiOrigin: string, storageOrigin?: string, secure?: boolean, devPages?: boolean}} options */
+export async function createWebServer({ root, apiOrigin, storageOrigin, secure = false, devPages = false }) {
   const files = await load(root);
   if (!files.has('/index.html') || !files.has('/404.html')) throw new Error(`${root} is not a finished build`);
-  const headers = securityHeaders({ apiOrigin, secure });
+  const headers = securityHeaders({ apiOrigin, storageOrigin, secure });
 
   const find = (path) => {
     if (path === '/') return { file: files.get('/index.html'), status: 200 };
@@ -148,15 +150,23 @@ export async function createWebServer({ root, apiOrigin, secure = false, devPage
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { PORT = '5173', HOST = '127.0.0.1', WEB_ROOT = 'apps/web/dist', API_ORIGIN, APP_ENV } = process.env;
-  if (!API_ORIGIN || !['local', 'ci', 'staging', 'production'].includes(APP_ENV ?? '')) {
-    console.error('Set API_ORIGIN and APP_ENV (local, ci, staging or production).');
+  const {
+    PORT = '5173',
+    HOST = '127.0.0.1',
+    WEB_ROOT = 'apps/web/dist',
+    API_ORIGIN,
+    STORAGE_ORIGIN,
+    APP_ENV,
+  } = process.env;
+  if (!API_ORIGIN || !STORAGE_ORIGIN || !['local', 'ci', 'staging', 'production'].includes(APP_ENV ?? '')) {
+    console.error('Set API_ORIGIN, STORAGE_ORIGIN and APP_ENV (local, ci, staging or production).');
     process.exit(1);
   }
   const live = APP_ENV === 'staging' || APP_ENV === 'production';
   const server = await createWebServer({
     root: WEB_ROOT,
     apiOrigin: new URL(API_ORIGIN).origin,
+    storageOrigin: new URL(STORAGE_ORIGIN).origin,
     secure: live,
     devPages: APP_ENV !== 'production',
   });

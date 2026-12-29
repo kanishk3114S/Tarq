@@ -12,6 +12,7 @@ import {
 import { buttonClass } from '../components/ui/Button.jsx';
 import { ErrorState, Loading, Skeleton } from '../components/ui/display.jsx';
 import { Ambient } from '../components/ui/InteractiveSurface.jsx';
+import { cx } from '../lib/cx.js';
 import { errorText } from '../lib/errors.js';
 import app from '../messages/app.en.json';
 import messages from '../messages/en.json';
@@ -40,7 +41,7 @@ const subscribe = (notify) => {
     window.removeEventListener('offline', notify);
   };
 };
-const useOnline = () => useSyncExternalStore(subscribe, () => navigator.onLine);
+export const useOnline = () => useSyncExternalStore(subscribe, () => navigator.onLine);
 
 /** The place a page belongs to, or -1 for a page that has none, such as one debate. */
 const placeOf = (places, pathname) =>
@@ -87,7 +88,7 @@ function Places({ role, pathname }) {
   );
 }
 
-const Waiting = () => (
+export const Waiting = () => (
   <Loading label={common.loading}>
     <div className="page-x flex flex-col gap-4 py-12">
       <Skeleton className="h-10 w-full max-w-narrow" />
@@ -140,15 +141,25 @@ function Shell({ user, pathname, online }) {
   useSettings();
   // The first questions stand alone, so nothing competes with them. Skipping is always possible (ONB-01).
   const alone = pathname === '/app/onboarding';
+  // A live room takes the whole screen and brings its own way out (PRD 27). The room says so itself, because the same
+  // address shows a setup before the debate and a report after it.
+  const [bare, setBare] = useState(false);
   // The sections of the settings are one page. Any other address is a new one, and comes in.
   const page = pathname.startsWith('/app/settings') ? '/app/settings' : pathname;
+  const outlet = (
+    <Suspense fallback={<Waiting />}>
+      <div key={page} className={bare ? undefined : 'enter-page'}>
+        <Outlet context={setBare} />
+      </div>
+    </Suspense>
+  );
   return (
     <div className="flex grow flex-col md:flex-row">
       <Ambient />
-      {!alone && <Places role={user.role} pathname={pathname} />}
-      <div className="flex min-w-0 grow flex-col pb-24 md:pb-0">
-        <header className="page-x flex min-h-touch items-center justify-end gap-4 pt-3">
-          {!alone && (
+      {!alone && !bare && <Places role={user.role} pathname={pathname} />}
+      <div className={cx('flex min-w-0 grow flex-col', !bare && 'pb-24 md:pb-0')}>
+        <header className={cx('page-x min-h-touch items-center justify-end gap-4 pt-3', bare ? 'hidden' : 'flex')}>
+          {!alone && !bare && (
             <Link
               to="/app/settings/account"
               className="motion-press inline-flex min-h-touch items-center gap-3 rounded-full pl-3 text-14 text-muted hover:text-text"
@@ -159,17 +170,13 @@ function Shell({ user, pathname, online }) {
             </Link>
           )}
         </header>
-        {!online && (
+        {!online && !bare && (
           <p role="status" className="page-x py-2 text-14 text-warn">
             {common.offline}
           </p>
         )}
         <main id="main" tabIndex={-1} className="grow outline-none">
-          <Suspense fallback={<Waiting />}>
-            <div key={page} className="enter-page">
-              <Outlet />
-            </div>
-          </Suspense>
+          {outlet}
         </main>
       </div>
     </div>

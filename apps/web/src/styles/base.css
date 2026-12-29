@@ -216,10 +216,32 @@ html[data-text='large'] {
   font-size: 120%;
 }
 
+/* A report on paper: the same page in dark ink, without what only a screen needs. */
 @media print {
-  html {
-    background: white;
-    color: black;
+  @page {
+    margin: 1.5cm;
+  }
+  html,
+  body {
+    background: var(--color-canvas);
+  }
+  header:not(main header),
+  nav,
+  button,
+  .print-hidden {
+    display: none !important;
+  }
+  * {
+    box-shadow: none !important;
+  }
+  .report-part li,
+  figure,
+  blockquote {
+    break-inside: avoid;
+  }
+  h2,
+  h3 {
+    break-after: avoid;
   }
 }
 

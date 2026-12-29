@@ -4,11 +4,13 @@ import io
 import wave
 
 from app.core.config import AppEnv
-from app.providers.base import SynthesizedAudio, TTSCapabilities, TTSRequest
+from app.providers.base import ProviderError, SynthesizedAudio, TTSCapabilities, TTSRequest
 from app.providers.guard import refuse_in_production
 
 SAMPLE_RATE = 8000
 MS_PER_CHARACTER = 60
+# A sentence with this word gets no voice, so a test can see what happens then.
+LOST = "voicefail"
 
 
 class FakeTTSProvider:
@@ -20,6 +22,8 @@ class FakeTTSProvider:
         refuse_in_production(app_env, "FakeTTSProvider")
 
     async def synthesize(self, request: TTSRequest) -> SynthesizedAudio:
+        if LOST in request.text.lower():
+            raise ProviderError("rejected", "fake")
         duration_ms = max(1, len(request.text)) * MS_PER_CHARACTER
         buffer = io.BytesIO()
         with wave.open(buffer, "wb") as audio:

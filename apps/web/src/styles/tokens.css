@@ -131,3 +131,27 @@
   --duration-open: 420ms;
   --duration-score: 900ms;
 }
+
+/* Ink on paper. */
+@media print {
+  :root {
+    --color-canvas: #ffffff;
+    --color-surface: #ffffff;
+    --color-raised: #ffffff;
+    --color-glass: #ffffff;
+    --color-sheen: #ffffff;
+    --color-lit: #ffffff;
+    --color-well: #f4f4f4;
+    --color-hairline: #cccccc;
+    --color-line-strong: #6b7280;
+    --color-rim: #cccccc;
+    --color-text: #111111;
+    --color-muted: #444444;
+    --color-for: #1d4fb8;
+    --color-for-bright: #1d4fb8;
+    --color-against: #6a3fb5;
+    --color-good: #17694a;
+    --color-warn: #8a5a00;
+    --color-bad: #b3261e;
+  }
+}

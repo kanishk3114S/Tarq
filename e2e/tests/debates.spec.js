@@ -18,10 +18,11 @@ test('from an empty home to a saved setup, changed and discarded (DASH, SETUP, H
 
   // Without answers to the first questions, DUO is what we suggest.
   await expect(page).toHaveURL('/app/debate/new?mode=duo');
-  await page.getByRole('radio', { name: 'SOLO' }).check();
-  await expect(page).toHaveURL('/app/debate/new?mode=solo');
+  // GROUP is the mode that stays closed, so its setup can only be saved.
+  await page.getByRole('radio', { name: 'GROUP' }).check();
+  await expect(page).toHaveURL('/app/debate/new?mode=group');
   await expect(page.getByText('Background and arguments')).toBeVisible();
-  await expect(page.getByText(/SOLO is coming soon/)).toBeVisible();
+  await expect(page.getByText(/GROUP is coming soon/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Start debate' })).toHaveCount(0);
   // SETUP-03: both sentences, and the recording is off until somebody turns it on.
   const keep = page.getByRole('switch', { name: 'Keep the recording of this debate' });
@@ -35,7 +36,7 @@ test('from an empty home to a saved setup, changed and discarded (DASH, SETUP, H
   await page.getByRole('button', { name: 'Save setup' }).click();
 
   await expect(page).toHaveURL(/\/app\/debate\/dbt_/);
-  await expect(page.getByText(/SOLO is coming soon. Your setup is saved until/)).toBeVisible();
+  await expect(page.getByText(/GROUP is coming soon. Your setup is saved until/)).toBeVisible();
   await expect(page.getByText('Kept until you delete it')).toBeVisible();
   const title = await page.getByRole('heading', { level: 1 }).innerText();
   await page.getByRole('link', { name: 'Change setup' }).click();
@@ -136,7 +137,7 @@ test('history: filters live in the address, and a deleted debate can come back (
   await expect(rows).toHaveCount(2);
 });
 
-test('a running debate can be paused, continued and ended (Journey 11)', async ({ page }) => {
+test('a running debate can be left, continued and thrown away (Journey 11)', async ({ page }) => {
   const person = await signUp(page);
   const { id } = await makeDebate(page, person);
   await runDebate(person);
@@ -144,13 +145,18 @@ test('a running debate can be paused, continued and ended (Journey 11)', async (
   await expect(page.getByRole('heading', { name: 'Go on where you stopped' })).toBeVisible();
   await page.getByRole('link', { name: 'Open debate' }).click();
   await expect(page).toHaveURL(`/app/debate/${id}`);
-  await page.getByRole('button', { name: 'Pause' }).click();
-  await expect(page.getByText('Paused', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Leave' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Leave and pause' }).click();
+  await expect(page).toHaveURL('/app');
+  await page.getByRole('link', { name: 'Open debate' }).click();
   await page.reload();
   await page.getByRole('button', { name: 'Go on' }).click();
-  await expect(page.getByText('Running', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'End debate' }).click();
-  await page.getByRole('alertdialog').getByRole('button', { name: 'End debate' }).click();
+  await expect(page.getByRole('button', { name: 'Turn on the microphone' })).toBeVisible();
+  await page.getByRole('button', { name: 'Leave' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Leave and pause' }).click();
+  await page.getByRole('link', { name: 'Open debate' }).click();
+  await page.getByRole('button', { name: 'Discard' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Discard' }).click();
   await expect(page.getByText(/^No score: /)).toBeVisible();
   await expect(page.getByText('Nothing has been said in this debate.')).toBeVisible();
 });
@@ -169,31 +175,8 @@ test('an open mode shows what is left today and points to the debate that is alr
 }) => {
   const person = await signUp(page);
   const { id } = await makeDebate(page, person);
-  await page.route(`${API}/debates/setup`, async (route) => {
-    const response = await route.fetch();
-    const body = await response.json();
-    body.data.modes.solo.available = true;
-    await route.fulfill({ response, json: body });
-  });
-  await page.route(`${API}/debates/*/start`, (route) =>
-    route.fulfill({
-      status: 409,
-      headers: {
-        'access-control-allow-origin': new URL(page.url()).origin,
-        'access-control-allow-credentials': 'true',
-      },
-      json: {
-        error: {
-          code: 'ACTIVE_DEBATE_EXISTS',
-          message: 'Open',
-          request_id: `req_${'0'.repeat(32)}`,
-          retryable: false,
-          details: [{ field: 'status', issue: id }],
-        },
-      },
-    }),
-  );
-  await open(page, '/app/debate/new');
+  await runDebate(person);
+  await open(page, '/app/debate/new?mode=solo');
   await expect(page.getByText(/\d of \d SOLO debates left today/)).toBeVisible();
   await page.getByRole('button', { name: 'Start debate' }).click();
   await expect(page.getByText(/You already have a debate open/)).toBeVisible();

@@ -1,10 +1,11 @@
 """FAKE test double. Fixed text, or rule-based JSON when a schema is asked for. It calls nothing."""
 
 import asyncio
+import json
 from collections.abc import AsyncIterator
 
 from app.core.config import AppEnv
-from app.providers.base import LLMChunk, LLMRequest, LLMResult
+from app.providers.base import LLMChunk, LLMRequest, LLMResult, ProviderError
 from app.providers.guard import refuse_in_production
 from app.providers.llm.fake_answers import count, fake_answer
 from app.providers.llm.fake_opponent import fake_opponent
@@ -17,6 +18,9 @@ SENTENCES = (
 
 # Small enough that most sentences arrive in several parts, like from a real model.
 PIECE = 24
+# Words in what was said that make the stand-in slow or silent, so a test can see what happens then.
+SLOW, SLOW_S = "slowthinker", 11.0
+BROKEN = "lostthread"
 
 
 class FakeLLMProvider:
@@ -31,6 +35,11 @@ class FakeLLMProvider:
 
     async def stream(self, request: LLMRequest) -> AsyncIterator[LLMChunk]:
         if request.json_schema is not None:
+            newest = str(json.loads(request.user).get("newest_turn") or "").lower()
+            if BROKEN in newest:
+                raise ProviderError("unavailable", "fake")
+            if SLOW in newest:
+                await asyncio.sleep(SLOW_S)
             text = fake_opponent(request.system, request.user)
             for start in range(0, len(text), PIECE):
                 await asyncio.sleep(self._delay_s)

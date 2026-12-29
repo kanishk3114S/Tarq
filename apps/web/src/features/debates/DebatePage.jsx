@@ -1,6 +1,7 @@
-import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
-import { ActionLink } from '../../app/AppShell.jsx';
+import { Suspense, lazy, useState } from 'react';
+import { Link, Navigate, useNavigate, useParams } from 'react-router';
+import { useQueryClient } from '@tanstack/react-query';
+import { ActionLink, Waiting } from '../../app/AppShell.jsx';
 import { useRead } from '../../app/useRead.js';
 import { TrashIcon } from '../../components/icons.jsx';
 import { Button } from '../../components/ui/Button.jsx';
@@ -12,15 +13,17 @@ import { errorText } from '../../lib/errors.js';
 import { dayAndTime, fill } from '../../lib/format.js';
 import messages from '../../messages/app.en.json';
 import { FormError } from '../account/fields.jsx';
+import { useWork } from '../room/useWork.js';
 import { Loaded } from '../settings/parts.jsx';
 import { useDebateActions, useDeleteDebate } from './useDebateActions.js';
 import { lengthOf, quotaText, resultOf } from './words.js';
 
 const { debate: copy, common, debates, modes, onboarding, sides, home, errors } = messages;
+/** Its own chunk: nobody downloads the room before a debate runs. */
+const RoomPage = lazy(() => import('../room/RoomPage.jsx'));
 const DAY_MS = 24 * 60 * 60 * 1000;
-const RUNNING = ['active', 'paused'];
-const TONES = { active: 'good', paused: 'warn', evaluation_failed: 'bad' };
-const OVER = ['completed', 'evaluation_failed', 'cancelled', 'abandoned', 'expired'];
+const IN_ROOM = ['active', 'paused', 'ending', 'evaluating'];
+const OVER = ['completed', 'cancelled', 'abandoned', 'expired'];
 
 function Facts({ debate }) {
   const facts = [
@@ -77,7 +80,6 @@ function Transcript({ debate }) {
 
 /** Something that cannot be taken back is asked twice. */
 const CONFIRM = {
-  end: { title: copy.endTitle, description: copy.endText, confirmLabel: copy.end },
   cancel: { title: copy.discardTitle, description: copy.discardText, confirmLabel: copy.discard },
   delete: { title: copy.deleteTitle, description: copy.deleteText, confirmLabel: copy.delete },
 };
@@ -87,13 +89,15 @@ function Debate({ debate }) {
   const toast = useToast();
   const remove = useDeleteDebate();
   const { busy, failure, act, repeat } = useDebateActions(debate);
-  const [asking, setAsking] = useState(/** @type {'end' | 'cancel' | 'delete' | null} */ (null));
+  const [asking, setAsking] = useState(/** @type {'cancel' | 'delete' | null} */ (null));
   const [deleting, setDeleting] = useState(false);
   const quota = useRead(['quota'], '/users/me/quota', { enabled: debate.status === 'draft' && debate.available });
-  const { score, text } = resultOf(debate);
+  const { text } = resultOf(debate);
+  const why = debates.noScore[debate.end_reason];
+  const work = useWork();
+  const queries = useQueryClient();
   const mode = modes[debate.mode];
   const draft = debate.status === 'draft';
-  const running = RUNNING.includes(debate.status);
   const over = OVER.includes(debate.status);
   const until = dayAndTime(new Date(new Date(debate.last_activity_at).getTime() + DAY_MS));
   const open = failure?.code === 'ACTIVE_DEBATE_EXISTS' && failure.details[0]?.issue;
@@ -118,6 +122,12 @@ function Debate({ debate }) {
     const made = await repeat(other);
     if (made) navigate(`/app/debate/${made.id}`);
   };
+  /** LIFE-04: it was left for a day, and enough was said. */
+  const anyway = async () => {
+    const body = { transcript_checked: true };
+    if (await work.post('evaluate', `/debates/${debate.id}/evaluation`, { body }))
+      await queries.invalidateQueries({ queryKey: ['debates', debate.id] });
+  };
   const action = (name, label, loadingLabel, onClick, variant) => (
     <Button variant={variant} loading={busy === name} loadingLabel={loadingLabel} onClick={onClick}>
       {label}
@@ -132,7 +142,7 @@ function Debate({ debate }) {
       <p className="mt-4 flex flex-wrap items-center gap-3 text-14 text-muted">
         <SideBadge side={debate.user_position} label={sides[debate.user_position]} />
         <span key={debate.status} className="enter-pop inline-flex">
-          <Badge tone={TONES[debate.status]}>{debates.status[debate.status]}</Badge>
+          <Badge>{debates.status[debate.status]}</Badge>
         </span>
       </p>
 
@@ -151,17 +161,18 @@ function Debate({ debate }) {
               )}
             </>
           )}
-          {running && <p className="max-w-measure text-16">{copy.room}</p>}
-          {!draft && !running && (
-            <p className="flex items-baseline gap-3 text-16">
-              {score !== null && <span className="display tabular text-title">{score}</span>}
-              {text}
-            </p>
+          {!draft && (
+            <div className="max-w-measure">
+              <p className="display text-24">{why?.[0] ?? text}</p>
+              {why && <p className="mt-2 text-16 text-muted">{why[1]}</p>}
+              {debate.end_reason === 'safety_stop' && <p className="mt-4 text-16">{debates.help}</p>}
+              {debate.report_possible && <p className="mt-2 text-16 text-muted">{copy.possible}</p>}
+            </div>
           )}
           <FormError>
-            {failure && (
+            {(failure ?? work.error) && (
               <>
-                {errorText(failure)}{' '}
+                {errorText(failure ?? work.error)}{' '}
                 {open && (
                   <Link to={`/app/debate/${open}`} className="link inline-flex min-h-touch items-center">
                     {home.resume.action}
@@ -180,11 +191,20 @@ function Debate({ debate }) {
                 {copy.edit}
               </ActionLink>
             )}
-            {debate.status === 'active' && action('pause', copy.pause, copy.working, () => act('pause'), 'secondary')}
-            {debate.status === 'paused' && action('resume', copy.resume, copy.working, () => act('resume'))}
-            {running && action('end', copy.end, copy.ending, () => setAsking('end'), 'secondary')}
-            {(draft || running) && action('cancel', copy.discard, copy.working, () => setAsking('cancel'), 'ghost')}
-            {over && action('again', copy.again, copy.working, () => again(false))}
+            {draft && action('cancel', copy.discard, copy.working, () => setAsking('cancel'), 'ghost')}
+            {debate.report_possible && (
+              <Button loading={work.busy !== ''} loadingLabel={copy.working} onClick={() => void anyway()}>
+                {copy.anyway}
+              </Button>
+            )}
+            {over &&
+              action(
+                'again',
+                copy.again,
+                copy.working,
+                () => again(false),
+                debate.report_possible ? 'secondary' : undefined,
+              )}
             {over &&
               debate.user_position !== 'explore' &&
               action('other', copy.otherSide, copy.working, () => again(true), 'secondary')}
@@ -224,10 +244,19 @@ function Debate({ debate }) {
   );
 }
 
-/** One debate: a setup that waits, one that runs, or one that is over. */
+/** One debate: a setup that waits, a room that is open, a report, or the reason why there is none. */
 export default function DebatePage() {
   const { id = '' } = useParams();
   const query = useRead(['debates', id], `/debates/${encodeURIComponent(id)}`);
+  const debate = query.data;
+  if (debate && IN_ROOM.includes(debate.status))
+    return (
+      <Suspense fallback={<Waiting />}>
+        <RoomPage key={id} />
+      </Suspense>
+    );
+  if (debate && (debate.status === 'evaluation_failed' || (debate.status === 'completed' && debate.score)))
+    return <Navigate to={`/app/debate/${id}/report`} replace />;
   return (
     <div className="page-x pb-12 pt-4">
       <Link to="/app/history" className="link inline-flex min-h-touch items-center text-14">
@@ -242,7 +271,7 @@ export default function DebatePage() {
             action={<ActionLink to="/app/history">{copy.back}</ActionLink>}
           />
         ) : (
-          <Loaded query={query}>{(debate) => <Debate key={debate.id} debate={debate} />}</Loaded>
+          <Loaded query={query}>{(found) => <Debate key={found.id} debate={found} />}</Loaded>
         )}
       </div>
     </div>

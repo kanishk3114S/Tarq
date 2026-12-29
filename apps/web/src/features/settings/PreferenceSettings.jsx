@@ -1,6 +1,8 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useSession } from '../../app/session-context.js';
-import { SegmentedControl, Switch } from '../../components/ui/choices.jsx';
+import { Button } from '../../components/ui/Button.jsx';
+import { SegmentedControl, Slider, Switch } from '../../components/ui/choices.jsx';
 import { Select } from '../../components/ui/Field.jsx';
 import { ConfirmDestructive } from '../../components/ui/overlays.jsx';
 import { useToast } from '../../components/ui/Toast.jsx';
@@ -36,7 +38,7 @@ export function DebateSettings() {
   };
   return (
     <Loaded query={query}>
-      {({ debate }) => (
+      {({ debate, audio }) => (
         <Group
           title={copy.sections.debate}
           text={copy.debate.text}
@@ -65,9 +67,72 @@ export function DebateSettings() {
               {copy.debate.personalityTexts[debate.personality]}
             </p>
           </div>
+          <Switch
+            label={copy.debate.autoplay}
+            description={copy.debate.autoplayText}
+            checked={audio.autoplay}
+            onChange={(autoplay) => change.mutate({ audio: { autoplay } })}
+          />
+          {audio.autoplay && (
+            <Slider
+              label={copy.debate.volume}
+              min={0}
+              max={1}
+              step={0.1}
+              value={audio.volume}
+              format={(value) => `${Math.round(value * 100)}%`}
+              onChange={(volume) => change.mutate({ audio: { volume } })}
+            />
+          )}
         </Group>
       )}
     </Loaded>
+  );
+}
+
+/** Every recording at once, without opening each debate (STORE-05). */
+function DeleteRecordings() {
+  const { session } = useSession();
+  const queries = useQueryClient();
+  const toast = useToast();
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const { privacy } = copy;
+  const remove = async () => {
+    setBusy(true);
+    try {
+      await session.request('/users/me/recordings', { method: 'DELETE' });
+      await queries.invalidateQueries({ queryKey: ['debates'] });
+      setAsking(false);
+      toast({ tone: 'good', title: privacy.deleted });
+    } catch (error) {
+      toast({ tone: 'bad', title: errorText(error) });
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Group title={privacy.recordings} text={privacy.deleteText}>
+      <div>
+        <Button variant="secondary" onClick={() => setAsking(true)}>
+          {privacy.deleteAll}
+        </Button>
+      </div>
+      <ConfirmDestructive
+        open={asking}
+        onOpenChange={setAsking}
+        title={privacy.deleteTitle}
+        description={privacy.deleteWarning}
+        confirmLabel={privacy.deleteAll}
+        cancelLabel={common.cancel}
+        loading={busy}
+        loadingLabel={privacy.deleting}
+        onConfirm={(event) => {
+          event.preventDefault();
+          void remove();
+        }}
+      />
+    </Group>
   );
 }
 
@@ -91,39 +156,42 @@ export function PrivacySettings() {
   return (
     <Loaded query={query}>
       {({ privacy }) => (
-        <Group title={copy.sections.privacy} text={copy.privacy.notYet} save={change.state}>
-          <Switch
-            label={copy.privacy.keepAudio}
-            description={copy.privacy.keepAudioText}
-            checked={privacy.keep_audio}
-            onChange={(value) => change.mutate({ privacy: { keep_audio: value } })}
-          />
-          {privacy.keep_audio && (
-            <Select
-              label={copy.privacy.retention}
-              value={privacy.audio_retention}
-              onChange={(event) => setRetention(event.target.value)}
-              options={options(copy.privacy.retentions)}
+        <div className="flex flex-col gap-12">
+          <Group title={copy.sections.privacy} save={change.state}>
+            <Switch
+              label={copy.privacy.keepAudio}
+              description={copy.privacy.keepAudioText}
+              checked={privacy.keep_audio}
+              onChange={(value) => change.mutate({ privacy: { keep_audio: value } })}
             />
-          )}
-          <Switch
-            label={copy.privacy.improvement}
-            description={copy.privacy.improvementText}
-            checked={privacy.improvement}
-            onChange={(value) => change.mutate({ privacy: { improvement: value } })}
-          />
-          <ConfirmDestructive
-            open={question !== null}
-            onOpenChange={(open) => !open && setQuestion(null)}
-            title={copy.privacy.shorterTitle}
-            description={fill(copy.privacy.shorterText, { count: question?.count ?? 0 })}
-            confirmLabel={copy.privacy.shorterConfirm}
-            cancelLabel={common.cancel}
-            loading={change.isPending}
-            loadingLabel={common.saving}
-            onConfirm={() => question && setRetention(question.retention, question.count)}
-          />
-        </Group>
+            {privacy.keep_audio && (
+              <Select
+                label={copy.privacy.retention}
+                value={privacy.audio_retention}
+                onChange={(event) => setRetention(event.target.value)}
+                options={options(copy.privacy.retentions)}
+              />
+            )}
+            <Switch
+              label={copy.privacy.improvement}
+              description={copy.privacy.improvementText}
+              checked={privacy.improvement}
+              onChange={(value) => change.mutate({ privacy: { improvement: value } })}
+            />
+            <ConfirmDestructive
+              open={question !== null}
+              onOpenChange={(open) => !open && setQuestion(null)}
+              title={copy.privacy.shorterTitle}
+              description={fill(copy.privacy.shorterText, { count: question?.count ?? 0 })}
+              confirmLabel={copy.privacy.shorterConfirm}
+              cancelLabel={common.cancel}
+              loading={change.isPending}
+              loadingLabel={common.saving}
+              onConfirm={() => question && setRetention(question.retention, question.count)}
+            />
+          </Group>
+          <DeleteRecordings />
+        </div>
       )}
     </Loaded>
   );
@@ -148,6 +216,15 @@ export function AccessibilitySettings() {
             checked={accessibility.larger_text}
             onChange={(value) => change.mutate({ accessibility: { larger_text: value } })}
           />
+          <div>
+            <SegmentedControl
+              label={copy.accessibility.talk}
+              options={options(copy.accessibility.talks)}
+              value={accessibility.talk}
+              onChange={(talk) => change.mutate({ accessibility: { talk } })}
+            />
+            <p className="mt-2 text-14 text-muted">{copy.accessibility.talkText}</p>
+          </div>
         </Group>
       )}
     </Loaded>

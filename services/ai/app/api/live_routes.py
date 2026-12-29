@@ -8,11 +8,11 @@ from typing import Any
 
 from fastapi import APIRouter, Request
 from fastapi.responses import StreamingResponse
-from pymongo.errors import PyMongoError
 
 from app.core.contracts import contract_issues
 from app.core.errors import AppError, error_response
 from app.core.logging import log_event
+from app.duo.memory import MemoryLost
 
 live = APIRouter(prefix="/internal/v1")
 NDJSON = "application/x-ndjson"
@@ -113,6 +113,6 @@ async def duo_turn(request: Request) -> StreamingResponse:
 async def forget_thread(debate_id: str, request: Request) -> dict[str, bool]:
     try:
         return {"deleted": await request.app.state.memory.forget(debate_id)}
-    except PyMongoError as error:
+    except MemoryLost as error:
         log_event("memory.delete_failed", level=logging.WARNING, error=error, outcome="error")
         raise AppError("SERVICE_UNAVAILABLE", "The memory could not be deleted.", retryable=True) from None

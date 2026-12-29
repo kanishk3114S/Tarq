@@ -8,13 +8,12 @@ from typing import Any, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 from langgraph.runtime import Runtime
-from pymongo.errors import PyMongoError
 
 from app.core.contracts import contract_issues, contract_schema
 from app.core.logging import log_event
 from app.duo import ledger as ledgers
 from app.duo.guards import MIN_REPLY_WORDS, Guard
-from app.duo.memory import Memory, thread_id
+from app.duo.memory import Memory, MemoryLost, thread_id
 from app.duo.prompt import BLOCKS, opponent_messages
 from app.duo.reading import ReplyReader
 from app.duo.speech import Speaker
@@ -225,7 +224,7 @@ class Opponent:
                 turn.say(0, earlier["text"])
                 return earlier
             return await self._answer(graph, config, turn)
-        except PyMongoError as error:
+        except MemoryLost as error:
             log_event("memory.failed", level=logging.WARNING, error=error, outcome="error")
             if turn.attempts:
                 raise

@@ -4,7 +4,21 @@ const BACKOFF_MS = [1000, 2000, 5000, 10_000];
 const POLL_AFTER_MS = 30_000;
 /** The server beats every 15 s. Two missed beats and a little slack mean the line is dead. */
 const SILENCE_MS = 40_000;
-export const KNOWN_EVENTS = new Set(['state', 'turn.stage', 'reply.delta', 'done', 'turn.failed', 'heartbeat']);
+export const KNOWN_EVENTS = new Set([
+  'state',
+  'turn.stage',
+  'turn.transcript',
+  'reply.delta',
+  'reply.replace',
+  'audio.ready',
+  'turn.ready',
+  'turn.failed',
+  'debate.status',
+  'evaluation.stage',
+  'evaluation.ready',
+  'done',
+  'heartbeat',
+]);
 
 /** Split a byte stream into events. Follows the HTML standard for the fields we use: id, event and data. */
 export async function* parseEvents(stream) {

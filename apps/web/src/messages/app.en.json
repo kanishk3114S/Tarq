@@ -38,7 +38,7 @@
     "ACCOUNT_SUSPENDED": "This account is suspended. Reply to any email from us if you think that is a mistake.",
     "RECENT_AUTH_REQUIRED": "Confirm that it is you first.",
     "USERNAME_TAKEN": "That username is taken. Try another.",
-    "FILE_TOO_LARGE": "That picture is larger than 5 MB.",
+    "FILE_TOO_LARGE": "That file is too large.",
     "NOT_FOUND": "We couldn't find that. It may have been deleted.",
     "VALIDATION_ERROR": "Check the marked fields.",
     "INTERNAL_ERROR": "Something broke on our side. Try again in a minute.",
@@ -64,7 +64,20 @@
     "MODE_DISABLED": "This mode is coming soon. Your setup is saved.",
     "QUOTA_EXCEEDED": "You have reached the limit for today.",
     "TOPIC_NOT_ALLOWED": "We can't use this topic. Check it again or pick another.",
-    "STEP_UP_REQUIRED": "Enter the code we email you to go on."
+    "STEP_UP_REQUIRED": "Enter the code we email you to go on.",
+    "TURN_IN_PROGRESS": "Your last words are still being read. Give it a moment.",
+    "NOT_YOUR_TURN": "It is not your turn yet.",
+    "UNSUPPORTED_AUDIO": "We can't read this kind of recording. Try another browser, or write instead.",
+    "NO_SPEECH_DETECTED": "We couldn't hear any words.",
+    "TOO_SHORT_TO_EVALUATE": "That is too short to judge. Say or write a little more.",
+    "UNSUPPORTED_LANGUAGE": "We can't judge this language yet.",
+    "CONSENT_REQUIRED": "This needs your permission first.",
+    "STT_FAILED": "We couldn't turn your voice into text. Your recording is safe.",
+    "LLM_FAILED": "The answer did not come. Try again.",
+    "TTS_FAILED": "The voice is not available. You can read the answer.",
+    "EVALUATION_FAILED": "The report could not be made. Try again.",
+    "PROVIDER_TIMEOUT": "That took too long. Try again.",
+    "CAPACITY_REACHED": "TARQ is full right now. Try again in a while."
   },
   "form": {
     "name": "Full name",
@@ -402,10 +415,12 @@
         "challenging": "Tests every claim, stays polite.",
         "aggressive": "Presses hard on weak spots. Never insults.",
         "socratic": "Answers mostly with questions."
-      }
+      },
+      "autoplay": "Say the answers aloud",
+      "autoplayText": "In DUO, when a voice is available. You can always read them too.",
+      "volume": "How loud"
     },
     "privacy": {
-      "notYet": "Recording is not available yet. These choices apply from the first recording on.",
       "keepAudio": "Keep my recordings",
       "keepAudioText": "Off: your voice is deleted after it is turned into text. On: you can listen again.",
       "retention": "Delete recordings after",
@@ -419,7 +434,14 @@
       "improvementText": "Off unless you switch it on. You can switch it off again at any time.",
       "shorterTitle": "Delete older recordings?",
       "shorterText": "This deletes {count} recordings that are older than your new limit. It cannot be undone.",
-      "shorterConfirm": "Delete and save"
+      "shorterConfirm": "Delete and save",
+      "recordings": "Your recordings",
+      "deleteText": "Deletes the sound of every debate now. Transcripts and reports stay.",
+      "deleteAll": "Delete all recordings",
+      "deleteTitle": "Delete all recordings?",
+      "deleteWarning": "The sound of all your debates is deleted for good. We cannot bring it back.",
+      "deleting": "Deleting",
+      "deleted": "Your recordings are being deleted"
     },
     "accessibility": {
       "motion": "Movement on the page",
@@ -429,7 +451,13 @@
         "allow": "Normal"
       },
       "largerText": "Larger text",
-      "largerTextText": "Makes all text in TARQ about a fifth larger."
+      "largerTextText": "Makes all text in TARQ about a fifth larger.",
+      "talk": "The microphone button",
+      "talks": {
+        "tap": "Tap to start and stop",
+        "hold": "Hold while I talk"
+      },
+      "talkText": "For live debates. In SOLO it is always one tap to start and one to stop."
     }
   },
   "categories": {
@@ -468,7 +496,13 @@
       "not_evaluated": "No score: scoring is not available yet",
       "user_cancelled": "No score: you discarded it",
       "inactive": "No score: it was left for a day",
-      "draft_expired": "It was never started"
+      "draft_expired": "It was never started",
+      "too_short": "No score: too short",
+      "too_few_turns": "No score: too few answers",
+      "unsupported_language": "No score: language not supported yet",
+      "check_transcript": "No score: hard to understand",
+      "safety_stop": "No score: we stopped here",
+      "judge_failed": "No score this time"
     },
     "minutes": "{count} minutes",
     "minute": "1 minute",
@@ -479,7 +513,19 @@
       "text": "Text"
     },
     "quota": "{left} of {limit} {mode} debates left today",
-    "quotaNone": "No {mode} debates left today. More at {time}."
+    "quotaNone": "No {mode} debates left today. More at {time}.",
+    "noScore": {
+      "too_short": ["That was too short to judge fairly", "Aim for at least a minute."],
+      "too_few_turns": ["Too little to judge", "Answer your opponent at least a few times to get a score."],
+      "unsupported_language": ["We can't judge this language yet", "TARQ understands English, Hindi and Hinglish."],
+      "check_transcript": [
+        "We were not sure what you said",
+        "The recording was hard to understand, and a score would be a guess."
+      ],
+      "safety_stop": ["We stopped here", "Your words matter more than a score right now."],
+      "judge_failed": ["No score this time", "We could not check our own feedback well enough to show it."]
+    },
+    "help": "If you are in danger or thinking about hurting yourself, talk to somebody now. In India call 112, or 14416 for Tele-MANAS, free at any time."
   },
   "setup": {
     "title": "New debate",
@@ -591,19 +637,12 @@
     "start": "Start debate",
     "starting": "Starting",
     "edit": "Change setup",
-    "pause": "Pause",
-    "resume": "Go on",
-    "end": "End debate",
-    "ending": "Ending",
     "discard": "Discard",
     "delete": "Delete",
     "deleting": "Deleting",
     "working": "Saving",
-    "room": "The debate room is still being built. You can pause, end or discard this debate here.",
     "again": "Debate it again",
     "otherSide": "Take the other side",
-    "endTitle": "End this debate?",
-    "endText": "You can't add to it afterwards.",
     "discardTitle": "Discard this debate?",
     "discardText": "It stays in your history without a score.",
     "deleteTitle": "Delete this debate?",
@@ -622,7 +661,9 @@
       "agent_b": "Agent B",
       "moderator": "Facilitator"
     },
-    "gone": "It may have been deleted, or the link is wrong."
+    "gone": "It may have been deleted, or the link is wrong.",
+    "possible": "You said enough for a report before you left.",
+    "anyway": "Get my report anyway"
   },
   "history": {
     "title": "History",
@@ -666,11 +707,14 @@
       "action": "Set up a debate"
     },
     "count": "{count} of {needed} scored debates",
-    "soon": "Trends are still being built. Your scored debates are kept for them.",
     "ahead": {
       "title": "What you will see then",
       "items": [
-        { "key": "trend", "name": "Each skill over time", "text": "One line per skill, over your scored debates." },
+        {
+          "key": "trend",
+          "name": "Each skill over time",
+          "text": "One line per skill, over your scored debates."
+        },
         {
           "key": "skills",
           "name": "Strongest and weakest",
@@ -686,7 +730,16 @@
     "preview": {
       "label": "Show an example",
       "text": "Made up numbers, to see what the page looks like when it is filled."
-    }
+    },
+    "mode": "Mode",
+    "overall": "Overall score, {mode}",
+    "skills": "Your skills now",
+    "skill": "Skill",
+    "strongest": "Strongest",
+    "weakest": "Work on this next",
+    "close": "Your skills are too close together to name a strongest and a weakest one.",
+    "few": "One scored debate so far in {mode}. A line needs two.",
+    "none": "No scored debate in {mode} yet."
   },
   "admin": {
     "title": "Topics",

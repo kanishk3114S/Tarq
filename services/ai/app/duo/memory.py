@@ -12,6 +12,9 @@ from pymongo.errors import PyMongoError
 from app.core.config import Settings
 from app.core.logging import log_event
 
+# What can go wrong with it, for those who go on without it.
+MemoryLost = PyMongoError
+
 WAIT_MS = 2000
 TRY_AGAIN_S = 30.0
 

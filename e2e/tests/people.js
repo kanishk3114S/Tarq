@@ -8,9 +8,14 @@ const limits = JSON.parse(readFileSync(new URL('../../config/limits.json', impor
 const control = async (path) => {
   const response = await fetch(`http://127.0.0.1:${CONTROL_PORT}${path}`, { method: 'POST' });
   if (!response.ok) throw new Error(`Control server answered ${response.status}`);
+  return response.status === 204 ? null : response.json();
 };
 export const expireCodes = (email) => control(`/expire-codes?email=${encodeURIComponent(email)}`);
 export const makeEditor = ({ email }) => control(`/make-editor?email=${encodeURIComponent(email)}`);
+export const giveVoice = ({ email }) => control(`/give-voice?email=${encodeURIComponent(email)}`);
+export const forgetMemory = ({ email }) => control(`/forget-memory?email=${encodeURIComponent(email)}`);
+export const usageOf = async ({ email }) => (await control(`/usage?email=${encodeURIComponent(email)}`)).purposes;
+export const isStored = async (key) => (await control(`/stored?key=${encodeURIComponent(key)}`)).stored;
 export const runDebate = ({ email }) => control(`/run-debate?email=${encodeURIComponent(email)}`);
 
 /** Somebody nobody else in this run is. The password is only for this test stack. */
