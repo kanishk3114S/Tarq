@@ -13,7 +13,7 @@ const ENDS = new Set(['evaluation.ready']);
  * @param {{services: any, sse: any, modes: string[]}} dependencies
  */
 export function roomRoutes({ services, sse, modes }) {
-  const { turns, room, replyAudio, transcripts, evaluations, recordings, debates, easier } = services;
+  const { turns, room, replyAudio, transcripts, evaluations, recordings, debates, easier, discussion } = services;
   const router = Router();
   const idOf = (res) => res.locals.user._id;
 
@@ -48,6 +48,21 @@ export function roomRoutes({ services, sse, modes }) {
     router.post(`/:id/turns/:turnId/${action}`, async (req, res) => {
       const { id, turnId } = req.params;
       sendData(res, room.presentTurn(await turns[action](idOf(res), id, turnId, res.locals.requestId)));
+    });
+  }
+  /** GROUP-06. What was heard goes out, as it is or corrected, or is thrown away. */
+  router.post('/:id/turns/:turnId/send', validateBody('turn-send-request'), async (req, res) => {
+    const { id, turnId } = req.params;
+    sendData(res, room.presentTurn(await turns.send(idOf(res), id, turnId, req.body, res.locals.requestId)));
+  });
+  router.post('/:id/turns/:turnId/discard', async (req, res) => {
+    sendData(res, room.presentTurn(await turns.discard(idOf(res), req.params.id, req.params.turnId)));
+  });
+  for (const action of ['hand', 'pass']) {
+    router.post(`/:id/${action}`, validateBody(`debate-${action}-request`), async (req, res) => {
+      const { id } = req.params;
+      await discussion[action](idOf(res), id, req.body, res.locals.requestId);
+      sendData(res, (await room.snapshot(idOf(res), id)).data);
     });
   }
   /** Playback finished. The next turn never waits for it (FLOW-04), so there is nothing to change. */

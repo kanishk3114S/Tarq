@@ -30,6 +30,12 @@ export function createDebateRepository(connection) {
         { $set: { last_activity_at: new Date(), ...changes } },
         { ...after, session },
       ).lean(),
+    /** First in a transaction that changes `live_state`: two at once then go one after the other. @param {string} id @param {import('mongoose').ClientSession} session */
+    lock(id, session) {
+      return this.touch(id, {}, session);
+    },
+    /** Tokens of a discussion, for its budget (CTX-02). @param {string} id @param {number} tokens */
+    spend: (id, tokens) => Debate.updateOne({ _id: id, ...alive }, { $inc: { 'live_state.spent_tokens': tokens } }),
     /** Somebody is still in the room (LIFE-02). @param {string} id */
     beat: (id) => Debate.updateOne({ _id: id, status: 'active' }, { $set: { last_activity_at: new Date() } }),
     /** @param {any} userId @param {string} groupId */
@@ -51,7 +57,12 @@ export function createDebateRepository(connection) {
         .limit(limit)
         .lean(),
     /** Debates whose memory Python keeps. @param {any} userId */
-    threads: (userId) => Debate.distinct('_id', { user_id: userId, mode: 'duo', started_at: trusted({ $ne: null }) }),
+    threads: (userId) =>
+      Debate.distinct('_id', {
+        user_id: userId,
+        mode: trusted({ $in: ['duo', 'group'] }),
+        started_at: trusted({ $ne: null }),
+      }),
 
     /** LIFE-01. Null when somebody else moved it first. @param {{id: string, userId: any, from: string, version: number, to: string, changes: object}} move @param {import('mongoose').ClientSession} session */
     move: ({ id, userId, from, version, to, changes }, session) =>
@@ -168,6 +179,11 @@ export function createDebateRepository(connection) {
         after,
       ).lean(),
 
+    /** Discussions that run right now. @param {number} limit */
+    discussions: (limit) =>
+      Debate.find({ status: 'active', mode: 'group', ...alive })
+        .limit(limit)
+        .lean(),
     /** For the sweeper. @param {string} status @param {Date} before @param {number} limit */
     idle: (status, before, limit) =>
       Debate.find({ status, last_activity_at: trusted({ $lt: before }), ...alive })

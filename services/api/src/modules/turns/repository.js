@@ -70,6 +70,18 @@ export function createTurnRepository(connection) {
         state: trusted({ $nin: ['uploading'] }),
         transcript_id: trusted({ $ne: null }),
       }).session(session),
+    /** @param {string} debateId @param {import('mongoose').ClientSession} [session] */
+    hasFailed: async (debateId, session) =>
+      (await Turn.exists({ debate_id: debateId, participant: trusted({ $ne: 'user' }), state: 'failed' }).session(
+        session ?? null,
+      )) !== null,
+    /** An answer that never came makes room. @param {string} debateId @param {import('mongoose').ClientSession} session */
+    dropFailed: (debateId, session) =>
+      Turn.updateMany(
+        { debate_id: debateId, participant: trusted({ $ne: 'user' }), state: 'failed' },
+        { $set: { state: 'cancelled', retryable: false } },
+        { session },
+      ),
     /** An earlier take makes room for the next one. @param {string} debateId @param {import('mongoose').ClientSession} session */
     supersede: (debateId, session) =>
       Turn.updateMany(

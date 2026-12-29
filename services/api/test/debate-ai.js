@@ -101,12 +101,95 @@ export const notScored = (mode, reason) =>
 export const REPLY = ['You say tired pupils learn less.', 'Why would one hour change that?'];
 const wav = Buffer.concat([Buffer.from('RIFF....WAVEfmt ....0123456789abcdefdata....'), Buffer.alloc(20)]);
 
+const say = (state, speaker, text, more = {}) => ({
+  type: 'reply.done',
+  speaker,
+  text,
+  obligation_ids: [],
+  reply_to_turn_id: null,
+  quoted_turn_id: null,
+  mentions: [],
+  closing: false,
+  safety: null,
+  state,
+  ...more,
+});
+/** The rules of Python in short: enough to play a whole discussion. The real ones are tested there. */
+export async function* discuss({ body, pause = async () => {} }) {
+  const { event } = body;
+  let state = { ...body.state, mentioned: [] };
+  const change = (changes) => (state = { ...state, ...changes });
+  const moderator = (text) => {
+    change({ message_number: state.message_number + 1 });
+    return say(state, 'moderator', text);
+  };
+  const open = () => {
+    const isOver = state.agent_messages_this_round >= 2;
+    const last = isOver && state.round >= state.rounds;
+    change({
+      is_user_window_open: true,
+      agent_messages_in_a_row: 0,
+      agent_messages_this_round: isOver ? 0 : state.agent_messages_this_round,
+      stage: last ? 'closing' : 'rounds',
+      round: isOver && !last ? state.round + 1 : state.round,
+    });
+  };
+  const close = () => change({ is_user_window_open: false, agent_messages_in_a_row: 0 });
+  let first = 'agent_a';
+  if (event.type === 'open' && state.message_number === 0) yield moderator('Welcome.');
+  if (event.type === 'user_turn') {
+    close();
+    change({ message_number: state.message_number + 1, passes: 0 });
+    first = event.mentions[0] ?? 'agent_b';
+  }
+  if (event.type === 'pass') {
+    close();
+    change({ passes: state.passes + 1 });
+    if (state.passes % 2 === 0) {
+      open();
+      yield moderator('Axiom asked: "Who pays?" What is your answer?');
+      yield { type: 'done', next: 'user', state };
+      return;
+    }
+  }
+  const isClosing = state.stage === 'closing';
+  if (event.type === 'continue' && state.spoken.agent_a > state.spoken.agent_b) first = 'agent_b';
+  const order = [first, first === 'agent_a' ? 'agent_b' : 'agent_a'];
+  let count = 0;
+  while (event.type !== 'hand' && state.agent_messages_in_a_row < 2 && !state.is_user_window_open) {
+    const speaker = order[count++];
+    yield { type: 'stage', stage: 'generating_response', speaker };
+    await pause(speaker);
+    const number = state.message_number + 1;
+    change({
+      message_number: number,
+      agent_messages_this_round: state.agent_messages_this_round + 1,
+      agent_messages_in_a_row: state.agent_messages_in_a_row + 1,
+      spoken: { ...state.spoken, [speaker]: number },
+    });
+    const items = ['input_tokens', 'output_tokens'].map((unit) => ({
+      ...{ service: 'llm', units: 500, unit, provider: 'fake', model: 'fake-llm-1', cost_usd: 0, calls: 1 },
+    }));
+    yield { type: 'usage', speaker, items };
+    const answers = event.type === 'user_turn' && count === 1 ? { reply_to_turn_id: event.turn_id } : {};
+    yield say(state, speaker, `Message ${number} of ${speaker}.`, { ...answers, closing: isClosing });
+    if (body.voices) {
+      const sound = { mime: 'audio/wav', duration_ms: 900, data_b64: wav.toString('base64') };
+      yield { type: 'audio', speaker, index: 0, ...sound };
+    }
+  }
+  if (isClosing) change({ stage: 'over' });
+  else open();
+  yield { type: 'done', next: ['closing', 'over'].includes(state.stage) ? state.stage : 'user', state };
+}
+
 /** What the private service answers, with one place to change each answer. */
 export async function startDebateAi() {
   const answers = {
     transcribe: () => transcriptOf(),
     evaluate: ({ mode }) => scored(mode),
     media: () => ({ status: 'unavailable', mime_type: null, size_bytes: null, duration_ms: null }),
+    group: discuss,
     /** Lines, or a function that writes them itself. */
     duo: ({ body }) => [
       { type: 'stage', stage: 'generating_response' },
@@ -165,7 +248,12 @@ export async function startDebateAi() {
       write(result.type ? result : { type: 'result', result });
     } else if (path.endsWith('/media/playback')) write(answers.media(body));
     else if (path.includes('/threads/')) write({ deleted: true });
-    else for (const line of await answers.duo(call)) write(line);
+    else if (path.endsWith('/group/next')) {
+      for await (const line of answers.group(call)) {
+        if (res.destroyed) return;
+        write(line);
+      }
+    } else for (const line of await answers.duo(call)) write(line);
     res.end();
   });
   return { ...stub, answers, to: (part) => stub.calls.filter(({ path }) => path.includes(part)) };

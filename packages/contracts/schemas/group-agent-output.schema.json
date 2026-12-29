@@ -25,10 +25,7 @@
       "maxLength": 600
     },
     "stance": {
-      "enum": [
-        "for",
-        "against"
-      ]
+      "enum": ["for", "against"]
     },
     "obligation_ids": {
       "type": "array",
@@ -66,10 +63,7 @@
       "type": "array",
       "maxItems": 2,
       "items": {
-        "enum": [
-          "agent_a",
-          "agent_b"
-        ]
+        "enum": ["agent_a", "agent_b"]
       },
       "uniqueItems": true
     },

@@ -14,7 +14,7 @@ const invalid = (field, issue, message) => new AppError('VALIDATION_ERROR', mess
 
 /**
  * Debates from setup to the end (PRD 8, 13). Every method takes the person first and finds only what is theirs.
- * @param {{db: any, debates: ReturnType<typeof import('./repository.js').createDebateRepository>, lifecycle: ReturnType<typeof import('./lifecycle.js').createLifecycle>, topics: any, quotas: any, idempotency: any, limits: any, voices: string[], hooks: {started: (debate: any, requestId: string, session: any) => Promise<void>, resumed: (debate: any) => object, afterResume: (debate: any, requestId: string, session: any) => Promise<void>}}} dependencies `hooks` let a mode do its part in the same transaction.
+ * @param {{db: any, debates: ReturnType<typeof import('./repository.js').createDebateRepository>, lifecycle: ReturnType<typeof import('./lifecycle.js').createLifecycle>, topics: any, quotas: any, idempotency: any, limits: any, voices: string[], hooks: {started: (debate: any, requestId: string, session: any, user: any) => Promise<void>, resumed: (debate: any) => object, afterResume: (debate: any, requestId: string, session: any) => Promise<void>}}} dependencies `hooks` let a mode do its part in the same transaction.
  */
 export function createDebateService({ db, debates, lifecycle, topics, quotas, idempotency, limits, voices, hooks }) {
   const { lifecycle: rules } = limits;
@@ -137,7 +137,7 @@ export function createDebateService({ db, debates, lifecycle, topics, quotas, id
               session,
             );
             await quotas.reserve(user._id, current.mode, { day, session });
-            await hooks.started(started, requestId, session);
+            await hooks.started(started, requestId, session, user);
           },
         }),
       );

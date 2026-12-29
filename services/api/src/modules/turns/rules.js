@@ -10,6 +10,13 @@ export function turnLimits(debate, limits, closing = false) {
     const seconds = debate.config.length_minutes * 60 + limits.solo.grace_seconds + SLACK_SECONDS;
     return { characters: limits.solo.text_characters, bytes: limits.solo.upload_mb * MB, seconds };
   }
+  if (debate.mode === 'group') {
+    const { group } = limits;
+    const [seconds, characters] = closing
+      ? [group.closing_seconds, group.closing_characters]
+      : [group.voice_turn_seconds_max, group.text_characters];
+    return { characters, bytes: group.upload_mb * MB, seconds: seconds + SLACK_SECONDS };
+  }
   const seconds = (closing ? limits.duo.closing_seconds : limits.duo.voice_turn_seconds_max) + SLACK_SECONDS;
   return { characters: limits.duo.text_characters, bytes: limits.duo.upload_mb * MB, seconds };
 }

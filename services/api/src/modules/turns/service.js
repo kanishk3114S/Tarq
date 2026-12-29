@@ -10,6 +10,8 @@ const LISTENING = ['active', 'paused'];
 const inProgress = () =>
   new AppError('TURN_IN_PROGRESS', 'Your last turn is still being worked on.', { retryable: true });
 const CLOSED = { is_open: false };
+const GROUP_ONLY = ['mentions', 'reply_to_turn_id', 'quote'];
+const onlyInGroup = () => new AppError('VALIDATION_ERROR', 'There is nobody to choose from in this debate.');
 
 /**
  * A person's turn: create, upload, submit, retry (PRD 8.2, 37). The same way for every mode; what happens once the
@@ -73,6 +75,7 @@ export function createTurns({
             if (open && open.state !== 'uploading') throw inProgress();
             // A recording that never arrived makes room for the one that is here now.
             if (open) await turns.update(open._id, { state: 'cancelled', ...CLOSED }, session);
+            if (debate.mode !== 'group' && GROUP_ONLY.some((field) => body[field] !== undefined)) throw onlyInGroup();
             const place = await mode.admit(debate, body, session);
             assertFits(body, turnLimits(debate, limits, place.is_closing));
             const spoken = body.input_type === 'voice';
@@ -124,6 +127,24 @@ export function createTurns({
         }
       });
       hurry(requestId);
+      return turns.get(turnId);
+    },
+
+    /** Only a mode that shows what was heard before it counts has these two. @param {any} userId @param {string} id @param {string} turnId @param {object} body @param {string} requestId */
+    async send(userId, id, turnId, body, requestId) {
+      const { debate, turn } = await ownTurn(userId, id, turnId);
+      const mode = modeOf(debate);
+      if (!mode.send || turn.participant !== 'user') throw lifecycle.conflict();
+      await mode.send(debate, turn, body, requestId);
+      hurry(requestId);
+      return turns.get(turnId);
+    },
+    /** @param {any} userId @param {string} id @param {string} turnId */
+    async discard(userId, id, turnId) {
+      const { debate, turn } = await ownTurn(userId, id, turnId);
+      const mode = modeOf(debate);
+      if (!mode.discard || turn.participant !== 'user') throw lifecycle.conflict();
+      await mode.discard(debate, turn);
       return turns.get(turnId);
     },
 

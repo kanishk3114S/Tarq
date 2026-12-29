@@ -105,8 +105,10 @@ class Discussion:
             run.state = turns.user_passed(run.state)
             if turns.needs_invitation(run.state):
                 language = run.request["language"]
-                self._moderate(run, moderator.invitation(run.state["ledger"], self._agents, language))
+                question = moderator.invitation(run.state["ledger"], self._agents, language)
+                # The window opens first, so a delivery that stops here still ends with the person next.
                 run.state = turns.open_window(run.state)
+                self._moderate(run, question)
         elif kind == "user_turn":
             self._listen(run, event)
         return {"step_id": run.request["step_id"], "number": start, "messages": []}
@@ -142,7 +144,9 @@ class Discussion:
 
     async def _select_speaker(self, _state: State, runtime: Runtime[Run]) -> State:
         run = runtime.context
-        run.speaker = turns.next_speaker(run.state)
+        # GROUP-02: Node saw the hand between two messages. The person is next, and no agent is asked.
+        is_raised = run.request["event"]["type"] == "hand"
+        run.speaker = turns.next_speaker(run.state, hand_raised=is_raised)
         run.draft = None
         if run.speaker in turns.AGENTS:
             run.draft = Draft(run.speaker, debts.owed_by(run.state["ledger"], run.speaker))

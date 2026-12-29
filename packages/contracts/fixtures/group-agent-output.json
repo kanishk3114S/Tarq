@@ -7,14 +7,9 @@
         "schema_version": 1,
         "plan": "Take the cost.",
         "stance": "against",
-        "obligation_ids": [
-          "b1"
-        ],
+        "obligation_ids": ["b1"],
         "responds_to": "A bus is cheaper than a car",
-        "reply": [
-          "You say a bus is cheaper than a car.",
-          "Cheaper for whom?"
-        ],
+        "reply": ["You say a bus is cheaper than a car.", "Cheaper for whom?"],
         "evidence_ids": [],
         "mentions": [],
         "summary": "Cost."
@@ -28,10 +23,7 @@
         "stance": "against",
         "obligation_ids": [],
         "responds_to": "A bus is cheaper than a car",
-        "reply": [
-          "You say a bus is cheaper than a car.",
-          "Cheaper for whom?"
-        ],
+        "reply": ["You say a bus is cheaper than a car.", "Cheaper for whom?"],
         "evidence_ids": [],
         "mentions": [],
         "summary": "Cost."
@@ -45,14 +37,9 @@
         "schema_version": 1,
         "plan": "Take the cost.",
         "stance": "both",
-        "obligation_ids": [
-          "b1"
-        ],
+        "obligation_ids": ["b1"],
         "responds_to": "A bus is cheaper than a car",
-        "reply": [
-          "You say a bus is cheaper than a car.",
-          "Cheaper for whom?"
-        ],
+        "reply": ["You say a bus is cheaper than a car.", "Cheaper for whom?"],
         "evidence_ids": [],
         "mentions": [],
         "summary": "Cost."
@@ -64,9 +51,7 @@
         "schema_version": 1,
         "plan": "Take the cost.",
         "stance": "against",
-        "obligation_ids": [
-          "b1"
-        ],
+        "obligation_ids": ["b1"],
         "responds_to": "A bus is cheaper than a car",
         "reply": [],
         "evidence_ids": [],
@@ -80,14 +65,9 @@
         "schema_version": 1,
         "plan": "Take the cost.",
         "stance": "against",
-        "obligation_ids": [
-          "b1"
-        ],
+        "obligation_ids": ["b1"],
         "responds_to": "A bus is cheaper than a car",
-        "reply": [
-          "You say a bus is cheaper than a car.",
-          "Cheaper for whom?"
-        ],
+        "reply": ["You say a bus is cheaper than a car.", "Cheaper for whom?"],
         "evidence_ids": [],
         "mentions": [],
         "summary": "Cost.",

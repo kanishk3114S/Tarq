@@ -1,4 +1,5 @@
 import { presentDebate, presentTurn } from '../debates/present.js';
+import { presentDiscussion } from './discussion-state.js';
 
 const TURNS = 100;
 const OVER = ['completed', 'cancelled', 'expired'];
@@ -7,7 +8,7 @@ const OVER = ['completed', 'cancelled', 'expired'];
  * One look at everything a room shows: the `state` event, and what a client asks for when it cannot listen (PRD 38).
  * @param {any} dependencies
  */
-export function createRoom({ debates, turns, evaluations, audio, own, available }) {
+export function createRoom({ debates, turns, evaluations, audio, own, available, hasVoices }) {
   const present = (turn) => presentTurn(turn, audio.url);
   return {
     presentTurn: present,
@@ -28,7 +29,9 @@ export function createRoom({ debates, turns, evaluations, audio, own, available 
             rounds: debate.config.rounds,
             ends_at: live.ends_at,
             offer: live.offer,
-            voice_available: debate.config.voice !== null,
+            voice_available:
+              debate.mode === 'group' ? hasVoices && debate.config.agent_voice : debate.config.voice !== null,
+            group: debate.mode === 'group' ? presentDiscussion(live) : null,
           },
           server_time: new Date().toISOString(),
         },

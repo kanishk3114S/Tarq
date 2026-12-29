@@ -24,6 +24,9 @@
         "audio",
         "move",
         "is_closing",
+        "mentions",
+        "reply_to_turn_id",
+        "quote",
         "created_at"
       ],
       "properties": {
@@ -180,6 +183,37 @@
         },
         "is_closing": {
           "type": "boolean"
+        },
+        "mentions": {
+          "type": "array",
+          "maxItems": 2,
+          "items": {
+            "enum": ["agent_a", "agent_b"]
+          },
+          "uniqueItems": true
+        },
+        "reply_to_turn_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^trn_[0-9a-f]{32}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "quote": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "created_at": {
           "type": "string",

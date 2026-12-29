@@ -9,9 +9,9 @@ export const retriesLeft = (row, perDay) =>
 
 /**
  * A report as its owner sees it (PRD 11). Cost and prompt findings stay inside.
- * @param {any} row @param {{band: number, perDay: number, previous: {debate: any, evaluation: any} | null, debate: any}} context
+ * @param {any} row @param {{band: number, perDay: number, previous: {debate: any, evaluation: any} | null, debate: any, discussion: object | null}} context
  */
-export function presentEvaluation(row, { band, perDay, previous, debate }) {
+export function presentEvaluation(row, { band, perDay, previous, debate, discussion }) {
   const result = row.result ?? {};
   return {
     id: row._id,
@@ -31,6 +31,7 @@ export function presentEvaluation(row, { band, perDay, previous, debate }) {
     report: result.report ?? null,
     turn_tags: result.turn_tags ?? [],
     turns: row.turns.map(({ label, turn_id, round }) => ({ label, turn_id, round })),
+    discussion,
     previous: previous && row.status === 'ready' ? compare(row, previous, band, debate) : null,
     retries_left: row.status === 'failed' ? retriesLeft(row, perDay) : perDay,
     next_retry_at: row.status === 'failed' ? iso(row.next_retry_at) : null,

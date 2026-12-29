@@ -100,7 +100,11 @@ const turn = new Schema(
     content: { type: String, default: '', maxlength: 20_000 },
     transcript_id: { type: String, default: null },
     reply_to_turn_id: { type: String, default: null },
+    /** The words of that turn which are quoted, copied and checked by the server. */
+    quote: { type: String, default: null, maxlength: 300 },
     mentions: { type: [String], default: [] },
+    /** GROUP: its number in the discussion. A message that was skipped uses one up too. */
+    message_number: { type: Number, default: null },
     move: { type: String, default: null },
     obligation_ids: { type: [String], default: [] },
     /** PRD 8.2. `recording` and `playing_audio` exist only in the browser. */

@@ -163,6 +163,59 @@
           }
         ]
       }
+    },
+    {
+      "name": "a raised hand",
+      "payload": {
+        "debate_id": "dbt_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "user_ref": "usr_abababababababababababababababababababababababababababababababab",
+        "step_id": "stp_11111111111111111111111111111111",
+        "language": "en",
+        "title": "Free buses",
+        "proposition": "Cities should make public buses free",
+        "user_side": "for",
+        "careful": false,
+        "difficulty": "intermediate",
+        "evidence_pack": [],
+        "voices": null,
+        "event": {
+          "type": "hand"
+        },
+        "state": {
+          "schema_version": 1,
+          "stage": "rounds",
+          "round": 1,
+          "rounds": 4,
+          "message_number": 4,
+          "agent_messages_this_round": 0,
+          "agent_messages_in_a_row": 0,
+          "is_user_window_open": true,
+          "passes": 0,
+          "spoken": {
+            "agent_a": 2,
+            "agent_b": 3
+          },
+          "mentioned": [],
+          "ledger": {
+            "schema_version": 1,
+            "user_claims": [],
+            "agent_claims": [],
+            "open_questions": [],
+            "obligations": [],
+            "moves_used": [],
+            "summary": ""
+          }
+        },
+        "recent_messages": [
+          {
+            "turn_id": "trn_cccccccccccccccccccccccccccccccc",
+            "number": 3,
+            "speaker": "agent_b",
+            "round": 0,
+            "text": "Somebody pays for it."
+          }
+        ]
+      }
     }
   ],
   "invalid": [

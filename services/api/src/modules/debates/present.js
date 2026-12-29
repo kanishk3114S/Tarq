@@ -52,5 +52,8 @@ export const presentTurn = (turn, audioUrl = null) => ({
       : [],
   move: turn.move,
   is_closing: turn.is_closing,
+  mentions: turn.mentions,
+  reply_to_turn_id: turn.reply_to_turn_id,
+  quote: turn.quote,
   created_at: iso(turn.created_at),
 });

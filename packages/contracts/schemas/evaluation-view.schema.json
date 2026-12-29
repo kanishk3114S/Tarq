@@ -27,7 +27,8 @@
     "next_retry_at",
     "feedback",
     "created_at",
-    "completed_at"
+    "completed_at",
+    "discussion"
   ],
   "properties": {
     "id": {
@@ -700,6 +701,91 @@
         {
           "type": "string",
           "format": "date-time"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "discussion": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["contributions", "points", "moved"],
+          "properties": {
+            "contributions": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "points": {
+              "type": "array",
+              "maxItems": 12,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["participant", "turn_id", "text"],
+                "properties": {
+                  "participant": {
+                    "enum": ["user", "agent_a", "agent_b"]
+                  },
+                  "turn_id": {
+                    "type": "string",
+                    "pattern": "^trn_[0-9a-f]{32}$"
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 400
+                  }
+                }
+              }
+            },
+            "moved": {
+              "type": "array",
+              "maxItems": 20,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["turn_id", "text", "responses"],
+                "properties": {
+                  "turn_id": {
+                    "type": "string",
+                    "pattern": "^trn_[0-9a-f]{32}$"
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 400
+                  },
+                  "responses": {
+                    "type": "array",
+                    "maxItems": 4,
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["turn_id", "participant", "text"],
+                      "properties": {
+                        "turn_id": {
+                          "type": "string",
+                          "pattern": "^trn_[0-9a-f]{32}$"
+                        },
+                        "participant": {
+                          "enum": ["agent_a", "agent_b"]
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 400
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         },
         {
           "type": "null"

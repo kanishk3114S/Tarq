@@ -202,6 +202,16 @@ async def test_a_pass_lets_the_agents_go_on_and_a_second_one_brings_a_question()
     assert (lines[-1]["next"], lines[-1]["state"]["round"]) == ("user", 2)
 
 
+async def test_a_raised_hand_gives_the_person_the_floor_without_a_model():
+    state = {**turns.agent_spoke(turns.user_passed(after_opening()), "agent_a"), "round": 2}
+    script = Script()
+    lines = await play(script, ask({"type": "hand"}, state))
+    assert (script.requests, speakers(lines)) == ([], [])
+    assert (lines[-1]["next"], lines[-1]["state"]["is_user_window_open"]) == ("user", True)
+    # The round is not over: the other agent still has its message after the person.
+    assert (lines[-1]["state"]["round"], lines[-1]["state"]["agent_messages_this_round"]) == (2, 1)
+
+
 async def test_the_last_round_leads_to_a_last_word_and_one_line_each():
     last = {"round": 4}
     script = Script(answer(obligation_ids=["b1"]), answer(SECOND, "for"))

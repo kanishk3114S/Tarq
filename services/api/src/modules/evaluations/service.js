@@ -2,6 +2,7 @@ import { inTransaction, isDuplicate } from '../../platform/db.js';
 import { AppError } from '../../platform/errors.js';
 import { sha256 } from '../../platform/crypto.js';
 import { scoreProblems, skillScores } from './arithmetic.js';
+import { discussionOf } from './discussion.js';
 import { evaluationInput } from './input.js';
 import { presentEvaluation, retriesLeft } from './present.js';
 
@@ -105,7 +106,9 @@ export function createEvaluations({
   }
   async function present(debate, row) {
     const [band, previous] = await Promise.all([bandOf(row), previousOf(debate)]);
-    return presentEvaluation(row, { band, previous, debate, perDay: rules.retries_per_day });
+    const isOver = ['ready', 'not_scored'].includes(row.status);
+    const discussion = debate.mode === 'group' && isOver ? discussionOf(await turns.spoken(debate._id)) : null;
+    return presentEvaluation(row, { band, previous, debate, discussion, perDay: rules.retries_per_day });
   }
   async function existing(userId, id) {
     const debate = await own(userId, id);

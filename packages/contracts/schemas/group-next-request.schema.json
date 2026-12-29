@@ -126,6 +126,16 @@
         {
           "type": "object",
           "additionalProperties": false,
+          "required": ["type"],
+          "properties": {
+            "type": {
+              "const": "hand"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
           "required": ["type", "turn_id", "text", "mentions", "reply_to"],
           "properties": {
             "type": {

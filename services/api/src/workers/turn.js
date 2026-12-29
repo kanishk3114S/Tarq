@@ -2,7 +2,7 @@ import { UnrecoverableError } from 'bullmq';
 import { AppError } from '../platform/errors.js';
 
 /** What somebody is waiting for right now, by the name of the job. `skeleton` proves the wiring (Phase 0). */
-const SERVICES = { skeleton: 'skeleton', listen: 'listener', reply: 'replies' };
+const SERVICES = { skeleton: 'skeleton', listen: 'listener', reply: 'replies', discuss: 'discussions' };
 
 /** Live turns. */
 export async function process({ job, signal, container }) {
