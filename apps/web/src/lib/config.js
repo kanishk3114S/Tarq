@@ -16,11 +16,18 @@ export function readWebConfig(env) {
   } catch {
     problems.push(`VITE_API_BASE_URL must be ${production ? 'an https' : 'a'} URL`);
   }
+  let errorTrackerDsn = null;
+  if (env.VITE_ERROR_TRACKER_DSN) {
+    // https://<public key>@<host>/<project>. The key is meant for browsers: it can only add reports.
+    const dsn = /^https:\/\/\w+@[\w.-]+(:\d+)?\/(\w+\/)*\d+$/.exec(env.VITE_ERROR_TRACKER_DSN);
+    if (dsn) errorTrackerDsn = dsn[0];
+    else problems.push('VITE_ERROR_TRACKER_DSN must look like https://key@host/project');
+  }
   if (problems.length) throw new Error(`Web configuration is invalid:\n- ${problems.join('\n- ')}`);
   return Object.freeze({
     apiBaseUrl,
     appEnv: /** @type {string} */ (env.VITE_APP_ENV),
-    errorTrackerDsn: env.VITE_ERROR_TRACKER_DSN || null,
+    errorTrackerDsn,
     release: env.VITE_RELEASE || 'local',
   });
 }

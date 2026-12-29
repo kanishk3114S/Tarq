@@ -16,6 +16,8 @@ export function createUserRepository(connection) {
     model: User,
     /** @param {object} user @param {import('mongoose').ClientSession} session */
     create: async (user, session) => (await User.create([user], { session }))[0].toObject(),
+    /** Everybody, one after the other. For work that is done once. */
+    each: () => User.find().lean().cursor(),
     /** @param {any} id */
     find: (id) => User.findById(id).lean(),
     /** @param {string} email */

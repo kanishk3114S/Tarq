@@ -4,7 +4,11 @@ import { createEventStream } from './platform/event-stream.js';
 import { createQueues } from './platform/queues.js';
 import { assertNoEviction, createBlockingRedis, createRedis } from './platform/redis.js';
 import { createEmail } from './platform/email.js';
+import { createMetrics } from './platform/metrics.js';
 import { createStorage } from './platform/storage.js';
+import { createGauges } from './modules/alerts/gauges.js';
+import { createAlerts } from './modules/alerts/service.js';
+import { createSignals } from './modules/alerts/signals.js';
 import { createAccounts } from './modules/account/index.js';
 import { createAdminUsers } from './modules/admin/users.js';
 import { createJobs } from './modules/admin/jobs.js';
@@ -36,6 +40,9 @@ export async function createContainer({ config, product, logger }) {
     const redis = createRedis(config.redisUrl, logger);
     cleanups.push(() => redis.disconnect());
     await assertNoEviction(redis);
+    const metrics = createMetrics();
+    const signals = createSignals({ redis, logger });
+    cleanups.push(() => signals.stop());
     const queueRedis = createBlockingRedis(config.redisUrl, logger);
     cleanups.push(() => queueRedis.disconnect());
 
@@ -73,6 +80,7 @@ export async function createContainer({ config, product, logger }) {
       outbox,
       idempotency,
       switches,
+      signals,
       email,
       storage,
       config,
@@ -90,8 +98,10 @@ export async function createContainer({ config, product, logger }) {
       switches,
       spend,
       usage,
+      metrics,
       recordings: accounts.services.recordings,
       notifications: accounts.services.notifications,
+      ledger: accounts.services.ledger,
       users: accounts.userRepository,
       config,
       product,
@@ -118,6 +128,19 @@ export async function createContainer({ config, product, logger }) {
     await debates.services.topics.addStarters();
     await debates.services.evaluatorVersions.remember();
     const support = { db, audit, usage, product, logger, ...accounts.support, ...debates.support };
+    const alerts = createAlerts({
+      signals,
+      redis,
+      queues,
+      spend,
+      dataRequests: accounts.dataRequests,
+      versions: debates.services.evaluatorVersions,
+      mailer: accounts.services.mailer,
+      rules: product.alerts,
+      to: config.alertEmail,
+      logger,
+    });
+    const gauges = createGauges({ db, queues, spend, alerts });
     const admin = {
       users: createAdminUsers({
         ...support,
@@ -139,9 +162,14 @@ export async function createContainer({ config, product, logger }) {
       skeleton,
       switches,
       spend,
+      metrics,
+      signals,
+      alerts,
+      gauges,
       admin,
       ...accounts.services,
       ...debates.services,
+      reapplyDeletions: (options) => accounts.services.ledger.reapply(debates.services.removeDebateAgain, options),
       close,
       onClose: (cleanup) => cleanups.push(cleanup),
       checks: { mongodb: () => pingDatabase(db), redis: () => redis.ping() },

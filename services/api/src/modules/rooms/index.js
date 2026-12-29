@@ -35,7 +35,7 @@ const LONGEST_ANSWER_MS = 3 * MINUTE_MS;
 export function createRooms(dependencies) {
   const { db, redis, ai, events, outbox, idempotency, config, product, logger, addEraser } = dependencies;
   const { debates, lifecycle, own, recordings, notifications, evaluationRepository, repairRepository } = dependencies;
-  const { users, statistics, practice, quotas, usage, switches, spend, audit } = dependencies;
+  const { users, statistics, practice, quotas, usage, switches, spend, audit, metrics } = dependencies;
   const { limits } = product;
   const turns = createTurnRepository(db);
   const transcripts = createTranscriptRepository(db);
@@ -52,6 +52,7 @@ export function createRooms(dependencies) {
     spending: createSpending(usage),
     switches,
     spend,
+    metrics,
     events,
     ai,
     own,

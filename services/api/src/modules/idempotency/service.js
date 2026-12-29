@@ -28,6 +28,25 @@ const hashOf = (body) =>
  */
 export function createIdempotency({ connection, hours }) {
   const Key = idempotencyModel(connection);
+  /** What this process is creating right now. */
+  const busy = new Map();
+  /** @returns {Promise<boolean>} False when the key is already taken. */
+  async function createOnce({ id, bodyHash, resourceId, create }) {
+    const session = await connection.startSession();
+    try {
+      await session.withTransaction(async () => {
+        const expires = new Date(Date.now() + hours * 60 * 60 * 1000);
+        await Key.create([{ _id: id, body_hash: bodyHash, resource_id: resourceId, expires_at: expires }], { session });
+        await create(session);
+      });
+      return true;
+    } catch (error) {
+      if (error?.code !== DUPLICATE_KEY || error.keyValue?._id !== id) throw error;
+      return false;
+    } finally {
+      await session.endSession();
+    }
+  }
   return {
     model: Key,
     /**
@@ -43,20 +62,18 @@ export function createIdempotency({ connection, hours }) {
       }
       const id = `${scope}:${key.toLowerCase()}`;
       const bodyHash = hashOf(body);
-      const session = await connection.startSession();
-      try {
-        await session.withTransaction(async () => {
-          const expires = new Date(Date.now() + hours * 60 * 60 * 1000);
-          await Key.create([{ _id: id, body_hash: bodyHash, resource_id: resourceId, expires_at: expires }], {
-            session,
-          });
-          await create(session);
-        });
-        return { resourceId, replayed: false };
-      } catch (error) {
-        if (error?.code !== DUPLICATE_KEY || error.keyValue?._id !== id) throw error;
-      } finally {
-        await session.endSession();
+      // A second press waits for the first and then reads what it made. Two transactions for one key only make each other
+      // start over. In two processes that can still happen, and it ends the same way.
+      const first = busy.get(id);
+      if (first) await first.catch(() => {});
+      if (!first || !(await Key.exists({ _id: id }))) {
+        const mine = createOnce({ id, bodyHash, resourceId, create });
+        busy.set(id, mine);
+        try {
+          if (await mine) return { resourceId, replayed: false };
+        } finally {
+          if (busy.get(id) === mine) busy.delete(id);
+        }
       }
       const existing = await Key.findById(id).lean();
       if (!existing) throw new AppError('SERVICE_UNAVAILABLE', 'Try that again.', { retryable: true });

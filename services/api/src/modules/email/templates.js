@@ -98,6 +98,17 @@ const TEMPLATES = {
     ],
     stop,
   }),
+  /** To whoever looks after TARQ (PRD 55). Numbers only. */
+  alert: ({ alert, state, value, over, unit, urgency }) => ({
+    subject: `TARQ alert ${state === 'open' ? 'open' : 'over'}: ${alert}`,
+    lines: [
+      state === 'open'
+        ? `${alert} is at ${value} (${unit}). The limit is ${over}.`
+        : `${alert} is back within its limit of ${over} (${unit}).`,
+      ...(state === 'open' ? [urgency === 'now' ? 'Look at it now.' : 'Look at it today.'] : []),
+      `What to do: docs/runbooks/alerts.md, "${alert}".`,
+    ],
+  }),
   deletion_done: () => ({
     subject: 'Your TARQ account is deleted',
     lines: [

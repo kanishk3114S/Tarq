@@ -69,6 +69,11 @@ export function createDebates(dependencies) {
     quotas,
   });
   Object.assign(hooks, rooms.hooks, { scoresChanged: (userId) => statistics.refresh(userId) });
+  /** Written down first: a crash in between only means that it is written down twice. */
+  const removeDebate = async (debate) => {
+    await dependencies.ledger.noteDebate(debate._id);
+    await rooms.remove(debate);
+  };
   return {
     support: { debates, evaluations: evaluationRepository, turns: rooms.said.turns },
     models: [
@@ -103,7 +108,13 @@ export function createDebates(dependencies) {
         logger,
       }),
       history: createHistory({ debates, limits: limits.api }),
-      sweepDebates: createSweeper({ debates, lifecycle, rules: limits.lifecycle, remove: rooms.remove, logger }),
+      sweepDebates: createSweeper({ debates, lifecycle, rules: limits.lifecycle, remove: removeDebate, logger }),
+      /** For a restored backup. @param {string} id @returns {Promise<boolean>} False when it is not there. */
+      async removeDebateAgain(id) {
+        const debate = await debates.get(id);
+        if (debate) await rooms.remove(debate);
+        return Boolean(debate);
+      },
     },
   };
 }

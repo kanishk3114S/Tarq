@@ -19,6 +19,7 @@ SENTENCES = (
 
 # Small enough that most sentences arrive in several parts, like from a real model.
 PIECE = 24
+MOST_PIECES = 40
 # Words in what was said that make the stand-in slow or silent, so a test can see what happens then.
 SLOW, SLOW_S = "slowthinker", 11.0
 BROKEN = "lostthread"
@@ -39,7 +40,6 @@ class FakeLLMProvider:
     async def _discuss(self, request: LLMRequest) -> str:
         data = json.loads(request.user)
         await self._obey(newest_of_person(data).lower())
-        await asyncio.sleep(self._delay_s)
         return fake_agent(request.system, data)
 
     async def generate(self, request: LLMRequest) -> LLMResult:
@@ -47,6 +47,8 @@ class FakeLLMProvider:
         if request.slot == "group_agent" and request.json_schema:
             text = await self._discuss(request)
         text = text or " ".join(SENTENCES)
+        # An answer that comes in one piece takes as long as one that is streamed, up to a limit.
+        await asyncio.sleep(self._delay_s * min(len(text) / PIECE, MOST_PIECES))
         return LLMResult(text=text, input_tokens=count(request.user), output_tokens=count(text), cost_usd=0.0)
 
     async def stream(self, request: LLMRequest) -> AsyncIterator[LLMChunk]:

@@ -33,6 +33,9 @@ describe('environment', () => {
       'OPEN_MODES',
       'TRUST_PROXY_HOPS',
       'COUNTRY_HEADER',
+      'METRICS_PORT',
+      'METRICS_HOST',
+      'ALERT_EMAIL',
     ];
     expect(problems).toHaveLength(variableNames.length - optional.length);
   });

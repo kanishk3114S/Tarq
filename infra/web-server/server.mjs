@@ -29,9 +29,9 @@ const COMPRESSIBLE = new Set(['.html', '.js', '.css', '.svg', '.txt', '.json']);
 /**
  * Inline scripts are never allowed. Inline styles are: React writes style attributes for measured positions, and the
  * dialog library adds one style element to stop the page behind it from scrolling (see ADR-0024).
- * @param {{apiOrigin: string, secure: boolean}} options
+ * @param {{apiOrigin: string, storageOrigin?: string, trackerOrigin?: string, secure: boolean}} options
  */
-export function securityHeaders({ apiOrigin, storageOrigin = '', secure }) {
+export function securityHeaders({ apiOrigin, storageOrigin = '', trackerOrigin = '', secure }) {
   // Recordings go straight to the storage and come straight from it, never through the web server.
   const media = [apiOrigin, storageOrigin].filter(Boolean).join(' ');
   const policy = [
@@ -41,7 +41,7 @@ export function securityHeaders({ apiOrigin, storageOrigin = '', secure }) {
     "img-src 'self' data: blob:",
     "font-src 'self'",
     `media-src 'self' blob: ${media}`,
-    `connect-src 'self' ${media}`,
+    `connect-src 'self' ${[media, trackerOrigin].filter(Boolean).join(' ')}`,
     "manifest-src 'self'",
     "base-uri 'none'",
     "form-action 'self'",
@@ -85,11 +85,18 @@ async function load(root) {
   return files;
 }
 
-/** @param {{root: string, apiOrigin: string, storageOrigin?: string, secure?: boolean, devPages?: boolean}} options */
-export async function createWebServer({ root, apiOrigin, storageOrigin, secure = false, devPages = false }) {
+/** @param {{root: string, apiOrigin: string, storageOrigin?: string, trackerOrigin?: string, secure?: boolean, devPages?: boolean}} options */
+export async function createWebServer({
+  root,
+  apiOrigin,
+  storageOrigin,
+  trackerOrigin,
+  secure = false,
+  devPages = false,
+}) {
   const files = await load(root);
   if (!files.has('/index.html') || !files.has('/404.html')) throw new Error(`${root} is not a finished build`);
-  const headers = securityHeaders({ apiOrigin, storageOrigin, secure });
+  const headers = securityHeaders({ apiOrigin, storageOrigin, trackerOrigin, secure });
 
   const find = (path) => {
     if (path === '/') return { file: files.get('/index.html'), status: 200 };
@@ -156,6 +163,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     WEB_ROOT = 'apps/web/dist',
     API_ORIGIN,
     STORAGE_ORIGIN,
+    ERROR_TRACKER_ORIGIN,
     APP_ENV,
   } = process.env;
   if (!API_ORIGIN || !STORAGE_ORIGIN || !['local', 'ci', 'staging', 'production'].includes(APP_ENV ?? '')) {
@@ -167,6 +175,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     root: WEB_ROOT,
     apiOrigin: new URL(API_ORIGIN).origin,
     storageOrigin: new URL(STORAGE_ORIGIN).origin,
+    trackerOrigin: ERROR_TRACKER_ORIGIN ? new URL(ERROR_TRACKER_ORIGIN).origin : '',
     secure: live,
     devPages: APP_ENV !== 'production',
   });

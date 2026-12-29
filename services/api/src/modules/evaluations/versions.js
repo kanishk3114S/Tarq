@@ -60,6 +60,11 @@ export function createEvaluatorVersions({ db, evaluations, audit, product }) {
   return {
     running,
     list,
+    /** How far the last calibration of the version in use moved from the one before, in points. */
+    async meanShift() {
+      const row = await evaluations.version((await running()).id);
+      return row?.calibration_report?.mean_shift ?? null;
+    },
     /** The version of this server exists from the start, not only after its first report. */
     remember: () =>
       evaluations.rememberVersion({

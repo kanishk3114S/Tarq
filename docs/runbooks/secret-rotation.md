@@ -19,15 +19,15 @@ Locally: set `AI_SERVICE_HMAC_KEY` in `.env` and restart. The start script passe
 
 ## The others
 
-| Secret                                 | What changing it does                                                                                                              |
-| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `JWT_ACCESS_SECRET`                    | Everyone is signed out, because refresh tokens carry a stamp made with it                                                          |
-| `OTP_PEPPER`                           | Codes already sent stop working                                                                                                    |
-| `MEDIA_TOKEN_SECRET`                   | Open media links stop working                                                                                                      |
-| `JOB_PAYLOAD_KEY`                      | Waiting email jobs, sign-ups in progress and the last email of waiting deletions cannot be read. Let the `email` queue empty first |
-| `USER_REF_SECRET`                      | Every pseudonym changes, so older AI records no longer match a person. Only after a leak                                           |
-| Storage and email                      | Make the new key, change it, restart, test, then delete the old key                                                                |
-| Provider keys (`LLM_`, `STT_`, `TTS_`) | Same, on the ai service only                                                                                                       |
+| Secret                                 | What changing it does                                                                                                                                      |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `JWT_ACCESS_SECRET`                    | Everyone is signed out, because refresh tokens carry a stamp made with it                                                                                  |
+| `OTP_PEPPER`                           | Codes already sent stop working                                                                                                                            |
+| `MEDIA_TOKEN_SECRET`                   | Open media links stop working                                                                                                                              |
+| `JOB_PAYLOAD_KEY`                      | Waiting email jobs, sign-ups in progress and the last email of waiting deletions cannot be read. Let the `email` queue empty first                         |
+| `USER_REF_SECRET`                      | Every pseudonym changes, so older AI records no longer match a person, and older deletions cannot be applied again to a restored backup. Only after a leak |
+| Storage and email                      | Make the new key, change it, restart, test, then delete the old key                                                                                        |
+| Provider keys (`LLM_`, `STT_`, `TTS_`) | Same, on the ai service only                                                                                                                               |
 
 ## A secret was committed
 

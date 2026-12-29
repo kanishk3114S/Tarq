@@ -23,7 +23,12 @@ export async function importCalibration(db, report, { rubrics, limits, providers
     model: id.split('.').slice(4).join('.'),
     noise_band: least,
   });
-  await evaluations.calibrated(id, report, Math.max(least, report.noise_band ?? 0));
+  // PRD 47.4: the same speeches, judged again, should get the same scores. Only runs over the same set compare.
+  const before = (await evaluations.version(id)).calibration_report;
+  const isSameSet = before?.dataset === report.dataset && before?.items === report.items;
+  const comparable = isSameSet && typeof before.mean_score === 'number' && typeof report.mean_score === 'number';
+  const shift = comparable ? Math.round(Math.abs(report.mean_score - before.mean_score) * 100) / 100 : null;
+  await evaluations.calibrated(id, { ...report, mean_shift: shift }, Math.max(least, report.noise_band ?? 0));
   return id;
 }
 

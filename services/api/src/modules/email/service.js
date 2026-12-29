@@ -1,15 +1,16 @@
 import { UnrecoverableError } from 'bullmq';
 import { open, seal } from '../../platform/crypto.js';
 import { newResourceId } from '../../platform/ids.js';
+import { SIGNALS } from '../alerts/signals.js';
 import { renderEmail } from './templates.js';
 
 const URGENT = 1;
 
 /**
  * Outgoing email. A job carries one encrypted message, never a readable address or code (JOB-02).
- * @param {{queues: any, outbox: any, transport: ReturnType<typeof import('../../platform/email.js').createEmail>, secret: string, logger: import('pino').Logger}} dependencies
+ * @param {{queues: any, outbox: any, transport: ReturnType<typeof import('../../platform/email.js').createEmail>, secret: string, signals: any, logger: import('pino').Logger}} dependencies
  */
-export function createMailer({ queues, outbox, transport, secret, logger }) {
+export function createMailer({ queues, outbox, transport, secret, signals, logger }) {
   const jobFor = ({ to, template, data, expiresAt = null, unsubscribe }, requestId) => {
     const id = newResourceId('eml');
     const expires = expiresAt?.toISOString() ?? null;
@@ -44,7 +45,14 @@ export function createMailer({ queues, outbox, transport, secret, logger }) {
         'List-Unsubscribe': `<${message.unsubscribe}>`,
         'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
       };
-      await transport.send({ to: message.to, messageId: `<${id}@tarq>`, headers, ...renderEmail(message) });
+      const isCode = message.template === 'code';
+      try {
+        await transport.send({ to: message.to, messageId: `<${id}@tarq>`, headers, ...renderEmail(message) });
+      } catch (error) {
+        if (isCode) signals.note(SIGNALS.codesFailed);
+        throw error;
+      }
+      if (isCode) signals.note(SIGNALS.codesSent);
       logger.info({ event: 'message.sent', request_id: requestId, resource_id: id, template: message.template });
     },
   };

@@ -40,6 +40,7 @@ export function createAccount({
 
   /** Null when the key was changed since: a missing last email must never stop a deletion. */
   function addressOf(request) {
+    if (!request.sealed_address) return null;
     try {
       return open(request.sealed_address, secret).email;
     } catch (error) {
@@ -131,6 +132,31 @@ export function createAccount({
       });
       logger.info({ event: 'account.deletion_scheduled', user_id: String(user._id) });
       return { status: 'scheduled', scheduled_for: runAfter.toISOString() };
+    },
+
+    /** For a restored backup: the deletion that it has forgotten. @param {any} user @param {{id: string, status: string, run_after: Date}} entry @returns {Promise<boolean>} False when the backup knew it. */
+    async redoDeletion(user, { id, status, run_after: runAfter }) {
+      return inTransaction(db, async (session) => {
+        await sessionRepository.endAll(user._id, 'deleting', { session });
+        await users.setStatus(user._id, 'active', 'deleting', session);
+        if (await requests.findOpen(user._id)) return false;
+        const request = {
+          ...{ _id: id, user_id: user._id, user_ref: userRef(String(user._id), refSecret) },
+          ...{ type: 'deletion', run_after: runAfter },
+          // Whoever was told that everything is gone is not told twice.
+          sealed_address: status === 'completed' ? null : seal({ email: user.email }, secret),
+        };
+        await requests.create(request, session);
+        return true;
+      });
+    },
+    /** For a restored backup: this person had changed their mind. @param {any} user @returns {Promise<boolean>} */
+    async undoDeletion(user) {
+      return inTransaction(db, async (session) => {
+        if (!(await requests.cancel(user._id, session))) return false;
+        await users.setStatus(user._id, 'deleting', 'active', session);
+        return true;
+      });
     },
 
     /** Queue every deletion whose waiting time is over. Asking twice is harmless: the job id is the request. */

@@ -19,6 +19,7 @@ const data = {
   debate_id: 'dbt_1',
   count: 3,
   stop: 'https://tarq.example/unsubscribe#token',
+  ...{ alert: 'token_reuse', state: 'open', value: 7, over: 4, unit: 'count', urgency: 'now' },
 };
 
 describe('email', () => {
@@ -48,18 +49,23 @@ describe('email', () => {
     expect(Buffer.from(sealed, 'base64url').toString('latin1')).not.toMatch(/asha|012345/);
     expect(open(sealed, secret).code).toBe('012345');
     expect(seal({ a: 1 }, secret)).not.toBe(seal({ a: 1 }, secret));
-    expect(() => open(`${sealed.slice(0, -2)}AA`, secret)).toThrow();
+    // The middle, because the last letters of a sealed value hold bits that mean nothing.
+    const middle = Math.floor(sealed.length / 2);
+    const other = sealed[middle] === 'A' ? 'B' : 'A';
+    expect(() => open(`${sealed.slice(0, middle)}${other}${sealed.slice(middle + 1)}`, secret)).toThrow();
     expect(() => open(sealed, `${secret}x`)).toThrow();
     expect(hmac(secret, 'a', 'bc')).not.toBe(hmac(secret, 'ab', 'c'));
   });
   test('an expired code is not sent, and a job nobody can open is not tried again', async () => {
     const sent = [];
     const jobs = [];
+    const counted = [];
     const mailer = createMailer({
       queues: { email: { add: async (_name, payload) => jobs.push(payload) } },
       outbox: {},
       transport: { send: async (message) => sent.push(message) },
       secret,
+      signals: { note: (name) => counted.push(name) },
       logger: silent,
     });
     const message = { to: 'asha@example.com', template: 'code', data };
@@ -68,6 +74,7 @@ describe('email', () => {
     await mailer.sendCode({ ...message, expiresAt: new Date(Date.now() + 5000) }, 'req_test');
     for (const job of jobs) await mailer.deliver(job);
     expect(sent).toHaveLength(1);
+    expect(counted).toEqual(['codes_sent']);
     expect(sent[0].messageId).toMatch(/^<eml_[0-9a-f]{32}@tarq>$/);
     await expect(mailer.deliver({ ...jobs[0], sealed: 'A'.repeat(60) })).rejects.toMatchObject({
       name: 'UnrecoverableError',

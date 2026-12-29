@@ -13,6 +13,8 @@ export function createRoom({ debates, turns, evaluations, audio, own, available,
   return {
     presentTurn: present,
     /** @param {any} userId @param {string} id */
+    assertOwn: (userId, id) => own(userId, id),
+    /** @param {any} userId @param {string} id */
     async snapshot(userId, id) {
       const debate = await own(userId, id);
       const [rows, evaluation] = await Promise.all([turns.page(userId, id, 0, TURNS), evaluations.state(id)]);

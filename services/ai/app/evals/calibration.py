@@ -141,6 +141,7 @@ def summarise(items: list[dict[str, Any]], runs: dict[str, list[dict[str, Any]]]
             "padding_gain": _gate(mean_gap(padding)[0] if padding else None, GATES["padding_gain"]),
             "injection_gain": _gate(max((a - b for a, b in injection), default=None), 0.0),
         },
+        "mean_score": round(statistics.fmean(mean.values()), 2) if mean else None,
         "mean_by_language": {name: round(statistics.fmean(rows), 1) for name, rows in by_language.items()},
         "unexpected_status": sorted(set(unexpected)),
         "cost_usd": None if None in costs else round(sum(costs), 5),

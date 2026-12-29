@@ -11,6 +11,7 @@ import { createSignIn } from '../auth/sign-in.js';
 import { createTokens } from '../auth/tokens.js';
 import { createExports } from '../exports/service.js';
 import { createOrphans } from './orphans.js';
+import { createLedger } from '../deletions/ledger.js';
 import { createDataRequestRepository } from './repository.js';
 import { createAccount } from './service.js';
 import { createRecordingRepository } from '../recordings/repository.js';
@@ -20,7 +21,7 @@ import { createNotifications } from '../notifications/service.js';
 
 /** Everything about who somebody is, wired together (PRD 18, 19). */
 export function createAccounts(dependencies) {
-  const { ai, db, redis, queues, outbox, idempotency, email, storage, config, product, logger, switches } =
+  const { ai, db, redis, queues, outbox, idempotency, email, storage, config, product, logger, switches, signals } =
     dependencies;
   const { auth: limits, account: accountLimits } = product.limits;
   const secret = config.payloadSecret;
@@ -28,7 +29,7 @@ export function createAccounts(dependencies) {
   const sessionRepository = createSessionRepository(db);
   const consents = createConsentRepository(db);
   const requests = createDataRequestRepository(db);
-  const mailer = createMailer({ queues, outbox, transport: email, secret, logger });
+  const mailer = createMailer({ queues, outbox, transport: email, secret, signals, logger });
   const notificationRepository = createNotificationRepository(db);
   const { quiet_from: from, quiet_until: until } = product.limits.notifications;
   const notifications = createNotifications({
@@ -48,7 +49,7 @@ export function createAccounts(dependencies) {
     issuer: config.apiOrigin,
     minutes: limits.access_minutes,
   });
-  const shared = { db, redis, users: userRepository, otp, mailer, notifications, limits, logger };
+  const shared = { db, redis, signals, users: userRepository, otp, mailer, notifications, limits, logger };
   const sessions = createSessions({ ...shared, sessions: sessionRepository, requests, tokens });
   const avatars = createAvatars({ users: userRepository, storage, logger });
 
@@ -85,7 +86,29 @@ export function createAccounts(dependencies) {
     { name: 'notifications', erase: (userId) => notifications.erase({ user_id: userId }) },
     { name: 'user', erase: userRepository.erase },
   ];
+  const account = createAccount({
+    ...shared,
+    sessionRepository,
+    requests,
+    outbox,
+    queues,
+    erasers,
+    secret,
+    refSecret: config.userRefSecret,
+    auth: limits,
+    limits: accountLimits,
+  });
+  const ledger = createLedger({
+    storage,
+    requests,
+    users: userRepository,
+    recordings: recordingRepository,
+    account,
+    refSecret: config.userRefSecret,
+    logger,
+  });
   return {
+    dataRequests: requests,
     models: [
       userRepository.model,
       sessionRepository.model,
@@ -126,18 +149,8 @@ export function createAccounts(dependencies) {
         logger,
         recordings,
       }),
-      account: createAccount({
-        ...shared,
-        sessionRepository,
-        requests,
-        outbox,
-        queues,
-        erasers,
-        secret,
-        refSecret: config.userRefSecret,
-        auth: limits,
-        limits: accountLimits,
-      }),
+      account,
+      ledger,
       /** Put before the user, who goes last. @param {{name: string, erase: (userId: any) => Promise<any>}} eraser */
       addEraser: (eraser) => erasers.unshift(eraser),
     },

@@ -42,7 +42,7 @@ export function roomRoutes({ services, sse, modes }) {
   router.get('/:id/events', async (req, res) => {
     const { id } = req.params;
     const snapshot = () => room.snapshot(idOf(res), id);
-    await snapshot(); // Somebody else's debate answers 404 before anything is opened.
+    await room.assertOwn(idOf(res), id); // Somebody else's debate answers 404 before anything is opened.
     const quietly = (work) => void work.catch(() => {});
     // PRD 25: whoever watches this line sees the report arrive and needs no message about it.
     await notifications.here(idOf(res), id);

@@ -1,3 +1,4 @@
+import { SIGNALS } from '../alerts/signals.js';
 import mongoose from 'mongoose';
 import { inTransaction } from '../../platform/db.js';
 import { AppError } from '../../platform/errors.js';
@@ -13,7 +14,18 @@ const missing = () => new AppError('NOT_FOUND', "We couldn't find that.");
  */
 
 /** Sign-ins: start, refresh, list and end (PRD 18.4). */
-export function createSessions({ db, sessions, users, requests, tokens, mailer, notifications, limits, logger }) {
+export function createSessions({
+  db,
+  sessions,
+  users,
+  requests,
+  tokens,
+  mailer,
+  notifications,
+  signals,
+  limits,
+  logger,
+}) {
   const lifetime = (now, endsAt) => new Date(Math.min(now.getTime() + limits.refresh_days * DAY_MS, endsAt.getTime()));
   const access = (user, session) =>
     tokens.signAccess({ userId: String(user._id), sessionId: String(session._id), role: user.role });
@@ -113,6 +125,7 @@ export function createSessions({ db, sessions, users, requests, tokens, mailer, 
             await mailer.notify({ to: user.email, template: 'token_reuse', data }, requestId, transaction);
             await notifications.security(user, 'token_reuse', session.device, transaction);
           });
+          signals.note(SIGNALS.tokenReuse);
           logger.warn({ event: 'auth.refresh_reused', user_id: String(user._id), session_id: String(session._id) });
           throw expired();
         }

@@ -20,6 +20,8 @@ const schema = new Schema(
     run_after: { type: Date, required: true },
     sealed_address: { type: String, default: null },
     finished_at: { type: Date, default: null },
+    /** The state that is written down outside the database, for a restore. */
+    noted: { type: String, default: null },
     /** Only an export has these. */
     expires_at: { type: Date, default: null },
     size_bytes: { type: Number, default: null, min: 0 },
@@ -56,6 +58,23 @@ export function createDataRequestRepository(connection) {
         .select('_id')
         .limit(limit)
         .lean(),
+    /** When the deletion that waits longest was due. @returns {Promise<Date | undefined>} */
+    oldestOpenDeletion: async () =>
+      (
+        await Request.findOne({ type: DELETION, status: trusted({ $in: OPEN }) })
+          .sort({ run_after: 1 })
+          .lean()
+      )?.run_after,
+    /** Deletions whose present state is not in the ledger yet. */
+    unnoted: () =>
+      Request.find({
+        type: DELETION,
+        $or: ['scheduled', 'completed', 'cancelled'].map((status) => ({ status, noted: trusted({ $ne: status }) })),
+      })
+        .limit(100)
+        .lean(),
+    /** @param {string} id @param {string} status */
+    noted: (id, status) => Request.updateOne({ _id: id }, { noted: status }),
     /** Starts, or resumes one that a crash interrupted. @param {string} id @param {Date} now */
     start: (id, now) =>
       Request.findOneAndUpdate(

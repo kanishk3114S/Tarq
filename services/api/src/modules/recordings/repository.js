@@ -43,6 +43,8 @@ export function createRecordingRepository(connection) {
     model: Recording,
     /** @param {object} row @param {import('mongoose').ClientSession} [session] */
     create: async (row, session) => (await Recording.create([row], { session }))[0].toObject(),
+    /** Every sound that should be there. */
+    each: () => Recording.find({ status: present }).lean().cursor(),
     /** @param {string} id */
     get: (id) => Recording.findById(id).lean(),
     /** @param {any} userId @param {string} id */

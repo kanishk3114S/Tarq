@@ -1,0 +1,67 @@
+{
+  "people": 100,
+  "seconds_between_turns": "6 to 12",
+  "live_at_once": 100,
+  "seconds": 116,
+  "requests_per_second": 28,
+  "reads_ms": {
+    "count": 2182,
+    "p50": 20,
+    "p95": 61,
+    "p99": 105
+  },
+  "writes_ms": {
+    "count": 740,
+    "p50": 73,
+    "p95": 160,
+    "p99": 227
+  },
+  "after_a_storm_ms": {
+    "count": 306,
+    "p50": 47,
+    "p95": 302,
+    "p99": 824
+  },
+  "event_delivery_ms": {
+    "count": 2992,
+    "p50": 2,
+    "p95": 15,
+    "p99": 26
+  },
+  "slow_events": {},
+  "reconnect_ms": {
+    "count": 300,
+    "p50": 669,
+    "p95": 867,
+    "p99": 901
+  },
+  "oldest_turn_job_ms": 690,
+  "failed_requests": {},
+  "finished": 100,
+  "lost": 0,
+  "twice": 0,
+  "out_of_order": 0,
+  "turns_missing": 0,
+  "turns_twice": 0,
+  "answers_failed": 0,
+  "paid_twice": 0,
+  "peak_memory_mb": {
+    "ai": 126,
+    "api": 259,
+    "worker": 164
+  },
+  "computer": {
+    "cores": 16,
+    "memory_mb": 16077,
+    "free_mb": 2009
+  },
+  "limits": {
+    "every debate finished": true,
+    "all live at the same time": true,
+    "reads p95 at most 300 ms": true,
+    "writes p95 at most 500 ms": true,
+    "events p95 at most 300 ms": true,
+    "no failed request": true,
+    "nothing lost, nothing twice": true
+  }
+}

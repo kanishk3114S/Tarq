@@ -46,6 +46,7 @@ class Settings(BaseSettings):
     langsmith_api_key: SecretStr | None = None
     langsmith_project: str | None = None
     allow_live_providers: bool = False
+    llm_fake_delay_ms: int = Field(default=0, ge=0, le=1000)
     bind_host: str = "127.0.0.1"
 
     @field_validator("hmac_key", "hmac_key_previous")

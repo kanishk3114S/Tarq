@@ -313,6 +313,61 @@ describe('deletion (PRD 53.5)', () => {
     expect(await countOf(mongoId(other))).toEqual(others);
   });
 
+  test('a backup that comes back does not bring back what was deleted since (PRD 53.5)', async () => {
+    const [gone, back, one] = [await busyPerson(), await app.person(), await busyPerson()];
+    const own = ['users', 'debates', 'debate_turns', 'recordings', 'data_requests'];
+    const start = async (person) =>
+      parts.account.startDeletion(await table('users').findOne({ _id: mongoId(person) }), { requestId: REQUEST });
+    await start(back);
+    const saved = {};
+    for (const name of own) saved[name] = await table(name).find().toArray();
+
+    await start(gone);
+    await table('data_requests').updateOne({ user_id: mongoId(gone) }, { $set: { run_after: new Date(0) } });
+    await parts.account.queueDueDeletions(REQUEST);
+    await until(async () => !(await table('users').findOne({ _id: mongoId(gone) })));
+    await parts.auth.sessions.start(await table('users').findOne({ _id: mongoId(back) }), { requestId: REQUEST });
+    await one.del(`/debates/${one.duo}`);
+    await table('debates').updateOne({ _id: one.duo }, { $set: { deleted_at: new Date(0) } });
+    await parts.sweepDebates(REQUEST);
+    await until(async () => {
+      await parts.ledger.note();
+      return (await table('data_requests').countDocuments({ status: 'completed', noted: { $ne: 'completed' } })) === 0;
+    });
+    const written = [...app.storage.objects].filter(([name]) => name.startsWith('ledger/'));
+    const text = written.map(([name, { body }]) => name + body).join('');
+    expect(text).toContain(one.duo);
+    for (const { id, email } of [gone, back, one]) {
+      expect(text).not.toContain(id);
+      expect(text).not.toContain(email);
+    }
+
+    for (const name of own) {
+      await table(name).deleteMany({});
+      if (saved[name].length) await table(name).insertMany(saved[name]);
+    }
+    expect(await table('users').findOne({ _id: mongoId(gone) })).not.toBeNull();
+    const done = await parts.reapplyDeletions();
+    expect(done).toMatchObject({ accounts_deleted: 1, deletions_cancelled: 1, debates: 1 });
+    expect(await table('users').findOne({ _id: mongoId(gone) })).toBeNull();
+    expect(await table('debates').countDocuments({ user_id: mongoId(gone) })).toBe(0);
+    expect((await table('users').findOne({ _id: mongoId(back) })).status).toBe('active');
+    expect(await table('debates').findOne({ _id: one.duo })).toBeNull();
+    expect(await table('debates').findOne({ _id: one.solo })).not.toBeNull();
+    const again = await parts.reapplyDeletions();
+    expect(Object.values(again).filter((count) => count > 0)).toEqual([]);
+  });
+
+  test('an empty bucket is not taken for recordings that were deleted', async () => {
+    const person = await busyPerson();
+    const sounds = [...app.storage.objects].filter(([name]) => name.startsWith('recordings/'));
+    for (const [name] of sounds) app.storage.objects.delete(name);
+    await expect(parts.reapplyDeletions()).rejects.toThrow(/bucket has none/);
+    for (const [name, object] of sounds) app.storage.objects.set(name, object);
+    const kept = { user_id: mongoId(person), status: 'ready' };
+    expect(await table('recordings').countDocuments(kept)).toBeGreaterThan(0);
+  });
+
   test('a copy that is being made while the account goes is thrown away', async () => {
     const person = await app.person();
     const { data } = await ask(person);

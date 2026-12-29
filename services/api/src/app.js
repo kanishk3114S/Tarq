@@ -6,6 +6,7 @@ import { generalRateLimit } from './middleware/rate-limit.js';
 import { requireUser } from './middleware/auth.js';
 import { requestContext } from './middleware/request-context.js';
 import { adminRoutes } from './modules/admin/routes.js';
+import { SIGNALS } from './modules/alerts/signals.js';
 import { authRoutes } from './modules/auth/routes.js';
 import { debateRoutes } from './modules/debates/routes.js';
 import { practiceRoutes } from './modules/practice/routes.js';
@@ -18,6 +19,16 @@ import { topicRoutes } from './modules/topics/routes.js';
 import { presentUser } from './modules/users/profile.js';
 import { userRoutes } from './modules/users/routes.js';
 
+/** Every request counts for the alerts. An event stream is open for minutes on purpose, so its time says nothing. */
+const measured =
+  ({ metrics, signals }) =>
+  ({ method, route, status, ms }) => {
+    metrics.count('http_requests', { method, route, status });
+    if (!route.endsWith('/events')) metrics.time('http', { method, route }, ms);
+    signals.note(SIGNALS.requests);
+    if (status >= 500 && !route.includes('/health/')) signals.note(SIGNALS.broken);
+  };
+
 /**
  * Build the public API. Everything it needs is passed in, so tests can run it without a network port.
  */
@@ -28,7 +39,7 @@ export function createApp({ config, product, logger, checks, cache, services, ss
   app.set('country header', config.countryHeader);
   app.set('query parser', 'simple');
 
-  app.use(requestContext(logger));
+  app.use(requestContext(logger, measured(services)));
   app.use(securityHeaders());
   app.use(cors(config.webOrigins));
 

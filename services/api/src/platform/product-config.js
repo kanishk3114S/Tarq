@@ -14,6 +14,7 @@ const FILES = [
   'personalities',
   'voices',
   'group',
+  'alerts',
 ];
 const WEIGHT_TOTAL = 100;
 

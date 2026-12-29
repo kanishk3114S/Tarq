@@ -12,6 +12,8 @@ const secret = (value) => (value.length >= MIN_SECRET ? null : `must be at least
 const port = (value) => (/^\d+$/.test(value) && +value > 0 && +value < 65536 ? null : 'must be a port number');
 const any = () => null;
 const hops = (value) => (/^[0-5]$/.test(value) ? null : 'must be a whole number from 0 to 5');
+const host = (value) => (/^[a-z0-9.:-]{1,253}$/i.test(value) ? null : 'must be an address of this computer');
+const address = (value) => (/^[^@\s<>]+@[^@\s<>]+$/.test(value) ? null : 'must be an email address');
 const headerName = (value) => (/^[a-z][a-z0-9-]{1,60}$/.test(value) ? null : 'must be a header name in small letters');
 const origin = (value) => {
   const issue = url(['http:', 'https:'])(value);
@@ -40,6 +42,9 @@ const VARIABLES = {
   API_ORIGIN: { check: origin },
   TRUST_PROXY_HOPS: { check: hops, optional: true },
   COUNTRY_HEADER: { check: headerName, optional: true },
+  METRICS_PORT: { check: (value) => (value === '0' ? null : port(value)), optional: true },
+  METRICS_HOST: { check: host, optional: true },
+  ALERT_EMAIL: { check: address, optional: true },
   LOG_LEVEL: { check: oneOf(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']) },
   RELEASE: { check: any },
   MONGODB_URI: { check: url(['mongodb:', 'mongodb+srv:']) },
@@ -119,6 +124,12 @@ export function loadConfig(env) {
     trustProxyHops: env.TRUST_PROXY_HOPS?.trim() ? Number(env.TRUST_PROXY_HOPS) : deployed ? 1 : 0,
     /** Set only where our own CDN writes this header on every request. Without it nobody's country is known. */
     countryHeader: env.COUNTRY_HEADER?.trim() || null,
+    /** A port of its own for numbers about this process. No proxy may lead to it. Empty: there is none. */
+    metrics: Object.freeze({
+      port: env.METRICS_PORT?.trim() ? Number(env.METRICS_PORT) : null,
+      host: env.METRICS_HOST?.trim() || '127.0.0.1',
+    }),
+    alertEmail: env.ALERT_EMAIL?.trim() || null,
     logLevel: env.LOG_LEVEL,
     release: env.RELEASE,
     mongodbUri: env.MONGODB_URI,

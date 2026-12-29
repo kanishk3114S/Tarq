@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/config/alerts.schema.json",
+  "title": "When somebody has to look (PRD 55). at_least: fewer events than this say nothing",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "remind_after_minutes", "rules"],
+  "properties": {
+    "version": { "type": "integer", "minimum": 1 },
+    "remind_after_minutes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["now", "same_day"],
+      "properties": {
+        "now": { "type": "integer", "minimum": 5 },
+        "same_day": { "type": "integer", "minimum": 5 }
+      }
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "over", "unit", "urgency"],
+        "properties": {
+          "key": {
+            "enum": [
+              "core_api_failing",
+              "turns_failing",
+              "turn_queue_is_late",
+              "evaluations_failing",
+              "codes_not_delivered",
+              "spend_is_high",
+              "spend_is_nearly_used_up",
+              "token_reuse",
+              "calibration_drift",
+              "deletion_stuck"
+            ]
+          },
+          "over": { "type": "number", "minimum": 0 },
+          "unit": { "enum": ["share", "seconds", "count", "points", "hours"] },
+          "window_minutes": { "type": "integer", "minimum": 1, "maximum": 60 },
+          "at_least": { "type": "integer", "minimum": 1 },
+          "urgency": { "enum": ["now", "same_day"] }
+        }
+      }
+    }
+  }
+}

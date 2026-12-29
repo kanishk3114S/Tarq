@@ -22,7 +22,7 @@ export const firstWordsMs = ({ timeout_ms: each, retries }) =>
  */
 export function createReplies(dependencies) {
   const { db, debates, turns, duo, usage, spending, ai, events, audio, refOf, logger, slot } = dependencies;
-  const { switches, spend } = dependencies;
+  const { switches, spend, metrics } = dependencies;
   const firstByteMs = firstWordsMs(slot);
   const publish = (turn, key, event, data) =>
     events.publishOnce(turn.debate_id, `${turn._id}:${turn.attempt}:${key}`, event, data);
@@ -91,6 +91,8 @@ export function createReplies(dependencies) {
     const { path, body } = await bodyFor(debate, turn);
     const startedAt = performance.now();
     await usage.start({ key, ...base, service: 'llm', purpose: 'opponent' });
+    const timings = { waited_ms: Math.max(0, Date.now() - turn.created_at.getTime()) };
+    const lap = (stage) => (timings[`${stage}_ms`] ??= Math.round(performance.now() - startedAt));
     let text = '';
     let done = null;
     try {
@@ -102,6 +104,7 @@ export function createReplies(dependencies) {
           await spending.words(key, line.items, startedAt);
           await spending.voice(`${turn._id}:tts:${turn.attempt}`, line.items, base);
         } else if (line.type === 'reply.sentence') {
+          lap('first_words');
           text = text ? `${text} ${line.text}` : line.text;
           await turns.update(turn._id, { content: text }); // FLOW-01: saved first,
           //                                                   published second.
@@ -116,10 +119,12 @@ export function createReplies(dependencies) {
           await publish(turn, `replace:${text.length}`, 'reply.replace', { turn_id: turn._id, text });
         } else if (line.type === 'reply.done') {
           done = await finish(turn, line);
+          lap('words');
           if (!done) return; // Ended or deleted while the answer was on its way.
           await ready(turn);
         } else if (line.type === 'audio') {
           await audio.keep(turn, line);
+          lap('first_sound');
           const { index, duration_ms } = line;
           await publish(turn, `audio:${index}`, 'audio.ready', {
             turn_id: turn._id,
@@ -137,6 +142,8 @@ export function createReplies(dependencies) {
       // TURN-04: the words are there. Sound that is missing is no reason to lose them.
       logger.warn({ event: 'turn.voice_lost', turn_id: turn._id, request_id: requestId, err: error });
     }
+    await turns.update(turn._id, { stage_timings: timings });
+    for (const [stage, ms] of Object.entries(timings)) metrics.time('turn_stage', { stage: stage.slice(0, -3) }, ms);
     if (!done) throw new AppError('LLM_FAILED', 'The answer stopped early.', { retryable: true });
     if (!debate.config.voice) return;
     await audio.finish(debate, turn._id);
