@@ -25,6 +25,7 @@ export function roomRoutes({ services, sse, modes }) {
     discussion,
     notifications,
     repairs,
+    maps,
   } = services;
   const router = Router();
   const idOf = (res) => res.locals.user._id;
@@ -116,6 +117,9 @@ export function roomRoutes({ services, sse, modes }) {
 
   /** What the last attempt at this topic said to work on (PRD 23.1). */
   router.get('/:id/focus', async (req, res) => sendData(res, await evaluations.focus(idOf(res), req.params.id)));
+
+  /** The points of the debate and how they hang together (PRD 23.4). */
+  router.get('/:id/argument-map', async (req, res) => sendData(res, await maps.get(idOf(res), req.params.id)));
 
   router.get('/:id/repairs', async (req, res) => sendData(res, await repairs.list(idOf(res), req.params.id)));
   router.post('/:id/repairs', validateBody('repair-create-request'), async (req, res) => {

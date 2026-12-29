@@ -9,6 +9,7 @@ import { Surface } from '../../components/ui/InteractiveSurface.jsx';
 import { errorText } from '../../lib/errors.js';
 import { clock, dayAndTime, fill, longDate } from '../../lib/format.js';
 import app from '../../messages/app.en.json';
+import insights from '../../messages/insights.en.json';
 import messages from '../../messages/room.en.json';
 import { FormError } from '../account/fields.jsx';
 import { speakerName } from '../room/speakers.js';
@@ -132,6 +133,12 @@ function Report({ data }) {
         {evaluation.fairness && <OtherSide fairness={evaluation.fairness} lang={lang} />}
         {evaluation.discussion && <Moved discussion={evaluation.discussion} lang={lang} />}
         {debate.mode !== 'solo' && <Rounds evaluation={evaluation} turns={turns} lang={lang} />}
+        <Link
+          to={`/app/debate/${debate.id}/map`}
+          className="link inline-flex min-h-touch items-center self-start text-16 print:hidden"
+        >
+          {insights.map.open}
+        </Link>
         <Criteria evaluation={evaluation} lang={lang} />
         <Comparison evaluation={evaluation} />
         <Part title={copy.missing}>

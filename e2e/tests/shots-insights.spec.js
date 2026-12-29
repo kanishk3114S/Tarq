@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { act, addPractice, addSpeech, practise, signUp } from './people.js';
+import { act, addMissing, addPractice, addSpeech, practise, signUp } from './people.js';
 import { expect, open, test } from './test.js';
 
 // Pictures of practice over time for the phase reports, like shots.spec.js.
@@ -81,4 +81,14 @@ test('a repair, and the other side', async ({ page }) => {
   await expect(page).toHaveURL(/\/report$/, { timeout: 25_000 });
   await expect(page.getByText(/^(Treated fairly|Treated in part|Left out)$/).first()).toBeVisible({ timeout: 20_000 });
   await take(page, `/app/debate/${other.id}/report`, 'report-other-side');
+});
+
+test('the argument map', async ({ page }) => {
+  const person = await signUp(page);
+  const { id } = await practise(page, person);
+  await addMissing(person);
+  await take(page, `/app/debate/${id}/map`, 'argument-map');
+  await take(page, `/app/debate/${id}/map`, 'argument-outline', {
+    before: () => page.getByText('Outline', { exact: true }).click(),
+  });
 });

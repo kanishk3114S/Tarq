@@ -18,7 +18,7 @@ Decided by the owner on 2026-12-29: GROUP is PRD 16, one person with Agent A (Fo
 | 7.2 Repair round, switch sides                          | DONE  |
 | 7.3 Speech analytics                                    | DONE  |
 | 7.4 Daily challenge, streaks, achievements              | DONE  |
-| 7.5 Argument map                                        | TODO  |
+| 7.5 Argument map                                        | DONE  |
 | 7.6 Phase 7 gate and report                             | TODO  |
 
 How to go on: read the first row that is not DONE, `git log`, and the master prompt's section for it.

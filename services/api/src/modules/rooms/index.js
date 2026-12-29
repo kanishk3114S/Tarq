@@ -3,6 +3,7 @@ import { userRef } from '../../platform/user-ref.js';
 import { createEvaluations } from '../evaluations/service.js';
 import { createFairness } from '../evaluations/fairness.js';
 import { createProgress } from '../progress/service.js';
+import { createMaps } from '../maps/service.js';
 import { createRepairs } from '../repairs/service.js';
 import { createTranscriptRepository } from '../transcripts/repository.js';
 import { createTranscripts } from '../transcripts/service.js';
@@ -177,6 +178,7 @@ export function createRooms(dependencies) {
       evaluations,
       fairness,
       repairs,
+      maps: createMaps({ evaluations: evaluationRepository, own }),
       progress: createProgress({
         evaluations: evaluationRepository,
         debates,

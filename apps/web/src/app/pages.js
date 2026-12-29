@@ -52,6 +52,7 @@ export const APP_PAGES = [
   { path: 'debate/:id', Page: lazy(() => import('../features/debates/DebatePage.jsx')) },
   { path: 'debate/:id/report', Page: lazy(() => import('../features/report/ReportPage.jsx')) },
   { path: 'debate/:id/replay', Page: lazy(() => import('../features/report/ReplayPage.jsx')) },
+  { path: 'debate/:id/map', Page: lazy(() => import('../features/map/MapPage.jsx')) },
   { path: 'debate/:id/repair/:unit', Page: lazy(() => import('../features/repair/RepairPage.jsx')) },
   { path: 'history', Page: lazy(() => import('../features/debates/HistoryPage.jsx')) },
   { path: 'daily', Page: lazy(() => import('../features/daily/DailyPage.jsx')) },

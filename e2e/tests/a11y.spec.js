@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { AUTH_PATHS, PUBLIC_PATHS } from '../ports.mjs';
-import { addSpeech, practise, signUp } from './people.js';
+import { addMissing, addSpeech, practise, signUp } from './people.js';
 import { expect, open, test } from './test.js';
 
 test.use({ allowedErrors: [[/404 \(Not Found\)/, /missing\.webm/, /Failed to load resource/], { option: true }] });
@@ -185,4 +185,16 @@ test('the speech tab', async ({ page }) => {
   await page.getByRole('tab', { name: 'Speech' }).click();
   await expect(page.getByRole('heading', { name: 'Where the filler words are' })).toBeVisible();
   await check(page, 'speech');
+});
+
+test('the argument map, in both shapes', async ({ page }) => {
+  const person = await signUp(page);
+  const { id } = await practise(page, person);
+  await addMissing(person);
+  await open(page, `/app/debate/${id}/map`);
+  for (const view of ['Map', 'Outline']) {
+    await page.getByText(view, { exact: true }).click();
+    await expect(page.getByText('AI-added', { exact: true }).first()).toBeVisible();
+    await check(page, view);
+  }
 });

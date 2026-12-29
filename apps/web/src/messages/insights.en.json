@@ -282,5 +282,47 @@
       "action": "Set up a debate"
     },
     "numbers": "What we counted"
+  },
+  "map": {
+    "title": "Map of your argument",
+    "back": "Back to the report",
+    "text": "Your points, and what each one does for or against another. Open a point to see where you said it.",
+    "open": "See the map of your argument",
+    "view": "Show as",
+    "views": {
+      "map": "Map",
+      "outline": "Outline"
+    },
+    "types": {
+      "position": "Position",
+      "claim": "Claim",
+      "reason": "Reason",
+      "evidence": "Evidence",
+      "assumption": "Assumption",
+      "counterargument": "Counterargument",
+      "rebuttal": "Rebuttal",
+      "conclusion": "Conclusion"
+    },
+    "edges": {
+      "supports": "supports it",
+      "attacks": "speaks against it",
+      "answers": "answers it",
+      "assumes": "is taken for granted"
+    },
+    "added": "AI-added",
+    "addedText": {
+      "counterargument": "You did not bring this up.",
+      "perspective": "You left this view out.",
+      "assumption": "You did not say this aloud."
+    },
+    "place": "Where you said it",
+    "about": "What it is about",
+    "legend": "AI-added points have a dashed edge. You did not say them.",
+    "none": {
+      "no_report": "There is no report for this debate yet, so there is nothing to draw.",
+      "older_report": "This report was made before maps existed, and it did not keep what a map needs. Newer debates have one.",
+      "too_little": "There were too few points that belong together. The report has everything that was found."
+    },
+    "noneTitle": "No map for this debate"
   }
 }

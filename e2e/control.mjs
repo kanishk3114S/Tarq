@@ -66,6 +66,15 @@ export async function startControl(options) {
       const user = await db.collection('users').findOne({ email });
       await addSpeech(db, user._id);
     },
+    /** A judge that found something missing. The stand-in never does. */
+    '/add-missing': async (email) => {
+      const newest = await newestOf(email);
+      const missing = {
+        'result.report.missing_perspectives': ['What parents who work early shifts think of it.'],
+        'result.report.missed_counterarguments': ['Buses would have to run twice, and that costs money.'],
+      };
+      await db.collection('debate_evaluations').updateOne({ debate_id: newest._id }, { $set: missing });
+    },
     /** What the link at the end of an email holds. The email itself waits for the morning (NOTIF-01). */
     '/unsubscribe-token': async (email) => {
       const user = await db.collection('users').findOne({ email });
