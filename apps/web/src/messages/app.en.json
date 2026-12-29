@@ -18,7 +18,7 @@
     "history": "History",
     "progress": "Progress",
     "profile": "Profile",
-    "admin": "Topics",
+    "admin": "Admin",
     "settings": "Settings",
     "signOut": "Sign out"
   },
@@ -77,7 +77,21 @@
     "TTS_FAILED": "The voice is not available. You can read the answer.",
     "EVALUATION_FAILED": "The report could not be made. Try again.",
     "PROVIDER_TIMEOUT": "That took too long. Try again.",
-    "CAPACITY_REACHED": "TARQ is full right now. Try again in a while."
+    "CAPACITY_REACHED": "TARQ is full right now. Try again in a while.",
+    "because": {
+      "mode_paused": "This mode is taking a break. Your setup is saved.",
+      "registrations_paused": "New accounts are closed for a while. If you have one, you can sign in as always.",
+      "custom_topics_paused": "Own topics are taking a break. Pick one of ours.",
+      "provider_paused": "This is taking a short break. What you said is safe. Try again in a while.",
+      "spend_full": "TARQ has used what it can spend today. New debates open again tomorrow. Your setup is saved.",
+      "wrong_status": "This account is in another state by now. Load it again.",
+      "yourself": "You cannot do this to your own account.",
+      "admin": "This is another admin. Take that role away first.",
+      "cannot_run": "This server cannot run that version. Change its configuration first.",
+      "not_calibrated": "This version was never calibrated.",
+      "gates_open": "This version has not passed every gate.",
+      "not_active": "Only a published topic can be planned."
+    }
   },
   "form": {
     "name": "Full name",
@@ -601,7 +615,6 @@
     "minutes": "{count} minutes",
     "minute": "1 minute",
     "rounds": "{count} rounds",
-    "soon": "Coming soon",
     "inputs": {
       "voice": "Voice",
       "text": "Text"
@@ -623,7 +636,12 @@
       "safety_stop": ["We stopped here", "Your words matter more than a score right now."],
       "judge_failed": ["No score this time", "We could not check our own feedback well enough to show it."]
     },
-    "help": "If you are in danger or thinking about hurting yourself, talk to somebody now. In India call 112, or 14416 for Tele-MANAS, free at any time."
+    "help": "If you are in danger or thinking about hurting yourself, talk to somebody now. In India call 112, or 14416 for Tele-MANAS, free at any time.",
+    "closed": {
+      "soon": "Coming soon",
+      "paused": "On a break",
+      "full": "Back tomorrow"
+    }
   },
   "setup": {
     "title": "New debate",
@@ -674,7 +692,6 @@
     "save": "Save setup",
     "saving": "Saving",
     "starting": "Starting",
-    "soon": "{mode} is coming soon. You can save this setup now, and it is kept for 24 hours.",
     "saved": "Setup saved.",
     "calmer": "A sensitive topic needs a calmer opponent, so Aggressive is not available.",
     "picker": {
@@ -719,7 +736,14 @@
       "title": "From last time",
       "earlier": "The report",
       "switched": "You argued the other side of this before. This one is on your own, for {minutes} minutes."
-    }
+    },
+    "closed": {
+      "soon": "{mode} is coming soon. You can save this setup now, and it is kept for 24 hours.",
+      "paused": "{mode} is taking a break. You can save this setup now, and it is kept for 24 hours.",
+      "full": "TARQ has used what it can spend today. New debates open again tomorrow. You can save this setup now."
+    },
+    "noVoices": "Voices are taking a break. The answers are here to read.",
+    "noOwn": "Writing your own topic is taking a break."
   },
   "debate": {
     "back": "All debates",
@@ -736,7 +760,7 @@
     "attempt": "Attempt",
     "quota": "Today",
     "draft": "Your setup is saved until {time}.",
-    "draftSoon": "{mode} is coming soon. Your setup is saved until {time}.",
+    "draftSoon": "{mode} is not open right now. Your setup is saved until {time}.",
     "start": "Start debate",
     "starting": "Starting",
     "edit": "Change setup",
@@ -795,105 +819,6 @@
     "moreFailed": "The rest didn't load.",
     "deleteLabel": "Delete: {topic}",
     "score": "Score {score}"
-  },
-  "admin": {
-    "title": "Topics",
-    "new": "New topic",
-    "editTitle": "Edit topic",
-    "back": "All topics",
-    "openUntil": "Open until {time}",
-    "stepUp": {
-      "title": "Confirm it is you",
-      "text": "The topic editor opens for 12 hours after you enter a code. We send it to your email address.",
-      "send": "Send code",
-      "sending": "Sending",
-      "label": "Six-digit code",
-      "action": "Open the editor",
-      "checking": "Checking"
-    },
-    "status": {
-      "draft": "Draft",
-      "active": "Published",
-      "retired": "Retired"
-    },
-    "filters": {
-      "label": "Filters",
-      "search": "Search titles",
-      "status": "Status",
-      "category": "Category",
-      "any": "All",
-      "apply": "Show results"
-    },
-    "empty": {
-      "title": "No topics match",
-      "text": "Try another word or filter."
-    },
-    "more": "Show more",
-    "loadingMore": "Loading",
-    "needsNative": "Needs a native reader",
-    "moves": {
-      "active": "Publish",
-      "draft": "Back to draft",
-      "retired": "Retire"
-    },
-    "publish": {
-      "title": "Publish this topic?",
-      "text": "By publishing you say that you have read it, that both sides are fair, and that every fact has a source. Your name is kept with this decision.",
-      "action": "Publish"
-    },
-    "retire": {
-      "title": "Retire this topic?",
-      "text": "Nobody gets it for a new debate. Debates that used it stay as they are.",
-      "action": "Retire"
-    },
-    "moved": "Topic is now: {status}.",
-    "moving": "Saving",
-    "save": "Save as draft",
-    "saving": "Saving",
-    "saved": "Saved as a draft.",
-    "returns": "Saving puts a published topic back to draft, because new words need a new review.",
-    "fields": {
-      "slug": "Address",
-      "slugHelp": "Small letters, numbers and hyphens.",
-      "slugInvalid": "Use small letters, numbers and single hyphens.",
-      "title": "Title",
-      "background": "Background",
-      "for": "One argument for",
-      "against": "One argument against",
-      "category": "Category",
-      "difficulty": "Difficulty",
-      "sensitivity": "Sensitivity",
-      "needsNative": "A native reader still has to check the Hindi and Hinglish",
-      "needsNativeText": "People see a note next to the title until this is off.",
-      "short": "Use at least {min} characters.",
-      "long": "Use at most {max} characters.",
-      "words": "Use at most 60 words.",
-      "pair": "Fill in both arguments or none."
-    },
-    "sensitivities": {
-      "standard": "Standard",
-      "careful": "Careful"
-    },
-    "languages": {
-      "en": "English",
-      "hi": "Hindi",
-      "hi-Latn": "Hinglish"
-    },
-    "optional": "Background and arguments are optional here. English is shown when they are missing.",
-    "sources": {
-      "title": "Facts with sources",
-      "text": "Up to 6. A debate may only quote facts from this list.",
-      "add": "Add a fact",
-      "remove": "Remove fact {number}",
-      "legend": "Fact {number}",
-      "fact": "Fact",
-      "source": "Source",
-      "url": "Link",
-      "publisher": "Publisher",
-      "urlInvalid": "Use a full link that starts with https://",
-      "incomplete": "Fill in every field of each fact, or remove it."
-    },
-    "settings": "About this topic"
   },
   "streak": {
     "day": "day in a row",

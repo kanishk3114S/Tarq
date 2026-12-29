@@ -106,6 +106,10 @@ export function createAccount({
     /** Ends every session now and deletes after the waiting time, unless the person signs in again. */
     async scheduleDeletion(user, code, visit) {
       await otp.verify({ purpose: 'delete_account', email: user.email, code });
+      return this.startDeletion(user, visit);
+    },
+    /** @param {any} user @param {import('../auth/sessions.js').Visit} visit @param {(session: import('mongoose').ClientSession) => Promise<any>} [also] In the same transaction. */
+    async startDeletion(user, visit, also) {
       const runAfter = new Date(Date.now() + limits.deletion_grace_days * DAY_MS);
       await inTransaction(db, async (session) => {
         if (!(await users.setStatus(user._id, 'active', 'deleting', session))) {
@@ -123,6 +127,7 @@ export function createAccount({
         await sessionRepository.endAll(user._id, 'deleting', { session });
         const data = { at: runAfter.toISOString() };
         await mailer.notify({ to: user.email, template: 'deletion_scheduled', data }, visit.requestId, session);
+        await also?.(session);
       });
       logger.info({ event: 'account.deletion_scheduled', user_id: String(user._id) });
       return { status: 'scheduled', scheduled_for: runAfter.toISOString() };

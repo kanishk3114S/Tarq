@@ -112,7 +112,7 @@ function QuickStart({ setups }) {
   return (
     <div className="@container">
       <ul className="stagger mt-3 grid gap-5 @measure:grid-cols-3">
-        {Object.entries(setups).map(([mode, { available, from, defaults }]) => (
+        {Object.entries(setups).map(([mode, { reason, from, defaults }]) => (
           <li key={mode} className="mini lift">
             {SHEETS[mode].map((color, index) => (
               <span
@@ -125,7 +125,7 @@ function QuickStart({ setups }) {
             <Surface className="flex w-full flex-col p-5">
               <h3 className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                 <span className="display text-24">{modes[mode]}</span>
-                {!available && <Badge>{words.soon}</Badge>}
+                {reason && <Badge>{words.closed[reason]}</Badge>}
               </h3>
               <p className="mt-2 text-14 text-muted">{home.modeTexts[mode]}</p>
               <p className="mt-3 text-14">

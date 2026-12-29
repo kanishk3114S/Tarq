@@ -1,0 +1,88 @@
+{
+  "schema": "admin-job-list",
+  "valid": [
+    {
+      "name": "usual",
+      "payload": {
+        "kept_days": 14,
+        "queues": [
+          {
+            "name": "evaluation",
+            "waiting": 0,
+            "active": 0,
+            "delayed": 0,
+            "failed": 1
+          }
+        ],
+        "jobs": [
+          {
+            "queue": "evaluation",
+            "id": "eval.dbt_1.1.r1",
+            "name": "evaluate",
+            "attempts": 3,
+            "code": "EVALUATION_FAILED",
+            "resource_id": "evl_1",
+            "request_id": "req_1",
+            "failed_at": "2026-12-29T10:00:00.000Z"
+          }
+        ]
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "unknown field",
+      "payload": {
+        "kept_days": 14,
+        "queues": [
+          {
+            "name": "evaluation",
+            "waiting": 0,
+            "active": 0,
+            "delayed": 0,
+            "failed": 1
+          }
+        ],
+        "jobs": [
+          {
+            "queue": "evaluation",
+            "id": "eval.dbt_1.1.r1",
+            "name": "evaluate",
+            "attempts": 3,
+            "code": "EVALUATION_FAILED",
+            "resource_id": "evl_1",
+            "request_id": "req_1",
+            "failed_at": "2026-12-29T10:00:00.000Z"
+          }
+        ],
+        "transcript": "what they said"
+      }
+    },
+    {
+      "name": "no kept_days",
+      "payload": {
+        "queues": [
+          {
+            "name": "evaluation",
+            "waiting": 0,
+            "active": 0,
+            "delayed": 0,
+            "failed": 1
+          }
+        ],
+        "jobs": [
+          {
+            "queue": "evaluation",
+            "id": "eval.dbt_1.1.r1",
+            "name": "evaluate",
+            "attempts": 3,
+            "code": "EVALUATION_FAILED",
+            "resource_id": "evl_1",
+            "request_id": "req_1",
+            "failed_at": "2026-12-29T10:00:00.000Z"
+          }
+        ]
+      }
+    }
+  ]
+}

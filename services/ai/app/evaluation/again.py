@@ -38,7 +38,7 @@ class SecondLook:
         self, llm: LLMProvider, slots: Mapping[str, Mapping[str, Any]], rubrics: Mapping[str, Any]
     ) -> None:
         self._llm, self._options, self._rubrics = llm, slots[SLOT], rubrics
-        self._version = evaluator_version(rubrics["version"], slots)
+        self._version = evaluator_version(rubrics, slots)
 
     async def _ask(
         self, contract: str, system: str, body: Mapping[str, Any]

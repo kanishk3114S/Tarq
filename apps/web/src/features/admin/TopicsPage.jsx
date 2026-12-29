@@ -8,11 +8,12 @@ import { Surface } from '../../components/ui/InteractiveSurface.jsx';
 import { Input, Select } from '../../components/ui/Field.jsx';
 import { errorText } from '../../lib/errors.js';
 import { dayAndTime, fill } from '../../lib/format.js';
+import copy from '../../messages/admin.en.json';
 import messages from '../../messages/app.en.json';
 import { Loaded } from '../settings/parts.jsx';
-import { AdminGate } from './StepUp.jsx';
+import { AdminPage } from './AdminPage.jsx';
 
-const { admin: copy, categories, onboarding } = messages;
+const { categories, onboarding } = messages;
 const TONES = { draft: 'warn', active: 'good', retired: 'neutral' };
 export const StatusBadge = ({ status }) => (
   <span key={status} className="enter-pop inline-flex">
@@ -81,12 +82,9 @@ function Topics({ access }) {
   );
   const query = usePages(['admin', 'topics'], '/admin/topics', active, 'topics');
   return (
-    <div className="page-x py-8">
+    <>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="display text-title">{copy.title}</h1>
-          <p className="text-14 text-muted">{fill(copy.openUntil, { time: dayAndTime(access.open_until) })}</p>
-        </div>
+        <p className="text-14 text-muted">{fill(copy.openUntil, { time: dayAndTime(access.open_until) })}</p>
         <ActionLink to="/admin/topics/new">{copy.new}</ActionLink>
       </div>
       <div className="mt-6">
@@ -123,10 +121,14 @@ function Topics({ access }) {
           {copy.more}
         </Button>
       )}
-    </div>
+    </>
   );
 }
 
 export default function TopicsPage() {
-  return <AdminGate>{(access) => <Topics access={access} />}</AdminGate>;
+  return (
+    <AdminPage area="topics" title={copy.title}>
+      {(access) => <Topics access={access} />}
+    </AdminPage>
+  );
 }

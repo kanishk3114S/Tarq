@@ -38,6 +38,7 @@ export function createRepairs({
   ai,
   own,
   refOf,
+  spend,
   product,
   hurry,
   logger,
@@ -165,6 +166,7 @@ export function createRepairs({
       const { debate, evaluation } = await reportOf(user._id, debateId);
       const weak = evaluation.result.report.weakest.find(({ unit_id: unit }) => unit === body.argument_unit_id);
       if (!weak) throw new AppError('NOT_FOUND', 'That is not one of your weakest arguments.');
+      await spend.assertRoom();
       const written = body.input_type === 'text';
       if (written && wordsOf(body.content).length < LEAST_WORDS) throw tooShort();
       const id = newResourceId('rep');

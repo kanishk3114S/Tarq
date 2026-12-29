@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/admin-review.schema.json",
+  "title": "One of them, only where the person shared it",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "debate_id",
+    "mode",
+    "language",
+    "evaluator_version",
+    "reason",
+    "shared",
+    "at",
+    "title",
+    "user_position",
+    "overall",
+    "verdict",
+    "criteria",
+    "turns"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^evl_[0-9a-f]{32}$"
+    },
+    "debate_id": {
+      "type": "string",
+      "pattern": "^dbt_[0-9a-f]{32}$"
+    },
+    "mode": {
+      "anyOf": [
+        {
+          "enum": ["solo", "duo", "group"]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "language": {
+      "anyOf": [
+        {
+          "enum": ["en", "hi", "hi-Latn"]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "evaluator_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "reason": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "shared": {
+      "const": true
+    },
+    "at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "user_position": {
+      "enum": ["for", "against", "explore"]
+    },
+    "overall": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "verdict": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "criteria": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "name", "level", "reason"],
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{1,60}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "turns": {
+      "type": "array",
+      "maxItems": 300,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "participant", "content"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "participant": {
+            "enum": ["user", "opponent", "agent_a", "agent_b", "moderator"]
+          },
+          "content": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 20000
+          }
+        }
+      }
+    }
+  }
+}

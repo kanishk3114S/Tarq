@@ -34,6 +34,7 @@
     "contracts:js": "npm test -w @tarq/api -- test/contracts.test.js",
     "contracts:py": "node infra/scripts/py.mjs -m pytest tests/test_contracts.py",
     "role": "node infra/scripts/command.mjs set-role",
+    "calibration:import": "node infra/scripts/command.mjs import-calibration",
     "migrate": "node infra/scripts/command.mjs migrate",
     "rebuild:statistics": "node infra/scripts/command.mjs rebuild-statistics",
     "e2e": "npm test -w @tarq/e2e",

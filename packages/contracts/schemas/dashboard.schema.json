@@ -430,10 +430,13 @@
                 "solo": {
                   "type": "object",
                   "additionalProperties": false,
-                  "required": ["available", "from", "defaults"],
+                  "required": ["available", "reason", "from", "defaults"],
                   "properties": {
                     "available": {
                       "type": "boolean"
+                    },
+                    "reason": {
+                      "enum": ["soon", "paused", "full", null]
                     },
                     "from": {
                       "enum": ["last_debate", "profile"]
@@ -522,10 +525,13 @@
                 "duo": {
                   "type": "object",
                   "additionalProperties": false,
-                  "required": ["available", "from", "defaults"],
+                  "required": ["available", "reason", "from", "defaults"],
                   "properties": {
                     "available": {
                       "type": "boolean"
+                    },
+                    "reason": {
+                      "enum": ["soon", "paused", "full", null]
                     },
                     "from": {
                       "enum": ["last_debate", "profile"]
@@ -614,10 +620,13 @@
                 "group": {
                   "type": "object",
                   "additionalProperties": false,
-                  "required": ["available", "from", "defaults"],
+                  "required": ["available", "reason", "from", "defaults"],
                   "properties": {
                     "available": {
                       "type": "boolean"
+                    },
+                    "reason": {
+                      "enum": ["soon", "paused", "full", null]
                     },
                     "from": {
                       "enum": ["last_debate", "profile"]

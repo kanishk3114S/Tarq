@@ -59,10 +59,19 @@ export const APP_PAGES = [
   { path: 'progress', Page: lazy(() => import('../features/progress/ProgressPage.jsx')) },
 ];
 
-/** For editors, below `/admin`. Own chunks, so nobody else downloads them (ADMIN-02). */
+/** For editors and admins, below `/admin`. Own chunks, so nobody else downloads them (ADMIN-02). */
 export const ADMIN_PAGES = [
   { path: 'topics', Page: lazy(() => import('../features/admin/TopicsPage.jsx')) },
   { path: 'topics/:id', Page: lazy(() => import('../features/admin/TopicEditorPage.jsx')) },
+  { path: 'daily', Page: lazy(() => import('../features/admin/DailyPlanPage.jsx')) },
+  { path: 'users', Page: lazy(() => import('../features/admin/UsersPage.jsx')) },
+  { path: 'users/:id', Page: lazy(() => import('../features/admin/UserPage.jsx')) },
+  { path: 'reviews', Page: lazy(() => import('../features/admin/ReviewsPage.jsx')) },
+  { path: 'reviews/:id', Page: lazy(() => import('../features/admin/ReviewPage.jsx')) },
+  { path: 'jobs', Page: lazy(() => import('../features/admin/JobsPage.jsx')) },
+  { path: 'spend', Page: lazy(() => import('../features/admin/SpendPage.jsx')) },
+  { path: 'switches', Page: lazy(() => import('../features/admin/SwitchesPage.jsx')) },
+  { path: 'evaluator', Page: lazy(() => import('../features/admin/EvaluatorPage.jsx')) },
 ];
 
 /** Tools for us. `__DEV_PAGES__` is false in production builds, which removes these imports and their chunks. */

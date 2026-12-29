@@ -91,8 +91,8 @@
       "description": "How your skills change over time."
     },
     "/admin": {
-      "title": "Topic editor | TARQ",
-      "description": "For people who write and review topics."
+      "title": "Admin | TARQ",
+      "description": "For the people who look after TARQ."
     },
     "404": {
       "title": "Page not found | TARQ",

@@ -1,0 +1,24 @@
+{
+  "schema": "admin-review-resolve-request",
+  "valid": [
+    {
+      "name": "usual",
+      "payload": {
+        "note": "The judge was right."
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "unknown field",
+      "payload": {
+        "note": "The judge was right.",
+        "transcript": "what they said"
+      }
+    },
+    {
+      "name": "no note",
+      "payload": {}
+    }
+  ]
+}

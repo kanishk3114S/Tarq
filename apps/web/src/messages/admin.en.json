@@ -1,0 +1,436 @@
+{
+  "areas": {
+    "label": "Admin areas",
+    "topics": "Topics",
+    "daily": "Daily plan",
+    "users": "People",
+    "reviews": "Reviews",
+    "jobs": "Failed jobs",
+    "spend": "Spending",
+    "switches": "Switches",
+    "evaluator": "Evaluator"
+  },
+  "common": {
+    "reason": "Reason",
+    "reasonHelp": "Kept with your name in the log.",
+    "reasonShort": "Say it in at least 5 characters.",
+    "reasonLong": "Use at most 300 characters.",
+    "cancel": "Cancel",
+    "saving": "Saving",
+    "never": "Never",
+    "none": "None",
+    "unpriced": "Calls without a known price: {count}"
+  },
+  "title": "Topics",
+  "new": "New topic",
+  "editTitle": "Edit topic",
+  "back": "All topics",
+  "openUntil": "Open until {time}",
+  "stepUp": {
+    "title": "Confirm it is you",
+    "text": "This part of TARQ opens for 12 hours after you enter a code. We send it to your email address.",
+    "send": "Send code",
+    "sending": "Sending",
+    "label": "Six-digit code",
+    "action": "Open",
+    "checking": "Checking"
+  },
+  "status": {
+    "draft": "Draft",
+    "active": "Published",
+    "retired": "Retired"
+  },
+  "filters": {
+    "label": "Filters",
+    "search": "Search titles",
+    "status": "Status",
+    "category": "Category",
+    "any": "All",
+    "apply": "Show results"
+  },
+  "empty": {
+    "title": "No topics match",
+    "text": "Try another word or filter."
+  },
+  "more": "Show more",
+  "loadingMore": "Loading",
+  "needsNative": "Needs a native reader",
+  "moves": {
+    "active": "Publish",
+    "draft": "Back to draft",
+    "retired": "Retire"
+  },
+  "publish": {
+    "title": "Publish this topic?",
+    "text": "By publishing you say that you have read it, that both sides are fair, and that every fact has a source. Your name is kept with this decision.",
+    "action": "Publish"
+  },
+  "retire": {
+    "title": "Retire this topic?",
+    "text": "Nobody gets it for a new debate. Debates that used it stay as they are.",
+    "action": "Retire"
+  },
+  "moved": "Topic is now: {status}.",
+  "moving": "Saving",
+  "save": "Save as draft",
+  "saving": "Saving",
+  "saved": "Saved as a draft.",
+  "returns": "Saving puts a published topic back to draft, because new words need a new review.",
+  "fields": {
+    "slug": "Address",
+    "slugHelp": "Small letters, numbers and hyphens.",
+    "slugInvalid": "Use small letters, numbers and single hyphens.",
+    "title": "Title",
+    "background": "Background",
+    "for": "One argument for",
+    "against": "One argument against",
+    "category": "Category",
+    "difficulty": "Difficulty",
+    "sensitivity": "Sensitivity",
+    "needsNative": "A native reader still has to check the Hindi and Hinglish",
+    "needsNativeText": "People see a note next to the title until this is off.",
+    "short": "Use at least {min} characters.",
+    "long": "Use at most {max} characters.",
+    "words": "Use at most 60 words.",
+    "pair": "Fill in both arguments or none."
+  },
+  "sensitivities": {
+    "standard": "Standard",
+    "careful": "Careful"
+  },
+  "languages": {
+    "en": "English",
+    "hi": "Hindi",
+    "hi-Latn": "Hinglish"
+  },
+  "optional": "Background and arguments are optional here. English is shown when they are missing.",
+  "sources": {
+    "title": "Facts with sources",
+    "text": "Up to 6. A debate may only quote facts from this list.",
+    "add": "Add a fact",
+    "remove": "Remove fact {number}",
+    "legend": "Fact {number}",
+    "fact": "Fact",
+    "source": "Source",
+    "url": "Link",
+    "publisher": "Publisher",
+    "urlInvalid": "Use a full link that starts with https://",
+    "incomplete": "Fill in every field of each fact, or remove it."
+  },
+  "settings": "About this topic",
+  "daily": {
+    "title": "Daily plan",
+    "text": "One topic for every day, for everybody. TARQ picks one by itself where nothing is planned.",
+    "gaps": {
+      "one": "1 of the next {all} days has nothing planned.",
+      "many": "{count} of the next {all} days have nothing planned."
+    },
+    "full": "Every one of the next {all} days is planned.",
+    "empty": "Nothing planned",
+    "retired": "No longer published",
+    "choose": "Choose a topic",
+    "change": "Change",
+    "clear": "Leave it to TARQ",
+    "pick": "Topic for {date}",
+    "pickText": "Only published topics can be planned.",
+    "search": "Search titles",
+    "find": "Search",
+    "use": "Use",
+    "none": "No published topic matches.",
+    "saved": "Plan saved."
+  },
+  "users": {
+    "title": "People",
+    "text": "Find somebody by their whole email address, account id or username. You never see what they said, and every change is written down.",
+    "search": "Email, id or username",
+    "find": "Search",
+    "short": "Use at least 3 characters.",
+    "empty": "Nobody found",
+    "emptyText": "Check the spelling. Parts of an address are not enough.",
+    "waiting": "A sign-up is waiting for its code",
+    "waitingText": "This person has not entered the code from the email yet, so there is no account.",
+    "resend": "Send a new code",
+    "sending": "Sending",
+    "resent": "A new code is on its way.",
+    "open": "Open",
+    "back": "All people",
+    "status": {
+      "active": "Active",
+      "suspended": "Suspended",
+      "deleting": "Being deleted"
+    },
+    "roles": {
+      "user": "Member",
+      "content_editor": "Topic editor",
+      "admin": "Admin"
+    },
+    "account": "Account",
+    "fields": {
+      "email": "Email",
+      "id": "Account id",
+      "role": "Role",
+      "joined": "Joined",
+      "active": "Last active",
+      "sessions": "Signed-in devices",
+      "verified": "Email confirmed"
+    },
+    "yes": "Yes",
+    "no": "No",
+    "recent": "Last {days} days",
+    "debates": "Debates",
+    "failedReports": "Failed reports",
+    "usage": "What it cost",
+    "noUsage": "Nothing was used in this time.",
+    "purposes": {
+      "transcript": "Speech to text",
+      "evaluation": "Reports",
+      "opponent": "DUO opponent",
+      "discussion": "GROUP voices",
+      "repair": "Second tries",
+      "voice": "Voices"
+    },
+    "calls": {
+      "one": "1 call",
+      "many": "{count} calls"
+    },
+    "requests": "Export and deletion",
+    "noRequests": "Nothing was asked for.",
+    "types": {
+      "export": "Data export",
+      "deletion": "Deletion"
+    },
+    "states": {
+      "scheduled": "Planned for {time}",
+      "running": "Running",
+      "completed": "Done",
+      "cancelled": "Stopped",
+      "ready": "Ready",
+      "failed": "Failed",
+      "expired": "Expired",
+      "other": "Waiting"
+    },
+    "actions": "Actions",
+    "suspend": "Suspend",
+    "unsuspend": "Lift suspension",
+    "delete": "Delete account",
+    "ask": {
+      "suspend": {
+        "title": "Suspend this account?",
+        "text": "The person is signed out everywhere and cannot sign in. Nothing is deleted."
+      },
+      "unsuspend": {
+        "title": "Lift the suspension?",
+        "text": "The person can sign in again."
+      },
+      "delete": {
+        "title": "Delete this account?",
+        "text": "The person gets an email. Everything is deleted after seven days, unless they sign in before that."
+      }
+    },
+    "done": {
+      "suspend": "Account suspended.",
+      "unsuspend": "Suspension lifted.",
+      "delete": "Deletion planned."
+    },
+    "unavailable": "Admins cannot change their own account or the account of another admin."
+  },
+  "reviews": {
+    "title": "Reviews",
+    "text": "Reports that somebody called unfair. You see the debate only where the person ticked the box to share it, and every look is written down.",
+    "count": {
+      "one": "1 report is waiting",
+      "many": "{count} reports are waiting"
+    },
+    "empty": "Nothing to review",
+    "emptyText": "No report is called unfair right now.",
+    "shared": "Shared",
+    "private": "Not shared",
+    "privateText": "You see the reason only.",
+    "noReason": "No reason given.",
+    "read": "Read the debate",
+    "resolve": "Mark as reviewed",
+    "ask": {
+      "title": "Mark as reviewed?",
+      "text": "It leaves this list. The person is not told."
+    },
+    "note": "What you found",
+    "done": "Marked as reviewed.",
+    "back": "All reviews",
+    "reason": "Why it felt unfair",
+    "verdict": "What the report said",
+    "criteria": "Levels",
+    "words": "What was said",
+    "total": "Total {score}",
+    "noTotal": "No total",
+    "level": "Level {level} of 5",
+    "noLevel": "Not judged",
+    "version": "Evaluator {version}",
+    "speakers": {
+      "user": "The person",
+      "opponent": "Opponent",
+      "agent_a": "Axiom",
+      "agent_b": "Praxis",
+      "moderator": "Moderator"
+    }
+  },
+  "jobs": {
+    "title": "Failed jobs",
+    "text": "Work that gave up after its last try. It stays here for {days} days, with ids and codes only.",
+    "queues": "Queues",
+    "queue": {
+      "turn": "Live answers",
+      "transcription": "Speech to text",
+      "evaluation": "Reports",
+      "media": "Recordings",
+      "email": "Email",
+      "account": "Export and deletion",
+      "maintenance": "Upkeep"
+    },
+    "columns": {
+      "queue": "Queue",
+      "waiting": "Waiting",
+      "active": "Running",
+      "failed": "Failed"
+    },
+    "list": "Gave up",
+    "empty": "No failed jobs",
+    "emptyText": "Everything that was started has finished.",
+    "attempts": {
+      "one": "1 try",
+      "many": "{count} tries"
+    },
+    "retry": "Run again",
+    "retrying": "Starting",
+    "retried": "The job runs again.",
+    "discard": "Discard",
+    "ask": {
+      "title": "Discard this job?",
+      "text": "It is not run again. This cannot be undone."
+    },
+    "discarded": "Job discarded.",
+    "resource": "For {id}",
+    "request": "Request {id}"
+  },
+  "spend": {
+    "title": "Spending",
+    "text": "Estimated from our price list of {date}, at {rate} rupees for a dollar. Compare it with the invoices every month.",
+    "stages": {
+      "normal": "Within the limit",
+      "alert": "Over 70% of the daily limit",
+      "saving": "Over 90%: GROUP is silent and DUO starts in writing",
+      "full": "Limit reached: nobody can start anything new today"
+    },
+    "noCap": "None is set, so nothing stops by itself. Set one below.",
+    "used": "{spent} of {cap} used today",
+    "today": "Today",
+    "month": "This month",
+    "total": "Total",
+    "provider": "Provider",
+    "mode": "Mode",
+    "columns": {
+      "name": "Name",
+      "cost": "Cost",
+      "calls": "Calls"
+    },
+    "modes": {
+      "solo": "SOLO",
+      "duo": "DUO",
+      "group": "GROUP",
+      "other": "Other work"
+    },
+    "people": "Per person",
+    "peopleCount": {
+      "one": "1 person used something",
+      "many": "{count} people used something"
+    },
+    "percentile": {
+      "50": "Half of them cost at most",
+      "90": "9 in 10 cost at most",
+      "99": "99 in 100 cost at most"
+    },
+    "highest": "The most one person cost",
+    "nothing": "Nothing was used yet.",
+    "limits": "Limits",
+    "limitsText": "In rupees. Leave a field empty for no limit. Reports and debates that already run always finish.",
+    "ceiling": "For one debate",
+    "daily": "For everybody, per day",
+    "save": "Change limits",
+    "invalid": "Use a number from 0 to 1,000,000, or leave it empty.",
+    "ask": {
+      "title": "Change the limits?",
+      "text": "It works at once for new debates."
+    },
+    "saved": "Limits changed.",
+    "noCapTitle": "Daily limit"
+  },
+  "switches": {
+    "title": "Switches",
+    "text": "Turn something off without a new release. It takes up to 30 seconds. Debates that already run may finish, and people see an honest note.",
+    "groups": {
+      "features": "Features",
+      "modes": "Modes",
+      "providers": "Providers"
+    },
+    "keys": {
+      "tts": ["Voices", "Answers come in writing only."],
+      "custom_topics": ["Own topics", "People pick from our list only."],
+      "registrations": ["New accounts", "Nobody can register. Everybody else signs in as always."],
+      "mode_solo": ["SOLO", "Nobody can start one."],
+      "mode_duo": ["DUO", "Nobody can start one."],
+      "mode_group": ["GROUP", "Nobody can start one."]
+    },
+    "whenOff": "When off: {text}",
+    "notOpen": "Closed in the configuration, so nobody can start one either way.",
+    "uses": "Used for {uses}. Modes that need it cannot start while it is off.",
+    "slots": {
+      "stt": "speech to text",
+      "tts": "voices",
+      "opponent": "the DUO opponent",
+      "group_agent": "GROUP",
+      "judge": "judging",
+      "report_writer": "reports",
+      "classifier": "checking topics"
+    },
+    "changed": "Changed {time}",
+    "ask": {
+      "off": "Turn off {name}?",
+      "on": "Turn on {name}?"
+    },
+    "off": "Turn off",
+    "on": "Turn on",
+    "done": {
+      "off": "{name} is off.",
+      "on": "{name} is on."
+    }
+  },
+  "evaluator": {
+    "title": "Evaluator",
+    "text": "A version names everything that can move a score. A new one goes live only after a calibration run that passes every gate.",
+    "inUse": "In use",
+    "notActive": "The version in use was never activated. It comes from the configuration.",
+    "status": {
+      "draft": "Draft",
+      "active": "Active",
+      "retired": "Retired"
+    },
+    "model": "Model",
+    "noise": "Noise band",
+    "points": "{count} points",
+    "calibration": "Calibration",
+    "notCalibrated": "Not calibrated yet.",
+    "run": "{items} items, {runs} runs each",
+    "gate": "Limit {limit}",
+    "passed": "Passed",
+    "failed": "Failed",
+    "unknown": "Not measured",
+    "cannotRun": "This server cannot run it. Change its configuration first.",
+    "needs": "It can be activated after a calibration run that passes every gate.",
+    "activate": "Activate",
+    "back": "Go back to this one",
+    "ask": {
+      "title": "Use this version?",
+      "text": "New reports are made with it. Earlier reports stay as they are, and progress shows where the version changed."
+    },
+    "done": "New reports use this version now."
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/admin-user.schema.json",
+  "title": "One person for support: numbers and states, never what they said (PRD 26)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "email",
+    "username",
+    "role",
+    "status",
+    "created_at",
+    "email_verified",
+    "last_active_at",
+    "sessions",
+    "recent_days",
+    "debates",
+    "usage",
+    "health"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{24}$"
+    },
+    "email": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 254
+    },
+    "username": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "role": {
+      "enum": ["user", "content_editor", "admin"]
+    },
+    "status": {
+      "enum": ["active", "suspended", "deleting"]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "email_verified": {
+      "type": "boolean"
+    },
+    "last_active_at": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "sessions": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "recent_days": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "debates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["solo", "duo", "group"],
+      "properties": {
+        "solo": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "duo": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "group": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "usage": {
+      "type": "array",
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["purpose", "cost_inr", "calls", "unpriced"],
+        "properties": {
+          "purpose": {
+            "enum": ["transcript", "evaluation", "opponent", "discussion", "repair", "voice"]
+          },
+          "cost_inr": {
+            "type": "number",
+            "minimum": 0
+          },
+          "calls": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unpriced": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "health": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["failed_reports", "requests"],
+      "properties": {
+        "failed_reports": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "requests": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "status", "requested_at", "run_after"],
+            "properties": {
+              "type": {
+                "enum": ["deletion", "export"]
+              },
+              "status": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 30
+              },
+              "requested_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "run_after": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

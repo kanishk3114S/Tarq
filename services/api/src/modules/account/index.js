@@ -20,7 +20,8 @@ import { createNotifications } from '../notifications/service.js';
 
 /** Everything about who somebody is, wired together (PRD 18, 19). */
 export function createAccounts(dependencies) {
-  const { ai, db, redis, queues, outbox, idempotency, email, storage, config, product, logger } = dependencies;
+  const { ai, db, redis, queues, outbox, idempotency, email, storage, config, product, logger, switches } =
+    dependencies;
   const { auth: limits, account: accountLimits } = product.limits;
   const secret = config.payloadSecret;
   const userRepository = createUserRepository(db);
@@ -94,6 +95,8 @@ export function createAccounts(dependencies) {
       notificationRepository.model,
     ],
     userRepository,
+    /** For the admin area, which is wired after everything else. */
+    support: { sessionRepository, requests },
     services: {
       notifications,
       mailer,
@@ -105,6 +108,7 @@ export function createAccounts(dependencies) {
         sessions,
         registration: createRegistration({
           ...shared,
+          switches,
           consents,
           sessions,
           secret,

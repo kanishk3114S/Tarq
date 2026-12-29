@@ -4,11 +4,40 @@
   "title": "Scoring rubrics (PRD 9, 10). Weights must total 100 per mode; both services check this at start",
   "type": "object",
   "additionalProperties": false,
-  "required": ["version", "modes"],
+  "required": ["version", "evaluator", "modes"],
   "properties": {
     "version": {
       "type": "integer",
       "minimum": 1
+    },
+    "evaluator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["judge_prompt", "writer_prompt", "writer_prompts", "scoring"],
+      "description": "Raise a number when prompts, anchors or the arithmetic change: scores are then no longer comparable (TRUST-03). `writer_prompts` are the ones that still work and can be gone back to.",
+      "properties": {
+        "judge_prompt": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "writer_prompt": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "writer_prompts": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "scoring": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
     },
     "modes": {
       "type": "object",

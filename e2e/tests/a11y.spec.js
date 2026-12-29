@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { AUTH_PATHS, PUBLIC_PATHS } from '../ports.mjs';
-import { addMissing, addSpeech, practise, signUp } from './people.js';
+import { ADMIN_PATHS, addMissing, addSpeech, practise, signUp, signUpAdmin } from './people.js';
 import { expect, open, test } from './test.js';
 
 test.use({ allowedErrors: [[/404 \(Not Found\)/, /missing\.webm/, /Failed to load resource/], { option: true }] });
@@ -69,6 +69,25 @@ test('no screen behind the sign-in has findings', async ({ page }) => {
     await expect(page.locator('[aria-busy=true]')).toHaveCount(0);
     await check(page, path);
   }
+});
+
+test('no admin screen has findings, and neither has the question for a reason', async ({ page }) => {
+  test.slow();
+  await signUpAdmin(page);
+  for (const path of ADMIN_PATHS) {
+    await open(page, path);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+    await expect(page.locator('[aria-busy=true]')).toHaveCount(0);
+    await check(page, path);
+  }
+  await open(page, '/admin/switches');
+  const voices = page.getByRole('switch', { name: 'Voices' });
+  await voices.focus();
+  await page.keyboard.press('Space');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await check(page, 'the reason');
+  await page.keyboard.press('Escape');
+  await expect(voices).toBeFocused();
 });
 
 test('the skip link is the first stop and moves focus to the content', async ({ page, isMobile }) => {

@@ -1,0 +1,54 @@
+{
+  "schema": "admin-switch-list",
+  "valid": [
+    {
+      "name": "usual",
+      "payload": {
+        "switches": [
+          {
+            "key": "tts",
+            "on": true,
+            "uses": [],
+            "updated_at": null
+          },
+          {
+            "key": "provider_fake",
+            "on": false,
+            "uses": ["judge", "stt"],
+            "updated_at": "2026-12-29T10:00:00.000Z"
+          }
+        ],
+        "open_modes": ["solo"]
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "unknown field",
+      "payload": {
+        "switches": [
+          {
+            "key": "tts",
+            "on": true,
+            "uses": [],
+            "updated_at": null
+          },
+          {
+            "key": "provider_fake",
+            "on": false,
+            "uses": ["judge", "stt"],
+            "updated_at": "2026-12-29T10:00:00.000Z"
+          }
+        ],
+        "open_modes": ["solo"],
+        "transcript": "what they said"
+      }
+    },
+    {
+      "name": "no switches",
+      "payload": {
+        "open_modes": ["solo"]
+      }
+    }
+  ]
+}

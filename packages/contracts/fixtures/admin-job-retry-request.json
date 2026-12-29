@@ -1,0 +1,28 @@
+{
+  "schema": "admin-job-retry-request",
+  "valid": [
+    {
+      "name": "usual",
+      "payload": {
+        "queue": "evaluation",
+        "id": "eval.dbt_1.1.r1"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "unknown field",
+      "payload": {
+        "queue": "evaluation",
+        "id": "eval.dbt_1.1.r1",
+        "transcript": "what they said"
+      }
+    },
+    {
+      "name": "no queue",
+      "payload": {
+        "id": "eval.dbt_1.1.r1"
+      }
+    }
+  ]
+}

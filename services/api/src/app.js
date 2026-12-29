@@ -47,6 +47,11 @@ export function createApp({ config, product, logger, checks, cache, services, ss
   if (!config.isProduction)
     api.use('/skeleton', skeletonRoutes(createSkeletonController({ service: services.skeleton, sse })));
 
+  // Everything after this line may ask what is switched on without waiting.
+  api.use(async (_req, _res, next) => {
+    await services.switches.fresh();
+    next();
+  });
   const { auth: authLimits, account: accountLimits } = product.limits;
   const present = (user) => presentUser(user, accountLimits.username_change_days);
   const { auth, users, avatars, account, topics, debates, history, quotas } = services;
@@ -67,7 +72,7 @@ export function createApp({ config, product, logger, checks, cache, services, ss
   );
 
   api.use('/topics', topicRoutes({ sessions: auth.sessions, topics }));
-  const { available_modes: modes } = product.limits.lifecycle;
+  const { modes } = services.switches;
   api.use('/debates', roomRoutes({ services, sse, modes }));
   api.use('/recordings', recordingRoutes(services));
   api.use('/analytics', analyticsRoutes(services));
@@ -87,6 +92,7 @@ export function createApp({ config, product, logger, checks, cache, services, ss
       editor: services.topicEditor,
       practice: services.practice,
       stepUpHours,
+      services,
     }),
   );
 

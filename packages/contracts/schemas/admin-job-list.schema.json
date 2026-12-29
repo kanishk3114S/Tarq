@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/admin-job-list.schema.json",
+  "title": "Queues and jobs that gave up. Ids and codes only (JOB-05)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kept_days", "queues", "jobs"],
+  "properties": {
+    "kept_days": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "queues": {
+      "type": "array",
+      "maxItems": 7,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "waiting", "active", "delayed", "failed"],
+        "properties": {
+          "name": {
+            "enum": ["turn", "transcription", "evaluation", "media", "email", "account", "maintenance"]
+          },
+          "waiting": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "active": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "delayed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "failed": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "jobs": {
+      "type": "array",
+      "maxItems": 400,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["queue", "id", "name", "attempts", "code", "resource_id", "request_id", "failed_at"],
+        "properties": {
+          "queue": {
+            "enum": ["turn", "transcription", "evaluation", "media", "email", "account", "maintenance"]
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "attempts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z_]{2,40}$"
+          },
+          "resource_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "failed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

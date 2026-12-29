@@ -22,7 +22,16 @@ const schema = new Schema(
     revoked_at: { type: Date, default: null },
     revoke_reason: {
       type: String,
-      enum: ['signed_out', 'signed_out_everywhere', 'replaced', 'reused', 'password_changed', 'deleting', null],
+      enum: [
+        'signed_out',
+        'signed_out_everywhere',
+        'replaced',
+        'reused',
+        'password_changed',
+        'deleting',
+        'suspended',
+        null,
+      ],
       default: null,
     },
   },

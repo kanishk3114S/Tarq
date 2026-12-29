@@ -4,7 +4,7 @@
   "title": "What setup starts with in each mode (SETUP-01)",
   "type": "object",
   "additionalProperties": false,
-  "required": ["modes"],
+  "required": ["modes", "voices", "custom_topics"],
   "properties": {
     "modes": {
       "type": "object",
@@ -14,10 +14,13 @@
         "solo": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["available", "from", "defaults"],
+          "required": ["available", "reason", "from", "defaults"],
           "properties": {
             "available": {
               "type": "boolean"
+            },
+            "reason": {
+              "enum": ["soon", "paused", "full", null]
             },
             "from": {
               "enum": ["last_debate", "profile"]
@@ -106,10 +109,13 @@
         "duo": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["available", "from", "defaults"],
+          "required": ["available", "reason", "from", "defaults"],
           "properties": {
             "available": {
               "type": "boolean"
+            },
+            "reason": {
+              "enum": ["soon", "paused", "full", null]
             },
             "from": {
               "enum": ["last_debate", "profile"]
@@ -198,10 +204,13 @@
         "group": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["available", "from", "defaults"],
+          "required": ["available", "reason", "from", "defaults"],
           "properties": {
             "available": {
               "type": "boolean"
+            },
+            "reason": {
+              "enum": ["soon", "paused", "full", null]
             },
             "from": {
               "enum": ["last_debate", "profile"]
@@ -288,6 +297,12 @@
           }
         }
       }
+    },
+    "voices": {
+      "type": "boolean"
+    },
+    "custom_topics": {
+      "type": "boolean"
     }
   }
 }

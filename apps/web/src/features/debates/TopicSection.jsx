@@ -67,9 +67,9 @@ function Topic({ topic, language }) {
 
 /**
  * What the debate is about, and three ways to change it.
- * @param {{query: any, topic: any, language: string, onAnother: () => void, onPick: (topic: any) => void, onOwn: (result: any) => void}} props
+ * @param {{query: any, topic: any, language: string, onAnother: () => void, onPick: (topic: any) => void, onOwn: (result: any) => void, hasOwn: boolean}} props
  */
-export function TopicSection({ query, topic, language, onAnother, onPick, onOwn }) {
+export function TopicSection({ query, topic, language, onAnother, onPick, onOwn, hasOwn }) {
   const [dialog, setDialog] = useState(/** @type {'browse' | 'own' | null} */ (null));
   const close = () => setDialog(null);
   const waiting = (
@@ -104,10 +104,13 @@ export function TopicSection({ query, topic, language, onAnother, onPick, onOwn 
         <Button variant="secondary" onClick={() => setDialog('browse')}>
           {copy.browse}
         </Button>
-        <Button variant="secondary" onClick={() => setDialog('own')}>
-          {copy.own}
-        </Button>
+        {hasOwn && (
+          <Button variant="secondary" onClick={() => setDialog('own')}>
+            {copy.own}
+          </Button>
+        )}
       </div>
+      {!hasOwn && <p className="mt-3 text-14 text-muted">{copy.noOwn}</p>}
       {dialog === 'browse' && (
         <TopicPicker
           language={language}

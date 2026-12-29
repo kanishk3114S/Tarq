@@ -1,5 +1,11 @@
 {
   "version": 1,
+  "evaluator": {
+    "judge_prompt": 1,
+    "writer_prompt": 2,
+    "writer_prompts": [1, 2],
+    "scoring": 1
+  },
   "modes": {
     "solo": [
       {

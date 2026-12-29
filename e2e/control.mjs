@@ -37,6 +37,12 @@ export async function startControl(options) {
     },
     /** Somebody is an editor now, as `npm run role` would make them. */
     '/make-editor': (email) => setRole(db, email, 'content_editor'),
+    '/make-admin': (email) => setRole(db, email, 'admin'),
+    /** A job that gives up at once, because nobody knows its name (JOB-05). */
+    '/fail-job': async (_email, params) => {
+      const id = params.get('id');
+      await maintenance.add('nobody-knows-this', { resource_id: id }, { jobId: id, attempts: 1 });
+    },
     /** The newest debate of this person speaks with the stand-in voice. No real one was reviewed yet (TTS-04). */
     '/give-voice': async (email) => {
       const newest = await newestOf(email);

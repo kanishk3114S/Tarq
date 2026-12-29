@@ -1,5 +1,6 @@
 import { AppError } from '../../platform/errors.js';
 import { userRef } from '../../platform/user-ref.js';
+import { createEvaluatorVersions } from '../evaluations/versions.js';
 import { createEvaluations } from '../evaluations/service.js';
 import { createFairness } from '../evaluations/fairness.js';
 import { createProgress } from '../progress/service.js';
@@ -11,7 +12,6 @@ import { createListener } from '../turns/listen.js';
 import { createRecogniser } from '../turns/recognise.js';
 import { createTurnRepository } from '../turns/repository.js';
 import { createTurns } from '../turns/service.js';
-import { createUsage } from '../usage/repository.js';
 import { createSpending } from '../usage/spending.js';
 import { createReplyAudio } from './audio.js';
 import { createClosing } from './closing.js';
@@ -35,11 +35,10 @@ const LONGEST_ANSWER_MS = 3 * MINUTE_MS;
 export function createRooms(dependencies) {
   const { db, redis, ai, events, outbox, idempotency, config, product, logger, addEraser } = dependencies;
   const { debates, lifecycle, own, recordings, notifications, evaluationRepository, repairRepository } = dependencies;
-  const { users, statistics, practice, quotas } = dependencies;
+  const { users, statistics, practice, quotas, usage, switches, spend, audit } = dependencies;
   const { limits } = product;
   const turns = createTurnRepository(db);
   const transcripts = createTranscriptRepository(db);
-  const usage = createUsage(db);
   const refOf = (userId) => userRef(String(userId), config.userRefSecret);
   const recognise = createRecogniser({ recordings, transcripts, usage, ai, refOf });
   const shared = {
@@ -51,6 +50,8 @@ export function createRooms(dependencies) {
     recognise,
     usage,
     spending: createSpending(usage),
+    switches,
+    spend,
     events,
     ai,
     own,
@@ -62,8 +63,10 @@ export function createRooms(dependencies) {
   };
 
   const fairness = createFairness({ ...shared, evaluations: evaluationRepository, product });
+  const evaluatorVersions = createEvaluatorVersions({ db, evaluations: evaluationRepository, audit, product });
   const evaluations = createEvaluations({
     ...shared,
+    versions: evaluatorVersions,
     fairness,
     evaluations: evaluationRepository,
     notifications,
@@ -105,8 +108,15 @@ export function createRooms(dependencies) {
   const voices = first && second ? { agent_a: first.key, agent_b: second.key, speed: 1 } : null;
   const { announce } = closing;
   const discussions = createDiscussions({ ...shared, group, audio, conclude, announce, hurry, voices });
-  const available = limits.lifecycle.available_modes;
-  const room = createRoom({ ...shared, evaluations, audio, available, hasVoices: voices !== null });
+  const available = switches.modes;
+  const room = createRoom({
+    ...shared,
+    evaluations,
+    audio,
+    available,
+    hasVoices: voices !== null,
+    voicesAreOn: () => switches.voicesAreOn(),
+  });
 
   const forgetThread = (id) =>
     ai.ask({
@@ -176,6 +186,7 @@ export function createRooms(dependencies) {
       replyAudio: audio,
       transcripts: createTranscripts({ ...shared, transcripts }),
       evaluations,
+      evaluatorVersions,
       fairness,
       repairs,
       maps: createMaps({ evaluations: evaluationRepository, own }),

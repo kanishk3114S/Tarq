@@ -17,7 +17,7 @@ const spaces = (text) => text.normalize('NFC').trim().replace(/\s+/g, ' ');
 
 /**
  * The topic catalogue and the check for topics people write themselves (PRD 17).
- * @param {{topics: ReturnType<typeof import('./repository.js').createTopicRepository>, quotas: any, ai: any, secret: string, refSecret: string, limits: any,
+ * @param {{topics: ReturnType<typeof import('./repository.js').createTopicRepository>, quotas: any, ai: any, secret: string, refSecret: string, limits: any, switches: any, spend: any,
  *   recentTopicIds: (userId: any, since: Date) => Promise<string[]>, isProduction: boolean, logger: import('pino').Logger}} dependencies
  */
 export function createTopicService({
@@ -29,6 +29,8 @@ export function createTopicService({
   limits,
   recentTopicIds,
   isProduction,
+  switches,
+  spend,
   logger,
 }) {
   return {
@@ -75,6 +77,9 @@ export function createTopicService({
 
     /** TOPIC-07. Costs one of today's checks, unless the check itself failed. @param {any} user @param {{text: string, language: string}} body @param {string} requestId */
     async check(user, { text, language }, requestId) {
+      await switches.fresh();
+      switches.assertOn('custom_topics', 'Own topics are taking a break. Pick one of ours.');
+      await spend.assertRoom();
       const cleaned = spaces(text);
       if (cleaned.length < MIN_CHARACTERS) {
         throw new AppError('VALIDATION_ERROR', 'Write a full sentence of at least 15 characters.', {

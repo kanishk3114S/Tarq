@@ -21,7 +21,7 @@ function State({ latest }) {
   if (latest?.status === 'preparing')
     return (
       <p className="flex items-center gap-3">
-        <SpinnerIcon className="size-5 shrink-0 spin-slow text-accent" />
+        <SpinnerIcon className="size-5 shrink-0 spin-slow text-text" />
         {copy.preparing}
       </p>
     );

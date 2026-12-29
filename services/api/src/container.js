@@ -6,7 +6,14 @@ import { assertNoEviction, createBlockingRedis, createRedis } from './platform/r
 import { createEmail } from './platform/email.js';
 import { createStorage } from './platform/storage.js';
 import { createAccounts } from './modules/account/index.js';
+import { createAdminUsers } from './modules/admin/users.js';
+import { createJobs } from './modules/admin/jobs.js';
+import { createReviews } from './modules/admin/reviews.js';
 import { createDebates } from './modules/debates/index.js';
+import { createAuditRepository } from './modules/audit/repository.js';
+import { createSpend } from './modules/spend/service.js';
+import { createSwitches, guardedAi } from './modules/switches/service.js';
+import { createUsage } from './modules/usage/repository.js';
 import { createIdempotency } from './modules/idempotency/service.js';
 import { createOutboxRepository } from './modules/outbox/repository.js';
 import { createOutbox } from './modules/outbox/service.js';
@@ -38,7 +45,11 @@ export async function createContainer({ config, product, logger }) {
     const outboxRepository = createOutboxRepository(db);
     const outbox = createOutbox({ repository: outboxRepository, queues, logger });
     const idempotency = createIdempotency({ connection: db, hours: product.limits.api.idempotency_hours });
-    const ai = createAiClient(config.ai);
+    const audit = createAuditRepository(db);
+    const switches = createSwitches({ db, audit, product, logger });
+    const ai = guardedAi(createAiClient(config.ai), switches);
+    const usage = createUsage(db);
+    const spend = createSpend({ usage, switches, product });
     const skeletonRepository = createSkeletonRepository(db);
     const skeleton = createSkeletonService({
       repository: skeletonRepository,
@@ -61,6 +72,7 @@ export async function createContainer({ config, product, logger }) {
       queues,
       outbox,
       idempotency,
+      switches,
       email,
       storage,
       config,
@@ -74,6 +86,10 @@ export async function createContainer({ config, product, logger }) {
       events,
       outbox,
       idempotency,
+      audit,
+      switches,
+      spend,
+      usage,
       recordings: accounts.services.recordings,
       notifications: accounts.services.notifications,
       users: accounts.userRepository,
@@ -88,6 +104,8 @@ export async function createContainer({ config, product, logger }) {
       outboxRepository.model,
       idempotency.model,
       skeletonRepository.model,
+      audit.model,
+      switches.model,
       ...accounts.models,
       ...debates.models,
     ];
@@ -95,8 +113,22 @@ export async function createContainer({ config, product, logger }) {
       await model.createCollection();
       await model.createIndexes();
     }
+    await switches.fresh();
     await warnAboutMigrations(db, logger);
     await debates.services.topics.addStarters();
+    await debates.services.evaluatorVersions.remember();
+    const support = { db, audit, usage, product, logger, ...accounts.support, ...debates.support };
+    const admin = {
+      users: createAdminUsers({
+        ...support,
+        users: accounts.userRepository,
+        account: accounts.services.account,
+        registration: accounts.services.auth.registration,
+        secret: config.userRefSecret,
+      }),
+      reviews: createReviews(support),
+      jobs: createJobs({ db, queues, audit, keptDays: product.queues.failed_retention_days }),
+    };
 
     return {
       db,
@@ -105,6 +137,9 @@ export async function createContainer({ config, product, logger }) {
       events,
       outbox,
       skeleton,
+      switches,
+      spend,
+      admin,
       ...accounts.services,
       ...debates.services,
       close,

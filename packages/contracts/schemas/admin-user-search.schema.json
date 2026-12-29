@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/admin-user-search.schema.json",
+  "title": "Whom a search found. Never what they said",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["users", "waiting_for_code"],
+  "properties": {
+    "users": {
+      "type": "array",
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "email", "username", "role", "status", "created_at"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$"
+          },
+          "email": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 254
+          },
+          "username": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "role": {
+            "enum": ["user", "content_editor", "admin"]
+          },
+          "status": {
+            "enum": ["active", "suspended", "deleting"]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "waiting_for_code": {
+      "type": "boolean"
+    }
+  }
+}

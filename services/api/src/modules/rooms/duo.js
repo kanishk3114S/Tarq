@@ -135,13 +135,13 @@ export function createDuo({ debates, turns, outbox, limits, lifecycle, conclude,
 
     /**
      * An answer is complete: the round counts, and the next turn opens (FLOW-04).
-     * @param {any} debate @param {any} turn @param {{ledger: object, off_topic: boolean}} outcome
+     * @param {any} debate @param {any} turn @param {{ledger: object, off_topic: boolean, is_full: boolean}} outcome `is_full`: this debate has cost all it may (PRD 56.3).
      */
-    async answered(debate, turn, { ledger, off_topic: offTopic }, session) {
+    async answered(debate, turn, { ledger, off_topic: offTopic, is_full: isFull }, session) {
       const live = debate.live_state;
       const rounds = Math.max(debate.rounds_completed, turn.round);
       const streak = offTopic ? live.off_topic_streak + 1 : 0;
-      const last = rounds >= debate.config.rounds || timeIsUp(live);
+      const last = rounds >= debate.config.rounds || timeIsUp(live) || isFull;
       const phase = live.phase === 'closing' || (turn.round > 0 && last) ? 'closing' : 'rounds';
       const offer = streak >= STREAK_FOR_OFFER && phase === 'rounds' ? 'end_or_easier' : null;
       const next = { ...live, phase, offer, off_topic_streak: streak, ledger };

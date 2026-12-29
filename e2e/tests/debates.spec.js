@@ -13,8 +13,8 @@ const closeGroup = (page) =>
     const response = await route.fetch();
     const body = await response.json().catch(() => null);
     const data = body?.data;
-    if (data?.modes?.group) data.modes.group.available = false;
-    if (data?.group && 'available' in data.group) data.group.available = false;
+    if (data?.modes?.group) Object.assign(data.modes.group, { available: false, reason: 'soon' });
+    if (data?.group && 'available' in data.group) Object.assign(data.group, { available: false, reason: 'soon' });
     if (data?.mode === 'group') data.available = false;
     await route.fulfill(body ? { response, json: body } : { response });
   });
@@ -50,7 +50,7 @@ test('from an empty home to a saved setup, changed and discarded (DASH, SETUP, H
   await page.getByRole('button', { name: 'Save setup' }).click();
 
   await expect(page).toHaveURL(/\/app\/debate\/dbt_/);
-  await expect(page.getByText(/GROUP is coming soon. Your setup is saved until/)).toBeVisible();
+  await expect(page.getByText(/GROUP is not open right now. Your setup is saved until/)).toBeVisible();
   await expect(page.getByText('Kept until you delete it')).toBeVisible();
   const title = await page.getByRole('heading', { level: 1 }).innerText();
   await page.getByRole('link', { name: 'Change setup' }).click();
@@ -247,14 +247,14 @@ test('the topic editor: hidden, opened with a code, a topic written and publishe
   const person = await signUp(page);
   await open(page, '/admin/topics');
   await expect(page).toHaveURL('/app');
-  await expect(page.getByRole('link', { name: 'Topics', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Admin', exact: true })).toHaveCount(0);
 
   await makeEditor(person);
   await page.reload();
-  await page.getByRole('link', { name: 'Topics', exact: true }).click();
+  await page.getByRole('link', { name: 'Admin', exact: true }).click();
   await page.getByRole('button', { name: 'Send code' }).click();
   await page.getByLabel('Six-digit code').fill(await codeFor(person.email, 2));
-  await page.getByRole('button', { name: 'Open the editor' }).click();
+  await page.getByRole('button', { name: 'Open', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Topics' })).toBeVisible();
   await expect(page.getByRole('main').getByRole('listitem').first()).toBeVisible();
 

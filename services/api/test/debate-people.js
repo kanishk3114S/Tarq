@@ -34,7 +34,11 @@ export function debating(app) {
   };
   const act = (person, action, { id, version }) =>
     person.post(`/debates/${id}/${action}`, { version }, action === 'start' ? key() : undefined);
-  const running = async (person, setup) => (await act(person, 'start', await draft(person, setup))).data;
+  const running = async (person, setup) => {
+    const answer = await act(person, 'start', await draft(person, setup));
+    if (answer.status !== 200) throw new Error(JSON.stringify(answer.json));
+    return answer.data;
+  };
   /** Put a debate in a state that nothing reaches before Phase 4. */
   const force = (id, changes) => app.db.collection('debates').updateOne({ _id: id }, { $set: changes });
   return { topic, draft, act, running, force };

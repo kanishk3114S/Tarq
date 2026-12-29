@@ -513,3 +513,16 @@ async def test_the_writer_is_told_to_write_no_figures_and_sees_none_in_its_rules
         assert not re.search(r"\d", rules.split("REWRITE")[0])
         assert "Write no figures at all" in system
     assert "a number the user never said" in second
+
+
+async def test_an_earlier_writer_prompt_can_be_gone_back_to():
+    newest, _, second = await run(ask())
+    earlier, _, first = await run({**ask(), "writer_prompt": 1})
+    assert ".w2." in newest["evaluator_version"]
+    assert earlier["evaluator_version"] == newest["evaluator_version"].replace(".w2.", ".w1.")
+    assert first.requests[0].system != second.requests[0].system
+
+
+async def test_a_writer_prompt_nobody_kept_is_refused():
+    with pytest.raises(ValueError, match="writer_prompt"):
+        await run({**ask(), "writer_prompt": 9})

@@ -1,5 +1,5 @@
 import { inTransaction, isDuplicate } from '../../platform/db.js';
-import { open, seal } from '../../platform/crypto.js';
+import { open, seal, sha256 } from '../../platform/crypto.js';
 import { AppError } from '../../platform/errors.js';
 import { newResourceId } from '../../platform/ids.js';
 import { randomUsername } from '../users/usernames.js';
@@ -7,6 +7,7 @@ import { assertGoodPassword, hashPassword } from './passwords.js';
 
 const USERNAME_TRIES = 5;
 const keyFor = (id) => `registration:${id}`;
+const waitingKey = (email) => `registration-of:${sha256(email)}`;
 const gone = () => new AppError('OTP_EXPIRED', 'That code has run out. Ask for a new one.');
 
 /** Falls back to UTC, because a wrong clock setting must not stop anybody from signing up. */
@@ -30,6 +31,7 @@ export function createRegistration({
   otp,
   mailer,
   sessions,
+  switches,
   secret,
   config,
   limits,
@@ -98,6 +100,8 @@ export function createRegistration({
   return {
     /** @param {any} body @param {import('./sessions.js').Visit} visit */
     async register(body, visit) {
+      await switches.fresh();
+      switches.assertOn('registrations', 'New accounts are closed for a while. Existing ones work as always.');
       const email = body.email.toLowerCase();
       const stale = ['terms_version', 'privacy_version'].filter((field) => body[field] !== config[field]);
       if (stale.length) {
@@ -119,6 +123,7 @@ export function createRegistration({
       };
       const id = newResourceId('reg');
       await redis.set(keyFor(id), seal(pending, secret), 'EX', seconds);
+      if (!existing) await redis.set(waitingKey(email), id, 'EX', seconds);
       try {
         await sendCode(id, pending, visit);
       } catch (error) {
@@ -137,12 +142,19 @@ export function createRegistration({
       return answer(id);
     },
 
+    /** For the team (PRD 26): is a sign-up with this address waiting for its code? @param {string} email */
+    isWaiting: async (email) => Boolean(await redis.get(waitingKey(email))),
+    /** @param {string} email @param {import('./sessions.js').Visit} visit */
+    async resendTo(email, visit) {
+      return this.resend(String(await redis.get(waitingKey(email))), visit);
+    },
+
     /** @param {{registration_id: string, code: string}} body @param {import('./sessions.js').Visit} visit */
     async verify({ registration_id: id, code }, visit) {
       const pending = await read(id);
       if (!pending) throw gone();
       await otp.verify({ purpose: 'register', email: pending.email, code });
-      await redis.del(keyFor(id));
+      await redis.del(keyFor(id), waitingKey(pending.email));
       if (pending.taken) throw gone();
       return sessions.start(await createUser(pending), visit, { isNew: true });
     },

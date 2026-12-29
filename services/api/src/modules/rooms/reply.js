@@ -20,7 +20,9 @@ export const firstWordsMs = ({ timeout_ms: each, retries }) =>
  * The opponent's answer (PRD 37, 43.3): one model call, saved before it is shown, and never paid for twice.
  * @param {any} dependencies
  */
-export function createReplies({ db, debates, turns, duo, usage, spending, ai, events, audio, refOf, logger, slot }) {
+export function createReplies(dependencies) {
+  const { db, debates, turns, duo, usage, spending, ai, events, audio, refOf, logger, slot } = dependencies;
+  const { switches, spend } = dependencies;
   const firstByteMs = firstWordsMs(slot);
   const publish = (turn, key, event, data) =>
     events.publishOnce(turn.debate_id, `${turn._id}:${turn.attempt}:${key}`, event, data);
@@ -42,7 +44,7 @@ export function createReplies({ db, debates, turns, duo, usage, spending, ai, ev
       personality,
       rounds,
       evidence_pack: debate.topic.evidence_pack.slice(0, 10),
-      voice: voice ? { id: voice, speed } : null,
+      voice: voice && switches.voicesAreOn() ? { id: voice, speed } : null,
     };
     if (turn.round === 0) return { path: '/internal/v1/duo/open', body: shared };
     const spoken = await turns.spoken(debate._id);
@@ -66,8 +68,9 @@ export function createReplies({ db, debates, turns, duo, usage, spending, ai, ev
   }
 
   /** The words are final. @returns {Promise<any>} */
-  const finish = (turn, line) =>
-    inTransaction(db, async (session) => {
+  async function finish(turn, line) {
+    const isFull = await spend.debateIsFull(turn.debate_id);
+    return inTransaction(db, async (session) => {
       const debate = await debates.get(turn.debate_id);
       const changes = {
         content: line.text,
@@ -76,13 +79,15 @@ export function createReplies({ db, debates, turns, duo, usage, spending, ai, ev
         safety_flags: line.safety ? [line.safety] : [],
       };
       const saved = await turns.advance(turn._id, ['generating_response'], changes, session);
-      if (saved && debate) await duo.answered(debate, saved, line, session);
+      if (saved && debate) await duo.answered(debate, saved, { ...line, is_full: isFull }, session);
       return saved;
     });
+  }
 
   async function answer(debate, turn, requestId, signal) {
     const key = `${turn._id}:llm:${turn.attempt}`;
     const base = { user_ref: refOf(turn.user_id), debate_id: debate._id, turn_id: turn._id };
+    await switches.fresh();
     const { path, body } = await bodyFor(debate, turn);
     const startedAt = performance.now();
     await usage.start({ key, ...base, service: 'llm', purpose: 'opponent' });

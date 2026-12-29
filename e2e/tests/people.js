@@ -12,6 +12,8 @@ const control = async (path) => {
 };
 export const expireCodes = (email) => control(`/expire-codes?email=${encodeURIComponent(email)}`);
 export const makeEditor = ({ email }) => control(`/make-editor?email=${encodeURIComponent(email)}`);
+export const makeAdmin = ({ email }) => control(`/make-admin?email=${encodeURIComponent(email)}`);
+export const failJob = (id) => control(`/fail-job?id=${encodeURIComponent(id)}`);
 export const giveVoice = ({ email }) => control(`/give-voice?email=${encodeURIComponent(email)}`);
 export const forgetMemory = ({ email }) => control(`/forget-memory?email=${encodeURIComponent(email)}`);
 export const usageOf = async ({ email }) => (await control(`/usage?email=${encodeURIComponent(email)}`)).purposes;
@@ -87,6 +89,26 @@ export async function signUp(page, { person = newPerson(), onboarded = true } = 
   return { ...person, token };
 }
 
+/** Every screen of the admin console that needs no id. */
+export const ADMIN_PATHS = [
+  'topics',
+  'topics/new',
+  'daily',
+  'users',
+  'reviews',
+  'jobs',
+  'spend',
+  'switches',
+  'evaluator',
+].map((area) => `/admin/${area}`);
+/** An admin who has entered the code from the email. The session cookie of this page is open from then on. */
+export async function signUpAdmin(page) {
+  const person = await signUp(page);
+  await makeAdmin(person);
+  await act(page, person, '/admin/step-up');
+  await act(page, person, '/admin/step-up', { code: await codeFor(person.email, 2) });
+  return person;
+}
 export async function signIn(page, person) {
   const response = await post(page, '/auth/login', { email: person.email, password: person.password });
   expect(response.status()).toBe(200);

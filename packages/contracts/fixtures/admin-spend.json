@@ -1,0 +1,254 @@
+{
+  "schema": "admin-spend",
+  "valid": [
+    {
+      "name": "usual",
+      "payload": {
+        "today": {
+          "total": {
+            "cost_inr": 1.5,
+            "calls": 3,
+            "unpriced": 0
+          },
+          "providers": [
+            {
+              "provider": "fake",
+              "cost_inr": 1.5,
+              "calls": 3,
+              "unpriced": 0
+            }
+          ],
+          "modes": [
+            {
+              "mode": "solo",
+              "cost_inr": 1.5,
+              "calls": 3,
+              "unpriced": 0
+            },
+            {
+              "mode": "other",
+              "cost_inr": 1.5,
+              "calls": 3,
+              "unpriced": 0
+            }
+          ],
+          "people": {
+            "count": 1,
+            "percentiles": [
+              {
+                "share": 50,
+                "cost_inr": 1.5
+              }
+            ],
+            "highest_inr": 1.5
+          }
+        },
+        "month": {
+          "total": {
+            "cost_inr": 1.5,
+            "calls": 3,
+            "unpriced": 0
+          },
+          "providers": [
+            {
+              "provider": "fake",
+              "cost_inr": 1.5,
+              "calls": 3,
+              "unpriced": 0
+            }
+          ],
+          "modes": [
+            {
+              "mode": "solo",
+              "cost_inr": 1.5,
+              "calls": 3,
+              "unpriced": 0
+            },
+            {
+              "mode": "other",
+              "cost_inr": 1.5,
+              "calls": 3,
+              "unpriced": 0
+            }
+          ],
+          "people": {
+            "count": 1,
+            "percentiles": [
+              {
+                "share": 50,
+                "cost_inr": 1.5
+              }
+            ],
+            "highest_inr": 1.5
+          }
+        },
+        "caps": {
+          "per_debate_ceiling_inr": 40,
+          "global_daily_cap_inr": null
+        },
+        "stage": "normal",
+        "used_ratio": 0,
+        "rules": {
+          "alert_ratio": 0.7,
+          "degrade_ratio": 0.9
+        },
+        "inr_per_usd": 95,
+        "prices_checked_on": "2026-12-28"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "unknown field",
+      "payload": {
+        "today": {
+          "total": {
+            "cost_inr": 1.5,
+            "calls": 3,
+            "unpriced": 0
+          },
+          "providers": [
+            {
+              "provider": "fake",
+              "cost_inr": 1.5,
+              "calls": 3,
+              "unpriced": 0
+            }
+          ],
+          "modes": [
+            {
+              "mode": "solo",
+              "cost_inr": 1.5,
+              "calls": 3,
+              "unpriced": 0
+            },
+            {
+              "mode": "other",
+              "cost_inr": 1.5,
+              "calls": 3,
+              "unpriced": 0
+            }
+          ],
+          "people": {
+            "count": 1,
+            "percentiles": [
+              {
+                "share": 50,
+                "cost_inr": 1.5
+              }
+            ],
+            "highest_inr": 1.5
+          }
+        },
+        "month": {
+          "total": {
+            "cost_inr": 1.5,
+            "calls": 3,
+            "unpriced": 0
+          },
+          "providers": [
+            {
+              "provider": "fake",
+              "cost_inr": 1.5,
+              "calls": 3,
+              "unpriced": 0
+            }
+          ],
+          "modes": [
+            {
+              "mode": "solo",
+              "cost_inr": 1.5,
+              "calls": 3,
+              "unpriced": 0
+            },
+            {
+              "mode": "other",
+              "cost_inr": 1.5,
+              "calls": 3,
+              "unpriced": 0
+            }
+          ],
+          "people": {
+            "count": 1,
+            "percentiles": [
+              {
+                "share": 50,
+                "cost_inr": 1.5
+              }
+            ],
+            "highest_inr": 1.5
+          }
+        },
+        "caps": {
+          "per_debate_ceiling_inr": 40,
+          "global_daily_cap_inr": null
+        },
+        "stage": "normal",
+        "used_ratio": 0,
+        "rules": {
+          "alert_ratio": 0.7,
+          "degrade_ratio": 0.9
+        },
+        "inr_per_usd": 95,
+        "prices_checked_on": "2026-12-28",
+        "transcript": "what they said"
+      }
+    },
+    {
+      "name": "no today",
+      "payload": {
+        "month": {
+          "total": {
+            "cost_inr": 1.5,
+            "calls": 3,
+            "unpriced": 0
+          },
+          "providers": [
+            {
+              "provider": "fake",
+              "cost_inr": 1.5,
+              "calls": 3,
+              "unpriced": 0
+            }
+          ],
+          "modes": [
+            {
+              "mode": "solo",
+              "cost_inr": 1.5,
+              "calls": 3,
+              "unpriced": 0
+            },
+            {
+              "mode": "other",
+              "cost_inr": 1.5,
+              "calls": 3,
+              "unpriced": 0
+            }
+          ],
+          "people": {
+            "count": 1,
+            "percentiles": [
+              {
+                "share": 50,
+                "cost_inr": 1.5
+              }
+            ],
+            "highest_inr": 1.5
+          }
+        },
+        "caps": {
+          "per_debate_ceiling_inr": 40,
+          "global_daily_cap_inr": null
+        },
+        "stage": "normal",
+        "used_ratio": 0,
+        "rules": {
+          "alert_ratio": 0.7,
+          "degrade_ratio": 0.9
+        },
+        "inr_per_usd": 95,
+        "prices_checked_on": "2026-12-28"
+      }
+    }
+  ]
+}

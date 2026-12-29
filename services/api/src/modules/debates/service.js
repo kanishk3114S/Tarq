@@ -15,9 +15,10 @@ const invalid = (field, issue, message) => new AppError('VALIDATION_ERROR', mess
 
 /**
  * Debates from setup to the end (PRD 8, 13). Every method takes the person first and finds only what is theirs.
- * @param {{db: any, debates: ReturnType<typeof import('./repository.js').createDebateRepository>, lifecycle: ReturnType<typeof import('./lifecycle.js').createLifecycle>, topics: any, quotas: any, idempotency: any, limits: any, voices: string[], hooks: {started: (debate: any, requestId: string, session: any) => Promise<void>, resumed: (debate: any) => object, afterResume: (debate: any, requestId: string, session: any) => Promise<void>, scoresChanged: (userId: any) => Promise<any>}}} dependencies `hooks` let a mode do its part in the same transaction.
+ * @param {{db: any, debates: ReturnType<typeof import('./repository.js').createDebateRepository>, lifecycle: ReturnType<typeof import('./lifecycle.js').createLifecycle>, topics: any, quotas: any, idempotency: any, limits: any, voices: string[], switches: any, spend: any, hooks: {started: (debate: any, requestId: string, session: any) => Promise<void>, resumed: (debate: any) => object, afterResume: (debate: any, requestId: string, session: any) => Promise<void>, scoresChanged: (userId: any) => Promise<any>}}} dependencies `hooks` let a mode do its part in the same transaction.
  */
-export function createDebateService({ db, debates, lifecycle, topics, quotas, idempotency, limits, voices, hooks }) {
+export function createDebateService(dependencies) {
+  const { db, debates, lifecycle, topics, quotas, idempotency, limits, voices, hooks, switches, spend } = dependencies;
   const { lifecycle: rules } = limits;
   const undoMs = rules.undo_seconds * 1000;
 
@@ -110,9 +111,10 @@ export function createDebateService({ db, debates, lifecycle, topics, quotas, id
      */
     async start(user, id, body, key, requestId) {
       const debate = await own(user._id, id);
-      if (!rules.available_modes.includes(debate.mode)) {
-        throw new AppError('MODE_DISABLED', `${debate.mode.toUpperCase()} is coming soon. Your setup is saved.`);
-      }
+      await switches.fresh();
+      switches.assertMode(debate.mode);
+      // Asked twice with the same key, it has started already and is not new.
+      if (debate.status === 'draft') await spend.assertRoom();
       const day = await quotas.prepare(user._id);
       await lifecycle.onlyOneActive(user._id, () =>
         idempotency.once({
@@ -226,7 +228,16 @@ export function createDebateService({ db, debates, lifecycle, topics, quotas, id
     /** SETUP-01. @param {any} user */
     async setup(user) {
       const last = await Promise.all(MODES.map(async (mode) => [mode, await debates.lastOfMode(user._id, mode)]));
-      return { modes: setupFor(user, Object.fromEntries(last), limits) };
+      const { stage } = await spend.today();
+      const now = {
+        reasonFor: (mode) => switches.reasonFor(mode) ?? (stage === 'full' ? 'full' : null),
+        isSaving: stage === 'saving' || stage === 'full',
+      };
+      return {
+        modes: setupFor(user, Object.fromEntries(last), limits, now),
+        voices: switches.voicesAreOn(),
+        custom_topics: switches.isOn('custom_topics'),
+      };
     },
   };
 }

@@ -80,6 +80,8 @@ export function createDataRequestRepository(connection) {
     /** Everything except the deletion that is running now. @param {any} userId */
     forget: (userId) => Request.deleteMany({ user_id: userId, $or: [{ status: 'cancelled' }, { type: EXPORT }] }),
 
+    /** For support: what was asked for lately. @param {any} userId */
+    newestOf: (userId) => Request.find({ user_id: userId }).sort({ created_at: -1 }).limit(10).lean(),
     /** @param {any} userId */
     newestExport: (userId) => Request.findOne({ user_id: userId, type: EXPORT }).sort({ created_at: -1 }).lean(),
     /** @param {any} userId @param {string} id */

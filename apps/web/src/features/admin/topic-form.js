@@ -1,7 +1,7 @@
 import { fill } from '../../lib/format.js';
-import messages from '../../messages/app.en.json';
+import admin from '../../messages/admin.en.json';
 
-const { fields, sources } = messages.admin;
+const { fields, sources } = admin;
 export const LANGUAGES = ['en', 'hi', 'hi-Latn'];
 const SIDES = ['for', 'against'];
 const MAX_WORDS = 60;

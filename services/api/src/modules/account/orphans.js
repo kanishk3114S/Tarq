@@ -37,6 +37,7 @@ export const OTHER_PERSONAL = {
   idempotency_keys: 'found by the start of the key',
   usage_events: 'kept for the bill, and no longer points to anybody',
   outbox: 'ids only, gone after a week',
+  feature_flags: 'which member of the team changed a switch last',
   audit_logs: 'what the team did, with a reference that leads nowhere once the account is gone',
 };
 export const NOT_PERSONAL = ['daily_challenges', 'evaluator_versions', 'migrations', 'skeleton_jobs', 'topics'];

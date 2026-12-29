@@ -110,6 +110,15 @@ export function createDebateRepository(connection) {
     events: (id) => Event.find({ debate_id: id }).sort({ created_at: 1, _id: 1 }).limit(200).lean(),
 
     /** @param {any} userId @param {string} status */
+    /** Ids to debates, hidden ones included. @param {string[]} ids */
+    many: async (ids) =>
+      new Map((await Debate.find({ _id: trusted({ $in: ids }) }).lean()).map((debate) => [debate._id, debate])),
+    /** Numbers for support. @param {any} userId @param {Date} since */
+    countByMode: (userId, since) =>
+      Debate.aggregate([
+        { $match: { user_id: userId, started_at: { $gte: since } } },
+        { $group: { _id: '$mode', count: { $sum: 1 } } },
+      ]),
     count: (userId, status) => Debate.countDocuments({ user_id: userId, status, ...alive }),
     /** @param {any} userId */
     findActive: (userId) => Debate.findOne({ user_id: userId, status: 'active', ...alive }).lean(),

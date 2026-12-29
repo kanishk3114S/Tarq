@@ -20,6 +20,8 @@ export function createUserRepository(connection) {
     find: (id) => User.findById(id).lean(),
     /** @param {string} email */
     findByEmail: (email) => User.findOne({ email }).lean(),
+    /** @param {string} username */
+    findByUsername: (username) => User.findOne({ username }).lean(),
     /** The only query that reads a password hash. @param {string} email */
     findForSignIn: (email) => User.findOne({ email }).select('+password_hash').lean(),
     /** @param {any} id @param {object} changes @param {import('mongoose').ClientSession} [session] */

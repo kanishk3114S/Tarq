@@ -3,15 +3,16 @@ import { requireRole, requireUser } from '../../middleware/auth.js';
 import { validateBody, validateQuery } from '../../middleware/validate.js';
 import { sendData } from '../../platform/envelope.js';
 import { visitOf } from '../auth/routes.js';
+import { adminAreas } from './areas.js';
 
 const HOUR_MS = 60 * 60 * 1000;
 const EDITORS = ['content_editor', 'admin'];
 
 /**
  * PRD 26. For people without the role none of this exists. With it, a code opens it for some hours.
- * @param {{sessions: any, account: any, editor: ReturnType<typeof import('../topics/editor.js').createTopicEditor>, practice: any, stepUpHours: number}} dependencies
+ * @param {{sessions: any, account: any, editor: ReturnType<typeof import('../topics/editor.js').createTopicEditor>, practice: any, stepUpHours: number, services: any}} dependencies
  */
-export function adminRoutes({ sessions, account, editor, practice, stepUpHours }) {
+export function adminRoutes({ sessions, account, editor, practice, stepUpHours, services }) {
   const router = Router();
   const access = (res, session) =>
     sendData(res, {
@@ -47,5 +48,6 @@ export function adminRoutes({ sessions, account, editor, practice, stepUpHours }
     const { user, requestId } = res.locals;
     sendData(res, await practice.schedule(user, req.params.date, req.body.topic_id, requestId));
   });
+  router.use(requireRole({ roles: ['admin'], hours: stepUpHours }), adminAreas(services));
   return router;
 }

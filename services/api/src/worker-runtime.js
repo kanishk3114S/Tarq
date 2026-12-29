@@ -47,6 +47,8 @@ export async function startWorker({ config, product, logger }) {
           outcome: 'error',
           err: error,
         });
+        // The list of failed jobs shows this code and never the message (JOB-05).
+        await job.updateProgress({ code: error?.code ?? 'INTERNAL_ERROR' }).catch(() => {});
         throw error;
       }
     };

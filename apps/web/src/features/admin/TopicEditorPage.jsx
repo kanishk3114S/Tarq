@@ -11,6 +11,7 @@ import { useToast } from '../../components/ui/Toast.jsx';
 import { errorText } from '../../lib/errors.js';
 import { fill } from '../../lib/format.js';
 import { useForm } from '../../lib/form.js';
+import copy from '../../messages/admin.en.json';
 import messages from '../../messages/app.en.json';
 import publicMessages from '../../messages/en.json';
 import { FormError } from '../account/fields.jsx';
@@ -19,7 +20,7 @@ import { AdminGate } from './StepUp.jsx';
 import { LANGUAGES, rules, toBody, toValues } from './topic-form.js';
 import { StatusBadge } from './TopicsPage.jsx';
 
-const { admin: copy, categories, onboarding, common } = messages;
+const { categories, onboarding, common } = messages;
 const { fields, sources } = copy;
 const MAX_FACTS = 6;
 const options = (labels) => Object.entries(labels).map(([value, label]) => ({ value, label }));
