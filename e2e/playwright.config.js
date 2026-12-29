@@ -17,7 +17,8 @@ export default defineConfig({
   retries: 0,
   // With 4, a laptop with 16 GB stood still for seconds and pages failed that were fine.
   workers: 2,
-  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
+  // `github` writes each failure on the page of the run, where no sign-in is needed.
+  reporter: process.env.CI ? [['list'], ['github'], ['html', { open: 'never' }]] : 'list',
   use: { baseURL: WEB_ORIGIN, actionTimeout: 15_000, trace: 'retain-on-failure', screenshot: 'only-on-failure' },
   projects: [
     // Only pictures for the phase reports: `SHOTS=folder npx playwright test --project=shots`.

@@ -165,7 +165,7 @@ In this order. The first four need no paid account.
 5. **Native readers** for the 60 topics, and **an expert for the distress texts** and helpline numbers.
 6. **Real phones and screen readers:** Android Chrome, iPhone Safari with speaking, NVDA, VoiceOver, TalkBack.
 7. **Speech:** compare the providers for speech to text on real voices, and choose and listen to voices for the answers.
-8. **CI on GitHub:** see it green once. It is the only place where Docker, nginx and ffmpeg run. This laptop has none of them.
+8. **CI on GitHub:** it was green up to Phase 7. For Phase 8, lint, tests, audit and Docker images pass there, and **the browser tests fail**, though they pass on the laptop. The cause is not known yet. It has to be green before anything else is merged.
 9. **Name and domain** (Q-06): trademark search, then buy the domain.
 10. **A lawyer** (Q-01, Q-02) for the privacy policy, the terms, 18+, how long things are kept, and the contracts with providers. Name a contact for data requests.
 11. **Hosting** ([ADR-0023](../adr/ADR-0023-hosting.md)): database with backups, Redis, private storage, and a host that can release in stages.

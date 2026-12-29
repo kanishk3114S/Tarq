@@ -11,25 +11,48 @@
 </p>
 
 <p align="center">
-  <a href="#run-it">Run it</a> &nbsp;|&nbsp;
-  <a href="#where-it-stands">Where it stands</a> &nbsp;|&nbsp;
-  <a href="#how-it-is-built">How it is built</a> &nbsp;|&nbsp;
+  <a href="#run-it"><b>Run it</b></a> &nbsp;&nbsp;
+  <a href="#three-ways-to-practise">Modes</a> &nbsp;&nbsp;
+  <a href="#after-the-debate">Reports</a> &nbsp;&nbsp;
+  <a href="#where-it-stands">Status</a> &nbsp;&nbsp;
+  <a href="#how-it-is-built">Architecture</a> &nbsp;&nbsp;
   <a href="docs/PRD.md">Full plan</a>
 </p>
 
-![A sample report: the transcript on the left with underlined sentences, a score of 43 out of 96 and the three weakest arguments on the right](docs/phase-reports/screenshots/after-v2/report-english.png)
-
-<p align="center"><sub>A sample report. We wrote this example by hand to show the format.</sub></p>
+<p align="center">
+  <img src="docs/readme/lead.webp" width="880" alt="The home screen on a computer, with a finished report waiting. In front of it a phone, where an opponent is speaking in a DUO debate.">
+</p>
 
 ## Three ways to practise
 
-|           | Who takes part          | What it trains                        |
-| --------- | ----------------------- | ------------------------------------- |
-| **SOLO**  | You, alone              | Structure, evidence, a clear ending   |
-| **DUO**   | You and one AI opponent | Rebuttal, consistency, quick thinking |
-| **GROUP** | You and two AI speakers | Listening, timing, adding a new angle |
+By voice or in writing, in English, Hinglish or Hindi.
 
-Debates are planned in English, Hinglish and Hindi, by voice or by text.
+<table>
+  <tr>
+    <td width="62%"><img src="docs/readme/solo.webp" alt="A SOLO recording: time spoken, time left, private notes and the skills that count"></td>
+    <td>
+      <h3>SOLO</h3>
+      <p>One topic, one side, one whole argument.</p>
+      <p><b>Trains</b> structure, evidence and a clear ending.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="62%"><img src="docs/readme/duo.webp" alt="A DUO debate: the opponent speaks, and one button stops it so that you can answer"></td>
+    <td>
+      <h3>DUO</h3>
+      <p>You against one AI opponent, round by round. Cut in when you have heard enough.</p>
+      <p><b>Trains</b> rebuttal, consistency and quick thinking.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="62%"><img src="docs/readme/group.webp" alt="A GROUP discussion: Axiom argues for, Basalt argues against, and you are writing an answer to Basalt"></td>
+    <td>
+      <h3>GROUP</h3>
+      <p>You, two AI speakers and a moderator who keeps the turns fair.</p>
+      <p><b>Trains</b> listening, timing and adding a new angle.</p>
+    </td>
+  </tr>
+</table>
 
 ## From your voice to a number you can check
 
@@ -42,45 +65,56 @@ Debates are planned in English, Hinglish and Hindi, by voice or by text.
 
 The model never invents the final number. It picks a level for each skill and has to quote you to justify it. Code checks the quote and computes the score.
 
+## After the debate
+
+![A sample report: the transcript on the left with underlined sentences, a score of 43 out of 96 and the three weakest arguments on the right](docs/phase-reports/screenshots/after-v2/report-english.png)
+
+<p align="center"><sub>A sample report. We wrote this example by hand to show the format.</sub></p>
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/readme/repair.webp" alt="One weak argument before and after it was made again, from Weak to Adequate"><br><b>Repair.</b> Make one weak argument again and see what changed.</td>
+    <td width="50%"><img src="docs/readme/map.webp" alt="A map: the position, and the claims and counterarguments connected to it"><br><b>Argument map.</b> What supports your position, and what speaks against it.</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/readme/replay.webp" alt="A replay in Hinglish: the player, the marked moments and the transcript"><br><b>Replay.</b> Listen again and jump to the moments that counted.</td>
+    <td width="50%"><img src="docs/readme/progress.webp" alt="A line of scores over nine debates, with a band that shows what is only chance"><br><b>Progress.</b> Your scores over time, with chance marked as chance.</td>
+  </tr>
+</table>
+
+There is also a daily challenge with streaks, facts about how you speak, and a copy of everything TARQ knows about you, or its deletion, whenever you ask.
+
+<sub>The app pictures come from our browser tests, where stand-ins play the AI. That is why some of them say so.</sub>
+
 ## Where it stands
 
-TARQ is being built in the open, one phase at a time. **SOLO, DUO and GROUP run on your own computer. They are closed for everybody else until the scores are proven.** [Try your first debate](docs/runbooks/first-debate.md).
+**All three modes run on your own computer. They stay closed to the public until the scores are proven with real models and real people.** [Try your first debate](docs/runbooks/first-debate.md).
 
-| Phase | What                                                             | State                                                     |
-| ----- | ---------------------------------------------------------------- | --------------------------------------------------------- |
-| 0, 1  | Foundation, design system, public pages                          | Built                                                     |
-| 0B    | The evaluator that scores an argument                            | Built with stand-ins, not yet proven with a real AI model |
-| 2     | Accounts, sessions, settings                                     | Built                                                     |
-| 3     | Topics, debate setup, history, home screen                       | Built                                                     |
-| 4     | SOLO: record, transcript, report, replay                         | Built, closed until the scores are proven                 |
-| 5     | DUO: a live debate against one AI                                | Built, closed until the scores are proven                 |
-| 6     | GROUP: a discussion with two AI speakers                         | Built with stand-ins, closed until the scores are proven  |
-| 7     | Progress, repair, daily challenge, streaks, speech, argument map | Built with stand-ins for the AI                           |
-| 8     | Admin, data export, deletion, alerts, drills, security review    | Built, launch waits for hosting, a lawyer and real tests  |
+| Built and tested here                           | Still missing before a launch                      |
+| ----------------------------------------------- | -------------------------------------------------- |
+| SOLO, DUO and GROUP, with reports and replay    | Scores proven with the real model and human raters |
+| Repair, progress, daily challenge, argument map | Topics checked by native readers                   |
+| Accounts, recordings, data export and deletion  | Real phones, speaking in Safari, screen readers    |
+| Admin console, alerts, backup and restore drill | Hosting, a load test there, a lawyer's review      |
 
-Details and test results are in the [phase reports](docs/phase-reports/).
+Every number, every known gap and the launch checklist: [Phase 8 report](docs/phase-reports/phase-8.md).
 
-<table>
-  <tr>
-    <td width="50%"><img src="docs/phase-reports/screenshots/phase-4-5/duo-opponent-speaks-desktop.png" alt="A DUO debate: the opponent speaks, your microphone is off until you stop it and answer"></td>
-    <td width="50%"><img src="docs/phase-reports/screenshots/phase-4-5/solo-recording-desktop.png" alt="A SOLO recording: time spoken, time left, your notes and what counts"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>DUO, against an AI</sub></td>
-    <td align="center"><sub>SOLO, one whole argument</sub></td>
-  </tr>
-</table>
+<details>
+<summary><b>All phases</b></summary>
 
-<table>
-  <tr>
-    <td width="50%"><img src="docs/phase-reports/screenshots/phase-2-3/home-desktop.png" alt="The home screen: go on where you stopped, start a debate, recent debates"></td>
-    <td width="50%"><img src="docs/phase-reports/screenshots/phase-2-3/setup-solo-desktop.png" alt="Setting up a SOLO debate: topic, side, difficulty, length and language"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>Home</sub></td>
-    <td align="center"><sub>Setting up a debate</sub></td>
-  </tr>
-</table>
+| Phase | What                                                             |
+| ----- | ---------------------------------------------------------------- |
+| 0, 1  | Foundation, design system, public pages                          |
+| 0B    | The evaluator that scores an argument, not yet proven            |
+| 2, 3  | Accounts, topics, setup, history, home                           |
+| 4, 5  | SOLO and DUO                                                     |
+| 6     | GROUP                                                            |
+| 7     | Progress, repair, daily challenge, streaks, speech, argument map |
+| 8     | Admin, data export, deletion, alerts, drills, security review    |
+
+Each has a [report](docs/phase-reports/) with its test results.
+
+</details>
 
 ## Run it
 
