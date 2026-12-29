@@ -1,5 +1,5 @@
 import { API_ORIGIN, STORAGE_ORIGIN } from '../ports.mjs';
-import { isStored, makeDebate, signUp, usageOf } from './people.js';
+import { isStored, makeDebate, practise, signUp, usageOf } from './people.js';
 import { expect, open, test } from './test.js';
 
 // Refused requests are part of these journeys, and browsers print every one of them.
@@ -240,6 +240,24 @@ test('25 words: no score, an honest reason, and nobody was asked to judge (SCORE
   });
   await expect(page).toHaveURL(`/app/debate/${id}`);
   expect(await usageOf(person)).toEqual([]);
+});
+
+test('a report that was ready before the page could listen for it is opened all the same (EVENT-02)', async ({
+  page,
+}) => {
+  const person = await signUp(page);
+  const { id } = await practise(page, person);
+  // The page asks a moment before the report is saved, and its live line opens a moment after.
+  let looks = 0;
+  await page.route(`${API}/debates/${id}`, async (route) => {
+    const response = await route.fetch();
+    const json = await response.json();
+    if ((looks += 1) === 1) Object.assign(json.data, { status: 'evaluating', score: null });
+    await route.fulfill({ response, json });
+  });
+  await open(page, `/app/debate/${id}`);
+  await report(page);
+  expect(looks).toBeGreaterThan(1);
 });
 
 test('a microphone that says no: what to do, and writing instead (PRD 29.3)', async ({ page }) => {

@@ -1,41 +1,43 @@
 {
   "people": 100,
+  "api_processes": 1,
   "seconds_between_turns": "6 to 12",
   "live_at_once": 100,
   "seconds": 116,
   "requests_per_second": 28,
   "reads_ms": {
-    "count": 2182,
-    "p50": 20,
-    "p95": 61,
-    "p99": 105
+    "count": 2151,
+    "p50": 9,
+    "p95": 23,
+    "p99": 41
   },
   "writes_ms": {
-    "count": 740,
-    "p50": 73,
-    "p95": 160,
-    "p99": 227
+    "count": 730,
+    "p50": 36,
+    "p95": 70,
+    "p99": 168
   },
+  "slow_writes": {},
   "after_a_storm_ms": {
-    "count": 306,
-    "p50": 47,
-    "p95": 302,
-    "p99": 824
+    "count": 342,
+    "p50": 16,
+    "p95": 62,
+    "p99": 181
   },
   "event_delivery_ms": {
-    "count": 2992,
-    "p50": 2,
-    "p95": 15,
-    "p99": 26
+    "count": 3000,
+    "p50": 1,
+    "p95": 4,
+    "p99": 10
   },
   "slow_events": {},
   "reconnect_ms": {
     "count": 300,
-    "p50": 669,
-    "p95": 867,
-    "p99": 901
+    "p50": 239,
+    "p95": 357,
+    "p99": 395
   },
-  "oldest_turn_job_ms": 690,
+  "oldest_turn_job_ms": 543,
   "failed_requests": {},
   "finished": 100,
   "lost": 0,
@@ -46,14 +48,14 @@
   "answers_failed": 0,
   "paid_twice": 0,
   "peak_memory_mb": {
-    "ai": 126,
-    "api": 259,
-    "worker": 164
+    "ai": 127,
+    "api": 253,
+    "worker": 217
   },
   "computer": {
     "cores": 16,
     "memory_mb": 16077,
-    "free_mb": 2009
+    "free_mb": 1913
   },
   "limits": {
     "every debate finished": true,

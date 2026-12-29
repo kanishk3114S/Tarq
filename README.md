@@ -56,6 +56,7 @@ TARQ is being built in the open, one phase at a time. **SOLO, DUO and GROUP run 
 | 5     | DUO: a live debate against one AI                                | Built, closed until the scores are proven                 |
 | 6     | GROUP: a discussion with two AI speakers                         | Built with stand-ins, closed until the scores are proven  |
 | 7     | Progress, repair, daily challenge, streaks, speech, argument map | Built with stand-ins for the AI                           |
+| 8     | Admin, data export, deletion, alerts, drills, security review    | Built, launch waits for hosting, a lawyer and real tests  |
 
 Details and test results are in the [phase reports](docs/phase-reports/).
 

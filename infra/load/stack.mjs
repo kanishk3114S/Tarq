@@ -39,10 +39,14 @@ async function memoryOf(pid) {
   return Math.round(Number((stdout.trim().split('","').at(-1) ?? '').replace(/\D/g, '')) / 1024);
 }
 
-/** @param {Record<string, string>} [changes] More environment. Live providers cannot be switched on here. */
-export async function startStack(changes = {}) {
+/**
+ * @param {Record<string, string>} [changes] More environment. Live providers cannot be switched on here.
+ * @param {number} [apis] How many api processes share the work, as behind a load balancer.
+ */
+export async function startStack(changes = {}, apis = 1) {
   const [infra, mail, storage] = await Promise.all([startLocalInfra(), startMail(), startStorage()]);
   const [apiPort, aiPort, apiMetrics, workerMetrics] = await Promise.all([1, 2, 3, 4].map(freePort));
+  const others = await Promise.all(Array.from({ length: apis - 1 }, () => Promise.all([freePort(), freePort()])));
   const mongodb = new URL(infra.mongodbUri);
   mongodb.pathname = '/load';
   const checkpoints = new URL(infra.mongodbUri);
@@ -75,13 +79,16 @@ export async function startStack(changes = {}) {
     child.stderr.on('data', keep);
     children[name] = child;
   };
-  const node = (name, file, port) =>
+  const node = (name, file, port, more = {}) =>
     start(name, process.execPath, [file], {
       cwd: `${root}services/api`,
-      env: { ...serviceEnv('node', env), METRICS_PORT: String(port) },
+      env: { ...serviceEnv('node', env), METRICS_PORT: String(port), ...more },
     });
   start('ai', pythonPath, ['-m', 'app.main'], { cwd: `${root}services/ai`, env: serviceEnv('ai', env) });
   node('api', 'src/server.js', apiMetrics);
+  others.forEach(([port, metrics], index) =>
+    node(`api_${index + 2}`, 'src/server.js', metrics, { PORT: String(port) }),
+  );
   node('worker', 'src/worker.js', workerMetrics);
 
   async function stop() {
@@ -98,21 +105,23 @@ export async function startStack(changes = {}) {
     await Promise.all([infra.stop(), mail.stop(), storage.stop()]);
   }
   const deadline = Date.now() + 40_000;
-  while (!(
-    (await isReady(`${env.API_ORIGIN}/api/v1/health/ready`)) && (await isReady(`${env.AI_SERVICE_URL}/health/live`))
-  )) {
+  const origins = [apiPort, ...others.map(([port]) => port)].map((port) => `http://127.0.0.1:${port}`);
+  const doors = [...origins.map((origin) => `${origin}/api/v1/health/ready`), `${env.AI_SERVICE_URL}/health/live`];
+  while (!(await Promise.all(doors.map(isReady))).every(Boolean)) {
     if (Date.now() > deadline) {
       await stop();
       throw new Error(`The services did not become ready.\n${errors.join('\n')}`);
     }
     await new Promise((resolve) => setTimeout(resolve, 250));
   }
-  const pids = { ai: realPid(children.ai.pid), api: children.api.pid, worker: children.worker.pid };
+  const pids = Object.fromEntries(
+    Object.entries(children).map(([name, { pid }]) => [name, name === 'ai' ? realPid(pid) : pid]),
+  );
   return {
     env,
     errors,
     infra,
-    origin: `${env.API_ORIGIN}/api/v1`,
+    origins: origins.map((origin) => `${origin}/api/v1`),
     metrics: { api: `http://127.0.0.1:${apiMetrics}/metrics`, worker: `http://127.0.0.1:${workerMetrics}/metrics` },
     memory: async () =>
       Object.fromEntries(

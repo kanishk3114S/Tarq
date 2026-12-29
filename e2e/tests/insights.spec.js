@@ -24,6 +24,8 @@ test('a finished report waits in the bell, and opening it settles the message (N
   await inbox.getByRole('link', { name: /^Your report is ready/ }).click();
   await expect(page).toHaveURL(`/app/debate/${id}/report`);
   await expect(page.getByRole('button', { name: 'Messages', exact: true })).toBeVisible();
+  // Home goes on offering a report until it was really on the screen.
+  await expect(page.getByRole('heading', { name: 'What was said' })).toBeVisible();
   await open(page, '/app');
   await expect(page.getByRole('heading', { name: 'Your report is ready' })).toHaveCount(0);
 });
@@ -103,7 +105,8 @@ test('the topic of today: taken on, done, and the day counts (PRD 24)', async ({
   await page.getByRole('link', { name: 'Take it on' }).click();
   await expect(page).toHaveURL('/app/daily');
   await settled(page);
-  const topic = await page.getByRole('heading', { level: 2 }).first().innerText();
+  // The address changes before the page does, and home has headings and this link too.
+  const topic = await page.locator('h2#topic').innerText();
   const take = page.getByRole('link', { name: 'Take it on' });
   const id = new URL(await take.getAttribute('href'), page.url()).searchParams.get('topic');
   await take.click();

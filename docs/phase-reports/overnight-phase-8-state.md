@@ -1,6 +1,6 @@
 # Overnight run, Phase 8
 
-STATUS: IN PROGRESS
+STATUS: COMPLETE
 
 Branch: `feat/phase-8-production-readiness`. Commit only, never push. No live provider is called.
 
@@ -13,6 +13,6 @@ Branch: `feat/phase-8-production-readiness`. Commit only, never push. No live pr
 | 8.4 Metrics, alerts, error reporter                      | DONE  |
 | 8.4 Load test, backup and restore drill                  | DONE  |
 | 8.4 Security review, Journey 12, Safari, release runbook | DONE  |
-| 8.5 Gate, pictures and report                            | TODO  |
+| 8.5 Gate, pictures and report                            | DONE  |
 
-How to go on: read the first row that is not DONE, `git log`, and the master prompt's section for it.
+What is left needs the owner: the list at the end of [phase-8.md](phase-8.md).

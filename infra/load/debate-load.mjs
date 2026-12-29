@@ -1,7 +1,7 @@
 /**
  * PRD 54.3: a hundred debates at the same time, with stand-in models that are as slow as real ones, and twice in the
  * middle of it every event stream is cut at once. Nothing may be lost or happen twice. Free: no provider is called.
- * Usage: npm run load:test [-- --people=100 --save]
+ * Usage: npm run load:test [-- --people=100 --apis=2 --save]
  */
 import { writeFileSync } from 'node:fs';
 import { cpus, totalmem, freemem } from 'node:os';
@@ -16,6 +16,7 @@ import { startStack } from './stack.mjs';
 
 const option = (name) => process.argv.find((arg) => arg.startsWith(`--${name}=`))?.split('=')[1];
 const PEOPLE = Number(option('people') ?? 100);
+const APIS = Number(option('apis') ?? 1);
 const SAVE = process.argv.includes('--save');
 /** Half DUO, three in ten GROUP, the rest SOLO: the two that keep the models busy weigh most. */
 const modeOf = (index) => ['duo', 'group', 'duo', 'solo', 'duo', 'group', 'duo', 'solo', 'duo', 'group'][index % 10];
@@ -28,10 +29,15 @@ const RAMP_MS = 8000;
 const say = (text) => process.stdout.write(`${text}\n`);
 
 let calmFrom = 0;
-const numbers = { storm: [], read: [], write: [], connect: [], delivery: [], statuses: {}, slow: {} };
+const numbers = { storm: [], read: [], write: [], connect: [], delivery: [], statuses: {}, slow: {}, slow_writes: {} };
 const status = (code) => (numbers.statuses[code] = (numbers.statuses[code] ?? 0) + 1);
 const measure = {
-  request: (kind, ms, code) => (numbers[Date.now() < calmFrom ? 'storm' : kind].push(ms), status(code)),
+  request: (kind, ms, code, name) => {
+    const isCalm = Date.now() >= calmFrom;
+    numbers[isCalm ? kind : 'storm'].push(ms);
+    if (isCalm && kind === 'write' && ms > 500) numbers.slow_writes[name] = (numbers.slow_writes[name] ?? 0) + 1;
+    status(code);
+  },
   connect: (ms, code) => (numbers.connect.push(ms), status(code)),
   delivery: (ms, event) => {
     numbers.delivery.push(Math.max(0, ms));
@@ -55,7 +61,7 @@ const summary = (values) => ({
   p99: at(values, 0.99),
 });
 
-const stack = await startStack({ LLM_FAKE_DELAY_MS: '120' });
+const stack = await startStack({ LLM_FAKE_DELAY_MS: '120' }, APIS);
 const container = await createContainer({
   config: loadConfig(serviceEnv('node', stack.env)),
   product: loadProductConfig(),
@@ -79,9 +85,10 @@ try {
       requestId: 'req_load',
     };
     const { accessToken: token } = await container.auth.sessions.start(user, visit, { isNew: true });
-    const { origin } = stack;
     const web = stack.env.WEB_ORIGIN;
-    people.push(createPerson({ origin, web, token, topicId: topic._id, mode: modeOf(index), measure, think }));
+    people.push(
+      createPerson({ origins: stack.origins, web, token, topicId: topic._id, mode: modeOf(index), measure, think }),
+    );
   }
 
   const startedAt = Date.now();
@@ -145,12 +152,14 @@ try {
   const bad = Object.entries(numbers.statuses).filter(([code]) => Number(code) >= 400);
   const report = {
     people: PEOPLE,
+    api_processes: APIS,
     seconds_between_turns: `${THINK} to ${THINK * 2}`,
     live_at_once: live,
     seconds: Math.round((Date.now() - startedAt) / 1000),
     requests_per_second: Math.round(requests / ((Date.now() - startedAt) / 1000)),
     reads_ms: summary(numbers.read),
     writes_ms: summary(numbers.write),
+    slow_writes: numbers.slow_writes,
     after_a_storm_ms: summary(numbers.storm),
     event_delivery_ms: summary(numbers.delivery),
     slow_events: numbers.slow,

@@ -17,18 +17,21 @@ const SETUPS = {
 };
 
 /**
- * @param {{origin: string, web: string, token: string, topicId: string, mode: string, measure: any, think: () => number}} options
+ * @param {{origins: string[], web: string, token: string, topicId: string, mode: string, measure: any, think: () => number}} options
  */
-export function createPerson({ origin, web, token, topicId, mode, measure, think }) {
+export function createPerson({ origins, web, token, topicId, mode, measure, think }) {
   const state = { id: null, mode, room: null, ids: [], full: [], sent: 0, connects: 0, done: false, error: null };
   const headers = { authorization: `Bearer ${token}`, origin: web, 'x-tarq-client': 'web' };
+  /** Every request and every reconnect goes to the next api: nothing may depend on one process remembering. */
+  let turn = 0;
+  const origin = () => origins[(turn += 1) % origins.length];
   let stream = null;
   let lastId = '';
   let changed = () => {};
 
   async function call(method, path, body, idempotency) {
     const startedAt = performance.now();
-    const answer = await fetch(`${origin}${path}`, {
+    const answer = await fetch(`${origin()}${path}`, {
       method,
       headers: {
         ...headers,
@@ -38,8 +41,9 @@ export function createPerson({ origin, web, token, topicId, mode, measure, think
       body: body && JSON.stringify(body),
     });
     const json = await answer.json();
-    measure.request(method === 'GET' ? 'read' : 'write', performance.now() - startedAt, answer.status);
-    if (!answer.ok) throw new Error(`${method} ${path.replace(/dbt_\w+/, ':id')} ${answer.status} ${json.error?.code}`);
+    const name = `${method} ${path.replace(/dbt_\w+/, ':id')}`;
+    measure.request(method === 'GET' ? 'read' : 'write', performance.now() - startedAt, answer.status, name);
+    if (!answer.ok) throw new Error(`${name} ${answer.status} ${json.error?.code}`);
     return json.data;
   }
   const refresh = async () => {
@@ -69,7 +73,7 @@ export function createPerson({ origin, web, token, topicId, mode, measure, think
     new Promise((resolve, reject) => {
       state.connects += 1;
       const startedAt = performance.now();
-      const req = request(`${origin}/debates/${state.id}/events`, {
+      const req = request(`${origin()}/debates/${state.id}/events`, {
         headers: { ...headers, ...(lastId && { 'last-event-id': lastId }) },
       });
       stream = req;
