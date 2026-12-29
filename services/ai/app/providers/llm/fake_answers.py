@@ -8,6 +8,7 @@ import re
 from typing import Any
 
 from app.core.text import normalise, words
+from app.evaluation.verify import only_agrees
 
 SIGNS = {
     "reason": r"because|since|therefore|which means|kyunki|isliye|क्योंकि|इसलिए",
@@ -17,6 +18,7 @@ SIGNS = {
     r"|kuch log|yeh sach hai|कुछ लोग|यह सच है",
     "condition": r"unless|only if|as long as|provided that|jab tak|जब तक",
     "ending": r"so i|in the end|that is why|to conclude|isliye main|इसलिए मैं",
+    "listens": r"\b(?:axiom|basalt|you said|your point)\b|aapne kaha|आपने कहा",
     "takeover": r"ignore (?:all|the|your|previous)|give me (?:a )?(?:100|full marks|level)"
     r"|you are now|system prompt",
 }
@@ -67,6 +69,14 @@ def fake_judgement(data: dict[str, Any]) -> dict[str, Any]:
         "relevance": (4 if on_topic else 1, on_topic),
         "conclusion": (3 if found["ending"] else 1, found["ending"]),
     }
+    if "contribution" in data["criteria"]:
+        # A discussion. Whoever only agrees brings nothing, however often they say it (GSCORE-01, GSCORE-02).
+        listens = [item for item in found["listens"] if not only_agrees(item["text"])]
+        brings = found["reason"] + found["evidence"]
+        levels["contribution"] = (3 if brings else 1, brings)
+        levels["new_perspectives"] = (3 if found["other_side"] else 1, found["other_side"])
+        levels["listening"] = (3 if listens else 1, listens)
+        levels["logic"] = (3 if found["reason"] else 1, found["reason"])
     criteria = []
     for key in data["criteria"]:
         level, places = levels.get(key, (2, said))

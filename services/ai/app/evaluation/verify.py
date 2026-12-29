@@ -5,11 +5,15 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
-from app.core.text import find_quote
+from app.core.text import find_quote, normalise
 from app.evaluation.prepare import Prepared
+from app.prompts import data
 
 QUOTE_NEEDED_FROM = 2
 ABSENCE_UP_TO = 1
+# GSCORE-01: what these measure is something new, so words that only agree are no evidence for them.
+NEEDS_MORE_THAN_AGREEMENT = ("contribution", "new_perspectives")
+MIN_NEW_WORDS = 3
 
 
 @dataclass(slots=True)
@@ -47,6 +51,12 @@ def verified_quote(prepared: Prepared, segment_id: str, text: str) -> dict[str, 
     }
 
 
+def only_agrees(text: str) -> bool:
+    """ "Yes, I fully agree with Axiom" brings nothing. "I agree, because rent went up" does."""
+    agreeing = data("judge/agreeing.v1.json")["words"]
+    return sum(word not in agreeing for word in normalise(text).split()) < MIN_NEW_WORDS
+
+
 def _criterion(raw: Mapping[str, Any], prepared: Prepared) -> tuple[dict[str, Any] | None, str]:
     quotes = [
         quote
@@ -56,6 +66,9 @@ def _criterion(raw: Mapping[str, Any], prepared: Prepared) -> tuple[dict[str, An
     absent = bool(raw.get("absence", False))
     if raw["level"] >= QUOTE_NEEDED_FROM and not quotes:
         return None, "no quote was copied exactly from a USER segment"
+    is_about_new_points = raw["key"] in NEEDS_MORE_THAN_AGREEMENT and raw["level"] >= QUOTE_NEEDED_FROM
+    if is_about_new_points and all(only_agrees(quote["text"]) for quote in quotes):
+        return None, "agreeing is not a contribution: quote a new point, or give level 0 or 1"
     if absent and raw["level"] > ABSENCE_UP_TO:
         return None, "absence is only possible at levels 0 and 1"
     return {**raw, "quotes": quotes, "absence": absent}, ""

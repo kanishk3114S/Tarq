@@ -32,6 +32,23 @@
         },
         "is_closing": {
           "type": "boolean"
+        },
+        "reply_to_turn_id": {
+          "type": "string",
+          "pattern": "^trn_[0-9a-f]{32}$"
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "mentions": {
+          "type": "array",
+          "maxItems": 2,
+          "items": {
+            "enum": ["agent_a", "agent_b"]
+          },
+          "uniqueItems": true
         }
       }
     },
@@ -50,6 +67,23 @@
         },
         "is_closing": {
           "type": "boolean"
+        },
+        "reply_to_turn_id": {
+          "type": "string",
+          "pattern": "^trn_[0-9a-f]{32}$"
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "mentions": {
+          "type": "array",
+          "maxItems": 2,
+          "items": {
+            "enum": ["agent_a", "agent_b"]
+          },
+          "uniqueItems": true
         }
       }
     }

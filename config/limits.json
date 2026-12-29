@@ -31,7 +31,14 @@
     "text_characters": 800,
     "upload_mb": 5,
     "reply_words_min": 50,
-    "reply_words_max": 90
+    "reply_words_max": 90,
+    "window_seconds": 90,
+    "confirm_seconds": 5,
+    "closing_seconds": 60,
+    "closing_characters": 500,
+    "closing_words": 35,
+    "min_contributions": 2,
+    "budget_tokens": 80000
   },
   "lifecycle": {
     "draft_expiry_hours": 24,

@@ -21,7 +21,7 @@ def blocked_move(moves: list[str]) -> str | None:
     return last[0] if len(last) == SAME_MOVE_LIMIT and len(set(last)) == 1 else None
 
 
-def _trim(system: str, body: dict[str, Any]) -> str:
+def trim(system: str, body: dict[str, Any]) -> str:
     """CTX-01: old turns go first, then settled claims, then facts. Rules and the newest turn always stay."""
     text = json.dumps(body, ensure_ascii=False)
     while estimate_tokens(system) + estimate_tokens(text) > INPUT_TOKENS:
@@ -65,7 +65,7 @@ def opponent_messages(request: Mapping[str, Any], max_words: int) -> tuple[str, 
     }
     if is_opening:
         system = render("opponent/open.v1.md", **values)
-        return system, _trim(system, body)
+        return system, trim(system, body)
     ledger = request["ledger"]
     blocked = blocked_move(ledger["moves_used"])
     system = render(
@@ -86,4 +86,4 @@ def opponent_messages(request: Mapping[str, Any], max_words: int) -> tuple[str, 
         if is_unclear(request["user_text"])
         else None,
     )
-    return system, _trim(system, body)
+    return system, trim(system, body)

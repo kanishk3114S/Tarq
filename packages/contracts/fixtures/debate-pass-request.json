@@ -1,0 +1,29 @@
+{
+  "schema": "debate-pass-request",
+  "valid": [
+    {
+      "name": "a choice",
+      "payload": {
+        "reason": "pass"
+      }
+    },
+    {
+      "name": "the clock",
+      "payload": {
+        "reason": "time_up"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "no reason",
+      "payload": {}
+    },
+    {
+      "name": "another reason",
+      "payload": {
+        "reason": "bored"
+      }
+    }
+  ]
+}

@@ -273,13 +273,16 @@ class Judge:
     def __init__(self, version, limit, missed=()):
         self.version, self.limit, self.missed, self.asked = version, limit, missed, 0
 
-    async def run(self, _request):
+    async def run(self, _request, audit=None):
         self.asked += 1
+        if audit is not None:
+            audit["quotes_rejected_count"] = 0
         failed = self.asked > self.limit or self.asked in self.missed
         return {
             "evaluator_version": self.version,
             "reason": "provider_failed" if failed else None,
             "n": self.asked,
+            "criteria": [],
         }
 
 

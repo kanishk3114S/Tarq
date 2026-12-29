@@ -9,8 +9,8 @@ Decided by the owner on 2026-12-29: GROUP is PRD 16, one person with Agent A (Fo
 | Slice                                                   | State |
 | ------------------------------------------------------- | ----- |
 | 1 DUO toolbar, judge bookkeeping, balanced pair, status | DONE  |
-| 6.1 GROUP contracts, limits, speaker selection          | TODO  |
-| 6.2 GROUP agents, moderator, evaluation                 | TODO  |
+| 6.1 GROUP contracts, limits, speaker selection          | DONE  |
+| 6.2 GROUP agents, moderator, evaluation                 | DONE  |
 | 6.3 GROUP worker: hand, pass, idle pause, voice         | TODO  |
 | 6.4 GROUP room, report, Journey 5                       | TODO  |
 | 6.5 Phase 6 gate and report                             | TODO  |

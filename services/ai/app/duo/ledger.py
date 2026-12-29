@@ -30,14 +30,14 @@ def next_id(prefix: str, rows: list[dict[str, Any]]) -> str:
     return f"{prefix}{max((int(row['id'][1:]) for row in rows), default=0) % 999 + 1}"
 
 
-def _fit(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def fit(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Older settled claims go first, then the oldest."""
     while len(rows) > MAX_CLAIMS:
         rows.remove(next((row for row in rows if row["status"] != "open"), rows[0]))
     return rows
 
 
-def _claim(prefix: str, rows: list[dict[str, Any]], text: str, turn: int, **more: str) -> None:
+def add_claim(prefix: str, rows: list[dict[str, Any]], text: str, turn: int, **more: str) -> None:
     kept = clip(text, ITEM_WORDS, 240)
     if kept and all(row["text"].casefold() != kept.casefold() for row in rows):
         rows.append({"id": next_id(prefix, rows), **more, "text": kept, "turn": turn, "status": "open"})
@@ -61,11 +61,11 @@ def merge(before: Mapping[str, Any], update: Any, *, move: str, turn: int) -> di
         if status and not (row["id"].startswith("o") and status == "defended"):
             row["status"] = status
     for item in update["user_claims"]:
-        _claim("c", after["user_claims"], item["text"], turn)
+        add_claim("c", after["user_claims"], item["text"], turn)
     if update["agent_claim"]:
-        _claim("o", after["agent_claims"], update["agent_claim"], turn, by=OPPONENT)
-    _fit(after["user_claims"])
-    _fit(after["agent_claims"])
+        add_claim("o", after["agent_claims"], update["agent_claim"], turn, by=OPPONENT)
+    fit(after["user_claims"])
+    fit(after["agent_claims"])
     if question := clip(update["question"] or "", ITEM_WORDS, 240):
         row = {"id": next_id("q", after["open_questions"]), "asked_by": OPPONENT, "text": question}
         after["open_questions"] = [*after["open_questions"], {**row, "turn": turn}][-MAX_QUESTIONS:]

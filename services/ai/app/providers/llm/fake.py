@@ -8,6 +8,7 @@ from app.core.config import AppEnv
 from app.providers.base import LLMChunk, LLMRequest, LLMResult, ProviderError
 from app.providers.guard import refuse_in_production
 from app.providers.llm.fake_answers import count, fake_answer
+from app.providers.llm.fake_group import fake_agent, newest_of_person
 from app.providers.llm.fake_opponent import fake_opponent
 
 SENTENCES = (
@@ -28,18 +29,30 @@ class FakeLLMProvider:
         refuse_in_production(app_env, "FakeLLMProvider")
         self._delay_s = delay_s
 
+    @staticmethod
+    async def _obey(said: str) -> None:
+        if BROKEN in said:
+            raise ProviderError("unavailable", "fake")
+        if SLOW in said:
+            await asyncio.sleep(SLOW_S)
+
+    async def _discuss(self, request: LLMRequest) -> str:
+        data = json.loads(request.user)
+        await self._obey(newest_of_person(data).lower())
+        await asyncio.sleep(self._delay_s)
+        return fake_agent(request.system, data)
+
     async def generate(self, request: LLMRequest) -> LLMResult:
         text = fake_answer(request.slot, request.user) if request.json_schema else None
+        if request.slot == "group_agent" and request.json_schema:
+            text = await self._discuss(request)
         text = text or " ".join(SENTENCES)
         return LLMResult(text=text, input_tokens=count(request.user), output_tokens=count(text), cost_usd=0.0)
 
     async def stream(self, request: LLMRequest) -> AsyncIterator[LLMChunk]:
         if request.json_schema is not None:
             newest = str(json.loads(request.user).get("newest_turn") or "").lower()
-            if BROKEN in newest:
-                raise ProviderError("unavailable", "fake")
-            if SLOW in newest:
-                await asyncio.sleep(SLOW_S)
+            await self._obey(newest)
             text = fake_opponent(request.system, request.user)
             for start in range(0, len(text), PIECE):
                 await asyncio.sleep(self._delay_s)

@@ -3,7 +3,18 @@ import { ConfigError } from './config.js';
 import { checkContract } from './contracts.js';
 import { PRODUCT_CONFIG_DIR } from './paths.js';
 
-const FILES = ['limits', 'queues', 'quotas', 'budgets', 'rubrics', 'providers', 'prices', 'personalities', 'voices'];
+const FILES = [
+  'limits',
+  'queues',
+  'quotas',
+  'budgets',
+  'rubrics',
+  'providers',
+  'prices',
+  'personalities',
+  'voices',
+  'group',
+];
 const WEIGHT_TOTAL = 100;
 
 const deepFreeze = (value) => {

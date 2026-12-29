@@ -62,7 +62,7 @@ def test_oversized_body_is_refused_before_it_is_read_whole(client: TestClient) -
     assert client.post(SKELETON_PATH, content=body, headers=signed(SKELETON_PATH, body)).status_code == 413
 
 
-@pytest.mark.parametrize("path", ["group/next", "repair"])
+@pytest.mark.parametrize("path", ["repair"])
 def test_unbuilt_paths_refuse_honestly(client: TestClient, path: str) -> None:
     full = f"/internal/v1/{path}"
     response = client.post(full, content=b"{}", headers=signed(full, b"{}"))

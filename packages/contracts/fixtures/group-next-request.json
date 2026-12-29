@@ -1,0 +1,402 @@
+{
+  "schema": "group-next-request",
+  "valid": [
+    {
+      "name": "a turn that answers agent B",
+      "payload": {
+        "debate_id": "dbt_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "user_ref": "usr_abababababababababababababababababababababababababababababababab",
+        "step_id": "stp_11111111111111111111111111111111",
+        "language": "en",
+        "title": "Free buses",
+        "proposition": "Cities should make public buses free",
+        "user_side": "for",
+        "careful": false,
+        "difficulty": "intermediate",
+        "evidence_pack": [],
+        "voices": null,
+        "event": {
+          "type": "user_turn",
+          "turn_id": "trn_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "text": "A bus is cheaper than a car.",
+          "mentions": ["agent_b"],
+          "reply_to": {
+            "turn_id": "trn_cccccccccccccccccccccccccccccccc",
+            "speaker": "agent_b",
+            "quote": "Somebody pays for it."
+          }
+        },
+        "state": {
+          "schema_version": 1,
+          "stage": "rounds",
+          "round": 1,
+          "rounds": 4,
+          "message_number": 4,
+          "agent_messages_this_round": 0,
+          "agent_messages_in_a_row": 0,
+          "is_user_window_open": true,
+          "passes": 0,
+          "spoken": {
+            "agent_a": 2,
+            "agent_b": 3
+          },
+          "mentioned": [],
+          "ledger": {
+            "schema_version": 1,
+            "user_claims": [],
+            "agent_claims": [],
+            "open_questions": [],
+            "obligations": [],
+            "moves_used": [],
+            "summary": ""
+          }
+        },
+        "recent_messages": [
+          {
+            "turn_id": "trn_cccccccccccccccccccccccccccccccc",
+            "number": 3,
+            "speaker": "agent_b",
+            "round": 0,
+            "text": "Somebody pays for it."
+          }
+        ]
+      }
+    },
+    {
+      "name": "the opening",
+      "payload": {
+        "debate_id": "dbt_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "user_ref": "usr_abababababababababababababababababababababababababababababababab",
+        "step_id": "stp_11111111111111111111111111111111",
+        "language": "en",
+        "title": "Free buses",
+        "proposition": "Cities should make public buses free",
+        "user_side": "explore",
+        "careful": false,
+        "difficulty": "intermediate",
+        "evidence_pack": [],
+        "voices": null,
+        "event": {
+          "type": "open"
+        },
+        "state": {
+          "schema_version": 1,
+          "stage": "opening",
+          "round": 0,
+          "rounds": 4,
+          "message_number": 0,
+          "agent_messages_this_round": 0,
+          "agent_messages_in_a_row": 0,
+          "is_user_window_open": false,
+          "passes": 0,
+          "spoken": {
+            "agent_a": 0,
+            "agent_b": 0
+          },
+          "mentioned": [],
+          "ledger": {
+            "schema_version": 1,
+            "user_claims": [],
+            "agent_claims": [],
+            "open_questions": [],
+            "obligations": [],
+            "moves_used": [],
+            "summary": ""
+          }
+        },
+        "recent_messages": []
+      }
+    },
+    {
+      "name": "a pass, with voices",
+      "payload": {
+        "debate_id": "dbt_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "user_ref": "usr_abababababababababababababababababababababababababababababababab",
+        "step_id": "stp_11111111111111111111111111111111",
+        "language": "en",
+        "title": "Free buses",
+        "proposition": "Cities should make public buses free",
+        "user_side": "for",
+        "careful": false,
+        "difficulty": "intermediate",
+        "evidence_pack": [],
+        "voices": {
+          "agent_a": "one",
+          "agent_b": "two",
+          "speed": 1
+        },
+        "event": {
+          "type": "pass"
+        },
+        "state": {
+          "schema_version": 1,
+          "stage": "rounds",
+          "round": 1,
+          "rounds": 4,
+          "message_number": 4,
+          "agent_messages_this_round": 0,
+          "agent_messages_in_a_row": 0,
+          "is_user_window_open": true,
+          "passes": 0,
+          "spoken": {
+            "agent_a": 2,
+            "agent_b": 3
+          },
+          "mentioned": [],
+          "ledger": {
+            "schema_version": 1,
+            "user_claims": [],
+            "agent_claims": [],
+            "open_questions": [],
+            "obligations": [],
+            "moves_used": [],
+            "summary": ""
+          }
+        },
+        "recent_messages": [
+          {
+            "turn_id": "trn_cccccccccccccccccccccccccccccccc",
+            "number": 3,
+            "speaker": "agent_b",
+            "round": 0,
+            "text": "Somebody pays for it."
+          }
+        ]
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "a made up event",
+      "payload": {
+        "debate_id": "dbt_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "user_ref": "usr_abababababababababababababababababababababababababababababababab",
+        "step_id": "stp_11111111111111111111111111111111",
+        "language": "en",
+        "title": "Free buses",
+        "proposition": "Cities should make public buses free",
+        "user_side": "for",
+        "careful": false,
+        "difficulty": "intermediate",
+        "evidence_pack": [],
+        "voices": null,
+        "event": {
+          "type": "applause"
+        },
+        "state": {
+          "schema_version": 1,
+          "stage": "rounds",
+          "round": 1,
+          "rounds": 4,
+          "message_number": 4,
+          "agent_messages_this_round": 0,
+          "agent_messages_in_a_row": 0,
+          "is_user_window_open": true,
+          "passes": 0,
+          "spoken": {
+            "agent_a": 2,
+            "agent_b": 3
+          },
+          "mentioned": [],
+          "ledger": {
+            "schema_version": 1,
+            "user_claims": [],
+            "agent_claims": [],
+            "open_questions": [],
+            "obligations": [],
+            "moves_used": [],
+            "summary": ""
+          }
+        },
+        "recent_messages": [
+          {
+            "turn_id": "trn_cccccccccccccccccccccccccccccccc",
+            "number": 3,
+            "speaker": "agent_b",
+            "round": 0,
+            "text": "Somebody pays for it."
+          }
+        ]
+      }
+    },
+    {
+      "name": "words with a pass",
+      "payload": {
+        "debate_id": "dbt_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "user_ref": "usr_abababababababababababababababababababababababababababababababab",
+        "step_id": "stp_11111111111111111111111111111111",
+        "language": "en",
+        "title": "Free buses",
+        "proposition": "Cities should make public buses free",
+        "user_side": "for",
+        "careful": false,
+        "difficulty": "intermediate",
+        "evidence_pack": [],
+        "voices": null,
+        "event": {
+          "type": "pass",
+          "text": "x"
+        },
+        "state": {
+          "schema_version": 1,
+          "stage": "rounds",
+          "round": 1,
+          "rounds": 4,
+          "message_number": 4,
+          "agent_messages_this_round": 0,
+          "agent_messages_in_a_row": 0,
+          "is_user_window_open": true,
+          "passes": 0,
+          "spoken": {
+            "agent_a": 2,
+            "agent_b": 3
+          },
+          "mentioned": [],
+          "ledger": {
+            "schema_version": 1,
+            "user_claims": [],
+            "agent_claims": [],
+            "open_questions": [],
+            "obligations": [],
+            "moves_used": [],
+            "summary": ""
+          }
+        },
+        "recent_messages": [
+          {
+            "turn_id": "trn_cccccccccccccccccccccccccccccccc",
+            "number": 3,
+            "speaker": "agent_b",
+            "round": 0,
+            "text": "Somebody pays for it."
+          }
+        ]
+      }
+    },
+    {
+      "name": "one voice for two",
+      "payload": {
+        "debate_id": "dbt_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "user_ref": "usr_abababababababababababababababababababababababababababababababab",
+        "step_id": "stp_11111111111111111111111111111111",
+        "language": "en",
+        "title": "Free buses",
+        "proposition": "Cities should make public buses free",
+        "user_side": "for",
+        "careful": false,
+        "difficulty": "intermediate",
+        "evidence_pack": [],
+        "voices": {
+          "agent_a": "one",
+          "speed": 1
+        },
+        "event": {
+          "type": "user_turn",
+          "turn_id": "trn_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "text": "A bus is cheaper than a car.",
+          "mentions": ["agent_b"],
+          "reply_to": {
+            "turn_id": "trn_cccccccccccccccccccccccccccccccc",
+            "speaker": "agent_b",
+            "quote": "Somebody pays for it."
+          }
+        },
+        "state": {
+          "schema_version": 1,
+          "stage": "rounds",
+          "round": 1,
+          "rounds": 4,
+          "message_number": 4,
+          "agent_messages_this_round": 0,
+          "agent_messages_in_a_row": 0,
+          "is_user_window_open": true,
+          "passes": 0,
+          "spoken": {
+            "agent_a": 2,
+            "agent_b": 3
+          },
+          "mentioned": [],
+          "ledger": {
+            "schema_version": 1,
+            "user_claims": [],
+            "agent_claims": [],
+            "open_questions": [],
+            "obligations": [],
+            "moves_used": [],
+            "summary": ""
+          }
+        },
+        "recent_messages": [
+          {
+            "turn_id": "trn_cccccccccccccccccccccccccccccccc",
+            "number": 3,
+            "speaker": "agent_b",
+            "round": 0,
+            "text": "Somebody pays for it."
+          }
+        ]
+      }
+    },
+    {
+      "name": "a mention of the moderator",
+      "payload": {
+        "debate_id": "dbt_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "user_ref": "usr_abababababababababababababababababababababababababababababababab",
+        "step_id": "stp_11111111111111111111111111111111",
+        "language": "en",
+        "title": "Free buses",
+        "proposition": "Cities should make public buses free",
+        "user_side": "for",
+        "careful": false,
+        "difficulty": "intermediate",
+        "evidence_pack": [],
+        "voices": null,
+        "event": {
+          "type": "user_turn",
+          "turn_id": "trn_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "text": "A bus is cheaper than a car.",
+          "mentions": ["moderator"],
+          "reply_to": {
+            "turn_id": "trn_cccccccccccccccccccccccccccccccc",
+            "speaker": "agent_b",
+            "quote": "Somebody pays for it."
+          }
+        },
+        "state": {
+          "schema_version": 1,
+          "stage": "rounds",
+          "round": 1,
+          "rounds": 4,
+          "message_number": 4,
+          "agent_messages_this_round": 0,
+          "agent_messages_in_a_row": 0,
+          "is_user_window_open": true,
+          "passes": 0,
+          "spoken": {
+            "agent_a": 2,
+            "agent_b": 3
+          },
+          "mentioned": [],
+          "ledger": {
+            "schema_version": 1,
+            "user_claims": [],
+            "agent_claims": [],
+            "open_questions": [],
+            "obligations": [],
+            "moves_used": [],
+            "summary": ""
+          }
+        },
+        "recent_messages": [
+          {
+            "turn_id": "trn_cccccccccccccccccccccccccccccccc",
+            "number": 3,
+            "speaker": "agent_b",
+            "round": 0,
+            "text": "Somebody pays for it."
+          }
+        ]
+      }
+    }
+  ]
+}

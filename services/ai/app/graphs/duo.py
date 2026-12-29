@@ -20,6 +20,7 @@ from app.duo.speech import Speaker
 from app.evaluation.safety import needs_help
 from app.prompts import data
 from app.providers.base import LLMProvider, LLMRequest, LLMResult, ProviderError, TTSProvider
+from app.providers.usage import llm_usage
 
 SLOT = "opponent"
 CONTRACT = "duo-opponent-output"
@@ -236,32 +237,6 @@ class Opponent:
         result: State = await graph.ainvoke({}, config, context=turn, durability="exit")
         return result
 
-    def _usage(self, turn: Turn) -> list[dict[str, Any]]:
-        costs = [call.cost_usd for call in turn.calls]
-        known = [cost for cost in costs if cost is not None]
-        total = round(sum(known), 8) if len(known) == turn.attempts else None
-        name = turn.calls[-1] if turn.calls else None
-        shared = {
-            "service": "llm",
-            "provider": name.provider if name else self._options["provider"],
-            "model": name.model if name else self._options["model"],
-            "calls": turn.attempts,
-        }
-        return [
-            {
-                **shared,
-                "unit": "input_tokens",
-                "units": sum(c.input_tokens for c in turn.calls),
-                "cost_usd": total,
-            },
-            {
-                **shared,
-                "unit": "output_tokens",
-                "units": sum(c.output_tokens for c in turn.calls),
-                "cost_usd": None if total is None else 0.0,
-            },
-        ]
-
     async def _speak_and_answer(self, turn: Turn, voice: Mapping[str, Any] | None) -> None:
         """Text first, always. Sound follows and may fail."""
         if voice is None:
@@ -286,7 +261,7 @@ class Opponent:
         state = await self._run(turn)
         if turn.attempts:
             # Before the end of the text, so the budget of the whole debate counts it (CTX-02).
-            turn.emit({"type": "usage", "items": self._usage(turn)})
+            turn.emit({"type": "usage", "items": llm_usage(turn.calls, turn.attempts, self._options)})
         keys = ("text", "move", "evidence_ids", "ledger", "off_topic", "safety")
         turn.emit({"type": "reply.done", **{key: state[key] for key in keys}})  # type: ignore[literal-required]
 

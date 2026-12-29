@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/debate-pass-request.schema.json",
+  "title": "Let this turn go. time_up is what the clock of the page reports, and the server checks it",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["reason"],
+  "properties": {
+    "reason": {
+      "enum": ["pass", "time_up"]
+    }
+  }
+}

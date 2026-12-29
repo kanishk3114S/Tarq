@@ -85,5 +85,5 @@ async def not_built_yet() -> NoReturn:
     raise AppError("MODE_DISABLED", "This part of TARQ is not built yet.")
 
 
-for path in ("/group/next", "/repair"):
+for path in ("/repair",):
     internal.add_api_route(path, not_built_yet, methods=["POST"], response_model=None)

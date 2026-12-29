@@ -19,6 +19,7 @@ from app.core.signature import SignatureVerifier
 from app.duo.memory import Memory
 from app.graphs.duo import Opponent
 from app.graphs.evaluation import Evaluator
+from app.graphs.group import Discussion
 from app.media.ffmpeg import Ffmpeg
 from app.media.files import Files
 from app.media.service import Media
@@ -32,6 +33,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     providers = build_providers(settings)
     config = load_checked(settings.provider_config_file, "config/providers")
     limits = load_checked(PRODUCT_CONFIG_DIR / "limits.json", "config/limits")
+    agents = load_checked(PRODUCT_CONFIG_DIR / "group.json", "config/group")["agents"]
     memory, files = Memory(settings), Files()
 
     @asynccontextmanager
@@ -49,6 +51,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.media = Media(providers.stt, config["stt"], files, Ffmpeg())
     app.state.evaluator = Evaluator(providers.llm, providers.slots, rubrics, limits)
     app.state.opponent = Opponent(providers.llm["opponent"], providers.tts, config, limits, memory)
+    app.state.discussion = Discussion(
+        providers.llm["group_agent"], providers.tts, config, limits, agents, memory
+    )
     install_error_handlers(app)
     app.add_exception_handler(Invalid, on_invalid)
     app.include_router(health)

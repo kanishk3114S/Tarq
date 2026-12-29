@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tarq.internal/config/group.schema.json",
+  "title": "Who sits in a discussion next to the person (PRD 16.1). The names are clearly artificial",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "agents"],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "agents": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["agent_a", "agent_b"],
+      "properties": {
+        "agent_a": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "side"],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 20
+            },
+            "side": {
+              "const": "for"
+            }
+          }
+        },
+        "agent_b": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "side"],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 20
+            },
+            "side": {
+              "const": "against"
+            }
+          }
+        }
+      }
+    }
+  }
+}

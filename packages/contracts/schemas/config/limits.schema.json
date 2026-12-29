@@ -141,7 +141,14 @@
         "text_characters",
         "upload_mb",
         "reply_words_min",
-        "reply_words_max"
+        "reply_words_max",
+        "window_seconds",
+        "confirm_seconds",
+        "closing_seconds",
+        "closing_characters",
+        "closing_words",
+        "min_contributions",
+        "budget_tokens"
       ],
       "properties": {
         "rounds": {
@@ -177,6 +184,34 @@
           "minimum": 1
         },
         "reply_words_max": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "window_seconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "confirm_seconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "closing_seconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "closing_characters": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "closing_words": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "min_contributions": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "budget_tokens": {
           "type": "integer",
           "minimum": 1
         }

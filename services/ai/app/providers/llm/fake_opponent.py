@@ -58,7 +58,7 @@ LINES = {
 }
 
 
-def _language(system: str) -> str:
+def language_of(system: str) -> str:
     """The prompt names the language in words."""
     if "Hinglish" in system or "Roman" in system:
         return "hi-Latn"
@@ -68,7 +68,7 @@ def _language(system: str) -> str:
 def fake_opponent(system: str, user: str) -> str:
     """Matches duo-opponent-output. The same request always gets the same answer."""
     data: dict[str, Any] = json.loads(user)
-    lines = LINES[_language(system)]
+    lines = LINES[language_of(system)]
     newest = data.get("newest_turn")
     topic = {word for word in normalise(data["proposition"]).split() if len(word) > 3}
     if newest is None:
