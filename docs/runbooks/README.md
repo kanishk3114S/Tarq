@@ -11,6 +11,8 @@
 | Recordings need a storage bucket             | [object-storage.md](object-storage.md)             |
 | The database is lost or damaged              | [backup-restore.md](backup-restore.md)             |
 | A version goes to real people                | [staged-release.md](staged-release.md)             |
+| Two people score arguments blind             | [human-raters.md](human-raters.md)                 |
+| Testing on one Android phone and one iPhone  | [real-device-check.md](real-device-check.md)       |
 
 Nothing is deployed yet. The alerts work and are tried out with `npm run alerts:drill`; they need `ALERT_EMAIL` and a real email
 provider to reach anybody.

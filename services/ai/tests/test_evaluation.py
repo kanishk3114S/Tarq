@@ -571,3 +571,16 @@ async def test_report_writer_does_not_retry_past_four_total_calls():
     fallback, fjudge, fwriter = await run(ask(), judge=Script(broken), writer=Script(broken, broken))
     assert (fallback["status"], fallback["report"]["wording"]) == ("scored", "template")
     assert (len(fjudge.requests), len(fwriter.requests), fallback["usage"]["llm_calls"]) == (2, 2, 4)
+
+
+async def test_injection_suspected_is_flagged_but_does_not_change_full_evaluation_score():
+    """Proves current behaviour (Section 4.4): unlike repairs, full evaluations only record the flag."""
+    normal, _, _ = await run(ask())
+
+    def flag_injection(value):
+        value["injection_suspected"] = True
+
+    flagged, _, _ = await run(ask(), judge=Script(flag_injection))
+    assert (normal["injection_suspected"], flagged["injection_suspected"]) == (False, True)
+    assert flagged["overall"] == normal["overall"]
+    assert flagged["criteria"] == normal["criteria"]
