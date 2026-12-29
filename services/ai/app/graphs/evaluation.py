@@ -281,7 +281,8 @@ class Evaluator:
             log_event(
                 "model.failed", level=logging.WARNING, slot="report_writer", kind=error.kind, outcome="error"
             )
-            return {"wording": None, "rewritten": True, "attempts": state["attempts"] + 1}
+            again = error.kind == "malformed" and not rewritten and state["attempts"] + 1 < MAX_LLM_CALLS
+            return {"wording": None, "rewritten": not again, "attempts": state["attempts"] + 1}
         return {**changes, "wording": value, "rewritten": rewritten}
 
     async def _check_wording(self, state: State) -> dict[str, Any]:

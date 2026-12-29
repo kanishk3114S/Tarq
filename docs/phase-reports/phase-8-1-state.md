@@ -6,9 +6,9 @@ Branch: `fix/phase-8-1-hardening`. Never push to `main`, never merge, never forc
 
 | Section | Slice                                                               | State       |
 | ------- | ------------------------------------------------------------------- | ----------- |
-| 1       | Save and correct last session's work                                | IN PROGRESS |
-| 2       | Find the flaky browser test (Playwright repeat + 2 full green runs) | PENDING     |
-| 3       | Retry `ProviderError("malformed")` on other AI paths                | PENDING     |
+| 1       | Save and correct last session's work                                | DONE (`bb6adf2`)                          |
+| 2       | Find the flaky browser test (Playwright repeat + 2 full green runs) | IN PROGRESS (downloading Chromium/WebKit) |
+| 3       | Retry `ProviderError("malformed")` on other AI paths                | DONE                                      |
 | 4       | Measure scores across 5 Groq runs [GROQ]                            | PENDING     |
 | 5       | Real debates through the whole app in browser [GROQ]                | PENDING     |
 | 6       | Independent security, PRD, and visual/a11y review                   | PENDING     |

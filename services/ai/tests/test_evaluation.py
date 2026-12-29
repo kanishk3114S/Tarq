@@ -542,3 +542,32 @@ async def test_two_rejected_json_responses_stop_cleanly_as_provider_failed():
     assert (result["status"], result["reason"]) == ("failed", "provider_failed")
     assert len(judge.requests) == 2
     assert writer.requests == []
+
+
+async def test_report_writer_retries_once_on_provider_rejected_json():
+    broken = ProviderError("malformed", "groq", code="json_validate_failed")
+    result, _, writer = await run(ask(), writer=Script(broken))
+    assert (result["status"], result["report"]["wording"]) == ("scored", "written")
+    assert len(writer.requests) == 2
+    assert "did not match the schema" in writer.requests[1].system
+    assert result["usage"]["llm_calls"] == 3
+
+
+async def test_report_writer_falls_back_after_two_rejected_json_or_timeout():
+    broken = ProviderError("malformed", "groq", code="json_validate_failed")
+    result, _, writer = await run(ask(), writer=Script(broken, broken))
+    assert (result["status"], result["report"]["wording"]) == ("scored", "template")
+    assert len(writer.requests) == 2
+    timed_out, _, twriter = await run(ask(), writer=Script(ProviderError("timeout", "groq", retryable=True)))
+    assert (timed_out["status"], timed_out["report"]["wording"]) == ("scored", "template")
+    assert len(twriter.requests) == 1
+
+
+async def test_report_writer_does_not_retry_past_four_total_calls():
+    broken = ProviderError("malformed", "groq", code="json_validate_failed")
+    ok, judge, writer = await run(ask(), judge=Script(broken), writer=Script(broken))
+    assert (ok["status"], ok["report"]["wording"]) == ("scored", "written")
+    assert (len(judge.requests), len(writer.requests), ok["usage"]["llm_calls"]) == (2, 2, 4)
+    fallback, fjudge, fwriter = await run(ask(), judge=Script(broken), writer=Script(broken, broken))
+    assert (fallback["status"], fallback["report"]["wording"]) == ("scored", "template")
+    assert (len(fjudge.requests), len(fwriter.requests), fallback["usage"]["llm_calls"]) == (2, 2, 4)
