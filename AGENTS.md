@@ -110,5 +110,6 @@ Codes and their HTTP status: `packages/contracts/schemas/error-codes.json`. A me
 
 ## Waiting for the owner
 
-- **DUO and GROUP.** `CLAUDE.md` calls DUO a two-participant debate and GROUP one with an AI facilitator. The PRD says one person against an AI, and one person with two AI speakers. We build the PRD. Confirm before Phase 5.
+- **DUO is decided** (owner, 2026-12-29): one person against one AI, as the PRD says. This settles the "two-participant debate" line in `CLAUDE.md`.
+- **GROUP.** `CLAUDE.md` describes a debate with an AI facilitator. The PRD says one person with two AI speakers. Confirm before building GROUP.
 - Hosting ([ADR-0023](docs/adr/ADR-0023-hosting.md)), the name and domain (Q-06), legal review (Q-01, Q-02), Hindi in the first release and raters (Q-04, Q-05). Money (Q-03) is answered: free plans only ([ADR-0030](docs/adr/ADR-0030-free-models.md)).

@@ -1,6 +1,6 @@
 # Phase 5: DUO
 
-> **The owner has not confirmed what DUO is.** The project instructions call it "a two-participant debate" whose rules should be confirmed. PRD v2.0 says one person against one AI. It was built as the PRD says. **Please confirm before `duo` is opened.** If DUO should mean two people, the room, the recorder, the report and the replay stay useful, and the turn rules have to change.
+> **Decided by the owner on 2026-12-29: DUO is one person against one AI**, as PRD v2.0 says and as it was built.
 
 **State: built and tested on this computer with stand-ins for every AI model. Closed for everybody (`available_modes` is empty).** The opponent has never answered with a real model.
 
@@ -82,7 +82,7 @@ Run on this computer on 2026-12-29, part by part and not as one single `ci:local
 
 ## NOT DONE
 
-- **DUO confirmed by the owner**: NOT DONE — BLOCKED ON the owner. GROUP too.
+- **GROUP confirmed by the owner**: NOT DONE — BLOCKED ON the owner. DUO was confirmed on 2026-12-29.
 - **The opponent with a real model**: NOT DONE — BLOCKED ON a run with a Groq key, which is free. [first-debate.md](../runbooks/first-debate.md) has the steps. The configuration was only started, not used.
 - **Do scores repeat within 3 points**: NOT DONE — BLOCKED ON four more free Groq runs, about two days.
 - **Are both sides judged alike**: FAILED on one Groq run, 6 points where 3 are allowed. Needs those runs, then perhaps a new prompt.
