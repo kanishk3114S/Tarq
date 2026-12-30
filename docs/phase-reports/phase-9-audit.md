@@ -38,7 +38,7 @@
 
 ## Still open
 
-- `verify-images.mjs` and the blueprint have never run. CI and Render have to show it.
+- The blueprint has never run. Render has to show it.
 - Scores: 46 of 70 Groq runs, and two human raters. `hinglish-strong` moved between 50 and 72 for the same speech, so scores are not ready for real people.
 - `TTS-03` (no live voices yet) and the Beta label of `EVALS-03` (waits for Q-04).
 - Real phones, a lawyer, name and domain, hosting: see [owner-decisions.md](../owner-decisions.md).
@@ -53,4 +53,9 @@
 | AI                                                | 985 passed, 97% of branches, 100% of the scoring                                                                |
 | Lint, size budgets, security audit                | passed                                                                                                          |
 | Speed (Lighthouse), alerts, restore and load test | not run again                                                                                                   |
-| Docker images                                     | NOT DONE — BLOCKED ON GitHub CI                                                                                 |
+| Docker images                                     | passed in GitHub CI, run 13                                                                                     |
+
+## What GitHub found (runs 13 and 14)
+
+- `test`: the test of `check:staging` needs the finished website, which only existed on the laptop. CI builds it first now.
+- `audit`: gitleaks took two made-up secrets in `config.test.js` for real ones. They match nothing in use. Those two lines of that one commit are listed in `.gitleaksignore`, and the test makes random values now.

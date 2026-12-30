@@ -50,7 +50,7 @@
     "audit:js": "npm audit --audit-level=high",
     "audit:py": "node infra/scripts/py.mjs -m pip_audit -r requirements.lock --disable-pip",
     "audit:secrets": "node infra/scripts/secret-scan.mjs",
-    "ci:local": "node infra/scripts/run.mjs --stages \"lint audit:all\" \"test:web\" \"test:ai\" \"test:api\" \"check:budgets\" \"check:speed\" \"e2e\"",
+    "ci:local": "node infra/scripts/run.mjs --stages \"lint audit:all\" \"test:web\" \"test:ai\" \"check:budgets\" \"test:api\" \"check:speed\" \"e2e\"",
     "alerts:drill": "node infra/scripts/alert-drill.mjs",
     "load:test": "node infra/load/debate-load.mjs"
   },
