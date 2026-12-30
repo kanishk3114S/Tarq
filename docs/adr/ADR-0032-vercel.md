@@ -45,9 +45,9 @@ Vercel shares project environment variables across all services in a project. Bo
 - **What this protects from:** accidental reads, dependency bugs, or logging dumps inside the wrong runtime after startup.
 - **What this does NOT protect from:** Vercel still injects every variable into every container at start (and build args during Docker builds). A compromised container entrypoint or malicious build step could still read them. Only separate projects or Render provide hard platform isolation.
 
-## Running `web` from `infra/docker/web.Dockerfile`
+## Running `web` from `infra/docker/Dockerfile.web`
 
-Static hosting alone cannot read the owner's runtime `STORAGE_ORIGIN` into the `Content-Security-Policy` header without drift or rebuilding on every bucket change. Running `web` as a container from `infra/docker/web.Dockerfile` reuses `infra/web-server/server.mjs` identically (CSP, HSTS, COOP, CORP, cache rules, `/404.html`, `/app/*`, `/admin/*`, and `/dev` removal).
+Static hosting alone cannot read the owner's runtime `STORAGE_ORIGIN` into the `Content-Security-Policy` header without drift or rebuilding on every bucket change. Running `web` as a container from `infra/docker/Dockerfile.web` reuses `infra/web-server/server.mjs` identically (CSP, HSTS, COOP, CORP, cache rules, `/404.html`, `/app/*`, `/admin/*`, and `/dev` removal).
 
 ## Timers, caches, and frozen containers in `api`
 

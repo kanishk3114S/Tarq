@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
@@ -39,6 +39,11 @@ describe('vercel.json (ADR-0032)', () => {
     expect(config.daemons.worker.terminationGracePeriodSeconds).toBe(70);
     expect(config.daemons.worker.resources).toEqual({ requests: { memory: '1Gi' } });
     for (const field of Object.keys(config.daemons.worker)) expect(DAEMON_FIELDS).toContain(field);
+    // Vercel also refuses a name like api.Dockerfile, which its schema does not say.
+    for (const { root, entrypoint } of [...Object.values(config.services), config.daemons.worker]) {
+      expect(entrypoint).toMatch(/(^|\/)Dockerfile(\.\w+)?$/);
+      expect(existsSync(resolve(ROOT, root, entrypoint))).toBe(true);
+    }
     expect(config.daemons.worker.instances.bom1).toBe(1);
     expect(config.daemons.worker.command).toEqual(['node', 'src/worker.js']);
 

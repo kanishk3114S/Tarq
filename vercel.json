@@ -7,11 +7,11 @@
   "services": {
     "web": {
       "root": ".",
-      "entrypoint": "infra/docker/web.Dockerfile"
+      "entrypoint": "infra/docker/Dockerfile.web"
     },
     "api": {
       "root": ".",
-      "entrypoint": "infra/docker/api.Dockerfile",
+      "entrypoint": "infra/docker/Dockerfile.api",
       "bindings": [
         {
           "type": "service",
@@ -23,13 +23,13 @@
     },
     "ai": {
       "root": ".",
-      "entrypoint": "infra/docker/ai.Dockerfile"
+      "entrypoint": "infra/docker/Dockerfile.ai"
     }
   },
   "daemons": {
     "worker": {
       "root": ".",
-      "entrypoint": "infra/docker/api.Dockerfile",
+      "entrypoint": "infra/docker/Dockerfile.api",
       "command": ["node", "src/worker.js"],
       "resources": { "requests": { "memory": "1Gi" } },
       "instances": {

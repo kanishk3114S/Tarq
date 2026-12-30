@@ -118,7 +118,7 @@ if (!compose.includes(`image: mongo:${MONGODB_VERSION}`))
 for (const [, image] of compose.matchAll(/image: (\S+)/g))
   if (!/:[\w.-]*\d/.test(image) || image.endsWith(':latest'))
     problems.push(`docker-compose.yml: ${image} is not pinned`);
-for (const file of files.filter((name) => name.endsWith('.Dockerfile'))) {
+for (const file of files.filter((name) => /(^|\/)Dockerfile(\.\w+)?$/.test(name))) {
   const text = read(file);
   if (!/^USER (?!root)/m.test(text)) problems.push(`${file}: runs as root`);
   for (const [, image] of text.matchAll(/^FROM (\S+)/gm))

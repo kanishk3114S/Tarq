@@ -26,7 +26,7 @@ services:
     name: tarq-staging-ai
     region: singapore
     runtime: docker
-    dockerfilePath: infra/docker/ai.Dockerfile
+    dockerfilePath: infra/docker/Dockerfile.ai
     dockerContext: .
     plan: starter
     maxShutdownDelaySeconds: 70
@@ -81,7 +81,7 @@ services:
     name: tarq-staging-api
     region: singapore
     runtime: docker
-    dockerfilePath: infra/docker/api.Dockerfile
+    dockerfilePath: infra/docker/Dockerfile.api
     dockerContext: .
     dockerCommand: node src/server.js
     # DATA-01: the database is brought up to date before the new version starts. Starting never migrates by itself.
@@ -180,7 +180,7 @@ services:
     name: tarq-staging-worker
     region: singapore
     runtime: docker
-    dockerfilePath: infra/docker/api.Dockerfile
+    dockerfilePath: infra/docker/Dockerfile.api
     dockerContext: .
     dockerCommand: node src/worker.js
     plan: starter
@@ -268,7 +268,7 @@ services:
     name: tarq-staging-web
     region: singapore
     runtime: docker
-    dockerfilePath: infra/docker/web.Dockerfile
+    dockerfilePath: infra/docker/Dockerfile.web
     dockerContext: .
     plan: starter
     healthCheckPath: /healthz

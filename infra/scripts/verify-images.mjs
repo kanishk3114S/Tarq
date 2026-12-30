@@ -60,7 +60,7 @@ run('docker', [
   '--build-arg',
   'VITE_API_BASE_URL=https://api.tarq.example/api/v1',
   '-f',
-  'infra/docker/web.Dockerfile',
+  'infra/docker/Dockerfile.web',
   '-t',
   'tarq-web-prod-check',
   '.',

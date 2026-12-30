@@ -3,7 +3,7 @@
 name: tarq
 
 x-node: &node
-  build: { context: ., dockerfile: infra/docker/api.Dockerfile }
+  build: { context: ., dockerfile: infra/docker/Dockerfile.api }
   env_file: .env
   environment: &node-environment
     NODE_ENV: development
@@ -69,7 +69,7 @@ services:
     ports: ['127.0.0.1:1025:1025', '127.0.0.1:8025:8025']
 
   ai:
-    build: { context: ., dockerfile: infra/docker/ai.Dockerfile }
+    build: { context: ., dockerfile: infra/docker/Dockerfile.ai }
     environment:
       APP_ENV: ${APP_ENV:?Run npm run setup first}
       RELEASE: ${RELEASE}
@@ -118,7 +118,7 @@ services:
   web:
     build:
       context: .
-      dockerfile: infra/docker/web.Dockerfile
+      dockerfile: infra/docker/Dockerfile.web
       args:
         VITE_API_BASE_URL: ${VITE_API_BASE_URL}
         VITE_APP_ENV: ${VITE_APP_ENV}
