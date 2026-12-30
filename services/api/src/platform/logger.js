@@ -5,7 +5,7 @@ const MAX_DEPTH = 6;
 
 // SEC-07. Keys are compared without case or separators, so accessToken, access_token and Access-Token all match.
 const HIDDEN_KEY =
-  /password|passphrase|secret|otp|token$|authorization|cookie|transcript|signedurl|signature|apikey|hmac|email|^(ip|ipaddress|remoteaddress|xforwardedfor)$|^(text|sentences|body|quote)$/;
+  /password|passphrase|secret|otp|token$|authorization|cookie|transcript|signedurl|signature|apikey|hmac|email|^(ip|ipaddress|remoteaddress|xforwardedfor)$|^(text|sentences|body|quote|content|attempt)$/;
 const EMAIL = /[\w.+%-]+@[\w-]+(\.[\w-]+)+/g;
 const CREDENTIAL = /\b(bearer|basic)\s+[\w.~+/=-]+/gi;
 const JWT = /\beyJ[\w-]+\.[\w-]+\.[\w-]+/g;

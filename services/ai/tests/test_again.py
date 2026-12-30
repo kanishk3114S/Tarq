@@ -162,3 +162,35 @@ def test_both_paths_answer_with_the_stand_in(client):
     result = call(client, "/internal/v1/fairness", FAIRNESS).json()
     assert contract_issues("fairness-result", result) == []
     assert result["points"][0]["treatment"] == "fair"
+
+
+async def test_a_provider_that_rejects_broken_json_gets_one_more_try_in_repair_and_fairness():
+    broken = ProviderError("malformed", "groq", code="json_validate_failed")
+    repaired, judge = look(broken, JUDGED)
+    result = await repaired.repair(REPAIR)
+    assert contract_issues("repair-result", result) == []
+    assert (result["status"], len(judge.requests)) == ("judged", 2)
+    assert (result["usage"]["llm_calls"], result["usage"]["cost_usd"]) == (2, None)
+
+    fair_answer = {"schema_version": 1, "points": [point(treatment="missed", quote=None)]}
+    checked, fjudge = look(broken, fair_answer)
+    fresult = await checked.fairness(FAIRNESS)
+    assert contract_issues("fairness-result", fresult) == []
+    assert len(fjudge.requests) == 2
+    assert (fresult["usage"]["llm_calls"], fresult["usage"]["cost_usd"]) == (2, None)
+
+
+@pytest.mark.parametrize(
+    ("answers", "calls"),
+    [
+        ((ProviderError("malformed", "groq", code="json_validate_failed"),) * 2, 2),
+        ((ProviderError("refused", "groq"), JUDGED), 1),
+        ((ProviderError("rejected", "groq"), JUDGED), 1),
+        ((ProviderError("timeout", "groq", retryable=True), JUDGED), 1),
+    ],
+)
+async def test_repair_stops_after_repeated_malformed_or_other_provider_errors(answers, calls):
+    second, judge = look(*answers)
+    with pytest.raises(AppError) as error:
+        await second.repair(REPAIR)
+    assert (error.value.code, error.value.retryable, len(judge.requests)) == ("LLM_FAILED", True, calls)

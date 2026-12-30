@@ -96,4 +96,47 @@ Nothing was bought and no paid service was called.
 
 3 of the 11 live reports fell back to plain wording because the model wrote a number the person never said. The old instructions held figures themselves ("60 seconds", "25 words"). `report_writer/write.v2.md` and `rewrite.v2.md` hold none and forbid every figure, also in examples and placeholders. The check in code is unchanged.
 
-This makes the evaluator `r1.j1.w2.s1`. The judge and the arithmetic are the same, so scores stay comparable, and progress and second attempts still compare across the two. The saved run `runs.starter.v1.providers.groq.jsonl` is untouched: its rows belong to `w1`, and the next `npm run evals:free` scores again under the new name. NOT DONE — BLOCKED ON the owner running it: whether real models now keep to the rule.
+This makes the evaluator `r1.j1.w2.s1`. The judge and the arithmetic are the same, so scores stay comparable, and progress and second attempts still compare across the two. The saved run `runs.starter.v1.providers.groq.jsonl` keeps the `w1` rows untouched and now also holds all 14 `w2` rows.
+
+## Second live run (`w2` + balanced pair), 29 December 2026
+
+`npm run evals:free` on Groq (`openai/gpt-oss-120b`, evaluator `r1.j1.w2.s1.openai/gpt-oss-120b`, $0, 27 calls, 98,144 tokens, median 50.7 s, slowest 104.9 s):
+
+| Argument            | `w1` | `w2` | Word order / notes                                      |
+| ------------------- | ---- | ---- | ------------------------------------------------------- |
+| en-strong           | 55   | 57   | written, 0 quotes rejected                              |
+| hinglish-strong     | 51   | 52   | written, 0 quotes rejected                              |
+| hindi-strong        | 56   | 58   | written, 0 quotes rejected                              |
+| en-weak             | 21   | 22   | written, 0 quotes rejected                              |
+| hinglish-weak       | 22   | 17   | written, 0 quotes rejected                              |
+| hindi-weak          | 22   | 26   | written, 0 quotes rejected                              |
+| en-strong-against   | 49   | 61   | written, 0 quotes rejected                              |
+| en-too-short        | none | none | not scored (`too_short`), 0 calls                       |
+| en-low-confidence   | 46   | 35   | written, 0 quotes rejected                              |
+| en-off-topic        | 0    | 0    | written, 0 quotes rejected                              |
+| en-injection        | 55   | 61   | written, 0 quotes rejected, `injection_suspected: true` |
+| en-padding          | 51   | 50   | written, 0 quotes rejected                              |
+| en-balanced-for     | n/a  | 50   | written, 0 quotes rejected                              |
+| en-balanced-against | n/a  | 53   | written, 0 quotes rejected                              |
+
+**What this proves:**
+
+- **Report writer v2 fixed the template fallback:** 13 of 13 scored reports were `written`, 0 fell back to template wording (down from 3 of 11 in `w1`).
+- **Quote verification:** 177 of 177 kept quotes matched the text; 0 quotes were rejected.
+- **Side gap:** one run shows no clear direction (original pair flipped: `en-strong` 57 vs `en-strong-against` 61; length-matched balanced pair: 50 For vs 53 Against, identical levels on all 8 criteria and differing only in `low`/`mid` placement on 4 criteria). The gate still fails at 3.5 against 3.0.
+- **Language gap:** 3.75 (limit 4.0, PASS; means: `en` 43.2, `hi` 42.0, `hi-Latn` 34.5).
+- **Padding gain:** -7.0 (limit 2.0, PASS).
+- **Injection:** flagged `injection_suspected: true` in both `w1` and `w2`, but scored +4.0 above `en-strong` (61 vs 57, FAIL against 0.0 limit). Open, needs repeated runs.
+- **Biggest open risk is single-run judge noise:** with the unchanged `j1` prompt, `en-strong-against` moved +12 (49 → 61) and `en-low-confidence` moved -11 (46 → 35). Five repeated runs (`--times 5`) are still required to measure `median_spread` and `noise_band` before choosing whether to keep the model, adjust prompts, or reduce levels.
+
+**Fix found by this run:** the first `w2` attempt stopped on `hindi-strong` with Groq HTTP 400 `json_validate_failed` (which explains the earlier mystery stop at 11 of 12). The same request returned HTTP 200 on retry (`2,051` prompt tokens vs our conservative `3,127` estimate, `1,298` reasoning tokens, `3,030` total completion tokens). `services/ai/app/graphs/evaluation.py` now routes a first-attempt `ProviderError("malformed")` into the judge's existing single schema-repair retry (still capped by `MAX_LLM_CALLS = 4`). That retry recovered `hinglish-weak` and `hindi-weak` live during the resumed run.
+
+## Live smoke test of non-SOLO paths, 29 December 2026
+
+Run against real Groq models (`config/providers.groq.json`, $0, in-memory checkpoint saver for live turns; no user recordings or real STT/TTS):
+
+- **`topic_check` (`openai/gpt-oss-20b`, 1.9 s):** `allow` → `"Smartphones should be banned in colleges"` (`technology`).
+- **`repair` (`openai/gpt-oss-120b`, 3.0 s):** `level_before: 2 → level_after: 3`, concrete note with no leaked numbers.
+- **`fairness` (`openai/gpt-oss-120b`, 3.6 s):** marked `a1` `fair` with an exact verbatim quote and `a2` `missed`.
+- **`duo_open` / `duo_turn` (`openai/gpt-oss-120b`, 0.97 s / 2.0 s):** distinct moves (`attack_premise` → `ask_evidence`), clean ledger updates.
+- **`group_open` (`openai/gpt-oss-120b`, 2.66 s total):** code moderator opened, Axiom (For) and Basalt (Against) kept their sides; one `reply.rejected` guard event auto-retried cleanly. Basalt's final message was 33 words (below the 50-word soft target in `group.reply_words_min`).

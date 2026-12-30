@@ -131,6 +131,8 @@ class Opponent:
                 log_event("model.failed", level=logging.WARNING, slot=SLOT, kind=error.kind, outcome="error")
                 # PRD 39: enough was said to stand on its own, so it stands.
                 if turn.guard.words < MIN_REPLY_WORDS:
+                    if error.kind == "malformed":
+                        continue
                     raise
             if turn.guard.words >= MIN_REPLY_WORDS:
                 return {}

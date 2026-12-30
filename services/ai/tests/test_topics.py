@@ -75,19 +75,33 @@ async def test_what_was_typed_stays_data() -> None:
 async def test_a_malformed_answer_is_asked_for_once_more() -> None:
     llm = Scripted("not json", json.dumps(GOOD))
     assert await check_topic("My city should build more parks", "en", llm, OPTIONS) == GOOD
+    assert len(llm.seen) == 2
+
+
+async def test_a_provider_that_rejects_broken_json_is_asked_once_more() -> None:
+    broken = ProviderError("malformed", "groq", code="json_validate_failed")
+    llm = Scripted(broken, json.dumps(GOOD))
+    assert await check_topic("My city should build more parks", "en", llm, OPTIONS) == GOOD
+    assert len(llm.seen) == 2
 
 
 @pytest.mark.parametrize(
-    "answers",
+    ("answers", "calls"),
     [
-        ("not json", json.dumps({**GOOD, "result": "yes"})),
-        (ProviderError("timeout", "fake", retryable=True),),
+        (("not json", json.dumps({**GOOD, "result": "yes"})), 2),
+        ((ProviderError("malformed", "groq", code="json_validate_failed"),) * 2, 2),
+        ((ProviderError("timeout", "fake", retryable=True), json.dumps(GOOD)), 1),
+        ((ProviderError("refused", "fake"), json.dumps(GOOD)), 1),
+        ((ProviderError("rejected", "fake"), json.dumps(GOOD)), 1),
     ],
 )
-async def test_failure_is_an_error_and_never_a_guess(answers: tuple[str | Exception, ...]) -> None:
+async def test_failure_is_an_error_and_never_a_guess(
+    answers: tuple[str | Exception, ...], calls: int
+) -> None:
+    llm = Scripted(*answers)
     with pytest.raises(AppError) as caught:
-        await check_topic("My city should build more parks", "en", Scripted(*answers), OPTIONS)
-    assert (caught.value.code, caught.value.retryable) == ("LLM_FAILED", True)
+        await check_topic("My city should build more parks", "en", llm, OPTIONS)
+    assert (caught.value.code, caught.value.retryable, len(llm.seen)) == ("LLM_FAILED", True, calls)
 
 
 def test_route_needs_a_signature_and_a_valid_body(client: TestClient) -> None:

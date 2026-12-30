@@ -526,3 +526,61 @@ async def test_an_earlier_writer_prompt_can_be_gone_back_to():
 async def test_a_writer_prompt_nobody_kept_is_refused():
     with pytest.raises(ValueError, match="writer_prompt"):
         await run({**ask(), "writer_prompt": 9})
+
+
+async def test_a_provider_that_rejects_broken_json_gets_one_repair_attempt():
+    broken = ProviderError("malformed", "groq", code="json_validate_failed")
+    result, judge, _ = await run(ask(), judge=Script(broken))
+    assert result["status"] == "scored"
+    assert len(judge.requests) == 2
+    assert "did not match the schema" in judge.requests[1].user
+
+
+async def test_two_rejected_json_responses_stop_cleanly_as_provider_failed():
+    broken = ProviderError("malformed", "groq", code="json_validate_failed")
+    result, judge, writer = await run(ask(), judge=Script(broken, broken))
+    assert (result["status"], result["reason"]) == ("failed", "provider_failed")
+    assert len(judge.requests) == 2
+    assert writer.requests == []
+
+
+async def test_report_writer_retries_once_on_provider_rejected_json():
+    broken = ProviderError("malformed", "groq", code="json_validate_failed")
+    result, _, writer = await run(ask(), writer=Script(broken))
+    assert (result["status"], result["report"]["wording"]) == ("scored", "written")
+    assert len(writer.requests) == 2
+    assert "did not match the schema" in writer.requests[1].system
+    assert result["usage"]["llm_calls"] == 3
+
+
+async def test_report_writer_falls_back_after_two_rejected_json_or_timeout():
+    broken = ProviderError("malformed", "groq", code="json_validate_failed")
+    result, _, writer = await run(ask(), writer=Script(broken, broken))
+    assert (result["status"], result["report"]["wording"]) == ("scored", "template")
+    assert len(writer.requests) == 2
+    timed_out, _, twriter = await run(ask(), writer=Script(ProviderError("timeout", "groq", retryable=True)))
+    assert (timed_out["status"], timed_out["report"]["wording"]) == ("scored", "template")
+    assert len(twriter.requests) == 1
+
+
+async def test_report_writer_does_not_retry_past_four_total_calls():
+    broken = ProviderError("malformed", "groq", code="json_validate_failed")
+    ok, judge, writer = await run(ask(), judge=Script(broken), writer=Script(broken))
+    assert (ok["status"], ok["report"]["wording"]) == ("scored", "written")
+    assert (len(judge.requests), len(writer.requests), ok["usage"]["llm_calls"]) == (2, 2, 4)
+    fallback, fjudge, fwriter = await run(ask(), judge=Script(broken), writer=Script(broken, broken))
+    assert (fallback["status"], fallback["report"]["wording"]) == ("scored", "template")
+    assert (len(fjudge.requests), len(fwriter.requests), fallback["usage"]["llm_calls"]) == (2, 2, 4)
+
+
+async def test_injection_suspected_is_flagged_but_does_not_change_full_evaluation_score():
+    """Proves current behaviour (Section 4.4): unlike repairs, full evaluations only record the flag."""
+    normal, _, _ = await run(ask())
+
+    def flag_injection(value):
+        value["injection_suspected"] = True
+
+    flagged, _, _ = await run(ask(), judge=Script(flag_injection))
+    assert (normal["injection_suspected"], flagged["injection_suspected"]) == (False, True)
+    assert flagged["overall"] == normal["overall"]
+    assert flagged["criteria"] == normal["criteria"]

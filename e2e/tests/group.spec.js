@@ -153,3 +153,25 @@ test('a lost message, one that comes again, and too little for a score (FAIL, GR
   await expect(page.getByRole('heading', { name: 'What the discussion covered' })).toBeVisible();
   await expect(page.getByText(/later start helps/).first()).toBeVisible();
 });
+
+test('reading further up stays where it is, and one button leads to the newest message (ROOM-07)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 560 });
+  await setup(page);
+  await mine(page);
+  const room = page.locator('[data-room-scroll]');
+  const top = () => room.evaluate((box) => box.scrollTop);
+  const jump = button(page, 'Jump to latest');
+  await expect(jump).toBeHidden();
+  await room.evaluate((box) => box.scrollTo({ top: 0, behavior: 'instant' }));
+  await expect(jump).toBeInViewport({ ratio: 1 });
+
+  const messages = room.locator('article');
+  const before = await messages.last().textContent();
+  await button(page, 'Pass').click();
+  await expect(messages.last()).not.toHaveText(before, { timeout: 25_000 });
+  await mine(page);
+  expect(await top()).toBe(0);
+  await jump.click();
+  await expect(jump).toBeHidden();
+  await expect(messages.last()).toBeInViewport();
+});

@@ -357,3 +357,35 @@ async def test_a_finished_step_is_replayed_and_holds_none_of_the_persons_words(m
         await later.close()
     finally:
         await memory.close()
+
+
+async def test_a_provider_that_rejects_broken_json_retries_once_without_duplicates():
+    broken = ProviderError("malformed", "groq", code="json_validate_failed")
+    script = Script(broken, answer(obligation_ids=["b1"]), answer(SECOND, "for"))
+    lines = await play(script, ask())
+    assert speakers(lines) == ["agent_b", "agent_a"]
+    assert len(script.requests) == 3
+    first_usage = named(lines, "usage")[0]
+    assert first_usage["speaker"] == "agent_b"
+    assert (first_usage["items"][0]["calls"], first_usage["items"][0]["cost_usd"]) == (2, None)
+    # Double malformed falls back to reviewed words without exceeding MAX_TRIES.
+    both = Script(broken, broken, answer(SECOND, "for"))
+    lines = await play(both, ask())
+    assert speakers(lines) == ["agent_b", "agent_a"]
+    assert "I still argue against here" in named(lines, "reply.done")[0]["text"]
+    usage = named(lines, "usage")[0]["items"][0]
+    assert (usage["calls"], usage["cost_usd"]) == (2, None)
+
+
+@pytest.mark.parametrize(
+    ("error", "code"),
+    [
+        (ProviderError("timeout", "groq", retryable=True), "PROVIDER_TIMEOUT"),
+        (ProviderError("refused", "groq"), "LLM_FAILED"),
+        (ProviderError("rejected", "groq"), "LLM_FAILED"),
+    ],
+)
+async def test_group_keeps_non_malformed_provider_error_behaviour(error, code):
+    script = Script(error, answer(obligation_ids=["b1"]))
+    lines = await play(script, ask())
+    assert (lines[-1]["type"], lines[-1]["code"], len(script.requests)) == ("error", code, 1)

@@ -94,6 +94,12 @@ class Writer:
                 answer = await self._llm.generate(asked)
         except TimeoutError:
             raise ProviderError("timeout", self._options["provider"], retryable=True) from None
+        except ProviderError as error:
+            if error.kind != "malformed":
+                raise
+            log_event("model.malformed", level=logging.WARNING, slot=SLOT, outcome="malformed")
+            draft.problems = ["too_short"]
+            return
         draft.calls.append(answer)
         said = [request["proposition"], request["title"], *(item["text"] for item in recent)]
         guard = Guard(self._words(state)[1], list(request["evidence_pack"]), tuple(said))

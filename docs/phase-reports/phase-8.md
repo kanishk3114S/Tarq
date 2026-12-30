@@ -33,7 +33,7 @@ Pictures at 1280 and 360 px: [screenshots/phase-8](screenshots/phase-8/). All we
 | Prompts and models pinned, rollback tested                    | PASS for prompts and pins. Going back to an older evaluator works between report prompts. An older judge prompt needs the older release                                             |
 | Distress content reviewed by qualified people                 | NOT DONE — BLOCKED ON qualified people, and on helpline numbers they confirm                                                                                                        |
 | **Security and privacy**                                      |                                                                                                                                                                                     |
-| Security review with nothing critical or high open            | PASS for the code. It is a review by the one who wrote it. No outsider has attacked a running server                                                                                |
+| Security review with nothing critical or high open            | PASS for the code. Independently re-reviewed in [phase-8-1.md](phase-8-1.md): 0 critical/high/medium, 4 low. No outsider has attacked a running server                              |
 | Consent, keeping, copy and deletion checked end to end        | PASS on this computer: Journeys 7, 8 and 10. The real storage account is still to come                                                                                              |
 | Privacy policy, terms and contracts reviewed by a lawyer      | NOT DONE — BLOCKED ON a lawyer (Q-01, Q-02). The pages say "Draft — pending legal review"                                                                                           |
 | Named contact, and a tested incident runbook                  | NOT DONE — BLOCKED ON the owner naming a person, and on one rehearsal of [incident.md](../runbooks/incident.md)                                                                     |
@@ -153,19 +153,23 @@ What we know about the slow runs: the database had no conflicts and its disk was
 - **An id stayed after a deletion,** in the table of usage. Journey 10 found it.
 - **The limit for one debate's cost was never enforced.** It is now.
 - **Browser tests failed because the laptop stood still.** With four browsers at once, all of them froze for up to 6 seconds at the same moments, seen in the recordings. Now two run at once, as in CI. No time limit was changed.
+- **Follow-up (29 December 2026):**
+  - **`resilience` and `outage-resilience` could race each other in Playwright.** Both matched `testMatch: /resilience/` under `workers: 2`, letting the worker-kill test run at the same time as the global-switch / spend-cap tests. `e2e/playwright.config.js` now separates them into `resilience` → `outage` (strict dependency order). Note: CI run 11 (commit `1c78658`) failed in the browser job, while run 12 (commit `2053876`) PASSED (251 passed, 19 skipped) without this split and with only docs and the CI reporter changed — so a browser test is flaky, and this split fixes a real risk without being proven to be what failed run 11.
+  - **Groq `400 json_validate_failed` bypassed the judge's repair retry.** Reproduced on `hindi-strong` and fixed in `services/ai/app/graphs/evaluation.py` (still capped at `MAX_LLM_CALLS = 4`). Verified with 2 new tests (`npm run test:ai`: 964 passed, 97% branch coverage, 100% on `app/scoring/*`).
+  - **Full `w2` + balanced-pair Groq run and non-SOLO smoke tests completed ($0).** See [phase-0b.md](phase-0b.md): 13/13 `written` reports (0 template fallbacks), 177/177 quotes kept (0 rejected), `side_gap` 3.5 (limit 3.0, one run shows no clear direction; balanced pair 50 vs 53, identical levels on all 8 criteria), and `injection_gain` +4.0 (limit 0.0, flagged `true`, open — needs repeated runs). Single-run judge differences were large (`en-strong-against` moved +12 between `w1` and `w2`, `en-low-confidence` moved -11). `topic_check`, `repair`, `fairness`, `duo_open`, `duo_turn`, and `group_open` all passed live on Groq.
 
 ## The owner's list before the public launch
 
 In this order. The first four need no paid account.
 
-1. **Prove the scores.** Run Groq with five tries, on a day without other Groq use. It includes the two new samples and the new report prompt: `node infra/scripts/py.mjs -m app.evals calibrate --times 5 --providers config/providers.groq.json`. The free plan may need several days. It goes on where it stopped ([groq-free.md](../runbooks/groq-free.md)).
-2. **Two people who score** the same arguments by hand (Q-05), one of them fluent in Hinglish. Without them nobody knows if the scores are right.
-3. **Decide about Hindi** (Q-04). The PRD suggests: start it as Beta, without progress scores, if it misses the gate.
-4. **One debate of each mode with the real model,** a repair and "argue the other side" too. We never ran those with one.
-5. **Native readers** for the 60 topics, and **an expert for the distress texts** and helpline numbers.
-6. **Real phones and screen readers:** Android Chrome, iPhone Safari with speaking, NVDA, VoiceOver, TalkBack.
+1. **Prove the scores.** Phase 8.1 saved **21 of 70** `w2` rows before hitting Groq's rolling/daily limit (see [phase-8-1.md](phase-8-1.md) for partial stats and the variance proposal). Continue the same command when the limit resets: `node infra/scripts/py.mjs -m app.evals calibrate --times 5 --providers config/providers.groq.json` ([groq-free.md](../runbooks/groq-free.md)). First 12 `w1` lines remain untouched.
+2. **Two people who score** the same arguments by hand (Q-05), one of them fluent in Hinglish. Follow [human-raters.md](../runbooks/human-raters.md) (`raters-export` and `raters-compare` are tested).
+3. **Decide about Hindi** (Q-04). The PRD suggests: start it as Beta, without progress scores, if it misses the gate (note: `"Beta: scores not shown in progress"` UI label is not built yet).
+4. **Full end-to-end debates in the UI with Groq** (including voice/STT). Phase 8.1 fixed `ProviderError("malformed")` retries on all AI paths (`59b89f4`), but live multi-round UI debates were blocked on Groq's daily limit. Follow [first-debate.md](../runbooks/first-debate.md) once the limit resets.
+5. **Native readers** for the 60 topics (11 Hindi/Hinglish titles flagged in [phase-8-1.md](phase-8-1.md) — none edited or marked reviewed), and **an expert for the distress texts** and helpline numbers.
+6. **Real phones and screen readers:** Android Chrome, iPhone Safari with speaking, NVDA, VoiceOver, TalkBack. Checklist: [real-device-check.md](../runbooks/real-device-check.md).
 7. **Speech:** compare the providers for speech to text on real voices, and choose and listen to voices for the answers.
-8. **CI on GitHub:** it was green up to Phase 7. For Phase 8, lint, tests, audit and Docker images pass there, and **the browser tests fail**, though they pass on the laptop. The cause is not known yet. It has to be green before anything else is merged.
+8. **CI on GitHub:** Phase 8.1 found and fixed two real E2E flakes (`a11y.spec.js:181` and `signed-in.spec.js:65`, commit `ed12168`) and split `resilience` → `outage`. Without CI run 11's artifact, which test failed run 11 cannot be proven. Two consecutive full green runs (`251 passed, 19 skipped`) passed locally. CI must be green on the PR before anything is merged.
 9. **Name and domain** (Q-06): trademark search, then buy the domain.
 10. **A lawyer** (Q-01, Q-02) for the privacy policy, the terms, 18+, how long things are kept, and the contracts with providers. Name a contact for data requests.
 11. **Hosting** ([ADR-0023](../adr/ADR-0023-hosting.md)): database with backups, Redis, private storage, and a host that can release in stages.

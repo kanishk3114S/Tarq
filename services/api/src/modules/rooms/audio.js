@@ -26,15 +26,16 @@ export function createReplyAudio({ redis, turns, recordings, secret, origin, rul
       await redis.set(keyOf(turn._id, index), data, 'EX', rules.buffer_seconds);
       await turns.addAudio(turn._id, { index, mime, duration_ms }, new Date(Date.now() + rules.buffer_seconds * 1000));
     },
-    /** @param {string} turnId @param {string} index @param {unknown} token @returns {Promise<{body: Buffer, mime: string}>} */
-    async open(turnId, index, token) {
+    /** @param {{debateId: string, turnId: string, index: string, token: unknown}} address @returns {Promise<{body: Buffer, mime: string}>} */
+    async open({ debateId, turnId, index, token }) {
       const [until, given] = typeof token === 'string' ? token.split('.') : [];
       const right = Buffer.from(signature(turnId, index, until));
       const sent = Buffer.from(given ?? '');
       if (sent.length !== right.length || !timingSafeEqual(sent, right) || Number(until) * 1000 < Date.now())
         throw gone();
       const [turn, data] = await Promise.all([turns.get(turnId), redis.get(keyOf(turnId, index))]);
-      const part = turn?.audio.find((item) => String(item.index) === index);
+      if (turn?.debate_id !== debateId) throw gone();
+      const part = turn.audio.find((item) => String(item.index) === index);
       if (!part || !data) throw gone();
       return { body: Buffer.from(data, 'base64'), mime: part.mime };
     },

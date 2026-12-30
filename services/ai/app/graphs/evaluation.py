@@ -220,6 +220,10 @@ class Evaluator:
             if checked is not None:
                 # What was already proven still counts. Scoring decides whether it is enough.
                 return {"judged": None, "repaired": True, "attempts": state["attempts"] + 1}
+            if error.kind == "malformed" and not repaired:
+                # A provider that rejects broken JSON itself (e.g. Groq 400 json_validate_failed)
+                # should get the same single repair attempt as one that returns broken JSON.
+                return {"judged": None, "repaired": None, "attempts": state["attempts"] + 1}
             return {"reason": "provider_failed", "attempts": state["attempts"] + 1}
         return {**changes, "judged": value, "repaired": repaired}
 
@@ -277,7 +281,8 @@ class Evaluator:
             log_event(
                 "model.failed", level=logging.WARNING, slot="report_writer", kind=error.kind, outcome="error"
             )
-            return {"wording": None, "rewritten": True, "attempts": state["attempts"] + 1}
+            again = error.kind == "malformed" and not rewritten and state["attempts"] + 1 < MAX_LLM_CALLS
+            return {"wording": None, "rewritten": not again, "attempts": state["attempts"] + 1}
         return {**changes, "wording": value, "rewritten": rewritten}
 
     async def _check_wording(self, state: State) -> dict[str, Any]:

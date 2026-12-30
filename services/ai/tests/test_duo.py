@@ -374,3 +374,33 @@ async def test_a_debate_goes_on_without_its_memory(monkeypatch):
     assert named(lines, "reply.done")
     assert await memory.saver() is None
     await memory.close()
+
+
+async def test_a_provider_that_rejects_broken_json_retries_once_without_repeating():
+    broken = ProviderError("malformed", "groq", code="json_validate_failed")
+    script = Script(broken, answer())
+    lines = await play(script, ask())
+    assert [line["text"] for line in named(lines, "reply.sentence")] == GOOD
+    assert len(named(lines, "reply.done")) == 1
+    assert len(script.requests) == 2
+    usage = named(lines, "usage")[0]["items"][0]
+    assert (usage["calls"], usage["cost_usd"]) == (2, None)
+    both = Script(broken, broken)
+    lines = await play(both, ask())
+    assert named(lines, "error") == [{"type": "error", "code": "LLM_FAILED", "retryable": True}]
+    assert not named(lines, "reply.sentence")
+
+
+@pytest.mark.parametrize(
+    ("error", "code", "retryable"),
+    [
+        (ProviderError("timeout", "groq", retryable=True), "PROVIDER_TIMEOUT", True),
+        (ProviderError("refused", "groq"), "LLM_FAILED", False),
+        (ProviderError("rejected", "groq"), "LLM_FAILED", True),
+    ],
+)
+async def test_duo_keeps_non_malformed_provider_error_behaviour(error, code, retryable):
+    script = Script(error, answer())
+    lines = await play(script, ask())
+    assert lines[-1] == {"type": "error", "code": code, "retryable": retryable}
+    assert len(script.requests) == 1

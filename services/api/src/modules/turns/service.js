@@ -35,11 +35,14 @@ export function createTurns({
     if (!modes[debate.mode]) throw new AppError('MODE_DISABLED', 'This mode is coming soon.');
     return modes[debate.mode];
   };
-  async function ownTurn(userId, debateId, turnId) {
-    const debate = await own(userId, debateId);
+  async function turnOf(userId, debateId, turnId) {
     const turn = ID.test(turnId) ? await turns.find(userId, debateId, turnId) : null;
     if (!turn) throw new AppError('NOT_FOUND', "We couldn't find that turn.");
-    return { debate, turn };
+    return turn;
+  }
+  async function ownTurn(userId, debateId, turnId) {
+    const debate = await own(userId, debateId);
+    return { debate, turn: await turnOf(userId, debateId, turnId) };
   }
   /** SOLO may take minutes and has its own queue. Somebody waits for DUO. */
   const listen = (debate, turn, requestId, session) =>
@@ -62,8 +65,9 @@ export function createTurns({
       const mode = modeOf(await own(userId, id));
       const turnId = newResourceId('trn');
       let resourceId;
+      let replayed = false;
       try {
-        ({ resourceId } = await idempotency.once({
+        ({ resourceId, replayed } = await idempotency.once({
           scope: `${userId}:turn`,
           key,
           body: { ...body, debate_id: id },
@@ -80,7 +84,7 @@ export function createTurns({
             assertFits(body, turnLimits(debate, limits, place.is_closing));
             const spoken = body.input_type === 'voice';
             const recording = spoken ? await recordings.prepare({ debate, turnId, sound: body }, session) : null;
-            const turn = await debates.addTurn(
+            const createdTurn = await debates.addTurn(
               userId,
               id,
               {
@@ -95,8 +99,8 @@ export function createTurns({
               },
               session,
             );
-            if (!turn) throw lifecycle.conflict();
-            if (!spoken) await mode.words(debate, turn, requestId, session);
+            if (!createdTurn) throw lifecycle.conflict();
+            if (!spoken) await mode.words(debate, createdTurn, requestId, session);
           },
         }));
       } catch (error) {
@@ -104,7 +108,7 @@ export function createTurns({
         throw error;
       }
       if (body.input_type === 'text') hurry(requestId);
-      const { turn } = await ownTurn(userId, id, resourceId);
+      const turn = replayed ? (await ownTurn(userId, id, resourceId)).turn : await turnOf(userId, id, resourceId);
       return { turn, upload: await uploadOf(turn) };
     },
 

@@ -38,11 +38,13 @@ async def check_topic(
         temperature=options["temperature"],
         json_schema=contract_schema(CONTRACT),
     )
-    for _ in range(MAX_TRIES):
+    for attempt in range(MAX_TRIES):
         try:
             answer = await llm.generate(request)
         except ProviderError as error:
             log_event("topic.check_failed", level=logging.WARNING, kind=error.kind, outcome="error")
+            if error.kind == "malformed" and attempt + 1 < MAX_TRIES:
+                continue
             raise AppError("LLM_FAILED", "The topic could not be checked.", retryable=True) from None
         try:
             value: dict[str, Any] = json.loads(answer.text)

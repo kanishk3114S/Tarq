@@ -101,7 +101,7 @@ export function RoomFrame({ debate, line, mic, progress, onLeave, onEnd, lit, pe
       <section aria-label={frame.stage} className="relative isolate flex min-h-0 flex-col">
         <SideLight side={lit ?? debate.user_position} />
         {people && <div className="shrink-0 border-b border-hairline px-4 py-2 sm:px-8">{people}</div>}
-        <div className="min-h-0 grow overflow-y-auto overscroll-contain">
+        <div data-room-scroll className="min-h-0 grow overflow-y-auto overscroll-contain">
           <div className="mx-auto flex min-h-full w-full max-w-page flex-col items-center justify-center gap-6 px-4 py-6 sm:px-8">
             {children}
           </div>

@@ -18,16 +18,31 @@ export function createSpend({ usage, switches, product, now = Date.now }) {
   const { inr_per_usd: rate, checked_on: pricesCheckedOn } = product.prices;
   const { alert_ratio: alertAt, degrade_ratio: degradeAt } = product.budgets;
   const inr = (micros) => Math.round((micros / MICROS) * rate * 100) / 100;
-  let last = { until: 0, micros: 0 };
+  let last = { day: 0, order: 0, until: 0, micros: 0 };
+  let reading = null;
+  let order = 0;
 
-  async function today() {
-    if (now() >= last.until) {
-      const { micros } = await usage.total(dayStart(now()));
-      last = { until: now() + CACHE_MS, micros };
+  /** Many who ask at once share one question to the database. `isFresh` never takes an answer that was asked for earlier. */
+  async function microsToday(isFresh) {
+    const day = dayStart(now()).getTime();
+    if (!isFresh && last.day === day && now() < last.until) return last.micros;
+    if (isFresh || reading?.day !== day) reading = { day, order: (order += 1), total: usage.total(new Date(day)) };
+    const own = reading;
+    try {
+      const { micros } = await own.total;
+      // An older question may be answered after a newer one.
+      if (own.order > last.order) last = { day, order: own.order, until: now() + CACHE_MS, micros };
+      return micros;
+    } finally {
+      if (reading === own) reading = null;
     }
+  }
+
+  async function today({ isFresh = false } = {}) {
+    const micros = await microsToday(isFresh);
     await switches.fresh();
     const cap = switches.cap('global_daily_cap_inr');
-    const spent = inr(last.micros);
+    const spent = inr(micros);
     const ratio = cap === null ? 0 : cap === 0 ? 1 : spent / cap;
     const stage = ratio >= 1 ? 'full' : ratio >= degradeAt ? 'saving' : ratio >= alertAt ? 'alert' : 'normal';
     return { spent, cap, ratio, stage };
@@ -55,7 +70,7 @@ export function createSpend({ usage, switches, product, now = Date.now }) {
   }
 
   return {
-    today,
+    today: () => today(),
     /** Before anything new. What runs already is never stopped by this. */
     async assertRoom() {
       if ((await today()).stage !== 'full') return;
@@ -76,8 +91,7 @@ export function createSpend({ usage, switches, product, now = Date.now }) {
       return ceiling !== null && inr(await usage.ofDebate(debateId)) >= ceiling;
     },
     async report() {
-      last = { until: 0, micros: 0 };
-      const { cap, ratio, stage } = await today();
+      const { cap, ratio, stage } = await today({ isFresh: true });
       const [day, month] = await Promise.all([part(dayStart(now())), part(monthStart(now()))]);
       return {
         today: day,

@@ -32,14 +32,15 @@ export function createDebateService(dependencies) {
   /** Save a new draft once per key. */
   async function addDraft(user, { scope, key, body, fields, requestId }) {
     const id = newResourceId('dbt');
-    const { resourceId } = await idempotency.once({
+    let created = null;
+    const { resourceId, replayed } = await idempotency.once({
       scope: `${user._id}:${scope}`,
       key,
       body,
       resourceId: id,
       create: async (session) => {
         const row = await fields(id);
-        await debates.create(
+        created = await debates.create(
           {
             ...row,
             _id: id,
@@ -55,7 +56,7 @@ export function createDebateService(dependencies) {
         );
       },
     });
-    return own(user._id, resourceId);
+    return replayed || !created ? own(user._id, resourceId) : created;
   }
 
   async function assertRoomForDraft(userId) {

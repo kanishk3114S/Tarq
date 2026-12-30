@@ -29,12 +29,19 @@ export default defineConfig({
     { name: 'phone', use: phone, testIgnore: /headers|resilience|shots|latency|signed-in/ },
     // Safari's engine. Set E2E_WEBKIT=0 where it is not installed.
     ...(!safari ? [] : [{ name: 'safari', use: { ...devices['iPhone 14'] }, testMatch: /landing|skeleton|signed-in/ }]),
-    // Kills the one worker everybody shares, so it runs alone, last.
+    // Kills the one worker everybody shares, so it runs alone after everything else.
     {
       name: 'resilience',
       use: desktop,
-      testMatch: /resilience/,
+      testMatch: /(^|[\\/])resilience\.spec\.js$/,
       dependencies: ['desktop', 'phone', ...(safari ? ['safari'] : [])],
+    },
+    // Flips global switches and the spend cap for everybody, so it runs alone after the worker-kill test.
+    {
+      name: 'outage',
+      use: desktop,
+      testMatch: /(^|[\\/])outage-resilience\.spec\.js$/,
+      dependencies: ['resilience'],
     },
   ],
   webServer: {

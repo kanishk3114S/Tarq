@@ -32,7 +32,8 @@ export function roomRoutes({ services, sse, modes }) {
 
   // Before the session check: an <audio> element cannot send a header, so the address itself is signed (FLOW-02).
   router.get('/:id/turns/:turnId/audio/:index', async (req, res) => {
-    const { body, mime } = await replyAudio.open(req.params.turnId, req.params.index, req.query.token);
+    const { id: debateId, turnId, index } = req.params;
+    const { body, mime } = await replyAudio.open({ debateId, turnId, index, token: req.query.token });
     res.set({ 'Cache-Control': 'private, max-age=300', 'Cross-Origin-Resource-Policy': 'cross-origin' });
     res.type(mime).send(body);
   });

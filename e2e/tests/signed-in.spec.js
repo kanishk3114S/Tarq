@@ -68,8 +68,11 @@ test('DUO: a round, with the answer arriving live', async ({ page }) => {
   const { id } = await makeDebate(page, person, { mode: 'duo', input_mode: 'text', config });
   await enter(page, id);
   const field = page.getByRole('textbox', { name: 'Your answer' });
+  const text = 'A later start helps because teenagers sleep later, and a rested class learns more in less time.';
+  await expect(page.getByText('Your turn', { exact: true })).toBeVisible({ timeout: 20_000 });
   await expect(field).toBeEnabled({ timeout: 20_000 });
-  await field.fill('A later start helps because teenagers sleep later, and a rested class learns more in less time.');
+  await field.fill(text);
+  await expect(field).toHaveValue(text);
   await fits(page);
   await button(page, 'Send').click();
   await expect(page.getByText('Round 2 of 3', { exact: true }).first()).toBeVisible({ timeout: 20_000 });

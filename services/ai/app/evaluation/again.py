@@ -52,11 +52,13 @@ class SecondLook:
             json_schema=contract_schema(contract),
         )
         started, calls = time.monotonic(), []
-        for _ in range(MAX_TRIES):
+        for attempt in range(MAX_TRIES):
             try:
                 answer = await self._llm.generate(request)
             except ProviderError as error:
                 log_event("judge.again_failed", level=logging.WARNING, kind=error.kind, outcome="error")
+                if error.kind == "malformed" and attempt + 1 < MAX_TRIES:
+                    continue
                 raise AppError("LLM_FAILED", "This could not be assessed.", retryable=True) from None
             calls.append(answer)
             try:
@@ -64,7 +66,7 @@ class SecondLook:
             except ValueError:
                 continue
             if not (issues := contract_issues(contract, value)):
-                return value, _usage(calls, started)
+                return value, _usage(calls, started, attempts=attempt + 1)
             log_event(
                 "model.malformed", level=logging.WARNING, slot=SLOT, issues=issues[:5], outcome="malformed"
             )
@@ -160,12 +162,13 @@ class SecondLook:
         return {"schema_version": 1, "points": points, "usage": usage}
 
 
-def _usage(calls: Sequence[LLMResult], started: float) -> dict[str, Any]:
+def _usage(calls: Sequence[LLMResult], started: float, *, attempts: int | None = None) -> dict[str, Any]:
+    counted = len(calls) if attempts is None else attempts
     costs = [call.cost_usd for call in calls if call.cost_usd is not None]
     return {
-        "llm_calls": len(calls),
+        "llm_calls": counted,
         "input_tokens": sum(call.input_tokens for call in calls),
         "output_tokens": sum(call.output_tokens for call in calls),
-        "cost_usd": round(sum(costs), 8) if len(costs) == len(calls) else None,
+        "cost_usd": round(sum(costs), 8) if len(costs) == counted else None,
         "latency_ms": int((time.monotonic() - started) * 1000),
     }

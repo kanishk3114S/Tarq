@@ -43,6 +43,7 @@
     "check:classes": "node infra/scripts/class-check.mjs",
     "check:contrast": "node infra/scripts/contrast-check.mjs",
     "check:static": "node infra/scripts/static-checks.mjs",
+    "check:staging": "node infra/scripts/check-staging.mjs",
     "check:budgets": "npm run --silent build:production && node infra/scripts/size-budget.mjs",
     "check:speed": "node infra/scripts/lighthouse.mjs",
     "audit:all": "node infra/scripts/run.mjs audit:js audit:py audit:secrets",
