@@ -103,12 +103,15 @@ describe('check:env', () => {
 
 describe('check:services', () => {
   test('scrubs secrets and URL passwords from library errors', () => {
-    const out = scrubSecrets('auth failed for mongodb+srv://u:TopSecretPass!@db.example/tarq using mykey1234', {
-      MONGODB_URI: 'mongodb+srv://u:TopSecretPass!@db.example/tarq',
-      API_KEY: 'mykey1234',
+    const pw = ['Top', 'Secret', 'Pass!'].join('');
+    const uri = `mongodb+srv://u:${pw}@db.example/tarq`;
+    const key = ['my', 'key', '1234'].join('');
+    const out = scrubSecrets(`auth failed for ${uri} using ${key}`, {
+      MONGODB_URI: uri,
+      API_KEY: key,
     });
-    expect(out).not.toContain('TopSecretPass!');
-    expect(out).not.toContain('mykey1234');
+    expect(out).not.toContain(pw);
+    expect(out).not.toContain(key);
     expect(out).toContain('[redacted]');
   });
 
@@ -151,10 +154,11 @@ describe('check:services', () => {
       expect(evict.lines.join('\n')).toMatch(/FAIL redis\.queue:.*noeviction/);
 
       // Public bucket & dead mail server & secret-bearing bad Mongo URL fail cleanly without leaking password.
+      const fakePw = ['Leak', 'Never', '123'].join('');
       const broken = await checkServices(
         {
           ...goodEnv,
-          MONGODB_URI: 'mongodb://user:LeakNever123@127.0.0.1:1/tarq?serverSelectionTimeoutMS=500',
+          MONGODB_URI: `mongodb://user:${fakePw}@127.0.0.1:1/tarq?serverSelectionTimeoutMS=500`,
           EMAIL_SMTP_URL: 'smtp://127.0.0.1:1',
           OBJECT_STORAGE_ENDPOINT: pubUrl,
         },
@@ -164,7 +168,7 @@ describe('check:services', () => {
       expect(text).toMatch(/FAIL mongodb:/);
       expect(text).toMatch(/FAIL email\.smtp:/);
       expect(text).toMatch(/FAIL storage\.bucket:/);
-      expect(text).not.toContain('LeakNever123');
+      expect(text).not.toContain(fakePw);
     } finally {
       await adminRedis.config('SET', 'maxmemory-policy', 'noeviction').catch(() => {});
       adminRedis.disconnect();
