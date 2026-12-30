@@ -14,6 +14,9 @@ export const retriesLeft = (row, perDay) =>
  */
 export function presentEvaluation(row, { band, perDay, previous, debate, discussion }) {
   const result = row.result ?? {};
+  const labels = result.labels ?? [];
+  const isBeta = Boolean(row.beta_language);
+  const shownLabels = isBeta && !labels.includes('beta_language') ? [...labels, 'beta_language'] : labels;
   return {
     id: row._id,
     debate_id: row.debate_id,
@@ -24,8 +27,8 @@ export function presentEvaluation(row, { band, perDay, previous, debate, discuss
     noise_band: band,
     overall: result.overall ?? null,
     level_name: result.level_name ?? null,
-    labels: result.labels ?? [],
-    counts_in_trends: result.counts_in_trends ?? false,
+    labels: shownLabels,
+    counts_in_trends: Boolean(result.counts_in_trends && !isBeta),
     user_words: result.user_words ?? 0,
     edited_ratio: result.edited_ratio ?? 0,
     criteria: result.criteria ?? [],
@@ -55,7 +58,8 @@ function compare(row, { debate: earlier, evaluation }, band, debate) {
   const [now, before] = [row.result, evaluation.result];
   // Another way of wording a report changes no score.
   const sameJudge = comparableVersion(row.evaluator_version) === comparableVersion(evaluation.evaluator_version);
-  const comparable = sameJudge && now.counts_in_trends && before.counts_in_trends;
+  const comparable =
+    sameJudge && now.counts_in_trends && before.counts_in_trends && !row.beta_language && !evaluation.beta_language;
   return {
     debate_id: earlier._id,
     attempt_number: earlier.attempt_number,

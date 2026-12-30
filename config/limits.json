@@ -58,7 +58,8 @@
     "edited_ratio_max": 0.15,
     "skill_window": 10,
     "skill_decay": 0.85,
-    "skill_min_scores": 3
+    "skill_min_scores": 3,
+    "beta_languages": []
   },
   "api": {
     "json_body_kb": 100,

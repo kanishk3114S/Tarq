@@ -47,6 +47,7 @@ export function createFinisher({
         noise_band: limits.scoring.noise_band_min_points,
       });
       await inTransaction(db, async (session) => {
+        const isBeta = scored && (limits.scoring.beta_languages ?? []).includes(debate.language);
         const saved = await evaluations.update(
           row._id,
           'running',
@@ -55,6 +56,7 @@ export function createFinisher({
               status,
               stage: null,
               result,
+              beta_language: isBeta,
               evaluator_version: result.evaluator_version,
               completed_at: now,
               ...(earlier && { fairness: { status: 'running', debate_id: earlier.debate_id } }),
@@ -64,7 +66,7 @@ export function createFinisher({
         );
         if (!saved) return;
         if (earlier) await fairness.enqueue(saved, requestId, session);
-        const derived = scored ? derivedOf(saved) : null;
+        const derived = scored ? derivedOf({ ...saved, beta_language: isBeta }) : null;
         if (derived?.skills.length) await evaluations.addSkills(derived.skills, session);
         await lifecycle.transition(
           debate,

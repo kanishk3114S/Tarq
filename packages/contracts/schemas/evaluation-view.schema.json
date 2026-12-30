@@ -93,9 +93,9 @@
     "labels": {
       "type": "array",
       "items": {
-        "enum": ["low_confidence", "edited_transcript", "relevance_capped", "position_changed"]
+        "enum": ["low_confidence", "edited_transcript", "relevance_capped", "position_changed", "beta_language"]
       },
-      "maxItems": 4,
+      "maxItems": 5,
       "uniqueItems": true
     },
     "counts_in_trends": {

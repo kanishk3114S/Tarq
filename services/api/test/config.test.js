@@ -229,6 +229,16 @@ describe('product configuration', () => {
       /limits\.json cannot be read.*rubrics\.json: modes\.solo\.0\.weight type/,
     );
   });
+
+  test('paid_providers true without global_daily_cap_inr is refused (COST-03, Q-03)', () => {
+    const url = withRubrics(() => {});
+    const budgetsPath = join(directory, 'budgets.json');
+    const budgets = JSON.parse(readFileSync(budgetsPath, 'utf8'));
+    writeFileSync(budgetsPath, JSON.stringify({ ...budgets, paid_providers: true, global_daily_cap_inr: null }));
+    expect(problemsOf(() => loadProductConfig(url))).toEqual([
+      'config/budgets.json: global_daily_cap_inr must be set when paid_providers is true',
+    ]);
+  });
 });
 
 test.each(['server.js', 'worker.js'])('%s exits with the list and no stack when misconfigured', (entry) => {

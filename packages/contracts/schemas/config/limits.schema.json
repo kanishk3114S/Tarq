@@ -286,9 +286,17 @@
         "edited_ratio_max",
         "skill_window",
         "skill_decay",
-        "skill_min_scores"
+        "skill_min_scores",
+        "beta_languages"
       ],
       "properties": {
+        "beta_languages": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": ["en", "hi", "hi-Latn"]
+          }
+        },
         "min_words": {
           "type": "integer",
           "minimum": 1
