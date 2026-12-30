@@ -14,6 +14,7 @@
 | Two people score arguments blind                | [human-raters.md](human-raters.md)                 |
 | Testing on one Android phone and one iPhone     | [real-device-check.md](real-device-check.md)       |
 | Setting up staging on Render for the first time | [first-staging.md](first-staging.md)               |
+| Launching TARQ on Vercel for the first time     | [vercel-launch.md](vercel-launch.md)               |
 | Running the 50-person SOLO private beta         | [private-beta.md](private-beta.md)                 |
 
 Nothing is deployed yet. The alerts work and are tried out with `npm run alerts:drill`; they need `ALERT_EMAIL` and a real email

@@ -223,4 +223,46 @@ describe('check:staging with a test account', () => {
       await proxy.close();
     }
   });
+
+  test('accepts website and api on the same origin like Vercel rewrites', async () => {
+    const webHeaders = securityHeaders({
+      apiOrigin: 'https://tarq.vercel.app',
+      storageOrigin: 'https://s3.ap-south-1.amazonaws.com',
+      secure: true,
+    });
+    const combined = await serve(async (req, res) => {
+      if (req.url?.startsWith('/api/v1/')) {
+        const answer = await fetch(`${staging}${req.url}`, {
+          method: req.method,
+          headers: Object.fromEntries(
+            Object.entries(req.headers).filter(([name]) => !['host', 'connection', 'content-length'].includes(name)),
+          ),
+        });
+        for (const [k, v] of answer.headers) if (k !== 'content-encoding') res.setHeader(k, v);
+        res.writeHead(answer.status).end(await answer.text());
+        return;
+      }
+      for (const [k, v] of Object.entries(webHeaders)) res.setHeader(k, v);
+      if (req.url === '/healthz') return res.writeHead(200).end('ok');
+      if (req.url === '/about/') return res.writeHead(308, { Location: '/about' }).end();
+      if (req.url === '/') return res.writeHead(200).end('<script src="/assets/app.js"></script>');
+      if (req.url === '/assets/app.js') return res.writeHead(200).end('void 0;');
+      res.writeHead(404).end();
+    });
+    try {
+      const result = await runChecks(
+        {
+          webOrigin: combined.origin,
+          apiOrigin: combined.origin,
+          allowHttp: true,
+          requestOrigin: 'http://localhost:5173',
+        },
+        {},
+      );
+      expect(result.lines.filter((line) => line.startsWith('FAIL'))).toEqual([]);
+      expect(result.failed).toBe(0);
+    } finally {
+      await combined.close();
+    }
+  });
 });

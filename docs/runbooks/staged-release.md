@@ -2,7 +2,7 @@
 
 For the first launch and for every version after it. Whoever releases follows it from top to bottom and signs at the end.
 
-**State: never done, because nothing is hosted. BLOCKED ON a hosting account and a domain ([ADR-0023](../adr/ADR-0023-hosting.md)).**
+**State: never done, because nothing is hosted. BLOCKED ON a hosting account and a domain ([ADR-0023](../adr/ADR-0023-hosting.md) / [ADR-0032](../adr/ADR-0032-vercel.md)).**
 
 TARQ itself cannot send "5% of the people" to a new version. The **host** does that by splitting the traffic (a canary or a
 rolling release). So choose a host that can, and that keeps one browser on one version for a visit. A host that cannot split:
