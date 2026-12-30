@@ -102,6 +102,15 @@ export function unlockDeviceVoice(synthesis = globalThis.speechSynthesis) {
 }
 
 /**
+ * Debates started on this page, whose room has not been shown yet. Their opening can be complete before the room has its
+ * first look, and it is new all the same: it was asked for a moment ago.
+ */
+const startedHere = new Set();
+export const markStarted = (id) => void startedHere.add(id);
+export const wasStartedHere = (id) => startedHere.has(id);
+export const forgetStarted = (id) => void startedHere.delete(id);
+
+/**
  * The voice of the phone or computer itself. Costs nothing and needs no connection. `item.second` is for the second
  * speaker of a discussion.
  * @param {SpeechSynthesisVoice[]} voices

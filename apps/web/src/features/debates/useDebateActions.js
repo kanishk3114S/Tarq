@@ -4,6 +4,7 @@ import { useSession } from '../../app/session-context.js';
 import { useToast } from '../../components/ui/Toast.jsx';
 import { errorText } from '../../lib/errors.js';
 import { createKeys } from '../../lib/once.js';
+import { markStarted, unlockDeviceVoice } from '../../lib/reply-player.js';
 import messages from '../../messages/app.en.json';
 import { useRefreshDebates } from './useSetup.js';
 
@@ -41,13 +42,19 @@ export function useDebateActions(debate) {
     busy,
     failure,
     /** @param {'start' | 'pause' | 'resume' | 'end' | 'cancel'} action */
-    act: (action) =>
-      run(action, async () => {
+    act: (action) => {
+      if (action === 'start') {
+        // In the tap itself, because the opponent speaks before there is another one (DUO-15).
+        unlockDeviceVoice();
+        markStarted(debate.id);
+      }
+      return run(action, async () => {
         const data = await keyed(action, { version: debate.version });
         queries.setQueryData(['debates', debate.id], data);
         await refresh();
         return data;
-      }),
+      });
+    },
     /** A new setup like this one. @param {boolean} other From the other side. */
     repeat: (other) =>
       run(other ? 'other' : 'again', async () => {

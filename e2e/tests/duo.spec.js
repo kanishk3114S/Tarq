@@ -161,6 +161,11 @@ test('DUO is heard without a voice service: the device reads each answer, and th
   });
   const spoken = () => page.evaluate(() => window.spoken.join(' '));
   const { id } = await setup(page, { input_mode: 'voice' });
+  // A slow line: the opening is complete before the room has its first look. It is heard all the same.
+  await page.route(/\/debates\/[^/]+\/(room|events)$/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 3000));
+    await route.continue();
+  });
   await start(page, id);
 
   // Nobody switched anything on. The opening is heard, and the microphone cannot hear it.

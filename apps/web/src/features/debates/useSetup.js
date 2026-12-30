@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useSession } from '../../app/session-context.js';
 import { createKeys } from '../../lib/once.js';
-import { unlockDeviceVoice } from '../../lib/reply-player.js';
+import { markStarted, unlockDeviceVoice } from '../../lib/reply-player.js';
 
 /** What the lists show is old after any change to a debate. */
 export function useRefreshDebates() {
@@ -45,6 +45,7 @@ export function useSaveSetup() {
       : await session.request('/debates', { method: 'POST', body, idempotencyKey: keys.for(body) });
     if (start && saved.status === 'draft') {
       const asked = { version: saved.version };
+      markStarted(saved.id);
       await session.request(`/debates/${saved.id}/start`, {
         method: 'POST',
         body: asked,

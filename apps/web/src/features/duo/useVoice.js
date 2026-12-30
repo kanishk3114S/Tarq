@@ -1,5 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { createDeviceVoice, createFileVoice, createReplyPlayer, deviceVoicesFor } from '../../lib/reply-player.js';
+import {
+  createDeviceVoice,
+  createFileVoice,
+  createReplyPlayer,
+  deviceVoicesFor,
+  forgetStarted,
+  wasStartedHere,
+} from '../../lib/reply-player.js';
 import { sentencesOf } from '../../lib/words.js';
 import { useSettings } from '../settings/useSettings.js';
 
@@ -72,7 +79,11 @@ export function useVoice(room, { speakers = OPPONENT, start } = {}) {
     [turns, speakers],
   );
   /** Answers that were complete when the page opened, and those that were said or stopped since. */
-  const [atStart] = useState(() => answers.filter((turn) => isComplete(turn, false)).map(({ id }) => id));
+  const [atStart] = useState(() =>
+    wasStartedHere(debate.id) ? [] : answers.filter((turn) => isComplete(turn, false)).map(({ id }) => id),
+  );
+  // Only the first room after the tap. Somebody who leaves and comes back hears nothing on its own.
+  useEffect(() => forgetStarted(debate.id), [debate.id]);
   const past = useRef(new Set(atStart));
   const [speaker, setSpeaker] = useState(/** @type {string | null} */ (null));
   const speaking = useRef('');
