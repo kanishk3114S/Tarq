@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useSession } from '../../app/session-context.js';
 import { createKeys } from '../../lib/once.js';
+import { unlockDeviceVoice } from '../../lib/reply-player.js';
 
 /** What the lists show is old after any change to a debate. */
 export function useRefreshDebates() {
@@ -35,6 +36,8 @@ export function useSaveSetup() {
   const [keys] = useState(createKeys);
   const [starts] = useState(createKeys);
   return async ({ draft, body, start }) => {
+    // The opponent speaks first, before there is another tap.
+    if (start) unlockDeviceVoice();
     const changes = { ...body };
     delete changes.mode;
     const { data: saved } = draft

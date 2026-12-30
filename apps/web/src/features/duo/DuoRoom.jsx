@@ -66,6 +66,7 @@ export function DuoRoom({ room, onLeave, onEnd }) {
   };
   const write = async (content) => {
     voice.stop();
+    voice.unlock();
     const body = { input_type: 'text', content, ...(last_word && { is_closing: true }) };
     const made = await work.post('write', `/debates/${debate.id}/turns`, { body });
     if (!made) return false;

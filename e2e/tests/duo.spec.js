@@ -120,6 +120,80 @@ test('DUO by voice: a sentence without sound is passed over, and the debate goes
   await expect(page.getByText(/You said: voicefail/).first()).toBeVisible();
 });
 
+test('DUO is heard without a voice service: the device reads each answer, and the microphone waits (DUO-09, DUO-13)', async ({
+  page,
+}) => {
+  test.slow();
+  // A device with one voice, that writes down what it says. Every sentence takes a moment.
+  await page.addInitScript(() => {
+    window.localStorage.setItem('tarq-mic-checked', 'yes');
+    window.spoken = [];
+    let timer;
+    const synthesis = {
+      speaking: false,
+      pending: false,
+      getVoices: () => [{ name: 'Test voice', lang: 'en-IN', localService: true }],
+      addEventListener() {},
+      removeEventListener() {},
+      speak(words) {
+        if (words.text) window.spoken.push(words.text);
+        synthesis.speaking = true;
+        setTimeout(() => words.onstart?.(), 0);
+        timer = setTimeout(
+          () => {
+            synthesis.speaking = false;
+            words.onend?.();
+          },
+          words.text ? 1200 : 0,
+        );
+      },
+      cancel() {
+        clearTimeout(timer);
+        synthesis.speaking = false;
+      },
+    };
+    Object.defineProperty(window, 'speechSynthesis', { value: synthesis });
+    window.SpeechSynthesisUtterance = class {
+      constructor(text) {
+        this.text = text;
+      }
+    };
+  });
+  const spoken = () => page.evaluate(() => window.spoken.join(' '));
+  const { id } = await setup(page, { input_mode: 'voice' });
+  await start(page, id);
+
+  // Nobody switched anything on. The opening is heard, and the microphone cannot hear it.
+  const stop = page.getByRole('button', { name: 'Stop and answer' });
+  await expect(stop).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('switch', { name: 'Read aloud' })).toBeChecked();
+  await expect(page.getByText('With the voice of this device')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Hold to speak' })).toHaveCount(0);
+  await expect.poll(spoken).toMatch(/stand-in opponent/);
+
+  // It ends by itself, and then it is the person's turn. The next answer is heard as well.
+  const mic = page.getByRole('button', { name: 'Hold to speak' });
+  await expect(mic).toBeVisible({ timeout: 20_000 });
+  await mic.hover();
+  await page.mouse.down();
+  await expect(page.getByRole('button', { name: 'Let go to finish' })).toBeVisible();
+  await page.waitForTimeout(1800);
+  await page.mouse.up();
+  await expect.poll(spoken, { timeout: 25_000 }).toMatch(/You said/);
+  await stop.click();
+  await expect(mic).toBeVisible();
+
+  // Switched off, the next one is only there to read.
+  await page.getByRole('switch', { name: 'Read aloud' }).click();
+  await replied(page, 'Round 2 of 3');
+  const before = await spoken();
+  await page.getByRole('button', { name: 'Write instead' }).click();
+  await answer(page, POINTS[1]);
+  await replied(page, 'Round 3 of 3');
+  await expect(page.getByText(/You said: Parents can plan/).first()).toBeVisible();
+  expect(await spoken()).toBe(before);
+});
+
 test('an answer that never came: again, in other words, or the end (DUO-17)', async ({ page }) => {
   test.slow();
   const { id } = await setup(page);

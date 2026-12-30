@@ -1,9 +1,4 @@
-import { normalise } from '../../lib/words.js';
-
-const SENTENCE = /[^.!?।\n]+[.!?।]*["'”’)]*/g;
-
-/** @param {string} text */
-const sentencesOf = (text) => (text.match(SENTENCE) ?? [text]).map((sentence) => sentence.trim()).filter(Boolean);
+import { normalise, sentencesOf } from '../../lib/words.js';
 
 /**
  * Everything that was said, as lines a note can point at. Speech has the time of each line. In a live debate a turn has

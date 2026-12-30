@@ -14,6 +14,12 @@ export const normalise = (text) =>
     .split(/\s+/)
     .filter(Boolean);
 
+const SENTENCE = /[^.!?।\n]+[.!?।]*["'”’)]*/g;
+
+/** @param {string} text */
+export const sentencesOf = (text) =>
+  (text.match(SENTENCE) ?? [text]).map((sentence) => sentence.trim()).filter(Boolean);
+
 /** Fewest words to add, remove or replace. @param {string[]} from @param {string[]} to */
 function distance(from, to) {
   let previous = Array.from({ length: to.length + 1 }, (_, i) => i);

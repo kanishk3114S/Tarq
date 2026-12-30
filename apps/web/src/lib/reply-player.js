@@ -59,7 +59,14 @@ export function createFileVoice(make = () => new Audio()) {
   };
 }
 
-const LANGUAGES = { en: ['en-IN', 'en-GB', 'en-US', 'en'], hi: ['hi-IN', 'hi'], 'hi-Latn': ['hi-IN', 'en-IN', 'hi'] };
+/** Hinglish is written in Latin letters, so where a device has no Indian voice an English one can still read it. */
+const LANGUAGES = {
+  en: ['en-IN', 'en-GB', 'en-US', 'en'],
+  hi: ['hi-IN', 'hi'],
+  'hi-Latn': ['hi-IN', 'en-IN', 'hi', 'en-GB', 'en-US', 'en'],
+};
+/** What systems call their better voices. */
+const BETTER = /natural|neural|premium|enhanced/i;
 
 /**
  * Voices that live on this device, the best first. Voices from the internet are left out: they would send the words away.
@@ -69,7 +76,7 @@ export function deviceVoicesFor(language, voices = globalThis.speechSynthesis?.g
   const here = voices.filter(({ localService }) => localService);
   for (const wanted of LANGUAGES[language] ?? []) {
     const found = here.filter(({ lang }) => lang.replace('_', '-').startsWith(wanted));
-    if (found.length) return found;
+    if (found.length) return found.sort((a, b) => Number(BETTER.test(b.name)) - Number(BETTER.test(a.name)));
   }
   return [];
 }
@@ -77,33 +84,89 @@ export function deviceVoicesFor(language, voices = globalThis.speechSynthesis?.g
 /** Two speakers sound different even where a device has one voice for a language (GROUP-10). */
 const SECOND_PITCH = 0.7;
 
+/** Some browsers hold a voice back and say nothing about it. After this long without a sound, somebody has to tap. */
+const SILENT_MS = 4000;
+const LOOK_MS = 500;
+
+/** Signs that shape a text on a screen and that a voice would read out. @param {string} text */
+const readable = (text) => text.replace(/[*_#`~|<>]+/g, ' ').trim();
+
+/**
+ * Phones let a page speak later only if it spoke from a tap once (DUO-15). Call it in the tap itself. It says nothing.
+ */
+export function unlockDeviceVoice(synthesis = globalThis.speechSynthesis) {
+  if (!synthesis || synthesis.speaking || synthesis.pending) return;
+  const nothing = new SpeechSynthesisUtterance('');
+  nothing.volume = 0;
+  synthesis.speak(nothing);
+}
+
 /**
  * The voice of the phone or computer itself. Costs nothing and needs no connection. `item.second` is for the second
  * speaker of a discussion.
  * @param {SpeechSynthesisVoice[]} voices
  */
 export function createDeviceVoice(voices, synthesis = globalThis.speechSynthesis) {
+  /** What is being said. Kept here, because Chrome forgets an utterance nobody holds and then never says that it ended. */
+  let current = null;
+  const release = () => {
+    clearInterval(current?.watch);
+    current = null;
+  };
   return {
     prepare() {},
     /** @param {{text: string, second?: boolean}} item @param {any} how */
     play(item, { speed, volume, onEnd, onError, onBlocked }) {
-      const words = new SpeechSynthesisUtterance(item.text);
+      release();
+      const text = readable(item.text);
+      if (!/[\p{L}\p{N}]/u.test(text)) {
+        onEnd();
+        return;
+      }
+      const words = new SpeechSynthesisUtterance(text);
       const voice = (item.second && voices[1]) || voices[0];
       words.voice = voice;
       words.lang = voice.lang;
       if (item.second && !voices[1]) words.pitch = SECOND_PITCH;
       words.rate = speed;
       words.volume = volume;
-      words.onend = onEnd;
-      words.onerror = ({ error }) => {
-        if (error === 'not-allowed') onBlocked();
-        else if (!['canceled', 'interrupted'].includes(error)) onError();
+      const mine = { words, watch: undefined, started: false, quiet: 0 };
+      /** Only the sentence of now may move things on, and only once. */
+      const settle = (then) => {
+        if (current !== mine) return;
+        release();
+        then();
       };
+      words.onstart = () => {
+        mine.started = true;
+      };
+      // Some browsers list voices and cannot speak. They say at once that it is over, and it never began.
+      words.onend = () => settle(mine.started ? onEnd : onBlocked);
+      words.onerror = ({ error }) => settle(error === 'not-allowed' ? onBlocked : onError);
+      let waited = 0;
+      mine.watch = setInterval(() => {
+        waited += LOOK_MS;
+        if (!mine.started) {
+          if (waited < SILENT_MS) return;
+          settle(() => {
+            synthesis.cancel();
+            onBlocked();
+          });
+          return;
+        }
+        // Over without a word about it. Seen twice, because there is a gap before a voice reports itself.
+        mine.quiet = synthesis.speaking ? 0 : mine.quiet + 1;
+        if (mine.quiet > 1) settle(onEnd);
+      }, LOOK_MS);
+      current = mine;
       synthesis.speak(words);
     },
     change() {},
-    stop: () => synthesis.cancel(),
-    unlock() {},
+    stop() {
+      release();
+      synthesis.cancel();
+    },
+    unlock: () => unlockDeviceVoice(synthesis),
   };
 }
 

@@ -6,6 +6,10 @@ export const test = base.extend({
   allowedErrors: [[], { option: true }],
   page: async ({ page, allowedErrors }, use) => {
     await fetch(`http://127.0.0.1:${CONTROL_PORT}/forget-address`, { method: 'POST' });
+    // Some computers have voices and the one in CI has none. Without them a test sees the same everywhere, and nobody hears it.
+    await page.addInitScript(() => {
+      if (window.speechSynthesis) window.speechSynthesis.getVoices = () => [];
+    });
     const problems = [];
     page.on('console', (message) => {
       if (message.type() === 'error' && !allowedErrors.some((pattern) => pattern.test(message.text())))

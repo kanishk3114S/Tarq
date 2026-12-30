@@ -263,7 +263,7 @@
     "voiceControls": "Voice of your opponent",
     "readAloud": "Read aloud",
     "readAloudText": "With the voice of this device",
-    "noVoice": "Voices are not available right now. The answers are here to read.",
+    "noVoice": "This device has no voice for this language. The answers are here to read.",
     "speed": "Speed",
     "transcript": "What was said",
     "open": "Open what was said",

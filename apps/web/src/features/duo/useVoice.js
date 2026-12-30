@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createDeviceVoice, createFileVoice, createReplyPlayer, deviceVoicesFor } from '../../lib/reply-player.js';
+import { sentencesOf } from '../../lib/words.js';
 import { useSettings } from '../settings/useSettings.js';
 
 /** Voices of this device. Some browsers load them late. */
@@ -22,14 +23,17 @@ function useDeviceVoices(language, wanted) {
   return voices;
 }
 
-/** What can be said of an answer: files the server made, or its sentences for the voice of this device. */
-const piecesOf = (turn, live, files) => {
+/**
+ * What can be said of an answer: files the server made, or its sentences for the voice of this device. A page that opened
+ * in the middle has only the later sentences, so it waits for the whole answer and says it from the start.
+ */
+export const piecesOf = (turn, live, files) => {
   if (files) return turn.audio.map(({ index, url }) => ({ index, item: { url } }));
-  const sentences = Object.entries(live?.sentences ?? {});
+  const sentences = live?.sentences?.[0] ? Object.entries(live.sentences) : [];
   const second = turn.participant === 'agent_b';
   if (sentences.length) return sentences.map(([index, text]) => ({ index: Number(index), item: { text, second } }));
   return turn.content && turn.state !== 'generating_response'
-    ? [{ index: 0, item: { text: turn.content, second } }]
+    ? sentencesOf(turn.content).map((text, index) => ({ index, item: { text, second } }))
     : [];
 };
 const isComplete = (turn, files) =>
@@ -50,8 +54,8 @@ export function useVoice(room, { speakers = OPPONENT, start } = {}) {
   const [on, setOn] = useState(/** @type {boolean | null} */ (null));
   const [speed, setSpeed] = useState(debate.config.speed ?? 1);
   const [status, setStatus] = useState(/** @type {'idle' | 'waiting' | 'playing' | 'blocked'} */ ('idle'));
-  // The voice of the device is only a stand-in, so it speaks when somebody asks for it.
-  const aloud = on ?? start ?? (files && (settings?.audio.autoplay ?? false));
+  // Also with the voice of the device: the owner wants DUO to be heard (30 December 2026).
+  const aloud = on ?? start ?? settings?.audio.autoplay ?? false;
   const volume = settings?.audio.volume ?? 1;
   const player = useMemo(() => {
     if (!files && !deviceVoices.length) return null;

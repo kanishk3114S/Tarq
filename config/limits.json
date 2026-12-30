@@ -49,7 +49,7 @@
     "max_drafts": 20,
     "undo_seconds": 10,
     "topic_rest_days": 60,
-    "available_modes": ["solo"]
+    "available_modes": ["solo", "duo"]
   },
   "scoring": {
     "min_words": 40,
