@@ -52,6 +52,8 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run setup
       - run: docker compose up -d --wait mongo redis
+      # One api test checks the finished website, so it has to be there first.
+      - run: npm run build:production
       - run: npm test
       # The same fixtures are read by both languages, so a changed contract fails on the side that was forgotten.
       - run: npm run contracts

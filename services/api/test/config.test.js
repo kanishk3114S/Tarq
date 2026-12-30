@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -117,12 +118,12 @@ describe('environment', () => {
 
   test('staging and production refuse OPEN_MODES, http origins, dev secrets, equal secrets and missing vars', () => {
     const liveSecrets = {
-      JWT_ACCESS_SECRET: '9f3c7e1a5b2d4f6081a3c5e7b9d0f214a6c8e0b2d4f6a8c0',
-      OTP_PEPPER: '4b8d2f6a0c4e8a2c6e0b4d8f2a6c0e4b8d2f6a0c4e8a2c6e',
-      USER_REF_SECRET: '7c1e5a9d3f7b1d5f9a3c7e1b5d9f3a7c1e5a9d3f7b1d5f9a',
-      MEDIA_TOKEN_SECRET: '2a6c0e4b8d2f6a0c4e8a2c6e0b4d8f2a6c0e4b8d2f6a0c4e',
-      JOB_PAYLOAD_KEY: '5d9f3a7c1e5a9d3f7b1d5f9a3c7e1b5d9f3a7c1e5a9d3f7b',
-      AI_SERVICE_HMAC_KEY: '8e2b6f0c4a8d2f6b0e4c8a2d6f0b4e8c2a6d0f4b8e2c6a0d',
+      JWT_ACCESS_SECRET: randomBytes(24).toString('hex'),
+      OTP_PEPPER: randomBytes(24).toString('hex'),
+      USER_REF_SECRET: randomBytes(24).toString('hex'),
+      MEDIA_TOKEN_SECRET: randomBytes(24).toString('hex'),
+      JOB_PAYLOAD_KEY: randomBytes(24).toString('hex'),
+      AI_SERVICE_HMAC_KEY: randomBytes(24).toString('hex'),
     };
     for (const appEnv of ['staging', 'production']) {
       const ok = {
@@ -153,7 +154,7 @@ describe('environment', () => {
       }
       expect(
         problemsOf(() =>
-          loadConfig({ ...ok, AI_SERVICE_HMAC_KEY_PREVIOUS: 'placeholder-0123456789abcdef012345' }),
+          loadConfig({ ...ok, AI_SERVICE_HMAC_KEY_PREVIOUS: `placeholder-${'0123456789abcdef'.repeat(2)}` }),
         ).join(),
       ).toMatch(/AI_SERVICE_HMAC_KEY_PREVIOUS/);
     }

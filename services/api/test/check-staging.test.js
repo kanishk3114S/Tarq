@@ -42,7 +42,7 @@ describe('check:staging against local production build and broken servers', () =
   const mocks = [];
 
   beforeAll(async () => {
-    if (!existsSync(DIST)) throw new Error('Run npm run check:budgets first to build apps/web/dist-production');
+    if (!existsSync(DIST)) throw new Error('Run npm run build:production first: this test checks the finished website');
     const context = await createContext(
       26,
       {
