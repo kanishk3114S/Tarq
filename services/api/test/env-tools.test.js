@@ -1,0 +1,177 @@
+import { createServer } from 'node:http';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { parseEnv } from 'node:util';
+import { Redis } from 'ioredis';
+import { afterAll, describe, expect, inject, test } from 'vitest';
+import { createEnvFile } from '../../../infra/scripts/env-new.mjs';
+import { inspectEnvFile } from '../../../infra/scripts/check-env.mjs';
+import { checkServices, scrubSecrets } from '../../../infra/scripts/check-services.mjs';
+import { startMail } from '../../../infra/scripts/local-mail.mjs';
+import { startStorage } from '../../../infra/scripts/local-storage.mjs';
+
+const temps = [];
+const makeTemp = () => {
+  const dir = mkdtempSync(join(tmpdir(), 'tarq-env-tools-'));
+  temps.push(dir);
+  return dir;
+};
+
+afterAll(() => {
+  for (const dir of temps) rmSync(dir, { recursive: true, force: true });
+});
+
+describe('env:new', () => {
+  test('creates ignored staging env file with distinct secrets, shared HMAC, and refuses overwrite', () => {
+    const dir = makeTemp();
+    const created = createEnvFile({ target: 'staging', cwd: dir, checkIgnore: () => true });
+    const env = parseEnv(readFileSync(created.filePath, 'utf8'));
+    expect(env.APP_ENV).toBe('staging');
+    expect(env.NODE_ENV).toBe('production');
+    expect(env.HMAC_KEY).toBe(env.AI_SERVICE_HMAC_KEY);
+    expect(env.JWT_ACCESS_SECRET.length).toBeGreaterThanOrEqual(32);
+    expect(env.JWT_ACCESS_SECRET).not.toBe(env.OTP_PEPPER);
+    expect(env.MONGODB_URI).toBe('');
+
+    expect(() => createEnvFile({ target: 'staging', cwd: dir, checkIgnore: () => true })).toThrow(/already exists/);
+    expect(() => createEnvFile({ target: 'production', cwd: dir, checkIgnore: () => false })).toThrow(
+      /does not ignore/,
+    );
+  });
+});
+
+describe('check:env', () => {
+  test('catches common beginner mistakes without printing any secret value', () => {
+    const dir = makeTemp();
+    const file = join(dir, '.env.production.local');
+    const secret = 'SuperSecretLeakCheckValue1234567890';
+    writeFileSync(
+      file,
+      [
+        'NODE_ENV=production',
+        'APP_ENV=production',
+        'VITE_APP_ENV=production',
+        'PORT=8080',
+        'LOG_LEVEL=info',
+        'RELEASE=abc123',
+        'WEB_ORIGIN="https://app.tarq.test/"',
+        'API_ORIGIN=http://api.tarq.test',
+        'VITE_API_BASE_URL=https://api.tarq.test/api/v1',
+        'MONGODB_URI=mongodb+srv://user:pa#ss@cluster.example/',
+        'CHECKPOINT_MONGODB_URI=mongodb+srv://user:ok@cluster.example/',
+        'REDIS_URL=redis://cache.tarq.test:6379',
+        'REDIS_CACHE_URL=rediss://cache.tarq.test:6380',
+        `JWT_ACCESS_SECRET=${secret}`,
+        `OTP_PEPPER=${secret}`,
+        'USER_REF_SECRET=CHANGE_ME_0123456789abcdef0123456789',
+        'MEDIA_TOKEN_SECRET=4b8d2f6a0c4e8a2c6e0b4d8f2a6c0e4b8d2f6a0c4e8a2c6e',
+        'JOB_PAYLOAD_KEY=7c1e5a9d3f7b1d5f9a3c7e1b5d9f3a7c1e5a9d3f7b1d5f9a',
+        'AI_SERVICE_HMAC_KEY=2a6c0e4b8d2f6a0c4e8a2c6e0b4d8f2a6c0e4b8d2f6a0c4e',
+        'HMAC_KEY=5d9f3a7c1e5a9d3f7b1d5f9a3c7e1b5d9f3a7c1e5a9d3f7b',
+        'EMAIL_PROVIDER=smtp',
+        'EMAIL_SMTP_URL=smtps://u:p@smtp.resend.com:465',
+        'EMAIL_FROM=TARQ <onboarding@resend.dev>',
+        'OBJECT_STORAGE_ENDPOINT=https://s3.ap-south-1.amazonaws.com',
+        'STORAGE_ORIGIN=https://s3.ap-south-1.amazonaws.com',
+        'OBJECT_STORAGE_REGION=ap-south-1',
+        'OBJECT_STORAGE_BUCKET=tarq-prod',
+        'OBJECT_STORAGE_ACCESS_KEY=ak',
+        'OBJECT_STORAGE_SECRET_KEY=sk',
+        'PROVIDER_CONFIG_PATH=config/providers.groq.json',
+        'LANGSMITH_TRACING=true',
+        'OPEN_MODES=solo',
+      ].join('\n'),
+    );
+    const problems = inspectEnvFile(file).join('\n');
+    expect(problems).toMatch(/quotes/);
+    expect(problems).toMatch(/trailing slash/);
+    expect(problems).toMatch(/must use https/);
+    expect(problems).toMatch(/percent-encoded/);
+    expect(problems).toMatch(/missing a database name/);
+    expect(problems).toMatch(/rediss:\/\//);
+    expect(problems).toMatch(/must not reuse/);
+    expect(problems).toMatch(/placeholder/);
+    expect(problems).toMatch(/HMAC_KEY and AI_SERVICE_HMAC_KEY must match/);
+    expect(problems).toMatch(/LANGSMITH_TRACING/);
+    expect(problems).toMatch(/OPEN_MODES/);
+    expect(problems).not.toContain(secret);
+    expect(problems).not.toContain('pa#ss');
+    expect(problems).not.toMatch(/EMAIL_FROM.*placeholder/);
+  });
+});
+
+describe('check:services', () => {
+  test('scrubs secrets and URL passwords from library errors', () => {
+    const out = scrubSecrets('auth failed for mongodb+srv://u:TopSecretPass!@db.example/tarq using mykey1234', {
+      MONGODB_URI: 'mongodb+srv://u:TopSecretPass!@db.example/tarq',
+      API_KEY: 'mykey1234',
+    });
+    expect(out).not.toContain('TopSecretPass!');
+    expect(out).not.toContain('mykey1234');
+    expect(out).toContain('[redacted]');
+  });
+
+  test('passes against local services and fails on wrong password, evicting Redis, public bucket, and dead mail', async () => {
+    const mail = await startMail();
+    const storage = await startStorage();
+    const stores = inject('stores');
+    const mongoUri = new URL(stores.mongodbUri);
+    mongoUri.pathname = '/tarq_check_svc';
+    const redisUrl = `${stores.redisUrl}/27`;
+
+    const goodEnv = {
+      APP_ENV: 'local',
+      MONGODB_URI: mongoUri.href,
+      REDIS_URL: redisUrl,
+      REDIS_CACHE_URL: redisUrl,
+      EMAIL_SMTP_URL: mail.smtpUrl,
+      EMAIL_FROM: 'TARQ <hello@tarq.test>',
+      OBJECT_STORAGE_ENDPOINT: storage.url,
+      OBJECT_STORAGE_REGION: 'us-east-1',
+      OBJECT_STORAGE_BUCKET: 'tarq-local',
+      OBJECT_STORAGE_ACCESS_KEY: 'local-access',
+      OBJECT_STORAGE_SECRET_KEY: 'local-secret',
+    };
+
+    const pubBucket = createServer((_req, res) => res.writeHead(200).end('tarq-check'));
+    await new Promise((r) => pubBucket.listen(0, '127.0.0.1', r));
+    const pubUrl = `http://127.0.0.1:${pubBucket.address().port}`;
+    const adminRedis = new Redis(stores.redisUrl);
+
+    try {
+      const ok = await checkServices(goodEnv, { allowInsecure: true });
+      expect(ok.lines.filter((line) => line.startsWith('FAIL'))).toEqual([]);
+      expect(ok.failed).toBe(0);
+
+      // Evicting Redis fails cleanly.
+      await adminRedis.config('SET', 'maxmemory-policy', 'allkeys-lru');
+      const evict = await checkServices(goodEnv, { allowInsecure: true });
+      await adminRedis.config('SET', 'maxmemory-policy', 'noeviction');
+      expect(evict.lines.join('\n')).toMatch(/FAIL redis\.queue:.*noeviction/);
+
+      // Public bucket & dead mail server & secret-bearing bad Mongo URL fail cleanly without leaking password.
+      const broken = await checkServices(
+        {
+          ...goodEnv,
+          MONGODB_URI: 'mongodb://user:LeakNever123@127.0.0.1:1/tarq?serverSelectionTimeoutMS=500',
+          EMAIL_SMTP_URL: 'smtp://127.0.0.1:1',
+          OBJECT_STORAGE_ENDPOINT: pubUrl,
+        },
+        { allowInsecure: true, requirePrivate: true },
+      );
+      const text = broken.lines.join('\n');
+      expect(text).toMatch(/FAIL mongodb:/);
+      expect(text).toMatch(/FAIL email\.smtp:/);
+      expect(text).toMatch(/FAIL storage\.bucket:/);
+      expect(text).not.toContain('LeakNever123');
+    } finally {
+      await adminRedis.config('SET', 'maxmemory-policy', 'noeviction').catch(() => {});
+      adminRedis.disconnect();
+      pubBucket.closeAllConnections();
+      await new Promise((r) => pubBucket.close(r));
+      await mail.stop();
+      await storage.stop();
+    }
+  }, 30_000);
+});
