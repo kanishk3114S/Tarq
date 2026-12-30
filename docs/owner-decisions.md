@@ -66,7 +66,7 @@ Updated: **30 December 2026** (Phase 9).
   1. **SOLO first** (`available_modes: ["solo"]`) as planned in [private-beta.md](runbooks/private-beta.md), then add DUO, then GROUP after clean weeks.
   2. Open all three modes together.
 - **Recommendation:** Open **SOLO first** — fewer tokens per session, simpler failure surface, and directly tests recording, STT, scoring, repair, and replay first.
-- **Blocked until decided:** What goes into `available_modes` in `config/limits.json` at launch.
+- **Decided (owner, 30 December 2026):** SOLO is open for the free demo. DUO and GROUP stay closed.
 
 ## Phase 8.1 score variance proposal (from `openai/gpt-oss-120b` runs)
 

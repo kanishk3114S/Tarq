@@ -106,7 +106,7 @@ You should see `Pending (dry run): ...` and then `Done: ...`.
 
 ## 8. Open SOLO and merge
 
-1. All modes are closed in the code. In `config/limits.json`, change `"available_modes": []` to `"available_modes": ["solo"]`.
+1. SOLO is already open in the code (`"available_modes": ["solo"]` in `config/limits.json`). DUO and GROUP are closed.
 2. Commit, push, open a pull request and wait for the 5 green checks. Merge it into `main`.
 
 From now on, **every merge into `main` deploys by itself**. Other branches never do. If a change brings new migrations, run step 7's `migrate` before you merge.
