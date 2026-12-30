@@ -9,9 +9,9 @@ mongoose.set('sanitizeFilter', true);
  * Open the application database. Transactions need a replica set, so a standalone server is refused.
  * @param {string} uri
  */
-export async function connectDatabase(uri) {
+export async function connectDatabase(uri, { maxPoolSize = 10 } = {}) {
   const connection = await mongoose
-    .createConnection(uri, { serverSelectionTimeoutMS: TIMEOUT_MS, autoIndex: false })
+    .createConnection(uri, { serverSelectionTimeoutMS: TIMEOUT_MS, autoIndex: false, maxPoolSize })
     .asPromise();
   const hello = await connection.db.admin().command({ hello: 1 });
   if (!hello.setName && hello.msg !== 'isdbgrid') {

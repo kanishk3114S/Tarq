@@ -36,8 +36,12 @@ export function createAiClient({ url, hmacKey, breaker = new CircuitBreaker(), f
     const firstByte = new AbortController();
     const timer = setTimeout(() => firstByte.abort(new Error('ai service sent no first byte')), firstByteMs);
     let healthy = false;
+    const base = new URL(url);
+    if (base.search) throw unavailable(new Error('AI_SERVICE_URL must not contain a query string'));
+    const signedPath = `${base.pathname.replace(/\/$/, '')}${path}`;
+    const targetUrl = `${base.origin}${signedPath}`;
     try {
-      const response = await fetchImpl(`${url}${path}`, {
+      const response = await fetchImpl(targetUrl, {
         method,
         redirect: 'error',
         signal: AbortSignal.any([signal, firstByte.signal]),
@@ -45,7 +49,7 @@ export function createAiClient({ url, hmacKey, breaker = new CircuitBreaker(), f
           'content-type': 'application/json',
           'x-request-id': requestId,
           'x-tarq-timestamp': timestamp,
-          'x-tarq-signature': signRequest({ key: hmacKey, method, path, timestamp, body: text }),
+          'x-tarq-signature': signRequest({ key: hmacKey, method, path: signedPath, timestamp, body: text }),
         },
         body: text,
       });

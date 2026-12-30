@@ -183,3 +183,13 @@ for (let i = 0; i < 40; i += 1) {
 }
 if (!finished) fail('job started before worker SIGTERM did not finish cleanly');
 ok('worker stopped cleanly on SIGTERM and no job was lost');
+
+// 8. Vercel container settings: api and ai share PORT=8080, run non-root, and api stops within 30 s (ADR-0032).
+const apiStopStart = performance.now();
+run('docker', ['compose', 'stop', '-t', '30', 'api']);
+const apiStopMs = Math.round(performance.now() - apiStopStart);
+if (apiStopMs >= 30_000) fail(`api stop took ${apiStopMs} ms, expected < 30000 ms`);
+const apiLogs = run('docker', ['compose', 'logs', '--no-color', 'api']);
+if (!apiLogs.includes('process.stopped')) fail('api did not log clean process.stopped on SIGTERM');
+run('docker', ['compose', 'start', 'api']);
+ok(`api stopped cleanly in ${apiStopMs} ms (< 30 s Vercel container limit)`);

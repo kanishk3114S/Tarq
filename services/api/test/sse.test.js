@@ -77,3 +77,30 @@ test('whoever leaves before the first look arrives leaves nothing behind', async
   await done;
   expect([sse.connections, stopped.mock.calls.length, res.text]).toEqual([0, 1, '']);
 });
+
+test('a stream ends cleanly at max_stream_seconds so clients reconnect without error', async () => {
+  const stopped = vi.fn();
+  const sse = createSse({
+    events: { keyOf: (t) => t, canResumeFrom: async () => false, lastId: async () => '1-0', after: async () => [] },
+    wakeups: { listen: async () => stopped },
+    limits: { heartbeat_seconds: 10, max_stream_seconds: 0.08, max_connections: 5, connections_per_person: 2 },
+    logger,
+  });
+  const res = Object.assign(new EventEmitter(), {
+    locals: {},
+    text: '',
+    write: (part) => Boolean((res.text += part)),
+    status: () => res,
+    set: () => res,
+    flushHeaders: () => {},
+    end: vi.fn(() => res.emit('close')),
+  });
+  await sse.serve({ get: () => undefined }, res, {
+    topic: 'dbt',
+    snapshot: async () => ({ data: { ok: true }, terminal: false }),
+  });
+  await until(() => res.end.mock.calls.length > 0);
+  expect(res.text).not.toContain('event: error');
+  expect(sse.connections).toBe(0);
+  expect(stopped).toHaveBeenCalled();
+});

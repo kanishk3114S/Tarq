@@ -12,7 +12,7 @@ const format = ({ id, event, data }) => `${id ? `id: ${id}\n` : ''}event: ${even
  * @param {{
  *   events: ReturnType<typeof import('./event-stream.js').createEventStream>,
  *   wakeups: ReturnType<typeof import('./event-stream.js').createWakeups>,
- *   limits: {heartbeat_seconds: number, max_connections: number, connections_per_person: number},
+ *   limits: {heartbeat_seconds: number, max_stream_seconds?: number, max_connections: number, connections_per_person: number},
  *   logger: import('pino').Logger,
  * }} dependencies
  */
@@ -87,8 +87,16 @@ export function createSse({ events, wakeups, limits, logger }) {
       onBeat?.();
       wake();
     }, limits.heartbeat_seconds * 1000);
+    // End cleanly before platform request limits cut the socket; browsers reconnect from Last-Event-ID.
+    const maxAge = limits.max_stream_seconds
+      ? setTimeout(() => {
+          if (!closed) res.end();
+        }, limits.max_stream_seconds * 1000)
+      : null;
+    maxAge?.unref();
     res.on('close', () => {
       clearInterval(heartbeat);
+      if (maxAge) clearTimeout(maxAge);
       stopListening();
     });
 

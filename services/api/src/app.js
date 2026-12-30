@@ -45,7 +45,7 @@ export function createApp({ config, product, logger, checks, cache, services, ss
   app.use(cors(config.webOrigins));
 
   const api = express.Router();
-  api.use('/health', healthRoutes({ checks, logger }));
+  api.use('/health', healthRoutes({ checks, workerAlive: services.workerAlive, logger }));
   api.use(
     generalRateLimit({
       redis: cache,

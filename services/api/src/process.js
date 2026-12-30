@@ -8,8 +8,9 @@ const SHUTDOWN_LIMIT_MS = 60_000;
  * Shared start and stop for both entry points: check configuration, start, then stop cleanly on a signal (PRD 54.3).
  * @param {string} service
  * @param {(context: {config: any, product: any, logger: import('pino').Logger}) => Promise<{stop: () => Promise<void>}>} start
+ * @param {{shutdownLimitMs?: number}} [options]
  */
-export async function runProcess(service, start) {
+export async function runProcess(service, start, { shutdownLimitMs = SHUTDOWN_LIMIT_MS } = {}) {
   let config;
   let product;
   try {
@@ -42,7 +43,7 @@ export async function runProcess(service, start) {
     if (stopping) return;
     stopping = true;
     logger.info({ event: 'process.stopping', signal });
-    setTimeout(() => die('process.stop_timed_out')(new Error('Shutdown took too long')), SHUTDOWN_LIMIT_MS).unref();
+    setTimeout(() => die('process.stop_timed_out')(new Error('Shutdown took too long')), shutdownLimitMs).unref();
     await running.stop();
     logger.info({ event: 'process.stopped' });
     process.exit(0);
