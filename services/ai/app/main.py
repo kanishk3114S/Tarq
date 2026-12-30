@@ -11,6 +11,7 @@ from app.api.live_routes import Invalid, live, on_invalid
 from app.api.routes import health, internal
 from app.core.config import ConfigError, Settings, load_settings
 from app.core.errors import install_error_handlers
+from app.core.filter_env import filter_ai_env
 from app.core.logging import configure_logging, log_event
 from app.core.middleware import InternalRequestMiddleware
 from app.core.paths import PRODUCT_CONFIG_DIR
@@ -66,6 +67,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
 
 def main() -> None:
+    filter_ai_env()
     try:
         settings = load_settings()
         app = create_app(settings)
