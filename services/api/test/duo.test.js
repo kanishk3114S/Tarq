@@ -322,6 +322,8 @@ describe('when something breaks (PRD 39)', () => {
     const person = await app.person();
     const id = await opened(person);
     const [reply] = (await room(person, id)).turns;
+    // The room opens before the job's last write, which would make the turn look new again.
+    await until(async () => (await table('debate_turns').findOne({ _id: reply.id }))?.stage_timings);
     const old = { state: 'generating_response', updated_at: new Date(Date.now() - 600_000) };
     await table('debate_turns').updateOne({ _id: reply.id }, { $set: old });
     await container().sweepRooms(REQUEST);
