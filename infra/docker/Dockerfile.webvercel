@@ -11,7 +11,7 @@ RUN npm ci --ignore-scripts -w @tarq/web
 COPY config config
 COPY apps/web apps/web
 ARG VITE_API_BASE_URL=https://tarq-debate.vercel.app/api/v1
-ARG VITE_APP_ENV=staging
+ARG VITE_APP_ENV=production
 ARG VITE_ERROR_TRACKER_DSN=
 ARG VITE_RELEASE=demo-1
 RUN npm run build -w @tarq/web

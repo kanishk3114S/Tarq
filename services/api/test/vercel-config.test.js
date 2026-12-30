@@ -54,6 +54,10 @@ describe('vercel.json (ADR-0032)', () => {
         .filter((line) => !line.startsWith('#'))
         .map((line) => line.replace(/^(ARG \w+)=.*$/, '$1'));
     expect(steps('Dockerfile.webvercel')).toEqual(steps('Dockerfile.web'));
+    // Everybody can open this website, so it is built without the pages below /dev.
+    expect(readFileSync(resolve(ROOT, 'infra/docker/Dockerfile.webvercel'), 'utf8')).toMatch(
+      /^ARG VITE_APP_ENV=production$/m,
+    );
 
     // Rewrites: /api/v1/* -> api BEFORE /* -> web; NEVER to ai.
     expect(config.rewrites).toEqual([
