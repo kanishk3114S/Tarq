@@ -7,7 +7,7 @@
   "services": {
     "web": {
       "root": ".",
-      "entrypoint": "infra/docker/Dockerfile.web"
+      "entrypoint": "infra/docker/Dockerfile.webvercel"
     },
     "api": {
       "root": ".",

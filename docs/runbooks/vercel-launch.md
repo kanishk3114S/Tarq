@@ -117,7 +117,7 @@ From now on, **every merge into `main` deploys by itself**. Other branches never
 2. Name the project as in step 1. Leave **Root Directory** at the top of the repository.
 3. **Before you click Deploy**, open **Environment Variables** and paste the content of `.env.staging.local`. Then **delete the line `AI_SERVICE_URL`** (Vercel fills it in) and every other line that is empty.
 4. Click **Deploy**. You should see `web`, `api` and `ai` ready, and under **Daemons** one running `worker`.
-5. If Vercel gave you another address, correct the three addresses from step 1 in **Settings → Environment Variables** and redeploy.
+5. If Vercel gave you another address, correct the three addresses from step 1 in **Settings → Environment Variables**, and also the one in `infra/docker/Dockerfile.webvercel`. The website is built with that one.
 6. Check it:
 
    ```powershell

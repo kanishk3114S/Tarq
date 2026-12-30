@@ -47,6 +47,14 @@ describe('vercel.json (ADR-0032)', () => {
     expect(config.daemons.worker.instances.bom1).toBe(1);
     expect(config.daemons.worker.command).toEqual(['node', 'src/worker.js']);
 
+    // The website's file for Vercel is the normal one with its public values filled in, and nothing else.
+    const steps = (name) =>
+      readFileSync(resolve(ROOT, 'infra/docker', name), 'utf8')
+        .split(/\r?\n/)
+        .filter((line) => !line.startsWith('#'))
+        .map((line) => line.replace(/^(ARG \w+)=.*$/, '$1'));
+    expect(steps('Dockerfile.webvercel')).toEqual(steps('Dockerfile.web'));
+
     // Rewrites: /api/v1/* -> api BEFORE /* -> web; NEVER to ai.
     expect(config.rewrites).toEqual([
       { source: '/api/v1/(.*)', destination: { service: 'api' } },
