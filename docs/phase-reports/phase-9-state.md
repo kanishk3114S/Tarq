@@ -12,4 +12,4 @@ Branch: `feat/phase-9-staging-ready` (created from `fix/phase-8-1-hardening` at 
 | 4       | `npm run check:staging -- --url=https://...` and broken-setting proof             | DONE (`e6901dd`; 7 broken configs caught)                             |
 | 5       | CPU profile & safe hot-path fixes on API bursts, 3x before/after, `--apis=2`      | DONE (`bccea46` + `duo.test.js` state-return fix)                     |
 | 6       | Owner runbooks (`first-staging`, `private-beta`, `owner-decisions`, lawyer brief) | DONE (`03f24a3`)                                                      |
-| 7       | Full checks, strict self-review, `phase-9.md`, push branch                        | DONE (final lint, commit, and push completing now)                    |
+| 7       | Full checks, strict self-review, `phase-9.md`, push branch                        | DONE. Audited afterwards: [phase-9-audit.md](phase-9-audit.md)        |

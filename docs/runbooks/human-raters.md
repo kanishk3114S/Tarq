@@ -20,8 +20,8 @@ Or pass a dataset of consented real arguments with `--dataset path/to/arguments.
 
 This creates two files:
 
-- `eval-output/raters/sheet.csv` — give a separate copy to each rater. It uses blind codes (`R001`, `R002`, ...) and hides expected results and scores. Excel opens the Hindi script cleanly.
-- `eval-output/raters/key.private.csv` — **keep this private.** It maps blind codes back to item IDs.
+- `services/ai/eval-output/raters/sheet.csv` — give a separate copy to each rater. It uses blind codes (`R001`, `R002`, ...) and hides expected results and scores. Excel opens the Hindi script cleanly.
+- `services/ai/eval-output/raters/key.private.csv` — **keep this private.** It maps blind codes back to item IDs.
 
 ## 2. How each rater scores
 
@@ -46,12 +46,10 @@ Do **not** talk about specific arguments until both files are handed back.
 Run:
 
 ```bash
-node infra/scripts/py.mjs -m app.evals raters-compare \
-  --first eval-output/raters/rater-a.csv \
-  --second eval-output/raters/rater-b.csv \
-  --key eval-output/raters/key.private.csv \
-  --judge services/ai/eval-output/judge-levels.json
+node infra/scripts/py.mjs -m app.evals raters-compare --first eval-output/raters/rater-a.csv --second eval-output/raters/rater-b.csv --key eval-output/raters/key.private.csv --judge eval-output/judge-levels.json
 ```
+
+These addresses start in `services/ai`, where the command runs. Put the two finished sheets in `services/ai/eval-output/raters/`.
 
 The command prints quadratic weighted kappa (QWK):
 

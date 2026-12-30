@@ -96,10 +96,12 @@ describe('a draft (PRD 13)', () => {
   test('has room for twenty', async () => {
     const person = await app.person();
     const debate = await steps.draft(person);
-    const { _id, ...copy } = await row(debate.id);
+    const copy = await row(debate.id);
     await app.db
       .collection('debates')
-      .insertMany(Array.from({ length: 19 }, (_, i) => ({ ...copy, _id: `${_id.slice(0, -2)}${10 + i}` })));
+      .insertMany(
+        Array.from({ length: 19 }, () => ({ ...copy, _id: `dbt_${crypto.randomUUID().replaceAll('-', '')}` })),
+      );
     const answer = await person.post('/debates', { ...SOLO, topic: { topic_id: await steps.topic() } }, key());
     expect(answer.error.code).toBe('QUOTA_EXCEEDED');
   });

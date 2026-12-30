@@ -6,9 +6,9 @@ import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 
 const run = (cmd, args) => execFileSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+/** Thrown, not `process.exit`, so what was started is also stopped. */
 const fail = (message) => {
-  console.error(`FAIL: ${message}`);
-  process.exit(1);
+  throw new Error(`FAIL: ${message}`);
 };
 const ok = (message) => console.log(`PASS: ${message}`);
 
@@ -134,11 +134,13 @@ if (stream.headers.get('content-encoding')) fail('SSE response must not be compr
 const reader = stream.body.getReader();
 const decoder = new TextDecoder();
 let chunks = 0;
+let firstAt = 0;
 let text = '';
 while (true) {
   const { done, value } = await reader.read();
   if (done) break;
   chunks += 1;
+  firstAt ||= performance.now();
   text += decoder.decode(value, { stream: true });
   if (text.includes('event: done')) {
     await reader.cancel();
@@ -146,24 +148,34 @@ while (true) {
   }
 }
 if (chunks < 2 || !text.includes('event: done')) fail(`SSE stream did not arrive incrementally (${chunks} chunks)`);
+// The stand-in writes one sentence every 0.35 s. All at the end means that something held them back.
+const spreadMs = performance.now() - firstAt;
+if (spreadMs < 300) fail(`live events were held back (all within ${Math.round(spreadMs)} ms)`);
 ok(`live events streamed incrementally through nginx (${chunks} chunks)`);
 
 // 7. Stop signal leaves no running job lost and exits cleanly.
 const stopJobRes = await fetch('http://127.0.0.1:4000/api/v1/skeleton/jobs', {
   method: 'POST',
   headers: { 'content-type': 'application/json', 'idempotency-key': randomUUID() },
-  body: '{}',
+  body: JSON.stringify({ pace: 'slow' }),
 });
+if (!stopJobRes.ok) fail(`POST skeleton job returned ${stopJobRes.status}`);
 const { job_id: stopJobId } = (await stopJobRes.json()).data;
+const stopJob = async () =>
+  (await (await fetch(`http://127.0.0.1:4000/api/v1/skeleton/jobs/${stopJobId}`)).json()).data;
+let before = await stopJob();
+for (let i = 0; i < 100 && before.status !== 'running'; i += 1) {
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  before = await stopJob();
+}
+if (before.status !== 'running') fail(`the job was ${before.status} when the worker had to stop, expected running`);
 run('docker', ['compose', 'stop', '-t', '65', 'worker']);
 const workerLogs = run('docker', ['compose', 'logs', '--no-color', 'worker']);
 if (!workerLogs.includes('process.stopped')) fail('worker did not log clean process.stopped on SIGTERM');
 run('docker', ['compose', 'start', 'worker']);
 let finished = false;
 for (let i = 0; i < 40; i += 1) {
-  const statusRes = await fetch(`http://127.0.0.1:4000/api/v1/skeleton/jobs/${stopJobId}`);
-  const data = (await statusRes.json()).data;
-  if (data?.status === 'completed') {
+  if ((await stopJob()).status === 'completed') {
     finished = true;
     break;
   }

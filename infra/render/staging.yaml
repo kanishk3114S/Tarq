@@ -84,6 +84,8 @@ services:
     dockerfilePath: infra/docker/api.Dockerfile
     dockerContext: .
     dockerCommand: node src/server.js
+    # DATA-01: the database is brought up to date before the new version starts. Starting never migrates by itself.
+    preDeployCommand: node src/commands/migrate.js
     plan: starter
     healthCheckPath: /api/v1/health/ready
     maxShutdownDelaySeconds: 70
@@ -105,7 +107,8 @@ services:
       # https://api.staging.<your-domain> (exact origin, no trailing slash).
       - key: API_ORIGIN
         sync: false
-      # 1 for Render only; 2 if a CDN (e.g. Cloudflare proxy) sits in front.
+      # How many proxies stand in front. Render does not document its number, so this is a first guess to be measured:
+      # docs/runbooks/first-staging.md, section 5. Too low and everybody shares one address and one rate limit.
       - key: TRUST_PROXY_HOPS
         value: '1'
       - key: COUNTRY_HEADER
@@ -134,7 +137,7 @@ services:
         sync: false
       - key: JOB_PAYLOAD_KEY
         sync: false
-      # Internal URL with http:// prefix, e.g. http://tarq-staging-ai:8000 (fromService hostport omits http://).
+      # http:// and the internal address that Render shows under "Connect" on the ai service. It may have an ending.
       - key: AI_SERVICE_URL
         sync: false
       - key: AI_SERVICE_HMAC_KEY

@@ -44,8 +44,16 @@ test('a stopping api ends live streams so clients reconnect', async () => {
     body: '{}',
   });
   const id = (await created.json()).data.job_id;
-  const reading = readEvents(`${base}/${id}/events`);
-  await until(() => api.sse.connections === 1);
+  // A connection counts before its first event is on the way, so wait for the event itself.
+  let seen = 0;
+  const reading = readEvents(`${base}/${id}/events`, {
+    stop: (events) => {
+      seen = events.length;
+      return false;
+    },
+  });
+  await until(() => seen === 1);
+  expect(api.sse.connections).toBe(1);
   await api.stop();
   expect((await reading).events.map(({ event }) => event)).toEqual(['state']);
 });

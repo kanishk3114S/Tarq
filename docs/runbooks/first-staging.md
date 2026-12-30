@@ -64,7 +64,7 @@ You should see 6 different strings, each 43 characters long. Never commit them.
      - `tarq-staging-web` (web service, `starter`, \$7/mo, `/healthz`)
 2. Fill in every variable marked `sync: false` (the list below shows **names only**):
    - **`tarq-staging-ai`:** `RELEASE` (git commit SHA), `HMAC_KEY`, `CHECKPOINT_MONGODB_URI`, and optionally `LLM_PRIMARY_API_KEY` (leave `ALLOW_LIVE_PROVIDERS=false` first to verify with stand-ins).
-   - **`tarq-staging-api` and `tarq-staging-worker` (identical values):** `RELEASE`, `WEB_ORIGIN` (`https://app.staging.<domain>`), `API_ORIGIN` (`https://api.staging.<domain>`), `MONGODB_URI`, the 5 secrets above, `AI_SERVICE_URL` (`http://tarq-staging-ai:8000` — note the `http://` prefix), `AI_SERVICE_HMAC_KEY`, `EMAIL_SMTP_URL`, `EMAIL_FROM`, `OBJECT_STORAGE_ENDPOINT`, `OBJECT_STORAGE_REGION`, `OBJECT_STORAGE_BUCKET`, `OBJECT_STORAGE_ACCESS_KEY`, `OBJECT_STORAGE_SECRET_KEY`, and optionally `ALERT_EMAIL`.
+   - **`tarq-staging-api` and `tarq-staging-worker` (identical values):** `RELEASE`, `WEB_ORIGIN` (`https://app.staging.<domain>`), `API_ORIGIN` (`https://api.staging.<domain>`), `MONGODB_URI`, the 5 secrets above, `AI_SERVICE_URL` (`http://` plus the internal address shown under **Connect** on `tarq-staging-ai`, for example `http://tarq-staging-ai-ab12:8000`; Render may add an ending to the name, so copy it), `AI_SERVICE_HMAC_KEY`, `EMAIL_SMTP_URL`, `EMAIL_FROM`, `OBJECT_STORAGE_ENDPOINT`, `OBJECT_STORAGE_REGION`, `OBJECT_STORAGE_BUCKET`, `OBJECT_STORAGE_ACCESS_KEY`, `OBJECT_STORAGE_SECRET_KEY`, and optionally `ALERT_EMAIL`.
    - **`tarq-staging-web`:** `API_ORIGIN` (`https://api.staging.<domain>`), `STORAGE_ORIGIN` (`https://<r2-endpoint>`), `VITE_API_BASE_URL` (`https://api.staging.<domain>/api/v1`), `VITE_RELEASE` (git commit SHA).
    - Note: `REDIS_URL` and `REDIS_CACHE_URL` are wired automatically from the two Key Value services. Leave `OPEN_MODES` **unset** (staging refuses to start if it is set).
 3. Add custom domains in Render:
@@ -73,6 +73,7 @@ You should see 6 different strings, each 43 characters long. Never commit them.
    - Add the `CNAME` records Render shows to your DNS.
    - You should see HTTPS certificates issued on both custom domains.
 4. Click **Deploy** on `tarq-staging-ai`, then `tarq-staging-worker`, then `tarq-staging-api`, then `tarq-staging-web`.
+   - The api brings the database up to date before each start (`preDeployCommand`). If the api log says `database.migration_needed`, that step did not run: open the api's **Shell** in Render and run `node src/commands/migrate.js`.
    - You should see `tarq-staging-api` pass `/api/v1/health/ready` and `tarq-staging-web` pass `/healthz`.
 
 ## 5. Check that staging works
@@ -80,17 +81,19 @@ You should see 6 different strings, each 43 characters long. Never commit them.
 1. Run the read-only checker from your computer:
 
    ```bash
-   npm run check:staging -- --url=https://app.staging.<domain> --api=https://api.staging.<domain>
+   npm run check:staging -- --url=https://app.staging.<domain> --api=https://api.staging.<domain> --dev-pages
    ```
 
-   - You should see `PASS` on every line (except `web.no_dev_pages` if you deliberately built staging with `VITE_APP_ENV=staging` for the SSE check below).
+   - You should see `PASS` on every line. `--dev-pages` is for staging only: it is built with the `/dev` test pages for the next step. Never use it for production.
 
 2. Confirm live events arrive one by one (do not skip this): follow [sse-unbuffered-check.md](sse-unbuffered-check.md).
    - You should see separate chunks arrive ~0.4 s apart, with `Content-Type: text/event-stream` and no `Content-Encoding`.
 3. Create one test user account on `https://app.staging.<domain>` (confirm your email code arrives).
    - Then run the optional write check using environment variables (never on the command line):
-     - PowerShell: `$env:STAGING_TEST_EMAIL='...'; $env:STAGING_TEST_PASSWORD='...'; npm run check:staging -- --url=https://app.staging.<domain> --api=https://api.staging.<domain>`
-   - You should see `auth.login`, `auth.admin_returns_404`, `auth.closed_modes_honest`, `auth.draft_create_and_discard`, `auth.sse_unbuffered`, and `auth.logout` all print `PASS`.
+     - PowerShell: `$env:STAGING_TEST_EMAIL='...'; $env:STAGING_TEST_PASSWORD='...'; npm run check:staging -- --url=https://app.staging.<domain> --api=https://api.staging.<domain> --dev-pages`
+   - You should see every line that starts with `auth.` print `PASS`. While no mode is open, `auth.closed_modes_refuse_to_start` says `refused: solo, duo, group`. That is right.
+   - Then look at that sign-in in Atlas, collection `refresh_sessions`, field `ip_prefix`. It must be the start of your own address (search "what is my IP"). If it is not, raise `TRUST_PROXY_HOPS` on the api by one, sign in again and look again. Do not skip this: with a wrong number all visitors share one rate limit, or somebody can fake their address.
+   - To get the admin pages, open the api's **Shell** in Render and run `node src/commands/set-role.js <your email> super_admin`.
 4. Check recordings: follow [object-storage.md](object-storage.md) ("Checking it").
    - You should see a non-kept recording disappear from R2 after the report, and a kept recording play and then delete cleanly.
 5. Check uptime outside TARQ: add `https://api.staging.<domain>/api/v1/health/ready` to a free uptime monitor (for example Better Stack or UptimeRobot) checking every minute.

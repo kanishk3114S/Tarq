@@ -8,10 +8,11 @@
  * Usage:
  *   npm run check:staging -- --url=https://app.staging.example --api=https://api.staging.example
  *   npm run check:staging -- --url=http://127.0.0.1:5173 --api=http://127.0.0.1:4000 --allow-http
+ * Staging is built with the development pages for the live-events check: add --dev-pages there, never for production.
  */
-import { randomUUID } from 'node:crypto';
 import tls from 'node:tls';
 import { pathToFileURL } from 'node:url';
+import { runAccountChecks } from './check-staging-account.mjs';
 
 const REQUIRED_HEADERS = [
   'content-security-policy',
@@ -28,12 +29,13 @@ const MIN_CERT_DAYS = 7;
 
 /** Parse safe CLI flags only; reject credentials on the command line. */
 export function parseArgs(argv) {
-  const args = { allowHttp: false };
+  const args = { allowHttp: false, devPages: false };
   for (const raw of argv) {
     if (/^--(email|password|token|secret)(=|$)/i.test(raw)) {
       throw new Error('Pass test credentials via STAGING_TEST_EMAIL / STAGING_TEST_PASSWORD env vars, never CLI.');
     }
     if (raw === '--allow-http') args.allowHttp = true;
+    else if (raw === '--dev-pages') args.devPages = true;
     else if (raw.startsWith('--url=')) args.url = raw.slice('--url='.length);
     else if (raw.startsWith('--api=')) args.api = raw.slice('--api='.length);
     else if (raw.startsWith('--ai-url=')) args.aiUrl = raw.slice('--ai-url='.length);
@@ -60,6 +62,7 @@ export function parseArgs(argv) {
     aiUrl: args.aiUrl,
     metricsUrl: args.metricsUrl,
     allowHttp: args.allowHttp,
+    devPages: args.devPages,
   };
 }
 
@@ -108,7 +111,7 @@ async function safeFetch(url, options = {}) {
 
 /** Run every check and return `{ passed, failed, lines }`. */
 export async function runChecks(options, env = process.env) {
-  const { webOrigin, apiOrigin, aiUrl, metricsUrl, requestOrigin = webOrigin } = options;
+  const { webOrigin, apiOrigin, aiUrl, metricsUrl, devPages = false, requestOrigin = webOrigin } = options;
   const results = [];
   const record = (name, ok, detail) => {
     results.push({ name, ok, detail });
@@ -168,6 +171,7 @@ export async function runChecks(options, env = process.env) {
     return { ok, detail: `HTTP ${res.status} -> ${loc ?? 'none'}` };
   });
   await attempt('web.no_dev_pages', async () => {
+    if (devPages) return { ok: true, detail: 'NOT CHECKED: --dev-pages says that this is staging' };
     for (const path of ['/dev/components', '/dev/skeleton', '/dev.html']) {
       const res = await safeFetch(`${webOrigin}${path}`);
       if (res.status !== 404) return { ok: false, detail: `${path} returned HTTP ${res.status}` };
@@ -178,6 +182,7 @@ export async function runChecks(options, env = process.env) {
     const assets = [
       ...new Set([...landingHtml.matchAll(/(?:src|href)="(\/assets\/[^"]+\.(?:js|css))"/g)].map((m) => m[1])),
     ];
+    if (!assets.length) return { ok: false, detail: 'no assets found on the front page, so nothing was checked' };
     for (const asset of assets.slice(0, 12)) {
       const mapRes = await safeFetch(`${webOrigin}${asset}.map`, { method: 'HEAD' });
       if (mapRes.status !== 404) return { ok: false, detail: `${asset}.map returned HTTP ${mapRes.status}` };
@@ -235,116 +240,12 @@ export async function runChecks(options, env = process.env) {
   const email = env.STAGING_TEST_EMAIL?.trim();
   const password = env.STAGING_TEST_PASSWORD;
   if (email && password) {
-    await runAuthenticatedChecks({ webOrigin: requestOrigin, apiOrigin, email, password, attempt, record });
+    await runAccountChecks({ webOrigin: requestOrigin, apiOrigin, email, password, attempt, send: safeFetch });
   }
 
   const failed = results.filter((item) => !item.ok).length;
   const lines = results.map((item) => `${item.ok ? 'PASS' : 'FAIL'} ${item.name}: ${item.detail}`);
   return { passed: results.length - failed, failed, lines, results };
-}
-
-async function runAuthenticatedChecks({ webOrigin, apiOrigin, email, password, attempt, record }) {
-  // Production disables /api/v1/skeleton entirely; refuse write tests there.
-  const probe = await safeFetch(`${apiOrigin}/api/v1/skeleton/jobs`, {
-    method: 'POST',
-    headers: { origin: webOrigin, 'content-type': 'application/json', 'idempotency-key': randomUUID() },
-    body: '{}',
-  });
-  if (probe.status === 404 || probe.status === 401) {
-    record(
-      'auth.refused_in_production',
-      false,
-      `server appears to be production (/api/v1/skeleton returned ${probe.status}); refusing write check`,
-    );
-    return;
-  }
-  const jobId = (await probe.json().catch(() => ({})))?.data?.job_id;
-  let token = '';
-  let refreshCookie = '';
-  await attempt('auth.login', async () => {
-    const res = await safeFetch(`${apiOrigin}/api/v1/auth/login`, {
-      method: 'POST',
-      headers: { origin: webOrigin, 'x-tarq-client': 'web', 'content-type': 'application/json' },
-      body: JSON.stringify({ email, password }),
-    });
-    if (res.status !== 200) return { ok: false, detail: `HTTP ${res.status}` };
-    const setCookie = res.headers.get('set-cookie') ?? '';
-    if (!/HttpOnly/i.test(setCookie) || !/SameSite=Strict/i.test(setCookie)) {
-      return { ok: false, detail: 'refresh cookie missing HttpOnly/SameSite=Strict' };
-    }
-    if (apiOrigin.startsWith('https:') && !/;\s*Secure/i.test(setCookie)) {
-      return { ok: false, detail: 'refresh cookie missing Secure on HTTPS' };
-    }
-    refreshCookie = setCookie.split(';')[0];
-    token = (await res.json())?.data?.access_token ?? '';
-    return { ok: Boolean(token), detail: 'signed in with safe refresh cookie' };
-  });
-  if (!token) return;
-  const authHeaders = {
-    authorization: `Bearer ${token}`,
-    origin: webOrigin,
-    'x-tarq-client': 'web',
-    cookie: refreshCookie,
-  };
-  await attempt('auth.admin_returns_404', async () => {
-    const res = await safeFetch(`${apiOrigin}/api/v1/admin/access`, { headers: authHeaders });
-    return { ok: res.status === 404, detail: `HTTP ${res.status}` };
-  });
-  await attempt('auth.closed_modes_honest', async () => {
-    const res = await safeFetch(`${apiOrigin}/api/v1/debates/setup`, { headers: authHeaders });
-    if (res.status !== 200) return { ok: false, detail: `HTTP ${res.status}` };
-    const data = (await res.json())?.data ?? {};
-    const open = data.available_modes ?? data.modes ?? [];
-    return { ok: true, detail: `setup loaded (open modes: ${JSON.stringify(open)})` };
-  });
-  await attempt('auth.draft_create_and_discard', async () => {
-    const created = await safeFetch(`${apiOrigin}/api/v1/debates`, {
-      method: 'POST',
-      headers: { ...authHeaders, 'content-type': 'application/json', 'idempotency-key': randomUUID() },
-      body: JSON.stringify({
-        mode: 'solo',
-        language: 'en',
-        input_mode: 'text',
-        user_position: 'for',
-        topic: { custom_text: 'Staging smoke test draft topic only' },
-      }),
-    });
-    if (created.status !== 201) return { ok: false, detail: `create HTTP ${created.status}` };
-    const id = (await created.json())?.data?.id;
-    const removed = await safeFetch(`${apiOrigin}/api/v1/debates/${id}`, { method: 'DELETE', headers: authHeaders });
-    return { ok: removed.status === 200, detail: `created and deleted ${id}` };
-  });
-  await attempt('auth.sse_unbuffered', async () => {
-    if (!jobId) return { ok: false, detail: 'skeleton job did not return job_id' };
-    const stream = await safeFetch(`${apiOrigin}/api/v1/skeleton/jobs/${jobId}/events`, {
-      headers: { origin: webOrigin },
-      signal: AbortSignal.timeout(20_000),
-    });
-    if (!stream.headers.get('content-type')?.includes('text/event-stream'))
-      return { ok: false, detail: 'wrong content-type' };
-    if (stream.headers.get('content-encoding')) return { ok: false, detail: 'response compressed' };
-    if (!stream.headers.get('cache-control')?.includes('no-transform'))
-      return { ok: false, detail: 'missing no-transform' };
-    const reader = stream.body.getReader();
-    const decoder = new TextDecoder();
-    let chunks = 0;
-    let body = '';
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      chunks += 1;
-      body += decoder.decode(value, { stream: true });
-      if (body.includes('event: done')) {
-        await reader.cancel();
-        break;
-      }
-    }
-    return { ok: chunks >= 2 && body.includes('event: done'), detail: `${chunks} chunks received` };
-  });
-  await attempt('auth.logout', async () => {
-    const res = await safeFetch(`${apiOrigin}/api/v1/auth/logout`, { method: 'POST', headers: authHeaders });
-    return { ok: res.status === 200 || res.status === 204, detail: `HTTP ${res.status}` };
-  });
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

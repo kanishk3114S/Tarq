@@ -136,6 +136,8 @@ describe('voice', () => {
     expect((await fetch(url.replace(/.$/, (last) => (last === 'a' ? 'b' : 'a')))).status).toBe(404);
     expect((await fetch(url.replace('/audio/0', '/audio/1'))).status).toBe(404);
     expect((await fetch(url.replace(/\?.*/, ''))).status).toBe(404);
+    // The address belongs to this debate, not only to this turn.
+    expect((await fetch(url.replace(/dbt_\w+/, `dbt_${'0'.repeat(32)}`))).status).toBe(404);
     const kept = await until(() => table('recordings').findOne({ debate_id: id, kind: 'ai_reply' }));
     expect(app.storage.objects.has(kept.object_key)).toBe(true);
   });

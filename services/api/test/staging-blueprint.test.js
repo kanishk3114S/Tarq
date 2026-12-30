@@ -85,6 +85,12 @@ describe('infra/render/staging.yaml', () => {
     }
   });
 
+  test('the database is brought up to date before the api starts (DATA-01)', () => {
+    const command = byName(services, 'tarq-staging-api').preDeployCommand;
+    expect(command).toBe('node src/commands/migrate.js');
+    expect(existsSync(resolve(ROOT, 'services/api', command.split(' ')[1]))).toBe(true);
+  });
+
   test('queue Redis uses noeviction, persistence, and no public IP allow list', () => {
     const queue = byName(services, 'tarq-staging-redis-queue');
     expect(queue.type).toBe('keyvalue');

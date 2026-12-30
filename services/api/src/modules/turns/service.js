@@ -35,11 +35,14 @@ export function createTurns({
     if (!modes[debate.mode]) throw new AppError('MODE_DISABLED', 'This mode is coming soon.');
     return modes[debate.mode];
   };
-  async function ownTurn(userId, debateId, turnId) {
-    const debate = await own(userId, debateId);
+  async function turnOf(userId, debateId, turnId) {
     const turn = ID.test(turnId) ? await turns.find(userId, debateId, turnId) : null;
     if (!turn) throw new AppError('NOT_FOUND', "We couldn't find that turn.");
-    return { debate, turn };
+    return turn;
+  }
+  async function ownTurn(userId, debateId, turnId) {
+    const debate = await own(userId, debateId);
+    return { debate, turn: await turnOf(userId, debateId, turnId) };
   }
   /** SOLO may take minutes and has its own queue. Somebody waits for DUO. */
   const listen = (debate, turn, requestId, session) =>
@@ -105,7 +108,7 @@ export function createTurns({
         throw error;
       }
       if (body.input_type === 'text') hurry(requestId);
-      const turn = replayed ? (await ownTurn(userId, id, resourceId)).turn : await turns.find(userId, id, resourceId);
+      const turn = replayed ? (await ownTurn(userId, id, resourceId)).turn : await turnOf(userId, id, resourceId);
       return { turn, upload: await uploadOf(turn) };
     },
 

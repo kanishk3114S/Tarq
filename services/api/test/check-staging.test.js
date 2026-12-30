@@ -6,7 +6,8 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { parseArgs, runChecks } from '../../../infra/scripts/check-staging.mjs';
 import { createWebServer, securityHeaders } from '../../../infra/web-server/server.mjs';
 import { startApi } from '../src/api-runtime.js';
-import { createContext } from './helpers.js';
+import { createContext, startAiStub } from './helpers.js';
+import { PASSWORD, startAccounts } from './people.js';
 
 const ROOT = resolve(fileURLToPath(new URL('../../..', import.meta.url)));
 const DIST = resolve(ROOT, 'apps/web/dist-production');
@@ -91,7 +92,8 @@ describe('check:staging against local production build and broken servers', () =
       { STAGING_TEST_EMAIL: 'nobody@tarq.test', STAGING_TEST_PASSWORD: 'fake-password-123' },
     );
     expect(result.failed).toBeGreaterThan(0);
-    expect(result.lines.join('\n')).toMatch(/auth\.refused_in_production/);
+    expect(result.lines.join('\n')).toMatch(/FAIL auth\.not_production/);
+    expect(result.lines.join('\n')).not.toMatch(/auth\.login/);
   });
 
   test('fails on at least 6 broken server settings', async () => {
@@ -142,6 +144,83 @@ describe('check:staging against local production build and broken servers', () =
       const result = await runChecks({ webOrigin: item.web, apiOrigin: item.api, allowHttp: true }, {});
       expect(result.failed, `expected ${item.expectFail} to fail`).toBeGreaterThan(0);
       expect(result.lines.join('\n')).toContain(`FAIL ${item.expectFail}:`);
+    }
+  });
+});
+
+describe('check:staging with a test account', () => {
+  let ai;
+  let app;
+  let staging;
+  beforeAll(async () => {
+    ai = await startAiStub(async ({ body, write, res }) => {
+      for (let index = body.resume_from_index; index < 3; index += 1) {
+        await new Promise((done) => setTimeout(done, 200));
+        write({ type: 'reply.sentence', index, text: 'One.' });
+      }
+      write({ type: 'done' });
+      res.end();
+    });
+    app = await startAccounts(27, { env: { AI_SERVICE_URL: ai.url } });
+    staging = new URL(app.base).origin;
+  });
+  afterAll(async () => {
+    await app?.stop();
+    await ai?.close();
+  });
+
+  const check = async (apiOrigin) => {
+    const { email } = await app.person();
+    const { results } = await runChecks(
+      { webOrigin: staging, apiOrigin, allowHttp: true, requestOrigin: 'http://localhost:5173' },
+      { STAGING_TEST_EMAIL: email, STAGING_TEST_PASSWORD: PASSWORD },
+    );
+    return results.filter(({ name }) => name.startsWith('auth.'));
+  };
+
+  test('every step works on a server that is not production, and nothing is left behind', async () => {
+    const results = await check(staging);
+    expect(results.filter(({ ok }) => !ok)).toEqual([]);
+    expect(results.map(({ name }) => name)).toEqual([
+      'auth.not_production',
+      'auth.login',
+      'auth.admin_returns_404',
+      'auth.setup_is_consistent',
+      'auth.draft_create_and_discard',
+      'auth.closed_modes_refuse_to_start',
+      'auth.sse_unbuffered',
+      'auth.logout',
+    ]);
+    // As shipped, no mode is open, and each of them was really tried.
+    expect(results.find(({ name }) => name === 'auth.closed_modes_refuse_to_start').detail).toBe(
+      'refused: solo, duo, group',
+    );
+    expect(await app.db.collection('debates').countDocuments({ deleted_at: null })).toBe(0);
+  });
+
+  test('a proxy that lies about modes or holds events back is caught', async () => {
+    const proxy = await serve(async (req, res) => {
+      const chunks = [];
+      for await (const chunk of req) chunks.push(chunk);
+      const headers = Object.fromEntries(
+        Object.entries(req.headers).filter(([name]) => !['host', 'connection', 'content-length'].includes(name)),
+      );
+      const answer = await fetch(`${staging}${req.url}`, {
+        method: req.method,
+        headers,
+        body: chunks.length ? Buffer.concat(chunks) : undefined,
+      });
+      let body = await answer.text(); // Waits for the end, as a buffering proxy does.
+      if (req.url.endsWith('/start')) body = '{"success":true,"data":{}}';
+      for (const name of ['content-type', 'cache-control', 'set-cookie'])
+        if (answer.headers.get(name)) res.setHeader(name, answer.headers.get(name));
+      res.writeHead(answer.status).end(body);
+    });
+    try {
+      const failed = (await check(proxy.origin)).filter(({ ok }) => !ok).map(({ name }) => name);
+      expect(failed).toEqual(['auth.closed_modes_refuse_to_start', 'auth.sse_unbuffered']);
+    } finally {
+      await proxy.close();
     }
   });
 });

@@ -152,4 +152,4 @@ None were changed and none were marked reviewed. A fluent reader should check th
   - Run 3 (final code `ed12168`): **251 passed, 19 skipped, 0 failed (13.5m)**.
 - **Still blocked (outside code):**
   - `NOT DONE — BLOCKED ON Groq daily limit`: remaining 49/70 calibration rows (Section 4) and live browser debates (Section 5).
-  - `NOT DONE — BLOCKED ON people / accounts / devices`: human raters (Q-05), Hindi Beta decision (Q-04), native reader review of the 60 topics (11 flagged), distress expert review, real phones + screen readers, CI run 11 artifact (deleted 7 days after 29 Dec 2026), lawyer (Q-01, Q-02), name/domain (Q-06), hosting, email provider, staging drills.
+  - `NOT DONE — BLOCKED ON people / accounts / devices`: human raters (Q-05), Hindi Beta decision (Q-04), native reader review of the 60 topics (11 flagged), distress expert review, real phones + screen readers, CI run 11 artifact (needs a GitHub sign-in to download; GitHub deletes it about 5 January 2027), lawyer (Q-01, Q-02), name/domain (Q-06), hosting, email provider, staging drills.
