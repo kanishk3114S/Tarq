@@ -80,6 +80,7 @@ Updated: **30 December 2026** (Phase 9).
 
 ## Vercel decisions (Phase 10, [ADR-0032](adr/ADR-0032-vercel.md))
 
+- **Decided (owner, 30 December 2026):** Vercel Hobby, everything free, no payment card. The worker is switched on only for demos. Guide: [vercel-launch.md](runbooks/vercel-launch.md).
 - **Vercel plan (Hobby vs Pro):** Hobby (\$0) is strictly non-commercial and stops a 1 GB worker daemon at ~17.5 days/month (420 GB-h). Pro (\$20/mo + credit) is required for always-on workers, commercial use, or real users.
 - **Region (`bom1` Mumbai vs `sin1` Singapore):** Mumbai keeps Vercel, Atlas, Redis Cloud, and AWS S3 in one Indian region (`\$0.14/CPU-h`, `\$0.0116/GB-h`). Legal adequacy for DPDP stays with the lawyer (Q-02).
 - **Shared environment variables (`SEC-06`):** Vercel injects all project variables into every service and build; `filter-env.js` / `filter_env.py` strip unrelated ones after start, but Render (`infra/render/staging.yaml`) gives stronger platform isolation.

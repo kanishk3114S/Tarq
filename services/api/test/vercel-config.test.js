@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,17 +12,33 @@ import { securityHeaders } from '../../../infra/web-server/server.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('../../..', import.meta.url)));
 
-// Schema snapshot checked against https://openapi.vercel.sh/vercel.json on 30 December 2026.
+// The fields Vercel accepts for a daemon, from https://openapi.vercel.sh/vercel.json on 30 December 2026.
+// It refuses the whole deployment for any other name.
+const DAEMON_FIELDS = [
+  'root',
+  'entrypoint',
+  'image',
+  'architecture',
+  'command',
+  'instances',
+  'resources',
+  'terminationGracePeriodSeconds',
+  'livenessProbe',
+  'bindings',
+];
+
 describe('vercel.json (ADR-0032)', () => {
   const config = JSON.parse(readFileSync(resolve(ROOT, 'vercel.json'), 'utf8'));
 
   test('declares web, api, private ai, worker daemon, and safe routing', () => {
     expect(config.$schema).toBe('https://openapi.vercel.sh/vercel.json');
     expect(config.regions).toEqual(['bom1']);
-    expect(config.git?.deploymentEnabled).toBe(false);
+    // Only main deploys. No branch does, and there are no previews.
+    expect(config.git?.deploymentEnabled).toEqual({ '**': false, main: true });
     expect(Object.keys(config.services).sort()).toEqual(['ai', 'api', 'web']);
     expect(config.daemons.worker.terminationGracePeriodSeconds).toBe(70);
-    expect(config.daemons.worker.memory).toBe(1024);
+    expect(config.daemons.worker.resources).toEqual({ requests: { memory: '1Gi' } });
+    for (const field of Object.keys(config.daemons.worker)) expect(DAEMON_FIELDS).toContain(field);
     expect(config.daemons.worker.instances.bom1).toBe(1);
     expect(config.daemons.worker.command).toEqual(['node', 'src/worker.js']);
 
@@ -65,7 +82,7 @@ describe('vercel.json (ADR-0032)', () => {
 
 describe('ai-client binding URL paths and secret filtering (SEC-06)', () => {
   test('signs the full path including any binding path prefix and refuses query strings', async () => {
-    const key = '0123456789abcdef0123456789abcdef';
+    const key = randomBytes(24).toString('hex');
     const seen = [];
     const fetchImpl = vi.fn(async (url, init) => {
       seen.push({ url, headers: init.headers, body: init.body });

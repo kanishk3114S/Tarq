@@ -1,5 +1,6 @@
 /** Local environment: reads .env and gives each process only the variables it needs (SEC-05). */
 import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseEnv } from 'node:util';
 
@@ -11,8 +12,10 @@ export const pythonPath = fileURLToPath(
   ),
 );
 
-export const readEnvFile = (name = '.env') =>
-  existsSync(`${root}${name}`) ? parseEnv(readFileSync(`${root}${name}`, 'utf8')) : null;
+export const readEnvFile = (name = '.env') => {
+  const path = resolve(root, name);
+  return existsSync(path) ? parseEnv(readFileSync(path, 'utf8')) : null;
+};
 
 const AI_ONLY =
   /^(AI_PORT|AI_LOG_LEVEL|CHECKPOINT_|PROVIDER_CONFIG_PATH|LLM_|STT_|TTS_|LANGSMITH_|ALLOW_LIVE_PROVIDERS)/;

@@ -1,8 +1,19 @@
 # ADR-0032: Hosting TARQ on Vercel (Services + Container Runtime + Daemons)
 
-Status: **proposed, waiting for the owner.** Nothing has been created, deployed or paid for.
+Status: **Vercel chosen by the owner on 30 December 2026, for a free demo without a payment card.** Nothing has been created, deployed or paid for.
 
 Last checked against official documentation: **30 December 2026**.
+
+## The owner's choice: free, without a card
+
+TARQ is a student project, so the demo uses Vercel Hobby, Atlas Free, **Aiven for Valkey** instead of Redis Cloud, **Neon Object Storage** instead of AWS S3, and **Gmail** instead of Resend. Steps: [vercel-launch.md](../runbooks/vercel-launch.md). Where the rest of this document names the paid services, it describes the later, paid setup.
+
+- **Why these:** the free Redis Cloud plan has no TLS. Aiven has TLS and `noeviction` by default. Resend without a domain reaches only its owner.
+- **Neon for recordings:** the owner has no free Supabase project left. Neon gives 5 GB in each of 100 free projects, documents everything the app uses (signed uploads and downloads, batch delete, CORS), and its nearest region is Singapore. It does not run lifecycle rules, and it calls its delete a soft delete without saying when the data is gone. That is acceptable for a demo, not for strangers' voices.
+- **The worker does not run all month.** Idle, it used 1.74% of a processor on a laptop over 35 seconds. Hobby's 5 CPU hours would then last about 12 days, less than the 17.5 days its memory allows. The owner switches it off between demos.
+- **Queue and cache share one Valkey server.** It never evicts, which the queue needs (JOB-07). The cache only holds short-lived counters.
+- **Merges into `main` deploy.** Other branches do not, and there are no previews.
+- **Corrected after the first version:** Vercel's schema refuses `memory` on a daemon, so it is now `resources.requests.memory`. `migrate` and `role` take `--file=`, because they read only the local `.env` before.
 
 ## Context
 

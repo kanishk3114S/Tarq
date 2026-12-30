@@ -1,7 +1,9 @@
+import { execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parseEnv } from 'node:util';
 import { Redis } from 'ioredis';
 import { afterAll, describe, expect, inject, test } from 'vitest';
@@ -33,11 +35,55 @@ describe('env:new', () => {
     expect(env.JWT_ACCESS_SECRET.length).toBeGreaterThanOrEqual(32);
     expect(env.JWT_ACCESS_SECRET).not.toBe(env.OTP_PEPPER);
     expect(env.MONGODB_URI).toBe('');
+    // The Groq file is refused at start without this.
+    expect(env.PROVIDER_CONFIG_PATH).toBe('config/providers.groq.json');
+    expect(env.ALLOW_LIVE_PROVIDERS).toBe('true');
 
     expect(() => createEnvFile({ target: 'staging', cwd: dir, checkIgnore: () => true })).toThrow(/already exists/);
     expect(() => createEnvFile({ target: 'production', cwd: dir, checkIgnore: () => false })).toThrow(
       /does not ignore/,
     );
+  });
+});
+
+describe('commands with --file', () => {
+  const script = fileURLToPath(new URL('../../../infra/scripts/command.mjs', import.meta.url));
+  const run = (...args) => {
+    try {
+      return execFileSync(process.execPath, [script, ...args], { encoding: 'utf8', stdio: 'pipe' });
+    } catch (error) {
+      return `${error.stdout}${error.stderr}`;
+    }
+  };
+
+  test('migrate works on the database in the file, not on the one of this computer (DATA-01)', () => {
+    const dir = makeTemp();
+    const { filePath } = createEnvFile({ target: 'staging', cwd: dir, checkIgnore: () => true });
+    const mongo = new URL(inject('stores').mongodbUri);
+    mongo.pathname = `/tarq_command_${process.pid}`;
+    const values = {
+      APP_ENV: 'local',
+      WEB_ORIGIN: 'https://tarq.test',
+      API_ORIGIN: 'https://tarq.test',
+      MONGODB_URI: mongo.href,
+      REDIS_URL: 'redis://127.0.0.1:1',
+      REDIS_CACHE_URL: 'redis://127.0.0.1:1',
+      EMAIL_SMTP_URL: 'smtp://127.0.0.1:1',
+      EMAIL_FROM: 'TARQ <hello@tarq.test>',
+      OBJECT_STORAGE_ENDPOINT: 'http://127.0.0.1:1',
+      OBJECT_STORAGE_BUCKET: 'tarq',
+      OBJECT_STORAGE_ACCESS_KEY: 'a',
+      OBJECT_STORAGE_SECRET_KEY: 'b',
+    };
+    const text = readFileSync(filePath, 'utf8').replace(/^([A-Z_]+)=.*$/gm, (line, name) =>
+      name in values ? `${name}=${values[name]}` : line,
+    );
+    writeFileSync(filePath, text);
+
+    // That database is new and empty, so everything is still to do. Nothing is written.
+    expect(run('migrate', '--dry-run', '--allow-local', `--file=${filePath}`)).toMatch(/^Pending \(dry run\): \S/);
+    expect(run('migrate', '--dry-run', `--file=${filePath}`)).toMatch(/^Refused/);
+    expect(run('migrate', `--file=${join(dir, 'missing')}`)).toMatch(/There is no file/);
   });
 });
 
@@ -125,6 +171,7 @@ describe('check:services', () => {
 
     const goodEnv = {
       APP_ENV: 'local',
+      WEB_ORIGIN: 'http://localhost:5173',
       MONGODB_URI: mongoUri.href,
       REDIS_URL: redisUrl,
       REDIS_CACHE_URL: redisUrl,
@@ -140,12 +187,26 @@ describe('check:services', () => {
     const pubBucket = createServer((_req, res) => res.writeHead(200).end('tarq-check'));
     await new Promise((r) => pubBucket.listen(0, '127.0.0.1', r));
     const pubUrl = `http://127.0.0.1:${pubBucket.address().port}`;
+    // Works in every way, and also hands the file to anybody who asks.
+    const openStorage = createServer((req, res) => {
+      const cors = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'PUT' };
+      req.resume();
+      res.writeHead(200, cors).end('tarq-check');
+    });
+    await new Promise((r) => openStorage.listen(0, '127.0.0.1', r));
     const adminRedis = new Redis(stores.redisUrl);
 
     try {
       const ok = await checkServices(goodEnv, { allowInsecure: true });
       expect(ok.lines.filter((line) => line.startsWith('FAIL'))).toEqual([]);
       expect(ok.failed).toBe(0);
+
+      // A bucket somebody made public.
+      const open = await checkServices(
+        { ...goodEnv, OBJECT_STORAGE_ENDPOINT: `http://127.0.0.1:${openStorage.address().port}` },
+        { allowInsecure: true, requirePrivate: true },
+      );
+      expect(open.lines.join('\n')).toMatch(/FAIL storage\.bucket:.*PUBLIC/);
 
       // Evicting Redis fails cleanly.
       await adminRedis.config('SET', 'maxmemory-policy', 'allkeys-lru');
@@ -172,6 +233,8 @@ describe('check:services', () => {
     } finally {
       await adminRedis.config('SET', 'maxmemory-policy', 'noeviction').catch(() => {});
       adminRedis.disconnect();
+      openStorage.closeAllConnections();
+      await new Promise((r) => openStorage.close(r));
       pubBucket.closeAllConnections();
       await new Promise((r) => pubBucket.close(r));
       await mail.stop();

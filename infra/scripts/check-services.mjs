@@ -154,6 +154,30 @@ export async function checkServices(
       const signed = await storage.downloadUrl(key, { seconds: 60 });
       const signedRes = await fetch(signed, { signal: AbortSignal.timeout(5000) });
       if (!signedRes.ok) throw new Error(`signed GET failed (HTTP ${signedRes.status})`);
+      // A browser uploads like this: it asks first (CORS), then sends exactly the signed type and length.
+      const upload = await storage.uploadUrl(key, { contentType: 'audio/webm', contentLength: body.length });
+      if (env.WEB_ORIGIN) {
+        const asked = await fetch(upload, {
+          method: 'OPTIONS',
+          headers: {
+            origin: env.WEB_ORIGIN,
+            'access-control-request-method': 'PUT',
+            'access-control-request-headers': 'content-type',
+          },
+          signal: AbortSignal.timeout(5000),
+        });
+        const allowed = asked.headers.get('access-control-allow-origin');
+        if (!asked.ok || !['*', env.WEB_ORIGIN].includes(allowed)) {
+          throw new Error('browsers may not upload from WEB_ORIGIN (CORS)');
+        }
+      }
+      const uploaded = await fetch(upload, {
+        method: 'PUT',
+        headers: { 'content-type': 'audio/webm' },
+        body,
+        signal: AbortSignal.timeout(5000),
+      });
+      if (!uploaded.ok) throw new Error(`signed upload failed (HTTP ${uploaded.status})`);
       // Public unsigned GET must be refused!
       if (requirePrivate) {
         const publicUrl = `${env.OBJECT_STORAGE_ENDPOINT.replace(/\/$/, '')}/${env.OBJECT_STORAGE_BUCKET}/${key}`;
@@ -161,8 +185,8 @@ export async function checkServices(
         if (pubRes.ok) throw new Error('bucket appears PUBLIC — anonymous GET returned 200');
       }
       return requirePrivate
-        ? 'put/get/delete ok, signed GET ok, anonymous GET refused'
-        : 'put/get/delete ok, signed GET ok (local storage skips privacy check)';
+        ? 'put/get/delete ok, signed GET and upload ok, anonymous GET refused'
+        : 'put/get/delete ok, signed GET and upload ok (local storage skips privacy check)';
     } finally {
       await storage.remove(key).catch(() => {});
       storage.close();

@@ -1,227 +1,166 @@
-# Launching TARQ on Vercel (beginner guide)
+# Launching TARQ on Vercel for free (beginner guide)
 
-This guide takes you from zero accounts to a running test copy of TARQ on **Vercel** (Mumbai `bom1`), with **MongoDB Atlas** (`ap-south-1`), **Redis Cloud Essentials** (`ap-south-1`), **AWS S3** (`ap-south-1`), **Resend** SMTP, and free **Groq** AI (`config/providers.groq.json`, no voice provider yet — `tts: "none"`).
+This puts a **student demo** of TARQ online with free accounts only. No service here needs a payment card. Nobody has done these steps on real accounts yet, so some buttons may have other names. Commands are for **PowerShell**, in the project folder.
 
-All commands are for **PowerShell** on Windows. Nothing here deploys until you click Deploy yourself.
+| Part               | Service              | Free limit that matters                                            |
+| ------------------ | -------------------- | ------------------------------------------------------------------ |
+| Website, api, ai   | Vercel Hobby         | Personal, non-commercial use only. Sleeps when nobody is there     |
+| Background worker  | Vercel Daemon        | 5 CPU hours and 420 GB hours a month: about **12 days** of running |
+| Database           | MongoDB Atlas (Free) | 512 MB, no backups, pauses after 30 days without connections       |
+| Queue and cache    | Aiven for Valkey     | 1 GB server, switched off when nobody uses it                      |
+| Recordings         | Neon Object Storage  | 5 GB, and 5 GB of downloads a month                                |
+| Email              | Gmail                | A daily sending limit, far above what a demo needs                 |
+| AI, speech to text | Groq                 | 8,000 tokens a minute: about 1 SOLO report a minute                |
 
-> **Before real users or commercial use:** see [owner-decisions.md](../owner-decisions.md) and [ADR-0032](../adr/ADR-0032-vercel.md). Vercel's Hobby plan is strictly for personal, non-commercial use and stops a 1 GB worker daemon after **420 GB-hours/month (~17.5 days)** until the next calendar month.
+**The 12 days** are an estimate: an idle worker used 1.74% of a processor on a laptop. So switch the worker **on** to show TARQ and **off** afterwards (step 10). While it is off, no login codes, AI answers or reports arrive.
 
-## 1. What you need, cost, time, and how to stop paying
+Never paste a password or key into a chat, a screenshot or a file that git knows. Everything goes into `.env.staging.local`, which git ignores.
 
-- **Time:** about 45–60 minutes the first time.
-- **Cost (prices checked 30 December 2026; see [ADR-0032](../adr/ADR-0032-vercel.md)):**
-  - **Friends test (non-commercial, <= 17.5 days/month daemon):** **~\$5–\$6/month** (Vercel Hobby \$0 + Atlas `M0` \$0 + Redis Cloud 250 MB \$5 + S3 ~\$0–\$1 + Resend \$0 + Groq free \$0).
-  - **50 beta users (always-on, backups):** **~\$83–\$95/month** (Vercel Pro \$20 + compute credit + Atlas `M10` ~\$57 + Redis Cloud 250 MB × 2 ~\$5–\$10 + S3 ~\$1–\$3 + Resend \$0).
-- **How to stop paying:** delete the Vercel project, terminate the Atlas cluster, delete the Redis Cloud database, empty & delete the S3 bucket, revoke the Resend key, and remove any custom DNS records.
+## 1. Make the env file and choose a name
 
-## 2. MongoDB Atlas (Mumbai `ap-south-1`)
-
-1. Sign up at `cloud.mongodb.com` and click **Create → Cluster**.
-   - Choose **AWS → Mumbai (`ap-south-1`)**.
-   - Pick **`M0` Free** (friends test, **no backups**) or **`M10`** (real users, automated backups).
-   - You should see your cluster finish creating in ~2–3 minutes.
-2. Open **Database Access → Add New Database User**.
-   - Create a user (for example `tarq_app`) with a long random password (avoid `#`, `?`, `@` so you don't need URL percent-encoding).
-   - Role: **Read and write to any database**.
-   - You should see the user listed.
-3. Open **Network Access → Add IP Address**.
-   - Vercel does not give containers a fixed IP without a paid static IP add-on, so click **Allow Access from Anywhere (`0.0.0.0/0`)** for a friends test (**owner decision** — see [owner-decisions.md](../owner-decisions.md)). What still protects the DB: TLS encryption and your strong random password.
-   - You should see `0.0.0.0/0` marked **Active**.
-4. Click **Connect → Drivers → Node.js** and copy the `mongodb+srv://...` string.
-   - Replace `<password>` with your database user's password.
-   - Make **two** strings from it:
-     - `MONGODB_URI`: ends with `/tarq?retryWrites=true&w=majority`
-     - `CHECKPOINT_MONGODB_URI`: ends with `/tarq_checkpoints?retryWrites=true&w=majority`
-
-## 3. Redis Cloud Essentials (Mumbai `ap-south-1`)
-
-> **Why not Upstash?** `assertNoEviction` checks `maxmemory_policy` in `INFO memory`. Upstash omits that field, so TARQ refuses to start on it. Use a standard Redis/Valkey service that exposes `INFO memory` and supports `noeviction`.
-
-1. Sign up at `app.redislabs.com` and click **New Database**.
-   - Choose **AWS → Mumbai (`ap-south-1`)**, **Essentials 250 MB** (\$5/month, 256 connections).
-   - Enable **TLS** and set **Data Eviction Policy** to **`noeviction`**.
-   - You should see your database marked **Active** with a TLS endpoint and password.
-2. Copy the connection string as `rediss://default:<password>@<host>:<port>/0` for **`REDIS_URL`**.
-3. For **`REDIS_CACHE_URL`**, either create a second small Redis Cloud database (`allkeys-lru` allowed) or use `/1` on a plan that supports multiple databases. Note: Redis Cloud Essentials single-DB plans only allow `/0`, so two small databases is cleaner for production (JOB-07).
-
-## 4. AWS S3 Bucket (Mumbai `ap-south-1`)
-
-1. Open AWS Console → **S3 → Create bucket**.
-   - Region: **Asia Pacific (Mumbai) `ap-south-1`**.
-   - Name: e.g. `tarq-staging-audio-<unique>`.
-   - **Block all public access:** leave **ON** (checked).
-   - **Bucket Versioning:** leave **OFF** (disabled — deleting a recording must really delete it).
-   - **Encryption:** SSE-S3 enabled (default).
-   - You should see the bucket listed with **Objects can be public: No**.
-2. Open the bucket → **Permissions → Cross-origin resource sharing (CORS) → Edit**, and paste (replace with your real Vercel URL):
-
-   ```json
-   [
-     {
-       "AllowedOrigins": ["https://your-project.vercel.app"],
-       "AllowedMethods": ["GET", "PUT", "HEAD"],
-       "AllowedHeaders": ["*"],
-       "ExposeHeaders": ["ETag", "Content-Length", "Content-Range"],
-       "MaxAgeSeconds": 3600
-     }
-   ]
-   ```
-
-   - You should see the CORS JSON saved.
-
-3. Open **IAM → Users → Create user** (e.g. `tarq-s3-staging`) with access limited strictly to that bucket (`s3:GetObject`, `s3:PutObject`, `s3:DeleteObject`, `s3:ListBucket` on the bucket and `/*`). Create an access key.
-   - Save `OBJECT_STORAGE_ACCESS_KEY` and `OBJECT_STORAGE_SECRET_KEY`.
-   - `OBJECT_STORAGE_ENDPOINT` and `STORAGE_ORIGIN`: `https://s3.ap-south-1.amazonaws.com`
-   - `OBJECT_STORAGE_REGION`: `ap-south-1`
-
-## 5. Email (Resend SMTP)
-
-- **Without a domain (testing with yourself only):**
-  - Sign up at `resend.com` (free: 3,000 emails/month, 100/day).
-  - Create an API key (Sending access).
-  - `EMAIL_SMTP_URL`: `smtps://resend:<api-key>@smtp.resend.com:465`
-  - `EMAIL_FROM`: `TARQ <onboarding@resend.dev>`
-  - **Limitation:** Resend only delivers `onboarding@resend.dev` emails to **your own account email**. Other friends cannot register until you add a domain (or use another SMTP inbox that allows verified sender addresses).
-- **With a domain (needed for friends):**
-  - Add your domain in Resend → **Domains**, add the SPF, DKIM, and DMARC DNS records it shows, wait for **Verified**.
-  - Set `EMAIL_FROM` to `TARQ <hello@your-domain>`.
-
-## 6. Generate and check your environment file
-
-1. Create `.env.staging.local` (never committed, fresh random secrets):
+1. Choose a project name for Vercel, for example `tarq-debate`. Your address will be `https://tarq-debate.vercel.app` if nobody else has it.
+2. Run:
 
    ```powershell
    npm run env:new -- --for=staging
    ```
 
-   - You should see: `Created .env.staging.local with ... variables (values hidden)`.
+   You should see: `Created .env.staging.local`. All random secrets are already in it.
 
-2. Open `.env.staging.local` in your editor and fill in the blank owner values from Steps 2–5 (plus `LLM_PRIMARY_API_KEY` from `console.groq.com` with Zero Data Retention ON and no payment card).
-   - **Leave `AI_SERVICE_URL` blank on Vercel** — the binding fills it automatically.
-   - **Leave `ERROR_TRACKER_DSN` and `OTEL_EXPORTER_OTLP_ENDPOINT` blank** — server wiring is not active yet.
-3. Validate the file:
+3. Open the file and fill in:
+   - `WEB_ORIGIN` and `API_ORIGIN`: `https://tarq-debate.vercel.app` (both the same, no slash at the end)
+   - `VITE_API_BASE_URL`: `https://tarq-debate.vercel.app/api/v1`
 
-   ```powershell
-   npm run check:env -- --file=.env.staging.local
-   ```
+## 2. MongoDB Atlas
 
-   - You should see: `PASS check:env: ... looks valid (no values printed).`
+1. Sign up at `cloud.mongodb.com` and create a cluster: **Free**, AWS, **Mumbai (ap-south-1)**.
+2. **Database Access**: add a user with a long password made of letters and numbers only. Role: read and write to any database.
+3. **Network Access**: allow `0.0.0.0/0`. Vercel has no fixed address on the free plan, so the password is the lock. Make it long.
+4. **Connect → Drivers** shows an address that starts with `mongodb+srv://`. Put your password in, and use it twice with different endings:
+   - `MONGODB_URI`: `...mongodb.net/tarq?retryWrites=true&w=majority`
+   - `CHECKPOINT_MONGODB_URI`: `...mongodb.net/tarq_checkpoints?retryWrites=true&w=majority`
 
-4. Test live connections to MongoDB, Redis, SMTP, and S3:
+## 3. Aiven for Valkey (this is our Redis)
 
-   ```powershell
-   npm run check:services -- --file=.env.staging.local --send-to=you@example.com
-   ```
+1. Sign up at `aiven.io` and create a service: **Valkey**, **Free** plan. Take the region nearest to India if it lets you choose.
+2. Wait until it says **Running** and copy the **Service URI**. It starts with `rediss://`, with two s. If it starts with `valkeys://`, change only that word to `rediss://`.
+3. Put the same address into `REDIS_URL` and `REDIS_CACHE_URL`.
 
-   - You should see `PASS` for `mongodb`, `redis.queue`, `redis.cache`, `email.smtp`, and `storage.bucket`, and receive one test email.
+Do not use Upstash or the free Redis Cloud plan. TARQ refuses to start on the first, and the second has no encryption.
 
-## 7. Run database migrations (before first deploy and every release)
+## 4. Neon Object Storage
 
-Vercel Daemons have no `preDeployCommand`. Run migrations safely from your computer (supports `--dry-run` first):
+1. Sign up at `neon.com` on the **Free** plan and create a project in **AWS Asia Pacific (Singapore)**. India is not offered, and only some regions have storage. The free plan allows 100 projects, and we use only the storage of this one.
+2. Open **Object storage → Create bucket**: name `tarq-audio`, visibility **Private**. This cannot be changed later.
+3. Click **Connect**, open the **Storage** tab, and choose **Parameters only** and **Reveal credential**. Copy the four values:
+
+   | Neon shows              | Put it into                                                                         |
+   | ----------------------- | ----------------------------------------------------------------------------------- |
+   | `AWS_ENDPOINT_URL_S3`   | `OBJECT_STORAGE_ENDPOINT` and also `STORAGE_ORIGIN` (the same, no slash at the end) |
+   | `AWS_REGION`            | `OBJECT_STORAGE_REGION`                                                             |
+   | `AWS_ACCESS_KEY_ID`     | `OBJECT_STORAGE_ACCESS_KEY`                                                         |
+   | `AWS_SECRET_ACCESS_KEY` | `OBJECT_STORAGE_SECRET_KEY`                                                         |
+
+4. `OBJECT_STORAGE_BUCKET` is `tarq-audio`.
+
+## 5. Gmail
+
+TARQ sends its mail with Nodemailer. Nodemailer is only the postman: it needs a mailbox to send from, and this is it.
+
+1. Make a separate Gmail account for TARQ. Everybody who registers sees this address.
+2. In the Google account, switch on **2-Step Verification**. Then search for **App passwords** and create one called TARQ. You get 16 letters.
+3. Fill in, for the address `tarq.demo@gmail.com`:
+   - `EMAIL_SMTP_URL`: `smtps://tarq.demo%40gmail.com:<app-password>@smtp.gmail.com:465` (put the 16 letters in place of `<app-password>`, without spaces and without `<` `>`; `%40` stands for `@`)
+   - `EMAIL_FROM`: `TARQ <tarq.demo@gmail.com>`
+   - `ALERT_EMAIL`: your own address, if you want warnings
+
+If Google does not offer you app passwords, use Brevo's free plan (300 mails a day). Confirm your sender address there, create an SMTP key, and write `smtps://LOGIN:<smtp-key>@smtp-relay.brevo.com:465`, with `%40` for the `@` in the login. Nobody has tried this one with TARQ yet, and Brevo must approve a new account before it sends.
+
+## 6. Groq
+
+Take your free key from `console.groq.com`, with **no card** on that account and Zero Data Retention switched on. Put it into `LLM_PRIMARY_API_KEY`. It also does speech to text.
+
+## 7. Check everything before you deploy
 
 ```powershell
-$env:MONGODB_URI="<your atlas tarq uri>"
-# preview only:
-node infra/scripts/command.mjs migrate --dry-run
-# apply:
-node infra/scripts/command.mjs migrate
+npm run check:env -- --file=.env.staging.local
 ```
 
-- You should see `Pending (dry run): ...` and then `Done: ...` (or `Nothing to do.`). Starting the server never migrates by itself.
+You should see `PASS check:env`. It is fine that `AI_SERVICE_URL` is empty. Then test the real accounts, with your own address:
 
-## 8. Deploy on Vercel
+```powershell
+npm run check:services -- --file=.env.staging.local --send-to=you@gmail.com
+```
 
-1. Go to `vercel.com/new` → import your GitHub repository.
-2. Keep **Root Directory** as the **repository root (`.`)** — Daemons require the repo root.
-3. Vercel reads **`vercel.json`** automatically (`web`, `api`, private `ai`, `worker` daemon, Mumbai `bom1`, automatic branch/preview deploys disabled).
-4. Open **Project Settings → Environment Variables** and paste every variable from `.env.staging.local` (except `AI_SERVICE_URL`, which the binding provides).
+You should see `PASS` five times and get an email. Do not go on with a `FAIL`. Now prepare the database, first as a preview:
 
-| Variable                           | Where it comes from                       | Kind   | Needed   | Example shape                            |
-| ---------------------------------- | ----------------------------------------- | ------ | -------- | ---------------------------------------- |
-| `NODE_ENV`                         | Fixed                                     | Public | Required | `production`                             |
-| `APP_ENV` / `VITE_APP_ENV`         | Fixed                                     | Public | Required | `staging` or `production`                |
-| `PORT`                             | Fixed (shared across containers)          | Public | Required | `8080`                                   |
-| `LOG_LEVEL` / `AI_LOG_LEVEL`       | Fixed                                     | Public | Required | `info`                                   |
-| `RELEASE` / `VITE_RELEASE`         | Git commit SHA                            | Public | Required | `e50ec7f`                                |
-| `WEB_ORIGIN` / `API_ORIGIN`        | Your Vercel URL (same host!)              | Public | Required | `https://your-project.vercel.app`        |
-| `VITE_API_BASE_URL`                | `<WEB_ORIGIN>/api/v1`                     | Public | Required | `https://your-project.vercel.app/api/v1` |
-| `TRUST_PROXY_HOPS`                 | Measure after deploy (Step 9)             | Public | Required | `1`                                      |
-| `COUNTRY_HEADER`                   | Vercel edge header                        | Public | Optional | `x-vercel-ip-country`                    |
-| `MONGODB_URI`                      | Atlas (`tarq`)                            | Secret | Required | `mongodb+srv://...`                      |
-| `CHECKPOINT_MONGODB_URI`           | Atlas (`tarq_checkpoints`)                | Secret | Required | `mongodb+srv://...`                      |
-| `CHECKPOINT_TTL_SECONDS`           | Fixed                                     | Public | Required | `604800`                                 |
-| `REDIS_URL`                        | Redis Cloud (queue, `noeviction`)         | Secret | Required | `rediss://...`                           |
-| `REDIS_CACHE_URL`                  | Redis Cloud (cache)                       | Secret | Required | `rediss://...`                           |
-| `JWT_ACCESS_SECRET`                | `env:new`                                 | Secret | Required | 43-char random base64url                 |
-| `OTP_PEPPER`                       | `env:new`                                 | Secret | Required | 43-char random base64url                 |
-| `USER_REF_SECRET`                  | `env:new` (**keep forever for restores**) | Secret | Required | 43-char random base64url                 |
-| `MEDIA_TOKEN_SECRET`               | `env:new`                                 | Secret | Required | 43-char random base64url                 |
-| `JOB_PAYLOAD_KEY`                  | `env:new`                                 | Secret | Required | 43-char random base64url                 |
-| `AI_SERVICE_HMAC_KEY` / `HMAC_KEY` | `env:new` (**identical pair**)            | Secret | Required | 43-char random base64url                 |
-| `EMAIL_PROVIDER`                   | Fixed                                     | Public | Required | `smtp`                                   |
-| `EMAIL_SMTP_URL`                   | Resend SMTP                               | Secret | Required | `smtps://resend:...@smtp.resend.com:465` |
-| `EMAIL_FROM`                       | Resend sender                             | Public | Required | `TARQ <hello@your-domain>`               |
-| `OBJECT_STORAGE_ENDPOINT`          | AWS S3 Mumbai                             | Public | Required | `https://s3.ap-south-1.amazonaws.com`    |
-| `STORAGE_ORIGIN`                   | Same as endpoint (for CSP)                | Public | Required | `https://s3.ap-south-1.amazonaws.com`    |
-| `OBJECT_STORAGE_REGION`            | AWS region                                | Public | Required | `ap-south-1`                             |
-| `OBJECT_STORAGE_BUCKET`            | Your bucket name                          | Public | Required | `tarq-staging-audio-...`                 |
-| `OBJECT_STORAGE_ACCESS_KEY`        | IAM key                                   | Secret | Required | `AKIA...`                                |
-| `OBJECT_STORAGE_SECRET_KEY`        | IAM secret                                | Secret | Required | random IAM secret                        |
-| `PROVIDER_CONFIG_PATH`             | Free Groq (uses `tts: none`)              | Public | Required | `config/providers.groq.json`             |
-| `ALLOW_LIVE_PROVIDERS`             | `true` for live Groq, `false` otherwise   | Public | Required | `true`                                   |
-| `LLM_PRIMARY_API_KEY`              | Groq (`console.groq.com`, ZDR ON)         | Secret | Required | `gsk_...`                                |
-| `ALERT_EMAIL`                      | Your email for worker alerts              | Public | Optional | `you@example.com`                        |
-| `ERROR_TRACKER_DSN` / `OTEL_...`   | **Leave blank** (not wired on server yet) | —      | Unused   | —                                        |
+```powershell
+npm run migrate -- --file=.env.staging.local --dry-run
+```
 
-5. Click **Deploy**.
-   - You should see `web`, `api`, `ai`, and daemon `worker` build and turn **Ready**.
+```powershell
+npm run migrate -- --file=.env.staging.local
+```
 
-## 9. Checks after deployment
+You should see `Pending (dry run): ...` and then `Done: ...`.
 
-1. Run the read-only checker (same URL for web and API):
+## 8. Open SOLO and merge
+
+1. All modes are closed in the code. In `config/limits.json`, change `"available_modes": []` to `"available_modes": ["solo"]`.
+2. Commit, push, open a pull request and wait for the 5 green checks. Merge it into `main`.
+
+From now on, **every merge into `main` deploys by itself**. Other branches never do. If a change brings new migrations, run step 7's `migrate` before you merge.
+
+## 9. Vercel
+
+1. Sign up at `vercel.com` with GitHub, on the **Hobby** plan, and import the repository.
+2. Name the project as in step 1. Leave **Root Directory** at the top of the repository.
+3. **Before you click Deploy**, open **Environment Variables** and paste the content of `.env.staging.local`. Then **delete the line `AI_SERVICE_URL`** (Vercel fills it in) and every other line that is empty.
+4. Click **Deploy**. You should see `web`, `api` and `ai` ready, and under **Daemons** one running `worker`.
+5. If Vercel gave you another address, correct the three addresses from step 1 in **Settings → Environment Variables** and redeploy.
+6. Check it:
 
    ```powershell
-   npm run check:staging -- --url=https://your-project.vercel.app --api=https://your-project.vercel.app
+   npm run check:staging -- --url=https://tarq-debate.vercel.app --api=https://tarq-debate.vercel.app
    ```
 
-   - You should see `PASS` on every line.
-
-2. Add external uptime monitors (for example UptimeRobot, every 1 minute) for:
-   - `https://your-project.vercel.app/api/v1/health/ready` (API + MongoDB + Redis)
-   - `https://your-project.vercel.app/api/v1/health/worker` (Daemon alive heartbeat)
-3. Check live events arrive one by one: [sse-unbuffered-check.md](sse-unbuffered-check.md).
-4. Check `TRUST_PROXY_HOPS`: sign in from a phone on mobile data (no Wi-Fi) and open **Settings → Devices**. Country should match, and two devices on different networks must not share a rate limit.
-5. Do one real registration, one SOLO debate, one recording with "Keep recording" off (confirm it disappears from S3), and one account deletion.
-
-## 10. Make yourself admin, set daily limit, open `solo` for friends
-
-1. Grant yourself the `admin` role:
+7. Register on the site with your own address. Then make yourself admin:
 
    ```powershell
-   npm run role -- you@example.com admin
+   npm run role -- --file=.env.staging.local you@gmail.com admin
    ```
 
-2. Open `/admin`, enter your email code, go to **Admin → Spending**, and set **`global_daily_cap_inr`** (for example `100` for testing — without a cap, the 70%/90% alerts never fire).
-3. **Free Groq capacity note:** `config/providers.groq.json` enforces **8,000 tokens/minute** per key. One SOLO report uses ~7,000–7,500 tokens (judge + report writer), so free Groq can evaluate roughly **1 SOLO report per minute** (about **1–2 friends simultaneously** comfortably; DUO/GROUP turns share the same 8,000 TPM budget). Anyone hitting the rate limit sees a clear retry message and loses nothing.
-4. To open SOLO for friends: edit `config/limits.json` → `"available_modes": ["solo"]`, commit, push/deploy. To close it again: change back to `[]` or flip **Admin → Switches**.
+8. Do one SOLO debate by voice, read the report, and delete a test account. Register from a phone on mobile data too. If two people in different networks block each other's sign-in, `TRUST_PROXY_HOPS` is wrong.
 
-## 11. Going back (rollback)
+## 10. Switch the worker on and off
 
-1. In Vercel → **Deployments**, open the last good deployment → **`...` → Promote to Production**.
-2. Do **not** undo database migrations; all shipped migrations remain compatible with the previous release.
-3. For a single broken mode or provider, use **Admin → Switches** first.
+**Vercel → your project → Daemons → worker → Scale**: set Mumbai (`bom1`) to `0` for off or `1` for on, then **Scale Daemon**. This choice stays when you deploy again.
 
-## 12. Ten likeliest mistakes
+- Open `/api/v1/health/worker` to see it: 200 is on, 503 is off.
+- Before an interview or a demo: switch it on, wake Aiven in its dashboard if it sleeps, and do one test debate.
+- On your CV, link a short screen recording and the GitHub page next to the live address. They work on every day of the month.
 
-| Symptom                                     | Likely cause                                    | Fix                                                                     |
-| ------------------------------------------- | ----------------------------------------------- | ----------------------------------------------------------------------- |
-| `Redis maxmemory-policy must be noeviction` | Upstash used, or Redis eviction set to LRU      | Switch to Redis Cloud Essentials with `noeviction`                      |
-| `FakeTTSProvider is a test double`          | Older `providers.groq.json` or `providers.json` | Set `PROVIDER_CONFIG_PATH=config/providers.groq.json` (`tts: none`)     |
-| `OPEN_MODES is for local use only`          | `OPEN_MODES` pasted from local `.env`           | Delete `OPEN_MODES` in Vercel env vars                                  |
-| `Refused to connect` when uploading audio   | `STORAGE_ORIGIN` missing or wrong               | Match `STORAGE_ORIGIN` to `OBJECT_STORAGE_ENDPOINT` and redeploy        |
-| CORS error uploading audio to S3            | S3 CORS doesn't list exact Vercel URL           | Update S3 CORS `AllowedOrigins` with exact `https://...vercel.app`      |
-| Friends never receive sign-up codes         | Using `onboarding@resend.dev` without a domain  | Verify your own domain in Resend and update `EMAIL_FROM`                |
-| `auth.signature_refused` in `ai` logs       | `HMAC_KEY` ≠ `AI_SERVICE_HMAC_KEY`              | Make both identical in Vercel env vars and redeploy                     |
-| First DUO/GROUP turn times out after idle   | `ai` container was sleeping (5 min idle)        | Retry once (wakes `ai`); check `bom1` cold-start logs                   |
-| Worker stops late in the month              | Hobby 420 GB-h/mo quota hit (~17.5 days)        | Upgrade to Vercel Pro or switch to Render (`infra/render/staging.yaml`) |
-| `MONGODB_URI` auth failure on startup       | Unencoded special chars or missing `/tarq` DB   | Run `npm run check:env` and fix percent-encoding / DB name              |
+## 11. When something is wrong
+
+| What you see                                    | Likely reason                                           | What to do                                                        |
+| ----------------------------------------------- | ------------------------------------------------------- | ----------------------------------------------------------------- |
+| No login code, or a report that never comes     | The worker is off or the month is used up               | Step 10. Else wait for the first of the month                     |
+| `maxmemory-policy must be noeviction`           | Wrong Redis service                                     | Step 3                                                            |
+| `email.smtp` fails with "Username and Password" | Normal password instead of the app password             | Step 5                                                            |
+| `storage.bucket` fails                          | Wrong key, a region without storage, or a public bucket | Step 4                                                            |
+| `mongodb` fails                                 | Address not allowed, or a wrong password                | Step 2                                                            |
+| `auth.signature_refused` in the log of `ai`     | `HMAC_KEY` and `AI_SERVICE_HMAC_KEY` differ             | Copy one into the other, redeploy                                 |
+| The page loads but every request fails          | A wrong address in the variables                        | Step 9, number 5                                                  |
+| `OPEN_MODES is for local use only`              | Copied from your local `.env`                           | Delete it in Vercel                                               |
+| The first answer after a break is slow          | `ai` was asleep                                         | Try once more                                                     |
+| A new version is broken                         |                                                         | **Deployments**, the last good one, **Promote**. Leave migrations |
+
+## 12. What this demo is not
+
+- **Scores are not proven.** The same speech got between 50 and 72. Say so when you show it.
+- **No backups.** If the database is lost, it is gone.
+- Neon does not run deletion rules of its own (UPLOAD-05). The app still deletes forgotten uploads, while the worker runs. Neon marks a deleted file as deleted, and does not say when the last copy is gone.
+- Three Vercel features used here are in beta: Services, containers and Daemons.
+- The privacy policy and terms are drafts. Show TARQ to people you know. Before strangers record their voice, do the list in [phase-10.md](../phase-reports/phase-10.md), section 7.
+
+For a paid setup that always runs, see [ADR-0032](../adr/ADR-0032-vercel.md) and `infra/render/staging.yaml`.
