@@ -1,11 +1,11 @@
 import { execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
+import { connect, createServer as createTcpServer } from 'node:net';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseEnv } from 'node:util';
-import { Redis } from 'ioredis';
 import { afterAll, describe, expect, inject, test } from 'vitest';
 import { createEnvFile } from '../../../infra/scripts/env-new.mjs';
 import { inspectEnvFile } from '../../../infra/scripts/check-env.mjs';
@@ -23,6 +23,36 @@ const makeTemp = () => {
 afterAll(() => {
   for (const dir of temps) rmSync(dir, { recursive: true, force: true });
 });
+
+/**
+ * The Redis of all test files, seen through a line that says it throws keys away. Changing the real setting, even for a
+ * moment, stops every worker that another file starts just then. The two words have the same length, as the protocol needs.
+ */
+async function startEvictingRedis(url) {
+  const { hostname, port } = new URL(url);
+  const sockets = new Set();
+  const server = createTcpServer((client) => {
+    const redis = connect(Number(port), hostname);
+    for (const socket of [client, redis]) {
+      sockets.add(socket);
+      socket.on('error', () => {});
+    }
+    client.pipe(redis);
+    redis.on('data', (data) =>
+      client.write(Buffer.from(data.toString('latin1').replace('policy:noeviction', 'policy:evicts-any'), 'latin1')),
+    );
+    redis.on('close', () => client.destroy());
+    client.on('close', () => redis.destroy());
+  });
+  await new Promise((done) => server.listen(0, '127.0.0.1', done));
+  return {
+    url: `redis://127.0.0.1:${server.address().port}/27`,
+    async stop() {
+      for (const socket of sockets) socket.destroy();
+      await new Promise((done) => server.close(done));
+    },
+  };
+}
 
 describe('env:new', () => {
   test('creates ignored staging env file with distinct secrets, shared HMAC, and refuses overwrite', () => {
@@ -194,7 +224,7 @@ describe('check:services', () => {
       res.writeHead(200, cors).end('tarq-check');
     });
     await new Promise((r) => openStorage.listen(0, '127.0.0.1', r));
-    const adminRedis = new Redis(stores.redisUrl);
+    const evicting = await startEvictingRedis(stores.redisUrl);
 
     try {
       const ok = await checkServices(goodEnv, { allowInsecure: true });
@@ -209,10 +239,9 @@ describe('check:services', () => {
       expect(open.lines.join('\n')).toMatch(/FAIL storage\.bucket:.*PUBLIC/);
 
       // Evicting Redis fails cleanly.
-      await adminRedis.config('SET', 'maxmemory-policy', 'allkeys-lru');
-      const evict = await checkServices(goodEnv, { allowInsecure: true });
-      await adminRedis.config('SET', 'maxmemory-policy', 'noeviction');
-      expect(evict.lines.join('\n')).toMatch(/FAIL redis\.queue:.*noeviction/);
+      const evict = await checkServices({ ...goodEnv, REDIS_URL: evicting.url }, { allowInsecure: true });
+      expect(evict.lines.join('\n')).toMatch(/FAIL redis\.queue:.*noeviction.*evicts-any/);
+      expect(evict.failed).toBe(1);
 
       // Public bucket & dead mail server & secret-bearing bad Mongo URL fail cleanly without leaking password.
       const fakePw = ['Leak', 'Never', '123'].join('');
@@ -231,8 +260,7 @@ describe('check:services', () => {
       expect(text).toMatch(/FAIL storage\.bucket:/);
       expect(text).not.toContain(fakePw);
     } finally {
-      await adminRedis.config('SET', 'maxmemory-policy', 'noeviction').catch(() => {});
-      adminRedis.disconnect();
+      await evicting.stop();
       openStorage.closeAllConnections();
       await new Promise((r) => openStorage.close(r));
       pubBucket.closeAllConnections();
