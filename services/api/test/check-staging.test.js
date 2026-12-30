@@ -161,7 +161,7 @@ describe('check:staging with a test account', () => {
       write({ type: 'done' });
       res.end();
     });
-    app = await startAccounts(27, { env: { AI_SERVICE_URL: ai.url } });
+    app = await startAccounts(27, { lifecycle: { available_modes: [] }, env: { AI_SERVICE_URL: ai.url } });
     staging = new URL(app.base).origin;
   });
   afterAll(async () => {
@@ -191,7 +191,7 @@ describe('check:staging with a test account', () => {
       'auth.sse_unbuffered',
       'auth.logout',
     ]);
-    // As shipped, no mode is open, and each of them was really tried.
+    // No mode is open here, whatever config/limits.json says, and each of them was really tried.
     expect(results.find(({ name }) => name === 'auth.closed_modes_refuse_to_start').detail).toBe(
       'refused: solo, duo, group',
     );
