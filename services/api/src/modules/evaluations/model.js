@@ -53,6 +53,8 @@ const evaluation = new Schema(
       default: null,
     },
     needs_review: { type: Boolean, default: false },
+    /** EVALS-03: set at finish time if the debate language was in scoring.beta_languages. */
+    beta_language: { type: Boolean, default: false },
     /** The first time its owner saw the report. */
     opened_at: { type: Date, default: null },
     completed_at: { type: Date, default: null },

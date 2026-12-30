@@ -1,0 +1,59 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["bom1"],
+  "git": {
+    "deploymentEnabled": { "**": false, "main": true }
+  },
+  "services": {
+    "web": {
+      "root": ".",
+      "entrypoint": "infra/docker/web.Dockerfile"
+    },
+    "api": {
+      "root": ".",
+      "entrypoint": "infra/docker/api.Dockerfile",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "ai",
+          "format": "url",
+          "env": "AI_SERVICE_URL"
+        }
+      ]
+    },
+    "ai": {
+      "root": ".",
+      "entrypoint": "infra/docker/ai.Dockerfile"
+    }
+  },
+  "daemons": {
+    "worker": {
+      "root": ".",
+      "entrypoint": "infra/docker/api.Dockerfile",
+      "command": ["node", "src/worker.js"],
+      "resources": { "requests": { "memory": "1Gi" } },
+      "instances": {
+        "bom1": 1
+      },
+      "terminationGracePeriodSeconds": 70,
+      "bindings": [
+        {
+          "type": "service",
+          "service": "ai",
+          "format": "url",
+          "env": "AI_SERVICE_URL"
+        }
+      ]
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/v1/(.*)",
+      "destination": { "service": "api" }
+    },
+    {
+      "source": "/(.*)",
+      "destination": { "service": "web" }
+    }
+  ]
+}

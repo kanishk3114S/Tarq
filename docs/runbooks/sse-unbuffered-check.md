@@ -2,7 +2,7 @@
 
 A proxy or CDN that collects a response before passing it on breaks every live debate, and everything still looks healthy. Check each new host, and again after changing its proxy, compression or domain.
 
-**State: not done for staging. BLOCKED ON a hosting account and a domain ([ADR-0023](../adr/ADR-0023-hosting.md)).** Locally it is tested through a passing proxy and through one that buffers on purpose (`services/api/test/processes.test.js`), and through nginx in CI.
+**State: not done for staging. BLOCKED ON a hosting account and a domain ([ADR-0023](../adr/ADR-0023-hosting.md) / [ADR-0032](../adr/ADR-0032-vercel.md)).** Locally it is tested through a passing proxy and through one that buffers on purpose (`services/api/test/processes.test.js`), and through nginx in CI.
 
 ## Set up
 
@@ -36,6 +36,6 @@ Then:
 
 - nginx: the api already sends `X-Accel-Buffering: no`. See that nothing strips it. Working settings: `infra/nginx/dev-proxy.conf`.
 - CDN: no cache and no compression for the events path, or let `api.` go past the CDN.
-- Still failing: the host does not fit. Do not work around it with polling. Change ADR-0023.
+- Still failing: the host does not fit. Do not work around it with polling. Change ADR-0023 / ADR-0032.
 
 Write date, host, times and result into the phase report.

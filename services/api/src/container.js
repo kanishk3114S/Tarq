@@ -173,6 +173,7 @@ export async function createContainer({ config, product, logger }) {
       close,
       onClose: (cleanup) => cleanups.push(cleanup),
       checks: { mongodb: () => pingDatabase(db), redis: () => redis.ping() },
+      workerAlive: async () => (await redis.exists('worker:alive')) === 1,
     };
   } catch (error) {
     await close();

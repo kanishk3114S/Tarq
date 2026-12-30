@@ -13,12 +13,13 @@ const RECURS_FROM = 3;
  */
 export function derivedOf(evaluation) {
   const { result, evaluator_version: version } = evaluation;
+  const counts = Boolean(result.counts_in_trends && !evaluation.beta_language);
   const shared = {
     user_id: evaluation.user_id,
     debate_id: evaluation.debate_id,
     evaluation_id: evaluation._id,
     mode: evaluation.mode,
-    eligible: result.counts_in_trends,
+    eligible: counts,
     evaluator_version: version,
     scored_at: evaluation.completed_at,
   };
@@ -26,7 +27,7 @@ export function derivedOf(evaluation) {
     skills: skillScores(result.criteria).map((item) => ({ ...shared, ...item })),
     debate: {
       score_summary: { total: result.overall, label: result.level_name },
-      counts_in_trends: result.counts_in_trends,
+      counts_in_trends: counts,
       evaluator_version: version,
     },
   };

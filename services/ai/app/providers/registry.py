@@ -22,6 +22,7 @@ from app.providers.stt.fake import FakeSTTProvider
 from app.providers.stt.groq import GroqSTTProvider
 from app.providers.stt.sarvam import SarvamSTTProvider
 from app.providers.tts.fake import FakeTTSProvider
+from app.providers.tts.none import NoneTTSProvider
 from app.providers.tts.sarvam import SarvamTTSProvider
 
 STT: dict[str, Callable[..., STTProvider]] = {
@@ -120,11 +121,14 @@ def build_providers(settings: Settings, *, transport: httpx.AsyncBaseTransport |
         if config["stt"]["provider"] == "fake"
         else _speech(STT, "stt", config["stt"], stt_key(config["stt"]["provider"], settings), settings, http)
     )
-    tts: TTSProvider = (
-        FakeTTSProvider(settings.app_env)
-        if config["tts"]["provider"] == "fake"
-        else _speech(TTS, "tts", config["tts"], settings.tts_primary_api_key, settings, http)
-    )
+    tts: TTSProvider
+    if config["tts"]["provider"] == "fake":
+        tts = FakeTTSProvider(settings.app_env)
+    elif config["tts"]["provider"] == "none":
+        voices = load_checked(PRODUCT_CONFIG_DIR / "voices.json", "config/voices")["voices"]
+        tts = NoneTTSProvider(voices)
+    else:
+        tts = _speech(TTS, "tts", config["tts"], settings.tts_primary_api_key, settings, http)
     return Providers(llm=slots, stt=stt, tts=tts, slots=config["slots"], https=https)
 
 

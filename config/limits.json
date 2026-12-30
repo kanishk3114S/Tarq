@@ -58,7 +58,8 @@
     "edited_ratio_max": 0.15,
     "skill_window": 10,
     "skill_decay": 0.85,
-    "skill_min_scores": 3
+    "skill_min_scores": 3,
+    "beta_languages": []
   },
   "api": {
     "json_body_kb": 100,
@@ -70,6 +71,7 @@
   "events": {
     "retention_seconds": 3600,
     "heartbeat_seconds": 15,
+    "max_stream_seconds": 240,
     "max_events": 1000,
     "max_connections": 500,
     "connections_per_person": 8
@@ -93,7 +95,7 @@
     "password_per_ip_window": 50
   },
   "account": {
-    "avatar_mb": 5,
+    "avatar_mb": 4,
     "username_change_days": 30,
     "deletion_grace_days": 7,
     "export_hours": 72,

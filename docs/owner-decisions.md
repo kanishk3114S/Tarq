@@ -77,3 +77,11 @@ Updated: **30 December 2026** (Phase 9).
   3. **Option C — Different pinned judge model:** test another model once Q-03 budget allows (0 extra calls; may cost money and needs ZDR contract).
 - **Recommendation:** Finish the remaining 46/70 free runs first, compare with the two human raters (Q-05), then test **Option A** (or Option C if budget allows); only drop to **Option B** if variance still misses the gates.
 - **Blocked until decided:** Enabling an active calibrated evaluator version and opening `available_modes`.
+
+## Vercel decisions (Phase 10, [ADR-0032](adr/ADR-0032-vercel.md))
+
+- **Decided (owner, 30 December 2026):** Vercel Hobby, everything free, no payment card. The worker is switched on only for demos. Guide: [vercel-launch.md](runbooks/vercel-launch.md).
+- **Vercel plan (Hobby vs Pro):** Hobby (\$0) is strictly non-commercial and stops a 1 GB worker daemon at ~17.5 days/month (420 GB-h). Pro (\$20/mo + credit) is required for always-on workers, commercial use, or real users.
+- **Region (`bom1` Mumbai vs `sin1` Singapore):** Mumbai keeps Vercel, Atlas, Redis Cloud, and AWS S3 in one Indian region (`\$0.14/CPU-h`, `\$0.0116/GB-h`). Legal adequacy for DPDP stays with the lawyer (Q-02).
+- **Shared environment variables (`SEC-06`):** Vercel injects all project variables into every service and build; `filter-env.js` / `filter_env.py` strip unrelated ones after start, but Render (`infra/render/staging.yaml`) gives stronger platform isolation.
+- **MongoDB Atlas IP allow list (`0.0.0.0/0`):** Vercel has no fixed outbound IP without a paid add-on. Allowing `0.0.0.0/0` relies on TLS + strong random password until you buy static IPs or move to a fixed-IP host.

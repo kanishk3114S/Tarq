@@ -7,6 +7,9 @@ import { workers } from './workers/index.js';
 
 const RELAY_INTERVAL_MS = 1000;
 const FINISH_LIMIT_MS = 50_000;
+const ALIVE_KEY = 'worker:alive';
+const ALIVE_TTL_MS = 45_000;
+const ALIVE_EVERY_MS = 15_000;
 // A dead worker's live turn is picked up within about 15 s instead of BullMQ's default minute.
 const LOCK_MS = 10_000;
 const STALLED_CHECK_MS = 5000;
@@ -96,6 +99,14 @@ export async function startWorker({ config, product, logger }) {
     await container.queues.maintenance.upsertJobScheduler(name, repeat, { name, data: {} });
   }
 
+  const beat = () =>
+    container.redis
+      .set(ALIVE_KEY, String(Date.now()), 'PX', ALIVE_TTL_MS)
+      .catch((error) => logger.warn({ event: 'worker.heartbeat_failed', err: error }));
+  await beat();
+  const beatTimer = setInterval(() => void beat(), ALIVE_EVERY_MS);
+  beatTimer.unref();
+
   let stopped = false;
   let relayTimer;
   const relay = async () => {
@@ -121,6 +132,8 @@ export async function startWorker({ config, product, logger }) {
     async stop() {
       stopped = true;
       clearTimeout(relayTimer);
+      clearInterval(beatTimer);
+      await container.redis.del(ALIVE_KEY).catch(() => {});
       const timer = setTimeout(() => giveUp.abort(new Error('Worker is shutting down')), FINISH_LIMIT_MS);
       await Promise.all([relaying, ...running.map((worker) => worker.close())]);
       clearTimeout(timer);

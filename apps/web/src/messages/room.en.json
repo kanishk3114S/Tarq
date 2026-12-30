@@ -358,13 +358,15 @@
       "low_confidence": "Low confidence",
       "edited_transcript": "Edited transcript",
       "relevance_capped": "Off the topic",
-      "position_changed": "Changed sides"
+      "position_changed": "Changed sides",
+      "beta_language": "Beta"
     },
     "labelTexts": {
       "low_confidence": "You said little, so this score is less certain.",
       "edited_transcript": "You changed much of the text. This does not count in your progress.",
       "relevance_capped": "Much of it was not about the topic, which limits the score.",
-      "position_changed": "You argued for the other side in part."
+      "position_changed": "You argued for the other side in part.",
+      "beta_language": "Beta: scores not shown in progress"
     },
     "next": "Work on this next",
     "tryAgain": "Try again",

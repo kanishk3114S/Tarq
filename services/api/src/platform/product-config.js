@@ -69,6 +69,9 @@ export function loadProductConfig(directory = PRODUCT_CONFIG_DIR) {
     if (!valid)
       problems.push(...issues.map(({ field, issue }) => `config/${name}.json: ${field || '(root)'} ${issue}`));
     else if (name === 'rubrics') problems.push(...rubricProblems(result[name]));
+    else if (name === 'budgets' && result[name].paid_providers && result[name].global_daily_cap_inr === null) {
+      problems.push('config/budgets.json: global_daily_cap_inr must be set when paid_providers is true');
+    }
   }
   if (problems.length > 0) throw new ConfigError(problems);
   return deepFreeze(result);

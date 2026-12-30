@@ -47,7 +47,7 @@ Follow [staged-release.md](staged-release.md) and [incident.md](incident.md) rig
 | Trigger                                                     | Immediate action                                                            |
 | ----------------------------------------------------------- | --------------------------------------------------------------------------- |
 | Someone sees another person's debate, report or recording   | Turn off `registrations` and affected mode; run [incident.md](incident.md)  |
-| Alert `core_api_failing` (> 2% 5xx for 5 min)               | Roll back the last Render deploy                                            |
+| Alert `core_api_failing` (> 2% 5xx for 5 min)               | Roll back the last deploy (Vercel Promote or Render Rollback)               |
 | Alert `evaluations_failing` (> 5% for 30 min)               | Pause `solo` under **Admin → Switches** or revert evaluator version         |
 | Alert `spend_is_nearly_used_up` (> 90% of daily cap)        | Check **Admin → Spending**; pause mode or close `registrations`             |
 | Alert `token_reuse` (>= 5 in 10 min)                        | Roll back if right after a deploy; otherwise run [incident.md](incident.md) |

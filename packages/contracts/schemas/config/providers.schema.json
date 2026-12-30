@@ -298,6 +298,7 @@
     },
     "tts": {
       "type": "object",
+      "description": "Use provider 'none' with model 'none' and retries 0 when no TTS service is configured.",
       "additionalProperties": false,
       "required": ["provider", "model", "timeout_ms", "retries"],
       "properties": {
@@ -317,6 +318,15 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 3
+        }
+      },
+      "if": {
+        "properties": { "provider": { "const": "none" } }
+      },
+      "then": {
+        "properties": {
+          "model": { "const": "none" },
+          "retries": { "const": 0 }
         }
       }
     }

@@ -64,9 +64,9 @@
     "retries": 2
   },
   "tts": {
-    "provider": "fake",
-    "model": "fake-tts-1",
-    "timeout_ms": 6000,
-    "retries": 1
+    "provider": "none",
+    "model": "none",
+    "timeout_ms": 1,
+    "retries": 0
   }
 }

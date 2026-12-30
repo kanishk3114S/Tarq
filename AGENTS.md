@@ -4,7 +4,7 @@ TARQ is a voice-first place to practise arguing.
 SOLO trains one complete argument, DUO a debate against an AI opponent, GROUP a discussion with two AI speakers.
 Feedback quotes the person's own words. A model picks levels, code computes scores.
 Debates run in English, Hinglish and Hindi. The interface is English.
-Phases 0 to 8 are built, with stand-ins for every AI model: the foundation, the design system, the public pages, accounts, topics, setup, history, the SOLO, DUO and GROUP rooms with recording, reports and replay, and progress, repair, daily challenge, streaks, messages, speech and the argument map, and the admin console, data export, deletion, alerts and drills. What still blocks a launch is one list in [phase-8.md](docs/phase-reports/phase-8.md). Every mode is still closed in `config/limits.json`; `OPEN_MODES=solo,duo,group` in `.env` opens them on one computer ([first-debate.md](docs/runbooks/first-debate.md)).
+Phases 0 to 10 are built, with stand-ins for every AI model: the foundation, the design system, the public pages, accounts, topics, setup, history, the SOLO, DUO and GROUP rooms with recording, reports and replay, progress, repair, daily challenge, streaks, messages, speech and the argument map, admin, data export, deletion, alerts and drills, staging blueprint, and Vercel readiness (`vercel.json`, `tts: "none"`, `env:new`, `check:env`, `check:services`, `EVALS-03`). What still blocks a launch is in [phase-10.md](docs/phase-reports/phase-10.md) and [phase-8.md](docs/phase-reports/phase-8.md). Every mode is still closed in `config/limits.json`; `OPEN_MODES=solo,duo,group` in `.env` opens them on one computer ([first-debate.md](docs/runbooks/first-debate.md)).
 
 ## Read first
 
@@ -51,6 +51,10 @@ When sources disagree: PRD 46 and 51 to 53 (safety, security, privacy), then PRD
 | `npm run e2e`             | Real browsers against the whole stack                                                       |
 | `npm run check:budgets`   | Production build and its size                                                               |
 | `npm run check:speed`     | Lighthouse and interaction delay on a slowed phone. Run after `check:budgets`               |
+| `npm run env:new`         | Create `.env.<env>.local` with fresh random secrets (`-- --for=staging`)                    |
+| `npm run check:env`       | Validate a deployment env file without printing values (`-- --file=...`)                    |
+| `npm run check:services`  | Test live MongoDB, Redis, SMTP, and S3 connectivity (`-- --file=...`)                       |
+| `npm run check:staging`   | Check a running deployment externally (`-- --url=https://...`)                              |
 | `npm run role`            | Give somebody a role: `npm run role -- person@example.com content_editor`                   |
 | `npm run ci:local`        | All of it, as CI does                                                                       |
 

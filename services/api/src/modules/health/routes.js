@@ -6,9 +6,9 @@ const CACHE_MS = 1000;
 
 /**
  * Liveness says the process answers. Readiness says its stores do. Neither names a dependency in public.
- * @param {{checks: Record<string, () => Promise<unknown>>, logger: import('pino').Logger, now?: () => number}} options
+ * @param {{checks: Record<string, () => Promise<unknown>>, workerAlive?: () => Promise<boolean>, logger: import('pino').Logger, now?: () => number}} options
  */
-export function healthRoutes({ checks, logger, now = Date.now }) {
+export function healthRoutes({ checks, workerAlive, logger, now = Date.now }) {
   let cached = { at: -Infinity, result: Promise.resolve(true) };
 
   const run = async () => {
@@ -26,6 +26,13 @@ export function healthRoutes({ checks, logger, now = Date.now }) {
       throw new AppError('SERVICE_UNAVAILABLE', 'TARQ is starting or recovering. Try again in a minute.', {
         retryable: true,
       });
+    }
+    sendData(res, { status: 'ok' });
+  });
+  router.get('/worker', async (_req, res) => {
+    const alive = workerAlive ? await workerAlive().catch(() => false) : false;
+    if (!alive) {
+      throw new AppError('SERVICE_UNAVAILABLE', 'Background worker is not reporting alive.', { retryable: true });
     }
     sendData(res, { status: 'ok' });
   });
