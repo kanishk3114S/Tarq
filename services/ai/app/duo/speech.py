@@ -124,6 +124,6 @@ class Speaker:
             "unit": "characters",
             "provider": provider,
             "model": model,
-            "cost_usd": 0.0 if provider == "fake" else cost_usd({f"tts.{model}": self.characters}),
+            "cost_usd": 0.0 if provider in ("fake", "none") else cost_usd({f"tts.{model}": self.characters}),
             "calls": len(self._tasks),
         }
