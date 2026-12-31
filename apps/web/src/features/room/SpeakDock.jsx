@@ -34,7 +34,9 @@ export function SpeakDock({ take, onStart, onStop, onPause, pausesLeft = 0, onWr
     else onStart();
   };
   useSpace(['requesting', 'working'].includes(take.phase) || off ? null : press);
-  const label = off ?? (hold && ['ready', 'recording'].includes(look) ? mic[`${look}Hold`] : mic[look]);
+  // A turn in a live talk goes as soon as it is finished, so the button says that. A long speech is looked at first.
+  const plain = look === 'recording' && !tapOnly ? mic.recordingSend : mic[look];
+  const label = off ?? (hold && ['ready', 'recording'].includes(look) ? mic[`${look}Hold`] : plain);
   const canPause = onPause && take.phase === 'recording';
   return (
     <div className="mx-auto grid w-full max-w-measure grid-cols-[1fr_auto_1fr] items-start gap-3 pb-2 pt-1">
@@ -55,7 +57,11 @@ export function SpeakDock({ take, onStart, onStop, onPause, pausesLeft = 0, onWr
         state={/** @type {any} */ (look)}
         label={label}
         onClick={press}
-        hold={hold && !off ? { start: onStart, end: () => take.phase === 'recording' && onStop() } : undefined}
+        hold={
+          hold && !off
+            ? { start: onStart, end: () => take.phase === 'recording' && onStop(), tapped: mic.recordingSend }
+            : undefined
+        }
       />
       <div className="flex min-h-mic flex-col items-end justify-center gap-2">
         {onWrite && take.phase !== 'recording' && (

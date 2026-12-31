@@ -29,33 +29,53 @@ const MIC = {
   unavailable: { Icon: MicOffIcon, look: 'border-2 border-line-strong text-muted hover:border-text hover:text-text' },
 };
 
+/** A press shorter than this is a tap: it starts, and another one finishes. Longer is holding, and letting go finishes. */
+const TAP_MS = 600;
+
 /**
  * The one round control in TARQ, with exactly six looks (ROOM-02). The label is always visible. When the mic is
  * unavailable the button still works, so the page can explain why and offer text.
- * @param {{state: keyof typeof MIC, label: string, onClick: () => void, hold?: {start: () => void, end: () => void}}} props
- *   With `hold` it records for as long as it is held down (ROOM-03). A keyboard still switches it on and off.
+ * @param {{state: keyof typeof MIC, label: string, onClick: () => void,
+ *   hold?: {start: () => void, end: () => void, tapped: string}}} props
+ *   With `hold` it records for as long as it is held down (ROOM-03). A quick tap records too, until it is tapped again,
+ *   and then says `tapped`. A keyboard still switches it on and off.
  */
 export function MicButton({ state, label, onClick, hold }) {
   const { Icon, look, busy } = MIC[state];
+  const pressedAt = useRef(0);
+  const [tapped, setTapped] = useState(false);
+  const shown = hold && tapped && state === 'recording' ? hold.tapped : label;
+  const press = (event) => {
+    if (busy) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setTapped(false);
+    // Already recording: this press finishes it. Starting again here would throw away what was said.
+    pressedAt.current = state === 'recording' ? 0 : performance.now();
+    if (state === 'recording') hold.end();
+    else hold.start();
+  };
+  // Heard also while the browser still asks for the microphone, which is when a tap ends.
+  const release = () => {
+    if (!pressedAt.current) return;
+    if (state === 'recording' && performance.now() - pressedAt.current >= TAP_MS) hold.end();
+    else setTapped(true);
+    pressedAt.current = 0;
+  };
   return (
     <div className="inline-flex flex-col items-center gap-3">
       <button
         type="button"
-        aria-label={label}
+        aria-label={shown}
         aria-disabled={busy || undefined}
         aria-busy={busy || undefined}
         // With `hold` the finger already did it. A click without a pointer comes from the keyboard.
         onClick={busy ? undefined : (event) => (!hold || event.detail === 0) && onClick()}
-        {...(hold &&
-          !busy && {
-            onPointerDown: (event) => {
-              event.currentTarget.setPointerCapture(event.pointerId);
-              hold.start();
-            },
-            onPointerUp: hold.end,
-            onPointerCancel: hold.end,
-            onContextMenu: (event) => event.preventDefault(),
-          })}
+        {...(hold && {
+          onPointerDown: press,
+          onPointerUp: release,
+          onPointerCancel: release,
+          onContextMenu: (event) => event.preventDefault(),
+        })}
         className={cx(
           'motion-press inline-flex size-mic items-center justify-center rounded-full active:scale-98',
           look,
@@ -65,7 +85,7 @@ export function MicButton({ state, label, onClick, hold }) {
         <Icon className={cx('size-8', busy && 'spin-slow')} />
       </button>
       <span role="status" className="text-14 font-medium">
-        {label}
+        {shown}
       </span>
     </div>
   );

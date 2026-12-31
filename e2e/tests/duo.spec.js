@@ -120,6 +120,22 @@ test('DUO by voice: a sentence without sound is passed over, and the debate goes
   await expect(page.getByText(/You said: voicefail/).first()).toBeVisible();
 });
 
+test('a quick tap starts speaking and another sends it, long before the time is up (ROOM-03)', async ({ page }) => {
+  test.slow();
+  await page.addInitScript(() => window.localStorage.setItem('tarq-mic-checked', 'yes'));
+  const { id } = await setup(page, { input_mode: 'voice' });
+  await start(page, id);
+  await expect(page.getByText(/stand-in opponent/).first()).toBeVisible({ timeout: 20_000 });
+  // The button says hold, and somebody clicks it all the same.
+  await page.getByRole('button', { name: 'Hold to speak' }).click();
+  const send = page.getByRole('button', { name: 'Tap to send' });
+  await expect(send).toBeVisible();
+  await page.waitForTimeout(2000);
+  await expect(send).toBeVisible();
+  await send.click();
+  await replied(page, 'Round 2 of 3');
+});
+
 test('DUO is heard without a voice service: the device reads each answer, and the microphone waits (DUO-09, DUO-13)', async ({
   page,
 }) => {
