@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 import { createApp } from './app.js';
 import { createContainer } from './container.js';
+import { reportAiLink } from './platform/ai-client.js';
 import { createWakeups } from './platform/event-stream.js';
 import { createBlockingRedis, createRedis } from './platform/redis.js';
 import { startMetricsServer } from './platform/metrics-server.js';
@@ -32,6 +33,9 @@ export async function startApi({ config, product, logger }) {
   const server = createServer(app);
   server.requestTimeout = 30_000;
   await new Promise((resolve, reject) => server.once('error', reject).listen(config.port, resolve));
+
+  // Only once deployed, where the address comes from the host and nothing else would say it is wrong.
+  if (['staging', 'production'].includes(config.appEnv)) void reportAiLink({ ...config.ai, logger });
 
   const { metrics, gauges } = container;
   const numbers = await startMetricsServer({

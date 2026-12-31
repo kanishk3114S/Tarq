@@ -1,5 +1,6 @@
 import { Worker } from 'bullmq';
 import { createContainer } from './container.js';
+import { reportAiLink } from './platform/ai-client.js';
 import { createBlockingRedis } from './platform/redis.js';
 import { SIGNALS } from './modules/alerts/signals.js';
 import { startMetricsServer } from './platform/metrics-server.js';
@@ -118,6 +119,7 @@ export async function startWorker({ config, product, logger }) {
     if (!stopped) relayTimer = setTimeout(relay, RELAY_INTERVAL_MS);
   };
   const relaying = relay();
+  if (['staging', 'production'].includes(config.appEnv)) void reportAiLink({ ...config.ai, logger });
 
   const numbers = await startMetricsServer({
     ...config.metrics,

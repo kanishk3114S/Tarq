@@ -13,6 +13,45 @@ const unavailable = (cause) =>
   });
 
 /**
+ * One signed question to the ai service, so a broken connection is named in the log when a process starts and not only
+ * when somebody's debate fails. Says the address and the answer, never a key or the value of a query.
+ * @param {{url: string, hmacKey: string, logger: {info: Function, error: Function}, fetchImpl?: typeof fetch, now?: () => number}} options
+ */
+export async function reportAiLink({ url, hmacKey, logger, fetchImpl = fetch, now = Date.now }) {
+  let address = {};
+  try {
+    const base = new URL(url);
+    address = {
+      protocol: base.protocol,
+      host: base.host,
+      path: base.pathname,
+      query_names: [...base.searchParams.keys()],
+    };
+    const path = `${base.pathname.replace(/\/$/, '')}/health/ready`;
+    const timestamp = String(now());
+    const response = await fetchImpl(`${base.origin}${path}`, {
+      redirect: 'manual',
+      signal: AbortSignal.timeout(FIRST_BYTE_TIMEOUT_MS),
+      headers: {
+        'x-tarq-timestamp': timestamp,
+        'x-tarq-signature': signRequest({ key: hmacKey, method: 'GET', path, timestamp, body: '' }),
+      },
+    });
+    const type = response.headers.get('content-type') ?? '';
+    await response.body?.cancel();
+    const ok = response.status === 200;
+    logger[ok ? 'info' : 'error']({
+      event: ok ? 'ai.reachable' : 'ai.refused',
+      status: response.status,
+      type,
+      ...address,
+    });
+  } catch (error) {
+    logger.error({ event: 'ai.unreachable', err: error, ...address });
+  }
+}
+
+/**
  * The only way Node talks to Python. Signs every call and checks every line that comes back.
  * @param {{url: string, hmacKey: string, breaker?: CircuitBreaker, fetchImpl?: typeof fetch, now?: () => number}} options
  */
