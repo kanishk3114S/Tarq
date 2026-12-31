@@ -142,18 +142,19 @@ From now on, **every merge into `main` deploys by itself**. Other branches never
 
 ## 11. When something is wrong
 
-| What you see                                    | Likely reason                                           | What to do                                                        |
-| ----------------------------------------------- | ------------------------------------------------------- | ----------------------------------------------------------------- |
-| No login code, or a report that never comes     | The worker is off or the month is used up               | Step 10. Else wait for the first of the month                     |
-| `maxmemory-policy must be noeviction`           | Wrong Redis service                                     | Step 3                                                            |
-| `email.smtp` fails with "Username and Password" | Normal password instead of the app password             | Step 5                                                            |
-| `storage.bucket` fails                          | Wrong key, a region without storage, or a public bucket | Step 4                                                            |
-| `mongodb` fails                                 | Address not allowed, or a wrong password                | Step 2                                                            |
-| `auth.signature_refused` in the log of `ai`     | `HMAC_KEY` and `AI_SERVICE_HMAC_KEY` differ             | Copy one into the other, redeploy                                 |
-| The page loads but every request fails          | A wrong address in the variables                        | Step 9, number 5                                                  |
-| `OPEN_MODES is for local use only`              | Copied from your local `.env`                           | Delete it in Vercel                                               |
-| The first answer after a break is slow          | `ai` was asleep                                         | Try once more                                                     |
-| A new version is broken                         |                                                         | **Deployments**, the last good one, **Promote**. Leave migrations |
+| What you see                                      | Likely reason                                           | What to do                                                        |
+| ------------------------------------------------- | ------------------------------------------------------- | ----------------------------------------------------------------- |
+| No login code, or a report that never comes       | The worker is off or the month is used up               | Step 10. Else wait for the first of the month                     |
+| `maxmemory-policy must be noeviction`             | Wrong Redis service                                     | Step 3                                                            |
+| `email.smtp` fails with "Username and Password"   | Normal password instead of the app password             | Step 5                                                            |
+| `storage.bucket` fails                            | Wrong key, a region without storage, or a public bucket | Step 4                                                            |
+| `mongodb` fails                                   | Address not allowed, or a wrong password                | Step 2                                                            |
+| `ai.unreachable` with `SELF_SIGNED_CERT_IN_CHAIN` | The caller's image has no system certificate file       | Keep `ca-certificates` in `Dockerfile.api`                        |
+| `auth.signature_refused` in the log of `ai`       | `HMAC_KEY` and `AI_SERVICE_HMAC_KEY` differ             | Copy one into the other, redeploy                                 |
+| The page loads but every request fails            | A wrong address in the variables                        | Step 9, number 5                                                  |
+| `OPEN_MODES is for local use only`                | Copied from your local `.env`                           | Delete it in Vercel                                               |
+| The first answer after a break is slow            | `ai` was asleep                                         | Try once more                                                     |
+| A new version is broken                           |                                                         | **Deployments**, the last good one, **Promote**. Leave migrations |
 
 ## 12. What this demo is not
 

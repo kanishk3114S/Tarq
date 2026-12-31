@@ -47,6 +47,13 @@ describe('vercel.json (ADR-0032)', () => {
     expect(config.daemons.worker.instances.bom1).toBe(1);
     expect(config.daemons.worker.command).toEqual(['node', 'src/worker.js']);
 
+    // Who calls a private service must trust the host's authority, which Node reads from the system certificate file.
+    // Without the file every call fails with SELF_SIGNED_CERT_IN_CHAIN, and no debate works.
+    for (const caller of [config.services.api, config.daemons.worker]) {
+      const image = readFileSync(resolve(ROOT, caller.root, caller.entrypoint), 'utf8');
+      expect(image.slice(image.lastIndexOf('\nFROM '))).toMatch(/apt-get install .*\bca-certificates\b/);
+    }
+
     // The website's file for Vercel is the normal one with its public values filled in, and nothing else.
     const steps = (name) =>
       readFileSync(resolve(ROOT, 'infra/docker', name), 'utf8')
